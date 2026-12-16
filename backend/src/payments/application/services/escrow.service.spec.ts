@@ -4,7 +4,7 @@ import { PaymentAmount } from '../../domain/value-objects/payment-amount.vo';
 import { PaymentMethod } from '../../domain/value-objects/payment-types.vo';
 
 describe('EscrowService release notifications', () => {
-  function setup() {
+  function setup(delayHours?: string) {
     const payment = Payment.create({
       id: 'payment-id',
       bookingId: 'booking-id',
@@ -18,8 +18,9 @@ describe('EscrowService release notifications', () => {
     const repository = {
       findById: jest.fn().mockResolvedValue(payment),
       findByBookingId: jest.fn().mockResolvedValue(payment),
+      save: jest.fn().mockResolvedValue(undefined),
     };
-    const dispatcher = { publishMany: jest.fn() };
+    const dispatcher = { publishMany: jest.fn(), publish: jest.fn() };
     const ledger = {
       creditReleasedEscrow: jest.fn().mockResolvedValue(undefined),
     };
@@ -48,14 +49,31 @@ describe('EscrowService release notifications', () => {
           .mockResolvedValue({ service: { nom: 'Consultation' } }),
       },
     };
+    const config = {
+      get: jest.fn((key: string) =>
+        key === 'ESCROW_RELEASE_DELAY_HOURS' ? delayHours : undefined,
+      ),
+    };
+    const disputeRefunds = { refundForAdmin: jest.fn() };
     const service = new EscrowService(
       repository as never,
       dispatcher as never,
       ledger as never,
       notifications as never,
       prisma as never,
+      config as never,
+      disputeRefunds as never,
     );
-    return { service, payment, ledger, notifications, prisma };
+    return {
+      service,
+      payment,
+      ledger,
+      notifications,
+      prisma,
+      repository,
+      dispatcher,
+      disputeRefunds,
+    };
   }
 
   it('credits the profile and addresses notifications to the client and professional user accounts', async () => {
@@ -90,28 +108,93 @@ describe('EscrowService release notifications', () => {
     expect(notifications.createManyInAppNotifications).not.toHaveBeenCalled();
   });
 
-  it('releases and notifies the wallet as soon as the prestation is completed', async () => {
-    const { service, payment, ledger, notifications } = setup();
+  const completedEvent = (payment: Payment) => ({
+    nom: 'tracking.service.completed' as const,
+    payload: {
+      reservationId: payment.bookingId,
+      clientUserId: payment.clientId,
+      professionalId: payment.professionalId,
+    },
+    dateOccurrence: new Date(),
+  });
 
-    await service.releaseCompletedReservationEscrow({
-      nom: 'tracking.service.completed',
-      payload: {
-        reservationId: payment.bookingId,
-        clientUserId: payment.clientId,
-        professionalId: payment.professionalId,
-      },
-      dateOccurrence: new Date(),
-    });
+  it('releases the funds as soon as the service is completed by default', async () => {
+    const { service, payment, ledger, repository } = setup();
+
+    await service.scheduleCompletedReservationEscrow(completedEvent(payment));
 
     expect(payment.isEscrowReleased()).toBe(true);
-    expect(ledger.creditReleasedEscrow).toHaveBeenCalledWith(payment);
-    expect(notifications.createManyInAppNotifications).toHaveBeenCalledWith(
-      expect.arrayContaining([
-        expect.objectContaining({
-          userId: 'professional-user-id',
-          data: expect.objectContaining({ walletCredit: true }),
-        }),
-      ]),
+    expect(ledger.creditReleasedEscrow).toHaveBeenCalledTimes(1);
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('does not release twice when the completion event is replayed', async () => {
+    const { service, payment, ledger } = setup();
+
+    await service.scheduleCompletedReservationEscrow(completedEvent(payment));
+    await service.scheduleCompletedReservationEscrow(completedEvent(payment));
+
+    expect(ledger.creditReleasedEscrow).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the payment locked for the maintenance retry when the release fails', async () => {
+    const { service, payment, ledger } = setup();
+    ledger.creditReleasedEscrow.mockRejectedValue(new Error('db down'));
+
+    await expect(
+      service.scheduleCompletedReservationEscrow(completedEvent(payment)),
+    ).resolves.toBeUndefined();
+  });
+
+  it('opens a contestation window instead of paying the provider when a delay is configured', async () => {
+    const { service, payment, ledger, repository } = setup('24');
+    const before = Date.now();
+
+    await service.scheduleCompletedReservationEscrow(completedEvent(payment));
+
+    expect(payment.isEscrowLocked()).toBe(true);
+    expect(ledger.creditReleasedEscrow).not.toHaveBeenCalled();
+    const releasableAt = payment.escrowReleasableAt!.getTime();
+    expect(releasableAt).toBeGreaterThanOrEqual(before + 24 * 3600 * 1000);
+    expect(payment.isEscrowReleaseWindowElapsed()).toBe(false);
+    expect(repository.save).toHaveBeenCalledWith(payment);
+  });
+
+  it('does not move the window when the completion event is replayed', async () => {
+    const { service, payment, repository } = setup('24');
+
+    await service.scheduleCompletedReservationEscrow(completedEvent(payment));
+    const firstWindow = payment.escrowReleasableAt;
+    await service.scheduleCompletedReservationEscrow(completedEvent(payment));
+
+    expect(payment.escrowReleasableAt).toBe(firstWindow);
+    expect(repository.save).toHaveBeenCalledTimes(1);
+  });
+
+  it('refunds through the payment provider before publishing the refund', async () => {
+    const { service, payment, repository, disputeRefunds, dispatcher } =
+      setup();
+    disputeRefunds.refundForAdmin.mockResolvedValue(undefined);
+    repository.findById.mockResolvedValue(payment);
+
+    await service.refundPayment(payment.id, 'Geste commercial');
+
+    expect(disputeRefunds.refundForAdmin).toHaveBeenCalledWith({
+      paymentId: payment.id,
+      reason: 'Geste commercial',
+    });
+    expect(dispatcher.publish).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not publish a refund when the provider refund fails', async () => {
+    const { service, payment, repository, disputeRefunds, dispatcher } =
+      setup();
+    disputeRefunds.refundForAdmin.mockRejectedValue(new Error('provider down'));
+    repository.findById.mockResolvedValue(payment);
+
+    await expect(service.refundPayment(payment.id)).rejects.toThrow(
+      'provider down',
     );
+    expect(dispatcher.publish).not.toHaveBeenCalled();
   });
 });

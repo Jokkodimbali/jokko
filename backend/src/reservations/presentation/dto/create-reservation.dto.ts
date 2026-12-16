@@ -53,7 +53,7 @@ export class CreateReservationDto {
   adresseClient!: string;
 
   @ApiPropertyOptional({
-    description: 'Latitude GPS du lieu d intervention.',
+    description: 'Latitude GPS du lieu d’intervention.',
     example: 14.716677,
   })
   @IsOptional()
@@ -63,7 +63,7 @@ export class CreateReservationDto {
   clientLatitude?: number;
 
   @ApiPropertyOptional({
-    description: 'Longitude GPS du lieu d intervention.',
+    description: 'Longitude GPS du lieu d’intervention.',
     example: -17.467686,
   })
   @IsOptional()
@@ -85,7 +85,7 @@ export class CreateReservationDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.reservations.notesField,
-    example: 'Merci de venir avec le materiel necessaire.',
+    example: 'Merci de venir avec le matériel nécessaire.',
   })
   @IsOptional()
   @IsString()
@@ -93,7 +93,7 @@ export class CreateReservationDto {
   notes?: string;
 
   @ApiPropertyOptional({
-    description: 'Mode du rendez-vous medical.',
+    description: 'Mode du rendez-vous médical.',
     enum: ['CONSULTATION', 'TELECONSULTATION'],
     default: 'CONSULTATION',
   })

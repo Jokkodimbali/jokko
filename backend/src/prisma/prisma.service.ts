@@ -56,7 +56,7 @@ export class PrismaService
     } catch (cause) {
       await this.$disconnect();
       throw new Error(
-        'Connexion PostgreSQL impossible au demarrage. Verifiez DATABASE_URL, la disponibilite de la base et votre connexion reseau.',
+        'Connexion PostgreSQL impossible au démarrage. Vérifiez DATABASE_URL, la disponibilité de la base et votre connexion réseau.',
         { cause },
       );
     }

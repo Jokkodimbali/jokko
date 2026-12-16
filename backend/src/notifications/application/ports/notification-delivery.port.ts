@@ -20,6 +20,8 @@ export type NotificationDeliveryResult = {
   provider: string;
   providerMessageId?: string | null;
   error?: string | null;
+  /** The provider says this device token will never work again: drop it. */
+  invalidToken?: boolean;
 };
 
 export type SendEmailNotificationInput = {

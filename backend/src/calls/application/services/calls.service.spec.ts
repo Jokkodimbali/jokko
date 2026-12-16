@@ -34,11 +34,16 @@ describe('CallsService security and idempotency', () => {
     findActiveForUser: jest.fn(),
   };
   const notifications = { createInAppNotification: jest.fn() };
+  // No conversation is linked to a teleconsultation reservation by default.
+  const prisma = {
+    conversation: { findFirst: jest.fn().mockResolvedValue(null) },
+  };
   const service = new CallsService(
     messaging as never,
-    mediaRooms as never,
-    repository as never,
+    mediaRooms,
+    repository,
     notifications as never,
+    prisma as never,
   );
 
   beforeEach(() => {

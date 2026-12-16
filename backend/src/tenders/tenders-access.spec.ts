@@ -11,6 +11,7 @@ const input = {
   categoryId: 'medical-category',
   description: 'Une consultation de médecine générale',
   address: 'Dakar',
+  scheduledAt: '2030-01-01T10:00:00.000Z',
   latitude: 14.69,
   longitude: -17.46,
   radiusKm: 25,
@@ -103,12 +104,14 @@ it('does not publish a request that cannot notify any nearby provider', async ()
   const notifications = { send: jest.fn() };
   const service = new TendersService(
     prisma as unknown as PrismaService,
-    { findRecipients: jest.fn().mockResolvedValue([]) } as unknown as TenderMatchingService,
+    {
+      findRecipients: jest.fn().mockResolvedValue([]),
+    } as unknown as TenderMatchingService,
     notifications as unknown as TenderNotificationsService,
   );
-  await expect(service.create(client, { ...input, categoryId: 'plomberie' })).rejects.toBeInstanceOf(
-    BadRequestException,
-  );
+  await expect(
+    service.create(client, { ...input, categoryId: 'plomberie' }),
+  ).rejects.toBeInstanceOf(BadRequestException);
   expect(prisma.tender.create).not.toHaveBeenCalled();
   expect(notifications.send).not.toHaveBeenCalled();
 });

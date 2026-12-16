@@ -110,7 +110,7 @@ export class MessagesService {
     if (this.isCloudinaryUrl(resolvedUrl)) {
       return this.downloadMedia(mediaUrl).pipe(
         map((blob) => ({
-          url: URL.createObjectURL(blob),
+          url: URL.createObjectURL(this.withoutActiveContent(blob)),
           fileName: this.mediaFileName(mediaUrl),
           revokeAfterUse: true,
         })),
@@ -119,11 +119,19 @@ export class MessagesService {
 
     return this.http.get(resolvedUrl, { responseType: 'blob' }).pipe(
       map((blob) => ({
-        url: URL.createObjectURL(blob),
+        url: URL.createObjectURL(this.withoutActiveContent(blob)),
         fileName: this.mediaFileName(mediaUrl),
         revokeAfterUse: true,
       })),
     );
+  }
+
+  // A blob: URL runs with the application's origin: a web page disguised as an
+  // attachment must never be rendered.
+  private withoutActiveContent(blob: Blob): Blob {
+    return /html|xml|svg|script/i.test(blob.type)
+      ? new Blob([blob], { type: 'application/octet-stream' })
+      : blob;
   }
 
   private resolveMediaUrl(mediaUrl: string): string {

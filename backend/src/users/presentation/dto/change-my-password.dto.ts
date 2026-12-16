@@ -6,7 +6,7 @@ import { VALIDATION_MESSAGES } from '../../../core/http/message-catalog';
 export class ChangeMyPasswordDto {
   @ApiProperty({
     description:
-      'Mot de passe actuel du compte connecte. Optionnel si le compte Google n a pas encore de mot de passe local.',
+      'Mot de passe actuel du compte connecte. Optionnel si le compte Google n’a pas encore de mot de passe local.',
     minLength: 8,
     maxLength: 64,
     required: false,

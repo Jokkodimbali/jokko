@@ -139,7 +139,7 @@ export class ConversationsController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader un media pour une conversation' })
+  @ApiOperation({ summary: 'Uploader un média pour une conversation' })
   async uploadConversationMedia(
     @UploadedFile() file: UploadedConversationMediaFile | undefined,
   ) {
@@ -170,7 +170,7 @@ export class ConversationsController {
 
   @Get('media/download-url')
   @ApiOperation({
-    summary: 'Generer une URL de telechargement Cloudinary signee',
+    summary: 'Générer une URL de téléchargement Cloudinary signée',
   })
   createMediaDownloadUrl(
     @Query('mediaUrl') mediaUrl: string | undefined,
@@ -195,7 +195,7 @@ export class ConversationsController {
   }
 
   @Get('media/download')
-  @ApiOperation({ summary: 'Telecharger un media de conversation' })
+  @ApiOperation({ summary: 'Télécharger un média de conversation' })
   async downloadConversationMedia(
     @Query('mediaUrl') mediaUrl: string | undefined,
     @Query('fileName') fileName: string | undefined,

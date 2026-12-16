@@ -4,6 +4,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { type PaymentWebhookSecurityPort } from '../../application/ports/payment-webhook-security.port';
 
 const FIVE_MINUTES_IN_SECONDS = 300;
+const HEX_PATTERN = /^[0-9a-fA-F]+$/;
 
 @Injectable()
 export class HmacPaymentWebhookSecurityAdapter implements PaymentWebhookSecurityPort {
@@ -14,9 +15,11 @@ export class HmacPaymentWebhookSecurityAdapter implements PaymentWebhookSecurity
     signature?: string;
     timestamp?: string;
   }): boolean {
-    const secret = this.configService.get<string>('PAYMENT_WEBHOOK_SECRET');
-    if (!secret) {
-      return true;
+    const signingKey = this.configService.get<string>('PAYMENT_WEBHOOK_SECRET');
+    if (!signingKey) {
+      // Without a signing key anyone could mark a payment as paid: only the
+      // mock gateway (no real money involved) may run unsigned.
+      return this.isMockGateway();
     }
 
     if (!params.signature || !params.timestamp) {
@@ -33,8 +36,12 @@ export class HmacPaymentWebhookSecurityAdapter implements PaymentWebhookSecurity
       return false;
     }
 
+    if (!HEX_PATTERN.test(params.signature)) {
+      return false;
+    }
+
     const signedPayload = `${params.timestamp}.${params.rawPayload}`;
-    const expected = createHmac('sha256', secret)
+    const expected = createHmac('sha256', signingKey)
       .update(signedPayload)
       .digest('hex');
 
@@ -46,5 +53,14 @@ export class HmacPaymentWebhookSecurityAdapter implements PaymentWebhookSecurity
     }
 
     return timingSafeEqual(expectedBuffer, receivedBuffer);
+  }
+
+  private isMockGateway(): boolean {
+    const mode =
+      this.configService.get<string>('PAYMENT_GATEWAY_MODE') ??
+      (this.configService.get<string>('NODE_ENV') === 'production'
+        ? 'external'
+        : 'mock');
+    return mode === 'mock';
   }
 }

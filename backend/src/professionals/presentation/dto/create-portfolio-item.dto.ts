@@ -26,7 +26,7 @@ export class CreatePortfolioItemDto {
 
   @ApiProperty({
     description: API_DOCS.professionals.portfolioDescriptionField,
-    example: 'Developpe d un site e-commerce complet avec paiement integre',
+    example: 'Developpe d’un site e-commerce complet avec paiement integre',
     required: false,
   })
   @Transform(({ value }: { value: unknown }) =>

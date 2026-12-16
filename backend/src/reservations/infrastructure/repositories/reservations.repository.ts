@@ -7,7 +7,6 @@ import type {
 } from '../../application/ports/reservations-repository.port';
 import type {
   Reservation,
-  ReservationPriceAdjustmentStatus,
   ReservationStatus,
 } from '../../domain/entities/reservation.entity';
 import { ReservationDomainError } from '../../domain/errors/reservation.domain-error';
@@ -585,8 +584,8 @@ export class ReservationsRepository implements ReservationsRepositoryPort {
           clientReviewedAt: reservation.clientReviewedAt,
           ...(captureTemplate
             ? {
-                modeleOrdonnanceSnapshot: (previous?.professionnel
-                  .modeleOrdonnance ?? {}) as Prisma.InputJsonValue,
+                modeleOrdonnanceSnapshot:
+                  previous?.professionnel.modeleOrdonnance ?? {},
               }
             : {}),
           misAJourLe: reservation.misAJourLe,
@@ -857,15 +856,14 @@ export class ReservationsRepository implements ReservationsRepositoryPort {
       clientLatitude: record.clientLatitude?.toNumber() ?? null,
       clientLongitude: record.clientLongitude?.toNumber() ?? null,
       dureeMinutes: record.dureeMinutes,
-      statut: record.statut as ReservationStatus,
+      statut: record.statut,
       notes: record.notes,
       typeConsultation: record.typeConsultation,
       actesPrescriptionMedicale: record.actesPrescriptionMedicale,
       vaccinsPrescriptionMedicale: record.vaccinsPrescriptionMedicale,
       traitementsPrescriptionMedicale: record.traitementsPrescriptionMedicale,
       prixConvenu: record.prixConvenu?.toNumber() ?? null,
-      statutAjustementPrix:
-        record.statutAjustementPrix as ReservationPriceAdjustmentStatus,
+      statutAjustementPrix: record.statutAjustementPrix,
       prixAjustementPropose: record.prixAjustementPropose?.toNumber() ?? null,
       raisonAjustementPrix: record.raisonAjustementPrix,
       demandeAjustementPrixLe: record.demandeAjustementPrixLe,
@@ -908,19 +906,22 @@ export class ReservationsRepository implements ReservationsRepositoryPort {
         noteGlobale: record.professionnel.noteGlobale.toNumber(),
       },
       conversation: record.conversation,
-      paiement: record.paiement ? {
-        methode: record.paiement.methode,
-        statut: record.paiement.statut,
-        remboursement: record.paiement.remboursements[0]
-          ? {
-              montant: record.paiement.remboursements[0].montant.toNumber(),
-              statut: record.paiement.remboursements[0].statut,
-              estSimule: record.paiement.remboursements[0].estSimule,
-              reference: record.paiement.remboursements[0].referenceFournisseur,
-              termineLe: record.paiement.remboursements[0].termineLe,
-            }
-          : null,
-      } : null,
+      paiement: record.paiement
+        ? {
+            methode: record.paiement.methode,
+            statut: record.paiement.statut,
+            remboursement: record.paiement.remboursements[0]
+              ? {
+                  montant: record.paiement.remboursements[0].montant.toNumber(),
+                  statut: record.paiement.remboursements[0].statut,
+                  estSimule: record.paiement.remboursements[0].estSimule,
+                  reference:
+                    record.paiement.remboursements[0].referenceFournisseur,
+                  termineLe: record.paiement.remboursements[0].termineLe,
+                }
+              : null,
+          }
+        : null,
     };
   }
 

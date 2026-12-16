@@ -21,7 +21,7 @@ export class DisputeMediationMessageService {
   ) {
     const content = input.content.trim();
     if (!content) {
-      throw new BadRequestException('Le message de mediation est obligatoire.');
+      throw new BadRequestException('Le message de médiation est obligatoire.');
     }
 
     const dispute = await this.prisma.litige.findUnique({

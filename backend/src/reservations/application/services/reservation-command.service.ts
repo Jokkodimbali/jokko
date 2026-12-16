@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   EscrowStatus,
   StatutDevisMateriel,
@@ -68,6 +74,7 @@ export class ReservationCommandService extends ReservationAppService {
     private readonly teleconsultationDocuments: TeleconsultationDocumentService,
     private readonly realtimeEvents: EventEmitter2,
     private readonly reservationQueryService: ReservationQueryService,
+    private readonly config: ConfigService,
   ) {
     super(reservationsRepository, professionalsRepository);
   }
@@ -144,40 +151,44 @@ export class ReservationCommandService extends ReservationAppService {
         createdReservation,
         'reservations.created',
       );
-      const professional = await this.getVerifiedProfessionalOrThrow(
-        createdReservation.professionnelId,
-      );
-      const detailedReservation =
-        await this.reservationsRepository.findDetailedById(
-          createdReservation.id,
-        );
-      await this.reservationClientNotificationService.notifyReservationConfirmed(
-        {
-          reservationId: createdReservation.id,
-          clientId: createdReservation.clientId,
-          serviceName: service.nom,
-          professionalName:
-            professional.nomEntreprise || professional.utilisateur.nom,
-          dateHeure: createdReservation.dateHeure,
-          adresseClient: createdReservation.adresseClient,
-        },
-      );
-      await this.reservationClientNotificationService.notifyReservationCreatedForProfessional(
-        {
-          reservationId: createdReservation.id,
-          professionalUserId: professional.utilisateur.id,
-          clientName: detailedReservation?.client.nom ?? 'Le client',
-          serviceName: service.nom,
-          dateHeure: createdReservation.dateHeure,
-          typeConsultation: createdReservation.typeConsultation,
-        },
-      );
+      await this.notifyNewReservation(createdReservation, service.nom);
 
       return createdReservation;
     } catch (error) {
       this.handleDomainError(error);
       throw error;
     }
+  }
+
+  private async notifyNewReservation(
+    reservation: Reservation,
+    serviceName: string,
+  ): Promise<void> {
+    const professional = await this.getVerifiedProfessionalOrThrow(
+      reservation.professionnelId,
+    );
+    const detailed = await this.reservationsRepository.findDetailedById(
+      reservation.id,
+    );
+    await this.reservationClientNotificationService.notifyReservationConfirmed({
+      reservationId: reservation.id,
+      clientId: reservation.clientId,
+      serviceName,
+      professionalName:
+        professional.nomEntreprise || professional.utilisateur.nom,
+      dateHeure: reservation.dateHeure,
+      adresseClient: reservation.adresseClient,
+    });
+    await this.reservationClientNotificationService.notifyReservationCreatedForProfessional(
+      {
+        reservationId: reservation.id,
+        professionalUserId: professional.utilisateur.id,
+        clientName: detailed?.client.nom ?? 'Le client',
+        serviceName,
+        dateHeure: reservation.dateHeure,
+        typeConsultation: reservation.typeConsultation,
+      },
+    );
   }
 
   private assertClientCoordinates(
@@ -248,6 +259,7 @@ export class ReservationCommandService extends ReservationAppService {
           paymentRequired:
             reservation.statut === 'PAYEE_SEQUESTRE' ||
             reservation.statut === 'EN_COURS',
+          cancelledByClient: requestUser.sub === reservation.clientId,
         },
       );
       if (refundResults.length !== 1) {
@@ -294,13 +306,15 @@ export class ReservationCommandService extends ReservationAppService {
           },
         });
         if (refund?.statut === 'TERMINE' && !refund.estSimule) {
-          await this.reservationClientNotificationService.notifyReservationRefunded({
-            reservationId: updated.id,
-            clientId: updated.clientId,
-            amount: Number(refund.montant),
-            method: refund.paiement.methode,
-            reference: refund.referenceFournisseur,
-          });
+          await this.reservationClientNotificationService.notifyReservationRefunded(
+            {
+              reservationId: updated.id,
+              clientId: updated.clientId,
+              amount: Number(refund.montant),
+              method: refund.paiement.methode,
+              reference: refund.referenceFournisseur,
+            },
+          );
         }
       }
       if (requestUser.sub === updated.clientId) {
@@ -544,7 +558,7 @@ export class ReservationCommandService extends ReservationAppService {
       reservationId,
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
-    await this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    this.assertTeleconsultationCompletedBeforePrescription(reservation);
 
     try {
       const entity = ReservationEntity.reconstitute(reservation);
@@ -637,7 +651,7 @@ export class ReservationCommandService extends ReservationAppService {
       reservationId,
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
-    await this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    this.assertTeleconsultationCompletedBeforePrescription(reservation);
 
     const notes = this.mergeMedicalPrescriptionIntoNotes(
       reservation.notes,
@@ -656,7 +670,7 @@ export class ReservationCommandService extends ReservationAppService {
   ) {
     if (requestUser.role !== 'MEDECIN') {
       throw new BadRequestException(
-        'Seul le medecin peut confirmer la fin de la teleconsultation.',
+        'Seul le médecin peut confirmer la fin de la teleconsultation.',
       );
     }
     const reservation = await this.getAccessibleReservationOrThrow(
@@ -667,12 +681,12 @@ export class ReservationCommandService extends ReservationAppService {
 
     if (reservation.typeConsultation !== 'TELECONSULTATION') {
       throw new BadRequestException(
-        "Cette reservation n'est pas une teleconsultation.",
+        "Cette réservation n'est pas une teleconsultation.",
       );
     }
     if (reservation.statut !== 'EN_COURS') {
       throw new BadRequestException(
-        'La teleconsultation doit etre en cours pour pouvoir la terminer.',
+        'La teleconsultation doit être en cours pour pouvoir la terminer.',
       );
     }
 
@@ -689,7 +703,7 @@ export class ReservationCommandService extends ReservationAppService {
     });
     if (!completedVideoCall) {
       throw new BadRequestException(
-        "L'appel video doit avoir ete accepte et termine avant de confirmer la fin de la teleconsultation.",
+        "L'appel vidéo doit avoir été accepté et terminé avant de confirmer la fin de la teleconsultation.",
       );
     }
 
@@ -734,9 +748,9 @@ export class ReservationCommandService extends ReservationAppService {
     };
   }
 
-  private async assertTeleconsultationCompletedBeforePrescription(
+  private assertTeleconsultationCompletedBeforePrescription(
     reservation: Reservation,
-  ): Promise<void> {
+  ): void {
     if (reservation.typeConsultation !== 'TELECONSULTATION') return;
 
     if (
@@ -850,6 +864,34 @@ export class ReservationCommandService extends ReservationAppService {
     }
   }
 
+  /**
+   * A client must never be able to declare their own reservation paid. With a
+   * real gateway only a captured payment (recorded by the provider's webhook
+   * or verified with the provider) unlocks this transition; the simulated
+   * gateway keeps the manual shortcut so the product can be exercised
+   * end-to-end without any payment provider.
+   */
+  private async assertPaymentAllowsMarkAsPaid(
+    reservationId: string,
+  ): Promise<void> {
+    const mode =
+      this.config.get<string>('PAYMENT_GATEWAY_MODE') ??
+      (this.config.get<string>('NODE_ENV') === 'production'
+        ? 'external'
+        : 'mock');
+    if (mode === 'mock') {
+      return;
+    }
+
+    const payment = await this.prisma.paiement.findUnique({
+      where: { reservationId },
+      select: { statut: true },
+    });
+    if (payment?.statut !== StatutPaiement.SUCCES) {
+      throw new ConflictException('RESERVATIONS_PAYMENT_NOT_CAPTURED');
+    }
+  }
+
   async markAsPaid(requestUser: AuthUser, reservationId: string) {
     this.assertClientRole(requestUser.role);
     const reservation = await this.getAccessibleReservationOrThrow(
@@ -859,6 +901,7 @@ export class ReservationCommandService extends ReservationAppService {
     if (reservation.clientId !== requestUser.sub) {
       throw appHttpException('RESERVATIONS_UNAUTHORIZED');
     }
+    await this.assertPaymentAllowsMarkAsPaid(reservationId);
 
     try {
       const entity = ReservationEntity.reconstitute(reservation);
@@ -1109,19 +1152,12 @@ export class ReservationCommandService extends ReservationAppService {
         command.negotiationId,
       );
     await this.getVerifiedProfessionalOrThrow(negotiation.professionnelId);
-    await this.getServiceOrThrow(negotiation.serviceId);
+    const service = await this.getServiceOrThrow(negotiation.serviceId);
     const details = this.resolveAcceptedNegotiationReservationDetails(
       negotiation,
       command,
     );
     const scheduledAt = this.parseDateOrThrow(details.dateHeure);
-    await this.prisma.devisMaterielNegotiation.updateMany({
-      where: {
-        negotiationId: negotiation.id,
-        statut: StatutDevisMateriel.EN_ATTENTE,
-      },
-      data: { statut: StatutDevisMateriel.VALIDE },
-    });
 
     try {
       const reservation = ReservationEntity.create({
@@ -1154,6 +1190,15 @@ export class ReservationCommandService extends ReservationAppService {
         throw appHttpException('NEGOTIATIONS_ALREADY_CONVERTED');
       }
 
+      // Quotes are accepted only once the booking really exists.
+      await this.prisma.devisMaterielNegotiation.updateMany({
+        where: {
+          negotiationId: negotiation.id,
+          statut: StatutDevisMateriel.EN_ATTENTE,
+        },
+        data: { statut: StatutDevisMateriel.VALIDE },
+      });
+
       await this.eventBus.publier({
         nom: 'negotiations.converted',
         dateOccurrence: new Date(),
@@ -1169,6 +1214,7 @@ export class ReservationCommandService extends ReservationAppService {
         createdReservation,
         'reservations.created',
       );
+      await this.notifyNewReservation(createdReservation, service.nom);
 
       return createdReservation;
     } catch (error) {

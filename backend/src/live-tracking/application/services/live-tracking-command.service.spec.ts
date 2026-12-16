@@ -79,7 +79,7 @@ describe('LiveTrackingCommandService realtime payload contracts', () => {
     await clientTravelService.markOnTheWay(
       { sub: 'client' } as never,
       'reservation',
-      { latitude: 14.72, longitude: -17.46 } as never,
+      { latitude: 14.72, longitude: -17.46 },
     );
 
     expect(repository.startOrResumeTravelerTracking).toHaveBeenCalledTimes(1);
@@ -126,7 +126,7 @@ describe('LiveTrackingCommandService realtime payload contracts', () => {
     const clientTravelService = new LiveTrackingCommandService(
       repository as never,
       {} as never,
-      { publier: jest.fn().mockResolvedValue(undefined) } as never,
+      { publier: jest.fn().mockResolvedValue(undefined) },
       { emit: jest.fn() } as never,
       notifications as never,
       {} as never,
@@ -176,7 +176,7 @@ describe('LiveTrackingCommandService realtime payload contracts', () => {
       clientTravelService.markOnTheWay(
         { sub: 'another-user', role: 'CLIENT' } as never,
         'reservation',
-        { latitude: 14.72, longitude: -17.46 } as never,
+        { latitude: 14.72, longitude: -17.46 },
       ),
     ).rejects.toMatchObject({
       response: { errorCode: 'RESERVATIONS_UNAUTHORIZED' },
@@ -215,7 +215,7 @@ describe('LiveTrackingCommandService realtime payload contracts', () => {
       service.markOnTheWay(
         { sub: 'professional-user', role: 'PRESTATAIRE' } as never,
         'reservation-2',
-        { latitude: 14.72, longitude: -17.46 } as never,
+        { latitude: 14.72, longitude: -17.46 },
       ),
     ).rejects.toMatchObject({ code: 'LIVE_TRACKING_ANOTHER_TRIP_ACTIVE' });
   });

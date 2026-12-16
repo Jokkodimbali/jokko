@@ -207,7 +207,7 @@ export class ProviderProfileComponent implements OnInit {
     const labeledAbout =
       readLine('Bio') ||
       readLine('Description') ||
-      readLine('Presentation') ||
+      readLine('Présentation') ||
       readLine('Présentation');
     const about = (labeledAbout ? [labeledAbout] : lines)
       .filter((line) => !/^(Specialite|Expertises|Documents):/i.test(line))
@@ -239,23 +239,23 @@ export class ProviderProfileComponent implements OnInit {
     this.isFixedPriceService() ? '/prix fixe' : '/negociable',
   );
   protected readonly priceActionLabel = computed(() =>
-    this.isFixedPriceService() ? 'Prendre rendez-vous' : 'Negociez le prix',
+    this.isFixedPriceService() ? 'Prendre rendez-vous' : 'Négociez le prix',
   );
   protected readonly priceActionIcon = computed(() =>
     this.isFixedPriceService() ? 'calendar-check' : 'banknote-arrow-down',
   );
   protected readonly priceHelper = computed(() =>
     this.isFixedPriceService()
-      ? 'Prenez rendez-vous avec ce prestataire en selectionnant la date, l heure et le motif de prestation qui vous conviennent.'
-      : 'Ce service est negociable. Envoyez votre proposition au prestataire pour ouvrir la discussion.',
+      ? 'Prenez rendez-vous avec ce prestataire en sélectionnant la date, l’heure et le motif de prestation qui vous conviennent.'
+      : 'Ce service est négociable. Envoyez votre proposition au prestataire pour ouvrir la discussion.',
   );
   protected readonly pricingIntroLabel = computed(() =>
-    this.isFixedPriceService() ? 'Rendez-vous' : 'Tarif a confirmer',
+    this.isFixedPriceService() ? 'Rendez-vous' : 'Tarif à confirmer',
   );
   protected readonly serviceBookingText = computed(() =>
     this.isFixedPriceService()
-      ? 'Prenez rendez-vous avec ce prestataire en selectionnant la date, l heure et le motif de prestation qui vous conviennent.'
-      : 'Le montant final depend du motif choisi et des details de votre demande. Envoyez votre proposition au prestataire pour confirmer le prix.',
+      ? 'Prenez rendez-vous avec ce prestataire en sélectionnant la date, l’heure et le motif de prestation qui vous conviennent.'
+      : 'Le montant final dépend du motif choisi et des détails de votre demande. Envoyez votre proposition au prestataire pour confirmer le prix.',
   );
   protected readonly experienceLabel = computed(() => {
     const createdAt = this.detail()?.profile.creeLe;
@@ -370,12 +370,12 @@ export class ProviderProfileComponent implements OnInit {
     return (
       this.presence.professionalProfile(profile?.utilisateurId, profile?.id)?.address ||
       profile?.ville ||
-      'Localisation non renseignee'
+      'Localisation non renseignée'
     );
   }
 
   protected formatPhone(): string {
-    return this.detail()?.profile.utilisateur.numeroTelephone || 'Telephone non renseigne';
+    return this.detail()?.profile.utilisateur.numeroTelephone || 'Téléphone non renseigné';
   }
 
   protected formatReviewDate(value: string): string {
@@ -415,7 +415,7 @@ export class ProviderProfileComponent implements OnInit {
     if (!detail) return;
 
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous pour gerer vos favoris.');
+      this.feedback.info('Connectez-vous pour gérer vos favoris.');
       return;
     }
 
@@ -430,7 +430,7 @@ export class ProviderProfileComponent implements OnInit {
         this.feedback.success(isNowFavorite ? 'Ajoute aux favoris.' : 'Retire des favoris.');
       },
       error: () => {
-        this.feedback.error('Impossible de mettre a jour vos favoris pour le moment.');
+        this.feedback.error('Impossible de mettre à jour vos favoris pour le moment.');
       },
     });
   }

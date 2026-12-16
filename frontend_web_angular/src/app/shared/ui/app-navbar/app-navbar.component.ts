@@ -201,7 +201,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected readonly mobileProfileSubtitle = computed(() => {
     const role = this.currentUser()?.role;
     if (role === 'PRESTATAIRE') return 'Compte prestataire';
-    if (role === 'MEDECIN') return 'Compte medecin';
+    if (role === 'MEDECIN') return 'Compte médecin';
     if (role === 'ADMIN') return 'Compte administrateur';
     return 'Compte client';
   });
@@ -284,14 +284,14 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   });
   protected readonly infoNavItems = signal<AppInfoNavItem[]>([
     {
-      label: 'A propos',
+      label: 'À propos',
       description: 'Notre mission et notre vision',
       icon: 'building-2',
       route: '/a-propos',
     },
     {
       label: 'Contact',
-      description: 'Formulaire, telephone et assistance',
+      description: 'Formulaire, téléphone et assistance',
       icon: 'phone',
       route: '/contact',
     },
@@ -531,7 +531,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.feedback.error(
-          getHttpErrorMessage(error, "La notification n'a pas pu etre marquee comme lue."),
+          getHttpErrorMessage(error, "La notification n'a pas pu être marquée comme lue."),
         );
         navigate();
       },
@@ -563,7 +563,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       if (metadata['recipientIsTraveller'] === true) return 'Trajet en cours';
       return metadata['travellerRole'] === 'CLIENT' ? 'Client en route' : 'Prestataire en route';
     }
-    if (normalized.includes('reservation')) return 'Reservation';
+    if (normalized.includes('reservation')) return 'Réservation';
     if (normalized.includes('payment') || normalized.includes('paiement')) return 'Paiement';
     if (normalized.includes('message')) return 'Message';
     if (normalized.includes('kyc')) return 'Validation du profil';
@@ -829,12 +829,12 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
         this.router.navigate(exists ? ['/appointments', reservationId] : ['/appointments']);
         if (!exists) {
           this.feedback.info(
-            "Cette reservation n'est plus disponible ou n'est pas accessible avec ce compte.",
+            "Cette réservation n'est plus disponible ou n'est pas accessible avec ce compte.",
           );
         }
       },
       error: () => {
-        this.feedback.info('Impossible de verifier cette reservation pour le moment.');
+        this.feedback.info('Impossible de vérifier cette réservation pour le moment.');
         this.router.navigate(['/appointments']);
       },
     });

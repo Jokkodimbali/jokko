@@ -97,7 +97,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   protected readonly title = computed(() =>
     this.scanMode()
       ? this.mode() === 'expediteur'
-        ? 'Reception de Colis'
+        ? 'Réception de Colis'
         : 'Livraison de Colis'
       : 'QR code colis unique',
   );
@@ -137,17 +137,17 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     const name = this.targetName() || `le ${this.targetRoleLabel()}`;
     const action =
       this.mode() === 'expediteur'
-        ? "le presenter a l'expediteur afin que le livreur puisse confirmer le retrait avant de partir."
-        : 'le presenter ou le transmettre au destinataire afin que le livreur puisse le scanner avant de deposer votre colis.';
+        ? "le présenter à l'expéditeur afin que le livreur puisse confirmer le retrait avant de partir."
+        : 'le présenter ou le transmettre au destinataire afin que le livreur puisse le scanner avant de déposer votre colis.';
 
     return `QR code unique du colis pour ${name}. Vous devez ${action}`;
   });
   protected readonly sideNotice = computed(() =>
     this.scanMode()
       ? this.mode() === 'expediteur'
-        ? "Scannez le QR code presente par l'expediteur pour confirmer la prise en charge du colis."
-        : 'Scannez le QR code presente par le destinataire pour confirmer le depot du colis.'
-      : "Le meme QR code sert au retrait chez l'expediteur et a la livraison chez le destinataire.",
+        ? "Scannez le QR code présenté par l'expéditeur pour confirmer la prise en charge du colis."
+        : 'Scannez le QR code présenté par le destinataire pour confirmer le dépôt du colis.'
+      : "Le même QR code sert au retrait chez l'expéditeur et à la livraison chez le destinataire.",
   );
   protected readonly statusLabel = computed(() =>
     this.mode() === 'expediteur' ? 'En attente de validation' : 'En attente de validation',
@@ -158,18 +158,18 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     return [
       {
         icon: 'smartphone',
-        title: 'ETAPE 1',
+        title: 'ÉTAPE 1',
         text: `Transmettez ce QR code au ${role}`,
       },
       {
         icon: 'maximize-2',
-        title: 'ETAPE 2',
-        text: `Le livreur scanne le QR code pour confirmer l'identite du ${role}.`,
+        title: 'ÉTAPE 2',
+        text: `Le livreur scanne le QR code pour confirmer l'identité du ${role}.`,
       },
       {
         icon: 'archive',
-        title: 'ETAPE 3',
-        text: `Votre colis est ${action} une fois la validation effectuee.`,
+        title: 'ÉTAPE 3',
+        text: `Votre colis est ${action} une fois la validation effectuée.`,
       },
     ];
   });
@@ -224,7 +224,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     const reservationId = this.route.snapshot.paramMap.get('id');
     if (!reservationId) {
       this.isLoading.set(false);
-      this.errorMessage.set('Reservation introuvable.');
+      this.errorMessage.set('Réservation introuvable.');
       return;
     }
 
@@ -233,7 +233,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
         if (appointment.travelMode !== 'TRANSPORT_COLIS') {
           this.isLoading.set(false);
           this.errorMessage.set(
-            'Les QR codes expediteur et destinataire sont reserves au transport de colis.',
+            'Les QR codes expéditeur et destinataire sont réservés au transport de colis.',
           );
           return;
         }
@@ -306,13 +306,13 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     if (!this.cameraVideo) return;
     if (!this.canUseCameraInCurrentContext()) {
       this.cameraError.set(
-        "La camera est disponible uniquement en HTTPS ou sur localhost. Ouvrez l'application depuis localhost ou une URL securisee.",
+        "La caméra est disponible uniquement en HTTPS ou sur localhost. Ouvrez l'application depuis localhost ou une URL sécurisée.",
       );
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) {
       this.cameraError.set(
-        "Ce navigateur ne permet pas d'activer la camera. Utilisez la saisie manuelle du QR code.",
+        "Ce navigateur ne permet pas d'activer la caméra. Utilisez la saisie manuelle du QR code.",
       );
       return;
     }
@@ -362,13 +362,13 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     if (tokenValidation === 'valid') {
       this.confirmCheckpointValidation(
         this.mode() === 'expediteur'
-          ? 'Retrait confirme. Les informations colis correspondent a cette reservation.'
-          : 'Depot confirme. Les informations colis correspondent a cette reservation.',
+          ? 'Retrait confirmé. Les informations colis correspondent à cette réservation.'
+          : 'Dépôt confirmé. Les informations colis correspondent à cette réservation.',
       );
       return;
     }
     if (tokenValidation === 'invalid') {
-      this.validationError.set('QR code invalide ou non conforme a cette reservation.');
+      this.validationError.set('QR code invalide ou non conforme a cette réservation.');
       return;
     }
 
@@ -402,17 +402,17 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
         payload['checkpoint'] !== this.checkpoint() ||
         payload['checksum'] !== expectedChecksum
       ) {
-        this.validationError.set('QR code invalide ou non conforme a cette reservation.');
+        this.validationError.set('QR code invalide ou non conforme a cette réservation.');
         return;
       }
 
       this.confirmCheckpointValidation(
         this.mode() === 'expediteur'
-          ? 'Retrait confirme. Les informations colis correspondent a cette reservation.'
-          : 'Depot confirme. Les informations colis correspondent a cette reservation.',
+          ? 'Retrait confirmé. Les informations colis correspondent à cette réservation.'
+          : 'Dépôt confirmé. Les informations colis correspondent à cette réservation.',
       );
     } catch {
-      this.validationError.set('Le QR code scanne est illisible ou incomplet.');
+      this.validationError.set('Le QR code scanné est illisible ou incomplet.');
     }
   }
 
@@ -431,7 +431,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     if (!payload) {
       this.qrImageUrl.set(null);
       this.isLoading.set(false);
-      this.errorMessage.set('Donnees de reservation insuffisantes pour generer le QR code.');
+      this.errorMessage.set('Données de réservation insuffisantes pour generer le QR code.');
       return;
     }
 
@@ -457,7 +457,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   private restoreValidationState(): void {
     if (this.isCheckpointValidated()) {
       this.validationMessage.set(
-        this.mode() === 'expediteur' ? 'Retrait deja valide.' : 'Depot deja valide.',
+        this.mode() === 'expediteur' ? 'Retrait déjà validé.' : 'Dépôt déjà validé.',
       );
     }
   }
@@ -517,7 +517,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       this.validateScannedQr();
     } catch {
       this.cameraError.set(
-        'Lecture du QR code impossible pour le moment. Rapprochez le code de la camera.',
+        'Lecture du QR code impossible pour le moment. Rapprochez le code de la caméra.',
       );
     }
   }
@@ -611,18 +611,18 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   private cameraActivationErrorMessage(error: unknown): string {
     const name = error instanceof DOMException ? error.name : '';
     if (name === 'NotAllowedError' || name === 'SecurityError') {
-      return 'Acces camera refuse. Autorisez la camera dans le navigateur puis reessayez.';
+      return 'Accès à la caméra refusé. Autorisez la caméra dans le navigateur puis réessayez.';
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      return "Aucune camera n'a ete detectee sur cet appareil. Saisissez le numero de colis manuellement.";
+      return "Aucune caméra n'a été détectée sur cet appareil. Saisissez le numéro de colis manuellement.";
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
-      return 'La camera est deja utilisee par une autre application. Fermez-la puis reessayez.';
+      return 'La caméra est déjà utilisée par une autre application. Fermez-la puis réessayez.';
     }
     if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
-      return 'La camera disponible ne correspond pas aux reglages demandes. Reessayez ou saisissez le numero de colis.';
+      return 'La caméra disponible ne correspond pas aux réglages demandés. Réessayez ou saisissez le numéro de colis.';
     }
-    return "Impossible d'activer la camera. Autorisez l'acces camera ou saisissez le numero de colis manuellement.";
+    return "Impossible d'activer la caméra. Autorisez l'accès à la caméra ou saisissez le numéro de colis manuellement.";
   }
 
   private validateManualParcelReference(rawReference: string): void {
@@ -641,14 +641,14 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       !submittedReference ||
       !expectedReferences.some((reference) => reference === submittedReference)
     ) {
-      this.validationError.set('Numero de colis invalide pour cette reservation.');
+      this.validationError.set('Numéro de colis invalide pour cette réservation.');
       return;
     }
 
     this.confirmCheckpointValidation(
       this.mode() === 'expediteur'
-        ? 'Retrait confirme. Le numero de colis correspond a cette reservation.'
-        : 'Depot confirme. Le numero de colis correspond a cette reservation.',
+        ? 'Retrait confirmé. Le numéro de colis correspond à cette réservation.'
+        : 'Dépôt confirmé. Le numéro de colis correspond à cette réservation.',
     );
   }
 
@@ -807,7 +807,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
           return;
         }
 
-        this.validationMessage.set(`${message} Livraison terminee, reservation cloturee.`);
+        this.validationMessage.set(`${message} Livraison terminée, réservation clôturée.`);
         this.scheduleAutoReturnAfterScan();
       },
       error: () => {
@@ -815,8 +815,8 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
         this.validationMessage.set(null);
         this.validationError.set(
           this.checkpoint() === 'RETRAIT'
-            ? "QR valide, mais impossible d'activer le trajet vers le destinataire. Verifiez que le livreur est bien sur place."
-            : "QR valide, mais impossible de cloturer la reservation. Verifiez l'etat de la livraison.",
+            ? "QR valide, mais impossible d'activer le trajet vers le destinataire. Vérifiez que le livreur est bien sur place."
+            : "QR valide, mais impossible de clôturer la réservation. Vérifiez l'état de la livraison.",
         );
       },
     });
@@ -929,10 +929,10 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       deliveryType: this.extractNamedValue(notes, 'Type de livraison') ?? '',
       pickupName: pickup.name,
       pickupPhone: pickup.phone,
-      pickupAddress: this.extractNamedValue(notes, 'Depart colis') ?? '',
+      pickupAddress: this.extractNamedValue(notes, 'Départ colis') ?? '',
       dropoffName: dropoff.name,
       dropoffPhone: dropoff.phone,
-      dropoffAddress: this.extractNamedValue(notes, 'Arrivee destinataire') ?? '',
+      dropoffAddress: this.extractNamedValue(notes, 'Arrivée destinataire') ?? '',
       parcels: this.extractParcels(notes),
       note: this.extractNamedValue(notes, 'Note livraison') ?? '',
     };
@@ -949,7 +949,10 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
 
   private extractNamedValue(notes: string | null, key: string): string | null {
     if (!notes) return null;
-    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Stored notes are written without accents, so match either spelling.
+    const escapedKey = key
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/[eé]/g, '[eé]');
     const pattern = new RegExp(
       `${escapedKey}\\s*[:=-]\\s*(.*?)(?=\\.\\s+(?:Type de livraison|Expediteur|Depart colis|Destinataire|Arrivee destinataire|Distance estimee|Tarif kilometrique|Prix calcule|Colis\\s+\\d+|Note livraison)\\s*[:(]|$)`,
       'i',

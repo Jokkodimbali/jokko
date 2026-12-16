@@ -63,7 +63,7 @@ export class WalletQueryService {
     });
 
     if (!profile) {
-      throw PaymentDomainError.unauthorizedAccess('wallet');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const now = new Date();
@@ -83,6 +83,7 @@ export class WalletQueryService {
       ledgerTransactions,
       pendingWithdrawals,
       lockedEscrowPayments,
+      resolvedDisputes,
     ] = await this.prisma.$transaction([
       this.prisma.paiement.findMany({
         where: {
@@ -182,6 +183,21 @@ export class WalletQueryService {
           },
         },
       }),
+      // A partial refund leaves the payment captured: only the share kept by
+      // the professional is revenue.
+      this.prisma.litige.findMany({
+        where: {
+          statut: 'RESOLU',
+          paiement: {
+            professionalId: profile.id,
+            statut: StatutPaiement.SUCCES,
+          },
+        },
+        select: {
+          montantPrestataire: true,
+          paiement: { select: { montantNet: true, creeLe: true } },
+        },
+      }),
     ]);
 
     const withdrawalIds = ledgerTransactions
@@ -212,14 +228,28 @@ export class WalletQueryService {
           )
         : new Map<string, WithdrawalMethodRow>();
 
-    const currentRevenue = currentMonthPayments.reduce(
-      (total, payment) => total + Number(payment.montantNet),
-      0,
-    );
-    const previousRevenue = previousMonthPayments.reduce(
-      (total, payment) => total + Number(payment.montantNet),
-      0,
-    );
+    const refundedShares = resolvedDisputes.map((dispute) => ({
+      paidAt: dispute.paiement!.creeLe,
+      amount: Math.max(
+        0,
+        Number(dispute.paiement!.montantNet) -
+          Number(dispute.montantPrestataire ?? dispute.paiement!.montantNet),
+      ),
+    }));
+    const refundedBetween = (from: Date, to: Date) =>
+      refundedShares
+        .filter((share) => share.paidAt >= from && share.paidAt < to)
+        .reduce((total, share) => total + share.amount, 0);
+    const currentRevenue =
+      currentMonthPayments.reduce(
+        (total, payment) => total + Number(payment.montantNet),
+        0,
+      ) - refundedBetween(currentMonthStart, nextMonthStart);
+    const previousRevenue =
+      previousMonthPayments.reduce(
+        (total, payment) => total + Number(payment.montantNet),
+        0,
+      ) - refundedBetween(previousMonthStart, currentMonthStart);
     const teleconsultationCount = currentMonthPayments.filter((payment) =>
       this.isTeleconsultation(
         payment.reservation.service.nom,
@@ -244,7 +274,7 @@ export class WalletQueryService {
         ),
         date: transaction.creeLe,
         amount,
-        direction: (amount >= 0 ? 'IN' : 'OUT') as WalletTransactionDirection,
+        direction: amount >= 0 ? ('IN' as const) : ('OUT' as const),
         type: transaction.type,
         status: 'TERMINE' as const,
         reference: transaction.reference,
@@ -280,7 +310,9 @@ export class WalletQueryService {
     return {
       professionalId: profile.id,
       availableBalance: Number(profile.soldePortefeuille),
-      totalCollected: Number(totalCollectedAggregate._sum.montantNet ?? 0),
+      totalCollected:
+        Number(totalCollectedAggregate._sum.montantNet ?? 0) -
+        refundedShares.reduce((total, share) => total + share.amount, 0),
       monthlyRevenue: {
         amount: currentRevenue,
         changePercent: this.calculateChangePercent(
@@ -325,7 +357,11 @@ export class WalletQueryService {
     }
 
     if (type === TypeTransactionPortefeuille.REMBOURSEMENT) {
-      return `Annulation remboursee${clientName ? ` - ${clientName}` : ''}`;
+      return 'Retrait echoue : montant restitue';
+    }
+
+    if (type === TypeTransactionPortefeuille.AJUSTEMENT) {
+      return `Ajustement après litige${clientName ? ` - ${clientName}` : ''}`;
     }
 
     return `${serviceName ?? 'Consultation'}${clientName ? ` - ${clientName}` : ''}`;

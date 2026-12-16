@@ -10,8 +10,6 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { IsNumber, Max, Min } from 'class-validator';
 import { RoleUtilisateur } from '@prisma/client';
-import { CurrentUser } from '../../../auth/security/current-user.decorator';
-import type { AuthUser } from '../../../auth/security/auth-user.type';
 import { JwtAuthGuard } from '../../../auth/security/jwt-auth.guard';
 import { createApiResponse } from '../../../shared/dto/api-response.dto';
 import { Roles, RolesGuard } from '../../../shared/guards/roles.guard';

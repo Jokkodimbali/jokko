@@ -34,7 +34,9 @@ export class TendersController {
     @CurrentUser() user: AuthUser,
     @Query() query: TenderListDto,
   ) {
-    return createApiResponse(await this.tenders.list(user, query.page, query.answeredOnly));
+    return createApiResponse(
+      await this.tenders.list(user, query.page, query.answeredOnly),
+    );
   }
   @Post() async create(
     @CurrentUser() user: AuthUser,

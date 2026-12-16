@@ -181,13 +181,17 @@ describe('KycService', () => {
     findByUserId: jest.fn(),
   };
 
+  const mockMedia = { isManagedAssetUrl: jest.fn() };
+
   let service: KycService;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockMedia.isManagedAssetUrl.mockReturnValue(true);
     service = new KycService(
       mockRepository as never,
       { createInAppNotification: jest.fn() } as never,
+      mockMedia as never,
     );
   });
 
@@ -222,6 +226,49 @@ describe('KycService', () => {
         message: appMessage('PROFESSIONALS_PROFILE_NOT_FOUND').message,
       });
     });
+
+    it('should refuse a document that was not uploaded through the platform', async () => {
+      mockMedia.isManagedAssetUrl.mockReturnValue(false);
+
+      await expect(
+        service.submitKyc(createMockAuthUser(), {
+          idCardUrl: 'https://evil.example/cni.jpg',
+        }),
+      ).rejects.toMatchObject({
+        message: appMessage('PROFESSIONALS_KYC_URL_NOT_ALLOWED').message,
+      });
+      expect(mockRepository.submitKyc).not.toHaveBeenCalled();
+    });
+
+    it('should also check the back of the card when it is provided', async () => {
+      mockMedia.isManagedAssetUrl.mockImplementation(
+        (url: string) => !url.includes('verso-evil'),
+      );
+
+      await expect(
+        service.submitKyc(createMockAuthUser(), {
+          idCardUrl: 'https://res.cloudinary.com/x/recto.jpg',
+          idCardUrlVerso: 'https://res.cloudinary.com/x/verso-evil.jpg',
+        }),
+      ).rejects.toMatchObject({
+        message: appMessage('PROFESSIONALS_KYC_URL_NOT_ALLOWED').message,
+      });
+      expect(mockRepository.submitKyc).not.toHaveBeenCalled();
+    });
+
+    it('should not let a verified professional send the file back to review', async () => {
+      mockRepository.submitKyc.mockResolvedValue({
+        status: 'already_verified',
+      });
+
+      await expect(
+        service.submitKyc(createMockAuthUser(), {
+          idCardUrl: 'https://example.com/cni.jpg',
+        }),
+      ).rejects.toMatchObject({
+        message: appMessage('PROFESSIONALS_KYC_ALREADY_VERIFIED').message,
+      });
+    });
   });
 
   describe('approveKyc', () => {
@@ -250,6 +297,37 @@ describe('KycService', () => {
         ),
       ).rejects.toMatchObject({
         message: appMessage('PROFESSIONALS_ADMIN_FORBIDDEN_ROLE').message,
+      });
+    });
+
+    it('should refuse to approve a file that has no ID document', async () => {
+      mockRepository.approveKyc.mockResolvedValue({
+        status: 'documents_missing',
+      });
+
+      await expect(
+        service.approveKyc(
+          createMockAuthUser(RoleUtilisateur.ADMIN),
+          'profile-123',
+        ),
+      ).rejects.toMatchObject({
+        message: appMessage('PROFESSIONALS_KYC_DOCUMENTS_MISSING').message,
+      });
+    });
+
+    it('should refuse to approve a file that is not pending', async () => {
+      mockRepository.approveKyc.mockResolvedValue({
+        status: 'invalid_state',
+        current: StatutKyc.REJETE,
+      });
+
+      await expect(
+        service.approveKyc(
+          createMockAuthUser(RoleUtilisateur.ADMIN),
+          'profile-123',
+        ),
+      ).rejects.toMatchObject({
+        message: appMessage('PROFESSIONALS_KYC_INVALID_STATE').message,
       });
     });
   });
@@ -283,6 +361,23 @@ describe('KycService', () => {
         ),
       ).rejects.toMatchObject({
         message: appMessage('PROFESSIONALS_ADMIN_FORBIDDEN_ROLE').message,
+      });
+    });
+
+    it('should refuse to reject a file that is already rejected', async () => {
+      mockRepository.rejectKyc.mockResolvedValue({
+        status: 'invalid_state',
+        current: StatutKyc.REJETE,
+      });
+
+      await expect(
+        service.rejectKyc(
+          createMockAuthUser(RoleUtilisateur.ADMIN),
+          'profile-123',
+          { reason: 'Document illisible' },
+        ),
+      ).rejects.toMatchObject({
+        message: appMessage('PROFESSIONALS_KYC_INVALID_STATE').message,
       });
     });
   });

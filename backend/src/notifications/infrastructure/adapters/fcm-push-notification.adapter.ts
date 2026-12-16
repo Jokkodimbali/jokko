@@ -8,9 +8,23 @@ import {
   type SendPushNotificationInput,
 } from '../../application/ports/notification-delivery.port';
 
+const FCM_TIMEOUT_MS = 10_000;
+
+/**
+ * FCM answers 404 UNREGISTERED when the app was uninstalled or the device
+ * token was rotated, and 400 when the token itself is malformed. Either way it
+ * will never work again and should be forgotten.
+ */
+export function isUnregisteredToken(status: number, body: string): boolean {
+  if (status === 404) return true;
+  if (/UNREGISTERED/.test(body)) return true;
+  return status === 400 && /registration token/i.test(body);
+}
+
 @Injectable()
 export class FcmPushNotificationAdapter implements PushNotificationSenderPort {
   private readonly logger = new Logger(FcmPushNotificationAdapter.name);
+  private cachedAuth: { key: string; auth: GoogleAuth } | null = null;
 
   constructor(private readonly configService: ConfigService) {}
 
@@ -33,14 +47,7 @@ export class FcmPushNotificationAdapter implements PushNotificationSenderPort {
     }
 
     try {
-      const auth = new GoogleAuth({
-        credentials: {
-          client_email: clientEmail,
-          private_key: privateKey,
-        },
-        scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
-      });
-      const client = await auth.getClient();
+      const client = await this.getAuth(clientEmail, privateKey).getClient();
       const accessToken = await client.getAccessToken();
       const token = accessToken.token;
 
@@ -60,6 +67,9 @@ export class FcmPushNotificationAdapter implements PushNotificationSenderPort {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
+          // A slow provider must not hold the business request that triggered
+          // the notification.
+          signal: AbortSignal.timeout(FCM_TIMEOUT_MS),
           body: JSON.stringify({
             message: {
               token: input.token,
@@ -82,6 +92,7 @@ export class FcmPushNotificationAdapter implements PushNotificationSenderPort {
           status: 'ECHEC',
           provider: 'fcm',
           error: errorText,
+          invalidToken: isUnregisteredToken(response.status, errorText),
         };
       }
 
@@ -104,6 +115,21 @@ export class FcmPushNotificationAdapter implements PushNotificationSenderPort {
         error: errorMessage,
       };
     }
+  }
+
+  /** Reuse one client: it caches the OAuth access token between pushes. */
+  private getAuth(clientEmail: string, signingKey: string): GoogleAuth {
+    const cacheKey = `${clientEmail}:${signingKey.length}`;
+    if (this.cachedAuth?.key !== cacheKey) {
+      this.cachedAuth = {
+        key: cacheKey,
+        auth: new GoogleAuth({
+          credentials: { client_email: clientEmail, private_key: signingKey },
+          scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
+        }),
+      };
+    }
+    return this.cachedAuth.auth;
   }
 
   private normalizePrivateKey(value?: string): string {

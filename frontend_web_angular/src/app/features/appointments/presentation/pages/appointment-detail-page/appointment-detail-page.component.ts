@@ -647,7 +647,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly completedPaymentLabel = computed(() => {
     const tracking = this.tracking();
     const appointment = this.appointment();
-    return `Paiement confirme le ${this.formatter.formatLongDateTime(
+    return `Paiement confirmé le ${this.formatter.formatLongDateTime(
       tracking?.endedAt ||
         tracking?.updatedAt ||
         tracking?.lastPositionAt ||
@@ -787,12 +787,12 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   });
   protected readonly parcelPickupAddress = computed(() => {
     const appointment = this.appointment();
-    return this.extractAppointmentNoteValue(appointment?.notes ?? null, 'Depart colis') ?? '';
+    return this.extractAppointmentNoteValue(appointment?.notes ?? null, 'Départ colis') ?? '';
   });
   protected readonly parcelDropoffAddress = computed(() => {
     const appointment = this.appointment();
     return (
-      this.extractAppointmentNoteValue(appointment?.notes ?? null, 'Arrivee destinataire') ??
+      this.extractAppointmentNoteValue(appointment?.notes ?? null, 'Arrivée destinataire') ??
       appointment?.addressLabel ??
       ''
     );
@@ -827,12 +827,12 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.activeTrackingScenario().trackedTravelerRoleLabel(),
   );
   protected readonly statusLabel = computed(() => {
-    if (this.isAppointmentCompleted()) return 'Prestation terminee';
+    if (this.isAppointmentCompleted()) return 'Prestation terminée';
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
     if (this.isProviderWorking()) return 'Prestation en cours';
     if (this.isProviderOnTheWay()) return 'Prestation en route';
     const status = this.appointment()?.status;
-    return status === 'ANNULEE' ? 'Rendez-vous annule' : 'Prestation prevus';
+    return status === 'ANNULEE' ? 'Rendez-vous annulé' : 'Prestation prévus';
   });
   protected readonly trackingLatitude = computed(
     () => this.tracking()?.lastLatitude ?? null,
@@ -975,7 +975,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   });
   protected readonly operationalStatusTitle = computed(() => {
     const status = this.appointment()?.status;
-    if (status === 'PAYEE_SEQUESTRE') return 'Pret a demarrer';
+    if (status === 'PAYEE_SEQUESTRE') return 'Prêt à démarrer';
     if (status === 'EN_COURS') return 'Prestation en cours';
     if (status === 'CONFIRMEE') return 'Paiement a finaliser';
     return 'Statut du rendez-vous';
@@ -983,15 +983,15 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly operationalStatusDescription = computed(() => {
     const status = this.appointment()?.status;
     if (status === 'PAYEE_SEQUESTRE') {
-      return 'Le paiement est sequestre. Le prestataire peut activer le trajet puis commencer la prestation le jour du rendez-vous.';
+      return 'Le paiement est séquestre. Le prestataire peut activer le trajet puis commencer la prestation le jour du rendez-vous.';
     }
     if (status === 'EN_COURS') {
-      return 'La prestation a demarre. Le prestataire peut la marquer comme terminee apres intervention.';
+      return 'La prestation a démarré. Le prestataire peut la marquer comme terminée après intervention.';
     }
     if (status === 'CONFIRMEE') {
       return this.isProviderViewer()
         ? "Le partage de position et les actions de trajet restent bloques tant que le client n'a pas finalise le paiement."
-        : 'Finalisez le paiement pour debloquer le bouton de partage de position et les actions de trajet.';
+        : 'Finalisez le paiement pour débloquer le bouton de partage de position et les actions de trajet.';
     }
     return 'Consultez le statut avant de poursuivre les actions sur ce rendez-vous.';
   });
@@ -1006,13 +1006,13 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return `${this.formatter.formatDistance(routeDistance)} restants`;
     }
     if (!this.hasTrackingCoordinates()) {
-      return 'Position reelle du prestataire en attente';
+      return 'Position réelle du prestataire en attente';
     }
     if (this.destinationStatus() !== 'ready') {
       return "Adresse d'intervention en cours de localisation";
     }
-    if (this.routeStatus() === 'calculating') return "Calcul de l'itineraire en cours";
-    return 'Itineraire routier indisponible';
+    if (this.routeStatus() === 'calculating') return "Calcul de l'itinéraire en cours";
+    return 'Itinéraire routier indisponible';
   });
   protected readonly estimatedArrivalMinutes = computed(() => {
     const serverDuration = this.tracking()?.route?.durationRemainingSeconds;
@@ -1106,7 +1106,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           { label: 'Planifié', description: 'Rendez-vous vidéo confirmé', icon: 'calendar-days' },
           { label: 'Téléconsultation', description: 'Session vidéo sécurisée', icon: 'video' },
           { label: 'Prescription', description: 'Ordonnance médicale', icon: 'file-text' },
-          { label: 'Clôturé', description: 'Consultation terminée', icon: 'check' },
+          { label: 'Clôture', description: 'Consultation terminée', icon: 'check' },
         ]
       : baseSteps;
     return steps.map((step, index) => ({
@@ -1118,14 +1118,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isTeleconsultation() && this.isAppointmentCompleted()) {
       return 'Téléconsultation terminée';
     }
-    if (this.isAppointmentCompleted()) return 'Mission cloturee';
+    if (this.isAppointmentCompleted()) return 'Mission clôturée';
     if (this.isTeleconsultation()) return 'Téléconsultation programmée';
     if (this.isParcelDeliveryFlow() && this.isParcelAwaitingPickupScan())
-      return "Arrive chez l'expediteur";
+      return "Arrive chez l'expéditeur";
     if (this.isParcelDeliveryFlow() && this.isParcelAwaitingDropoffScan())
       return 'Arrive chez le destinataire';
     if (this.isParcelDropoffNavigationActive()) return 'Navigation vers le destinataire';
-    if (this.isProviderWorking()) return 'Temps de travail ecoule';
+    if (this.isProviderWorking()) return 'Temps de travail écoulé';
     if (this.isProviderOnTheWay()) return `Navigation vers ${this.clientFirstNameLabel()}`;
     return this.activeTrackingScenario().providerIdleEyebrow();
   });
@@ -1134,9 +1134,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isTeleconsultation() && this.isAppointmentCompleted()) {
       return 'Consultation terminée';
     }
-    if (this.isAppointmentCompleted()) return 'Mission terminee';
+    if (this.isAppointmentCompleted()) return 'Mission terminée';
     if (this.isParcelDeliveryFlow() && this.isParcelAwaitingPickupScan())
-      return "Sur place chez l'expediteur";
+      return "Sur place chez l'expéditeur";
     if (this.isParcelDeliveryFlow() && this.isParcelAwaitingDropoffScan())
       return 'Sur place chez le destinataire';
     if (this.isParcelDropoffNavigationActive()) return this.routeEtaLabel();
@@ -1149,7 +1149,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return 'La téléconsultation est terminée. Le dossier médical et les documents du patient restent accessibles.';
     }
     if (this.isAppointmentCompleted()) {
-      return `${this.finalPriceLabel()} a ete declenche. Le client recevra sa facture PDF immediatement.`;
+      return `${this.finalPriceLabel()} a été déclenché. Le client recevra sa facture PDF immédiatement.`;
     }
     if (this.isTeleconsultation()) {
       return this.isProviderWorking()
@@ -1162,34 +1162,34 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           ? 'Vous êtes à la pharmacie. Scannez le QR de retrait pour confirmer la prise en charge des médicaments.'
           : this.isMaterialDelivery()
             ? 'Vous êtes à la quincaillerie. Scannez le QR de retrait pour confirmer la prise en charge du matériel.'
-          : "Vous etes chez l'expediteur. La camera va scanner le QR retrait pour confirmer la prise en charge.";
+          : "Vous êtes chez l'expéditeur. La caméra va scanner le QR retrait pour confirmer la prise en charge.";
       }
       if (this.isParcelAwaitingDropoffScan()) {
         return this.isMedicineDelivery()
           ? 'Vous êtes chez le client. Scannez le QR de dépôt pour confirmer la remise des médicaments.'
           : this.isMaterialDelivery()
             ? 'Vous êtes chez le client. Scannez le QR de dépôt pour confirmer la remise du matériel.'
-          : 'Vous etes chez le destinataire. La camera va scanner le QR depot pour confirmer la livraison.';
+          : 'Vous êtes chez le destinataire. La caméra va scanner le QR dépôt pour confirmer la livraison.';
       }
       if (this.isParcelDropoffNavigationActive()) {
         return this.isMedicineDelivery()
           ? 'Vous transportez les médicaments vers le client. Confirmez votre arrivée une fois à son adresse.'
           : this.isMaterialDelivery()
             ? 'Vous transportez le matériel vers le client. Confirmez votre arrivée une fois à son adresse.'
-          : 'Vous etes en route vers le destinataire. Confirmez votre arrivee une fois sur place.';
+          : 'Vous êtes en route vers le destinataire. Confirmez votre arrivée une fois sur place.';
       }
       if (this.isProviderOnTheWay()) {
         return this.isMedicineDelivery()
           ? 'Vous êtes en route vers la pharmacie pour récupérer les médicaments du client.'
           : this.isMaterialDelivery()
             ? 'Vous êtes en route vers la quincaillerie pour récupérer le matériel du client.'
-          : "Vous etes en route vers l'expediteur pour recuperer le colis.";
+          : "Vous êtes en route vers l'expéditeur pour récupérer le colis.";
       }
       return this.isMedicineDelivery()
         ? 'Démarrez la livraison pour partager votre position et rejoindre la pharmacie.'
         : this.isMaterialDelivery()
           ? 'Démarrez la livraison pour partager votre position et rejoindre la quincaillerie.'
-        : 'Demarrez la livraison pour partager votre position et rejoindre le point de retrait.';
+        : 'Démarrez la livraison pour partager votre position et rejoindre le point de retrait.';
     }
     if (this.isProviderWorking()) {
       return this.appointment()?.serviceName ?? 'Intervention en cours';
@@ -1219,7 +1219,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       .padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   });
   protected readonly providerPrimaryActionLabel = computed(() => {
-    if (this.isAppointmentCompleted()) return 'Voir le recapitulatif';
+    if (this.isAppointmentCompleted()) return 'Voir le récapitulatif';
     if (this.isTeleconsultation()) {
       return this.isProviderWorking()
         ? 'Clôturer la téléconsultation'
@@ -1234,13 +1234,13 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
             ? 'Livrer le matériel au client'
           : 'Partir livrer le colis';
       }
-      if (this.isParcelAwaitingDropoffScan()) return 'Scanner le QR depot';
-      if (this.isParcelDropoffValidated()) return 'Livraison terminee';
+      if (this.isParcelAwaitingDropoffScan()) return 'Scanner le QR dépôt';
+      if (this.isParcelDropoffValidated()) return 'Livraison terminée';
       if (this.isParcelDropoffNavigationActive()) return 'Sur place';
       if (this.isProviderOnTheWay()) return 'Sur place';
       return 'Commencer la livraison';
     }
-    if (this.isProviderWorking()) return "Cloturer l'intervention";
+    if (this.isProviderWorking()) return "Clôturer l'intervention";
     if (this.clientTravelsToProvider() && this.hasTravelerArrivalConfirmation()) {
       return 'Commencer la prestation';
     }
@@ -1249,7 +1249,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.trackingScenarioContext(),
       );
     }
-    if (this.canMarkTravelerOnTheWay()) return 'Demarrer le trajet';
+    if (this.canMarkTravelerOnTheWay()) return 'Démarrer le trajet';
     return this.activeTrackingScenario().providerWaitingActionLabel();
   });
   protected readonly canUseProviderPrimaryAction = computed(() => {
@@ -1387,7 +1387,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly routeRemainingBadgeLabel = computed(() => {
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
     if (this.isParcelDropoffNavigationActive() && this.routeCoordinates.length < 2) {
-      return 'Itineraire en preparation';
+      return 'Itinéraire en préparation';
     }
     if (this.isProviderWorking() && !this.isParcelDropoffNavigationActive()) return 'Arrive';
     const distance = this.routeDistanceKm();
@@ -1413,18 +1413,18 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly routeMapStatusLabel = computed(() => {
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
     if (this.isParcelDropoffNavigationActive() && this.routeCoordinates.length < 2) {
-      return 'Preparation du trajet vers le destinataire...';
+      return 'Préparation du trajet vers le destinataire...';
     }
     if (!this.hasTrackingCoordinates()) return 'Position GPS prestataire en attente';
     if (this.destinationStatus() === 'resolving') return "Localisation de l'adresse...";
     if (this.destinationStatus() === 'unavailable') return 'Adresse introuvable sur la carte';
     if (this.routeStatus() === 'unavailable') return 'Itinéraire indisponible pour le moment';
-    if (this.routeStatus() === 'calculating') return "Calcul de l'itineraire...";
+    if (this.routeStatus() === 'calculating') return "Calcul de l'itinéraire...";
     if (this.routeStatus() === 'ready') {
       const minutes = this.estimatedArrivalMinutes();
-      return minutes > 0 ? `Itineraire reel - ${minutes} min` : 'Itineraire reel pret';
+      return minutes > 0 ? `Itinéraire réel - ${minutes} min` : 'Itinéraire réel prêt';
     }
-    return 'Carte en temps reel';
+    return 'Carte en temps réel';
   });
   protected readonly shouldShowMapEmptyState = computed(
     () =>
@@ -1443,7 +1443,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
     if (this.isProviderWorking() && !this.isParcelDropoffNavigationActive()) {
       return {
-        instruction: `Vous etes arrive a destination de ${this.arrivalDestinationLabelFromCurrentAppointment()}.`,
+        instruction: `Vous êtes arrivé à destination de ${this.arrivalDestinationLabelFromCurrentAppointment()}.`,
         maneuver: 'ARRIVE',
         distanceMeters: 0,
       };
@@ -1466,7 +1466,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           instruction:
             this.routeStatus() === 'calculating'
               ? 'Calcul des indications de conduite...'
-              : "Continuez sur l'itineraire affiche.",
+              : "Continuez sur l'itinéraire affiche.",
           maneuver: null,
           distanceMeters: null,
         };
@@ -1620,10 +1620,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   );
   protected readonly upcomingCountdownLabel = computed(() => {
     const appointment = this.appointment();
-    if (!appointment) return 'A venir';
+    if (!appointment) return 'À venir';
 
     const scheduledAt = new Date(appointment.scheduledAt);
-    if (Number.isNaN(scheduledAt.getTime())) return 'A venir';
+    if (Number.isNaN(scheduledAt.getTime())) return 'À venir';
 
     const today = new Date();
     const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
@@ -1810,7 +1810,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected cancelledHeaderDateLabel(appointment: AppointmentView): string {
     const date = new Date(appointment.scheduledAt);
-    if (Number.isNaN(date.getTime())) return 'Date non renseignee';
+    if (Number.isNaN(date.getTime())) return 'Date non renseignée';
 
     const dayMonth = new Intl.DateTimeFormat('fr-FR', {
       day: 'numeric',
@@ -1823,7 +1823,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected cancelledDateLabel(appointment: AppointmentView): string {
     const date = new Date(appointment.scheduledAt);
-    if (Number.isNaN(date.getTime())) return appointment.shortDateLabel || 'Date non renseignee';
+    if (Number.isNaN(date.getTime())) return appointment.shortDateLabel || 'Date non renseignée';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: 'numeric',
@@ -1878,7 +1878,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     return (
       this.displayableAppointmentNotes(appointment) ||
       appointment.serviceDescription?.trim() ||
-      'Aucune note particuliere n a ete ajoutee a ce rendez-vous.'
+      'Aucune note particulière n’a été ajoutée à ce rendez-vous.'
     );
   }
 
@@ -1973,7 +1973,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           : this.currentMedicalTreatment());
     const normalized = draft.trim();
     if (normalized.length < 2) {
-      this.feedback.info('Renseignez un libelle medical valide.');
+      this.feedback.info('Renseignez un libelle médical valide.');
       return;
     }
 
@@ -1989,7 +1989,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         (item) => item.toLocaleLowerCase('fr-FR') === normalized.toLocaleLowerCase('fr-FR'),
       )
     ) {
-      this.feedback.info('Cet element est deja ajoute au dossier.');
+      this.feedback.info('Cet élément est déjà ajouté au dossier.');
       return;
     }
 
@@ -1998,7 +1998,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.persistMedicalPrescriptionDraft();
     this.feedback.success(
       kind === 'act'
-        ? 'Acte medical ajoute.'
+        ? 'Acte médical ajoute.'
         : kind === 'vaccine'
           ? 'Vaccin ajoute.'
           : 'Traitement ajoute.',
@@ -2014,7 +2014,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           : this.medicalTreatments;
     target.update((items) => items.filter((_, itemIndex) => itemIndex !== index));
     this.persistMedicalPrescriptionDraft();
-    this.feedback.info('Element retire du dossier medical.');
+    this.feedback.info('Élément retire du dossier médical.');
   }
 
   protected openPrescriptionPreview(): void {
@@ -2139,9 +2139,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   ): void {
     this.downloadHtmlDocument(
       `ordonnance-jokko-${appointment.id.slice(0, 8)}.pdf`,
-      'Ordonnance medicale Jokko',
+      'Ordonnance médicale Jokko',
       this.buildMedicalPrescriptionHtml(appointment, prescription),
-      'Ordonnance medicale generee.',
+      'Ordonnance médicale générée.',
     );
   }
 
@@ -2203,7 +2203,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       `DTEND:${this.formatter.toCalendarDate(end)}`,
       `SUMMARY:${this.formatter.escapeCalendarText(appointment.serviceName)} avec ${this.formatter.escapeCalendarText(appointment.doctorName)}`,
       `LOCATION:${this.formatter.escapeCalendarText(appointment.addressLabel)}`,
-      `DESCRIPTION:${this.formatter.escapeCalendarText(this.displayableAppointmentNotes(appointment) || 'Rendez-vous reserve sur Jokko Dimbali.')}`,
+      `DESCRIPTION:${this.formatter.escapeCalendarText(this.displayableAppointmentNotes(appointment) || 'Rendez-vous réservé sur Jokko Dimbali.')}`,
       'END:VEVENT',
       'END:VCALENDAR',
     ];
@@ -2217,7 +2217,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    this.feedback.success('Fichier calendrier genere.');
+    this.feedback.success('Fichier calendrier généré.');
   }
 
   protected messageProvider(appointment: AppointmentView): void {
@@ -2270,7 +2270,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected payAppointment(appointment: AppointmentView): void {
     if (!this.canClientPayAppointment()) {
-      this.feedback.info('Le paiement nest pas disponible pour ce statut de rendez-vous.');
+      this.feedback.info('Le paiement n’est pas disponible pour ce statut de rendez-vous.');
       return;
     }
 
@@ -2290,7 +2290,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected contactProviderByPhone(appointment: AppointmentView): void {
     this.callPhoneNumber(
       appointment.professionalPhone,
-      'Le numero du prestataire nest pas renseigne.',
+      'Le numéro du prestataire n’est pas renseigné.',
     );
   }
 
@@ -2302,18 +2302,18 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         sender: {
           name: this.validParcelContactName(sender.name)
             ? sender.name
-            : appointment.clientName || 'Nom non renseigne',
-          phone: sender.phone || appointment.clientPhone || 'Numero non renseigne',
+            : appointment.clientName || 'Nom non renseigné',
+          phone: sender.phone || appointment.clientPhone || 'Numéro non renseigné',
         },
         recipient: {
-          name: recipient.name || 'Nom non renseigne',
-          phone: recipient.phone || 'Numero non renseigne',
+          name: recipient.name || 'Nom non renseigné',
+          phone: recipient.phone || 'Numéro non renseigné',
         },
       });
       return;
     }
 
-    this.callPhoneNumber(appointment.clientPhone, 'Le numero du client nest pas renseigne.');
+    this.callPhoneNumber(appointment.clientPhone, 'Le numéro du client n’est pas renseigné.');
   }
 
   protected closeParcelContactsModal(): void {
@@ -2348,7 +2348,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
     const reason = this.isProviderViewer()
       ? 'Signalement prestataire : incident constate sur le rendez-vous.'
-      : "Signalement client : le prestataire ne s'est pas presente ou la prestation n'a pas ete honoree.";
+      : "Signalement client : le prestataire ne s'est pas présenté ou la prestation n'a pas été honorée.";
 
     this.isUpdatingStatus.set(true);
     this.appointmentsService.openDispute(appointment.id, reason).subscribe({
@@ -2361,14 +2361,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         }
         this.synchronizeLiveNavigation(updated);
         this.isUpdatingStatus.set(false);
-        this.feedback.success('Signalement envoye. Le rendez-vous est passe en litige.');
+        this.feedback.success('Signalement envoyé. Le rendez-vous est passe en litige.');
       },
       error: (error) => {
         this.isUpdatingStatus.set(false);
         this.feedback.error(
           getHttpErrorMessage(
             error,
-            "Impossible d'ouvrir un litige pour le moment. La reservation doit etre terminee, non honoree, ou depassee.",
+            "Impossible d'ouvrir un litige pour le moment. La réservation doit être terminée, non honorée, ou dépassée.",
           ),
         );
       },
@@ -2384,10 +2384,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected disputeUnavailableReason(appointment: AppointmentView): string {
     if (this.canOpenDispute(appointment)) return 'Signaler un litige';
-    if (appointment.status === 'LITIGE') return 'Ce rendez-vous est deja en litige.';
+    if (appointment.status === 'LITIGE') return 'Ce rendez-vous est déjà en litige.';
     if (appointment.status === 'ANNULEE')
-      return 'Ce rendez-vous annule ne peut pas etre signale en litige.';
-    return 'Le litige sera disponible apres la fin prevue de la prestation.';
+      return 'Ce rendez-vous annulé ne peut pas être signalé en litige.';
+    return 'Le litige sera disponible après la fin prévue de la prestation.';
   }
 
   private isPastScheduledEnd(appointment: AppointmentView): boolean {
@@ -2458,7 +2458,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected parcelActionButtonLabel(): string {
     if (this.isParcelAwaitingPickupScan()) {
-      return this.isMaterialDelivery() ? 'Scanner à la quincaillerie' : "Scanner chez l'expediteur";
+      return this.isMaterialDelivery() ? 'Scanner à la quincaillerie' : "Scanner chez l'expéditeur";
     }
     if (this.isParcelPickupValidated() && !this.isProviderWorking()) {
       return this.isMaterialDelivery() ? 'Livrer le matériel' : 'Partir livrer le colis';
@@ -2466,7 +2466,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isParcelAwaitingDropoffScan()) {
       return this.isMaterialDelivery() ? 'Scanner le matériel livré' : 'Scanner chez le destinataire';
     }
-    if (this.isParcelDropoffValidated()) return 'Livraison terminee';
+    if (this.isParcelDropoffValidated()) return 'Livraison terminée';
     if (this.isParcelDropoffNavigationActive() || this.isProviderOnTheWay()) return 'Sur place';
     return 'Commencer la livraison';
   }
@@ -2549,7 +2549,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   private extractAppointmentNoteValue(notes: string | null, key: string): string | null {
     if (!notes) return null;
-    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Stored notes are written without accents, so match either spelling.
+    const escapedKey = key
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/[eé]/g, '[eé]');
     const pattern = new RegExp(
       `${escapedKey}\\s*[:=-]\\s*(.*?)(?=\\.\\s+(?:Patient|Lien|Telephone|Lieu|Adresse selectionnee|Notes patient|Motif|Type de livraison|Expediteur|Depart colis|Destinataire|Arrivee destinataire|Distance estimee|Tarif kilometrique|Prix calcule|Colis\\s+\\d+|Note livraison)\\s*[:(]|$)`,
       'i',
@@ -2630,7 +2633,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected submitNegotiation(appointment: AppointmentView, proposedPrice: number): void {
     this.priceAdjustmentForm.proposedPrice = proposedPrice;
-    this.priceAdjustmentForm.reason = 'Ajustement propose depuis la negociation de reservation.';
+    this.priceAdjustmentForm.reason = 'Ajustement propose depuis la négociation de réservation.';
     this.submitPriceAdjustment(appointment);
   }
 
@@ -2678,7 +2681,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isUpdatingStatus() || !this.canCancelAppointment()) return;
     this.isUpdatingStatus.set(true);
     this.appointmentsService
-      .cancelAppointment(appointment.id, 'Annulation demandee depuis le detail du rendez-vous.')
+      .cancelAppointment(appointment.id, 'Annulation demandée depuis le détail du rendez-vous.')
       .pipe(switchMap((updated) => this.appointmentsService.getAppointmentById(updated.id)))
       .subscribe({
         next: (updated) => {
@@ -2717,7 +2720,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const proposedPrice = Math.trunc(Number(this.priceAdjustmentForm.proposedPrice));
     const reason = this.priceAdjustmentForm.reason.trim();
     if (!Number.isFinite(proposedPrice) || proposedPrice < 500) {
-      this.feedback.info('Renseignez un montant valide a partir de 500 FCFA.');
+      this.feedback.info('Renseignez un montant valide à partir de 500 FCFA.');
       return;
     }
     if (reason.length < 8) {
@@ -2735,7 +2738,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           );
           this.isHandlingPriceAdjustment.set(false);
           this.isPriceAdjustmentModalOpen.set(false);
-          this.feedback.success('Ajustement de prix envoye au client.');
+          this.feedback.success('Ajustement de prix envoyé au client.');
         },
         error: () => {
           this.isHandlingPriceAdjustment.set(false);
@@ -2748,7 +2751,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isUpdatingStatus()) return;
     if (!this.canProviderMarkClientAbsent()) {
       this.feedback.info(
-        "L'absence client peut etre signalee apres l'heure du rendez-vous, sur une reservation payee ou en cours.",
+        "L'absence client peut être signalée après l'heure du rendez-vous, sur une réservation payée ou en cours.",
       );
       return;
     }
@@ -2761,7 +2764,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         );
         this.synchronizeLiveNavigation(updated);
         this.isUpdatingStatus.set(false);
-        this.feedback.success('Absence client signalee sur ce rendez-vous.');
+        this.feedback.success('Absence client signalée sur ce rendez-vous.');
       },
       error: () => {
         this.isUpdatingStatus.set(false);
@@ -2778,8 +2781,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (!this.canTravelerMarkArrived()) {
       this.feedback.info(
         this.clientTravelsToProvider()
-          ? "Le client doit d'abord partager sa position et arriver a destination."
-          : "Le trajet doit etre actif avant de confirmer l'arrivee.",
+          ? "Le client doit d'abord partager sa position et arriver à destination."
+          : "Le trajet doit être actif avant de confirmer l'arrivée.",
       );
       return;
     }
@@ -2809,7 +2812,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     void this.providerLocation.requestOrientationPermission();
     this.isUpdatingStatus.set(true);
     this.feedback.info(
-      'Autorisez la localisation du navigateur pour partager automatiquement votre position reelle.',
+      'Autorisez la localisation du navigateur pour partager automatiquement votre position réelle.',
     );
     this.resolveCurrentLocation(this.trackedTravelerPositionLabel())
       .then((location) => {
@@ -2821,7 +2824,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           this.setTrackingSafely(this.normalizeTrackingAfterTripStart(tracking));
           this.startProviderLocationSharing(appointment.id);
           this.isUpdatingStatus.set(false);
-          this.feedback.success('Position partagee. Le trajet peut demarrer.');
+          this.feedback.success('Position partagée. Le trajet peut démarrer.');
         };
 
         this.appointmentsService.markProviderOnTheWay(appointment.id, location).subscribe({
@@ -2831,7 +2834,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
             this.refreshTracking(appointment.id);
             this.isUpdatingStatus.set(false);
             this.feedback.error(
-              "Impossible de partager la position. Verifiez le GPS et l'etat de la reservation.",
+              "Impossible de partager la position. Vérifiez le GPS et l'état de la réservation.",
             );
           },
         });
@@ -3306,7 +3309,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (!this.canMarkTravelerOnTheWay()) {
       if (!silent) {
         this.feedback.info(
-          "Le suivi en route s'active apres confirmation et paiement de la reservation.",
+          "Le suivi en route s'active après confirmation et paiement de la réservation.",
         );
       }
       return;
@@ -3330,7 +3333,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.mapRenderer.resetRoute();
     if (!silent) {
       this.feedback.info(
-        'Partagez votre position GPS reelle pour activer le trajet automatiquement.',
+        'Partagez votre position GPS réelle pour activer le trajet automatiquement.',
       );
     }
 
@@ -3354,7 +3357,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.startProviderLocationSharing(appointment.id);
         this.isUpdatingStatus.set(false);
         if (!silent) {
-          this.feedback.success(`Statut mis a jour : ${this.trackedTravelerRoleLabel()} en route.`);
+          this.feedback.success(`Statut mis à jour : ${this.trackedTravelerRoleLabel()} en route.`);
         }
       },
       error: (error) => {
@@ -3363,7 +3366,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           this.feedback.error(
             getHttpErrorMessage(
               error,
-              "Impossible d'activer le suivi en route. Verifiez que la reservation est payee.",
+              "Impossible d'activer le suivi en route. Vérifiez que la réservation est payée.",
             ),
           );
         }
@@ -3380,7 +3383,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (!this.canProviderStartWork()) {
       if (!silent) {
         this.feedback.info(
-          'La prestation peut commencer uniquement quand le participant qui se deplace est arrive a destination.',
+          'La prestation peut commencer uniquement quand le participant qui se déplace est arrivé à destination.',
         );
       }
       return;
@@ -3408,8 +3411,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         if (!silent) {
           this.feedback.success(
             this.isParcelTransportAppointment(updated)
-              ? 'Retrait confirme. Trajet vers le destinataire active.'
-              : 'Prestation demarree.',
+              ? 'Retrait confirmé. Trajet vers le destinataire active.'
+              : 'Prestation démarrée.',
           );
         }
       },
@@ -3417,7 +3420,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.isUpdatingStatus.set(false);
         if (!silent) {
           this.feedback.error(
-            "Impossible de demarrer. Verifiez que le trajet est actif et que l'arrivee est confirmee.",
+            "Impossible de démarrer. Vérifiez que le trajet est actif et que l'arrivée est confirmée.",
           );
         }
       },
@@ -3432,7 +3435,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isUpdatingStatus()) return;
     if (!this.canProviderCompleteWork()) {
       if (!silent) {
-        this.feedback.info('La prestation doit etre demarree avant de pouvoir etre terminee.');
+        this.feedback.info('La prestation doit être démarrée avant de pouvoir être terminée.');
       }
       return;
     }
@@ -3464,7 +3467,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.refreshAppointmentState(appointment.id);
         this.isUpdatingStatus.set(false);
         if (!silent) {
-          this.feedback.success('Prestation terminee.');
+          this.feedback.success('Prestation terminée.');
         }
       },
       error: () => {
@@ -3479,7 +3482,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected workProgressSteps(): Array<{ label: string; state: 'done' | 'active' | 'pending' }> {
     return [
       { label: 'Diagnostic', state: 'done' },
-      { label: 'Reparations', state: 'active' },
+      { label: 'Réparations', state: 'active' },
       { label: 'Test', state: 'pending' },
     ];
   }
@@ -3850,7 +3853,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       this.routeActorArrivalConfirmed.set(false);
       this.arrivalState.clear(appointment.id);
       this.feedback.info(
-        "Partagez d'abord votre position GPS reelle avant de confirmer l'arrivee.",
+        "Partagez d'abord votre position GPS réelle avant de confirmer l'arrivée.",
       );
       return;
     }
@@ -3860,7 +3863,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       this.routeActorArrivalConfirmed.set(false);
       this.arrivalState.clear(appointment.id);
       this.feedback.error(
-        "L'adresse d'intervention ne peut pas encore etre positionnee sur la carte.",
+        "L'adresse d'intervention ne peut pas encore être positionnée sur la carte.",
       );
       return;
     }
@@ -3876,11 +3879,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.setTrackingSafely(tracking);
         this.stopProviderLocationSharing();
         this.refreshAppointmentAfterArrival(appointment.id);
-        this.feedback.success('Arrivee confirmee. Le medecin peut commencer la prestation.');
+        this.feedback.success('Arrivée confirmée. Le médecin peut commencer la prestation.');
       },
       error: () => {
         this.isUpdatingStatus.set(false);
-        this.feedback.error("Impossible de confirmer l'arrivee pour le moment.");
+        this.feedback.error("Impossible de confirmer l'arrivée pour le moment.");
       },
     });
   }
@@ -3948,7 +3951,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.renderArrivalOnMap(appointment, destination, null);
         this.refreshAppointmentAfterArrival(appointment.id);
         this.isUpdatingStatus.set(false);
-        this.feedback.success('Arrivee confirmee. Vous pouvez commencer la prestation.');
+        this.feedback.success('Arrivée confirmée. Vous pouvez commencer la prestation.');
       },
       error: (error) => {
         if (error instanceof HttpErrorResponse && error.status === 409) {
@@ -3956,7 +3959,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           return;
         }
         this.isUpdatingStatus.set(false);
-        this.feedback.error("Impossible de confirmer l'arrivee pour le moment.");
+        this.feedback.error("Impossible de confirmer l'arrivée pour le moment.");
       },
     });
   }
@@ -3976,7 +3979,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       destination,
       destinationMarker: this.destinationMapMarker(),
       remainingLabel: 'Arrive',
-      statusLabel: `Arrive a destination de ${this.arrivalDestinationLabel(appointment)}`,
+      statusLabel: `Arrivé à destination de ${this.arrivalDestinationLabel(appointment)}`,
       headingDegrees,
       routes: [],
       showAlternativeRoutes: this.isRouteActorViewer(),
@@ -4045,7 +4048,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.refreshTracking(appointment.id);
     this.refreshAppointmentState(appointment.id);
     this.isUpdatingStatus.set(false);
-    this.feedback.success('Arrivee confirmee. Vous pouvez continuer la mission.');
+    this.feedback.success('Arrivée confirmée. Vous pouvez continuer la mission.');
   }
 
   private refreshTracking(appointmentId: string): void {
@@ -5030,7 +5033,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   } {
     const appointment = this.appointment();
     return {
-      title: appointment ? this.destinationMapMarkerTitle(appointment) : "Lieu d'arrivee",
+      title: appointment ? this.destinationMapMarkerTitle(appointment) : "Lieu d'arrivée",
       subtitle: this.destinationMapMarkerSubtitle(),
       etaLabel: this.destinationMapMarkerEtaLabel(),
       accent: appointment ? this.destinationMapMarkerAccent(appointment) : 'blue',
@@ -5101,7 +5104,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   private destinationMapMarkerTitle(appointment: AppointmentView): string {
     if (this.isParcelTransportAppointment(appointment)) {
       return this.isParcelPickupValidated() || this.isParcelDropoffNavigationActive()
-        ? 'Destination de depot de colis'
+        ? 'Destination de dépôt de colis'
         : 'Destination de retrait de colis';
     }
 
@@ -5517,7 +5520,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       }
       return this.isParcelPickupValidated()
         ? `Le livreur est en route vers le destinataire · ${this.routeEtaLabel()}`
-        : `Le livreur est en route vers l'expediteur · ${this.routeEtaLabel()}`;
+        : `Le livreur est en route vers l'expéditeur · ${this.routeEtaLabel()}`;
     }
     if (this.hasTravelerArrivedAtDestination()) {
       return this.activeTrackingScenario().vehicleArrivedLabel(this.trackingScenarioContext());
@@ -5526,7 +5529,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return this.activeVehicleRouteLabel(true);
     }
     return this.isProviderWorking() && !this.isParcelDropoffNavigationActive()
-      ? `Arrive a destination de ${this.arrivalDestinationLabel(appointment)}`
+      ? `Arrivé à destination de ${this.arrivalDestinationLabel(appointment)}`
       : `En route vers ${this.routeVehiclePersonLabel()} · ${this.routeEtaLabel()}`;
   }
 
@@ -6101,7 +6104,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         if (saveVersion !== this.medicalPrescriptionSaveVersion) return;
         if (!updated) {
           this.feedback.error(
-            "Impossible d'enregistrer l'ordonnance. Vos ajouts restent affiches pour reessayer.",
+            "Impossible d'enregistrer l'ordonnance. Vos ajouts restent affiches pour réessayer.",
           );
           return;
         }

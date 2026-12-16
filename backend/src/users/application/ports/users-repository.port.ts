@@ -104,6 +104,15 @@ export type UserMedicalCredentialView = {
   verifieLe: Date | null;
 };
 
+export type AccountDeletionBlockers = {
+  /** Reservations as client or professional that are not settled yet. */
+  activeReservations: number;
+  /** Money the professional can still withdraw, in the platform currency. */
+  walletBalance: number;
+  /** Withdrawals requested but not finished. */
+  pendingWithdrawals: number;
+};
+
 export interface UsersRepositoryPort {
   findMeById(userId: string): Promise<UserMeView | null>;
   findByEmail(email: string): Promise<{ id: string } | null>;
@@ -129,16 +138,25 @@ export interface UsersRepositoryPort {
     userId: string,
     isActive: boolean,
   ): Promise<UserMeView | null>;
+  /** True when the public catalog already lists this professional (KYC verified, account active). */
+  isProfessionalPubliclyVisible(professionalId: string): Promise<boolean>;
   getAdminUserHistory(
     userId: string,
     limit: number,
   ): Promise<AdminUserHistoryView | null>;
   countActiveUsers(): Promise<number>;
   findPasswordHashById(userId: string): Promise<string | null | undefined>;
+  /**
+   * Stores the new password hash and revokes every refresh session of the
+   * account in the same transaction, so a stolen session cannot outlive the
+   * password change.
+   */
   updatePasswordHashById(
     userId: string,
     passwordHash: string,
   ): Promise<boolean>;
+  /** What still ties the account to money or work in progress. */
+  getAccountDeletionBlockers(userId: string): Promise<AccountDeletionBlockers>;
   createProfessionalCredentialForUser(
     userId: string,
     data: {

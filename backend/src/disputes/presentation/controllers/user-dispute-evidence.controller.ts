@@ -58,10 +58,10 @@ export class UserDisputeEvidenceController {
   ) {}
 
   @Get()
-  @ApiOperation({ summary: 'Recuperer le suivi du litige d une reservation' })
+  @ApiOperation({ summary: 'Récupérer le suivi du litige d’une réservation' })
   @ApiParam({
     name: 'reservationId',
-    description: 'Identifiant de reservation',
+    description: 'Identifiant de réservation',
   })
   async getDisputeForReservation(
     @CurrentUser() user: AuthUser,
@@ -90,10 +90,10 @@ export class UserDisputeEvidenceController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader les preuves associees a un litige' })
+  @ApiOperation({ summary: 'Uploader les preuves associées à un litige' })
   @ApiParam({
     name: 'reservationId',
-    description: 'Identifiant de reservation',
+    description: 'Identifiant de réservation',
   })
   async uploadEvidence(
     @CurrentUser() user: AuthUser,
@@ -158,10 +158,10 @@ export class UserDisputeEvidenceController {
 
   @Delete('evidence/:evidenceId')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Supprimer une preuve d un litige' })
+  @ApiOperation({ summary: 'Supprimer une preuve d’un litige' })
   @ApiParam({
     name: 'reservationId',
-    description: 'Identifiant de reservation',
+    description: 'Identifiant de réservation',
   })
   @ApiParam({
     name: 'evidenceId',

@@ -17,7 +17,7 @@ import { API_DOCS } from '../../../core/messages/api-docs.messages';
 export class CancelReservationDto {
   @ApiPropertyOptional({
     description: API_DOCS.reservations.cancelReasonField,
-    example: 'Le client nest plus disponible a cette heure.',
+    example: 'Le client nest plus disponible à cette heure.',
   })
   @IsOptional()
   @IsString()
@@ -57,7 +57,7 @@ export class ProposeReservationPriceAdjustmentDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.reservations.priceAdjustmentReasonField,
-    example: 'Des pieces supplementaires doivent etre remplacees sur place.',
+    example: 'Des pièces supplémentaires doivent être remplacées sur place.',
   })
   @IsOptional()
   @IsString()
@@ -70,7 +70,7 @@ export class ProposeReservationPriceAdjustmentDto {
 export class CompleteReservationPrescriptionDto {
   @ApiPropertyOptional({
     description:
-      'Actes medicaux saisis par le medecin pendant la consultation.',
+      'Actes médicaux saisis par le médecin pendant la consultation.',
     type: [String],
   })
   @IsOptional()
@@ -102,7 +102,7 @@ export class CompleteReservationPrescriptionDto {
 
 export class CompleteReservationDto {
   @ApiPropertyOptional({
-    description: 'Ordonnance medicale a synchroniser avec le client.',
+    description: 'Ordonnance médicale a synchroniser avec le client.',
     type: CompleteReservationPrescriptionDto,
   })
   @IsOptional()
@@ -132,7 +132,7 @@ export class SubmitReservationReviewDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.reservations.reviewCommentField,
-    example: 'Intervention rapide, propre et tres professionnelle.',
+    example: 'Intervention rapide, propre et très professionnelle.',
   })
   @IsOptional()
   @IsString()

@@ -2,11 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { appHttpException } from '../../../core/http/app-http.exception';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
-import {
-  Category,
-  CategoryIconUrl,
-  CategoryName,
-} from '../../domain';
+import { Category, CategoryIconUrl, CategoryName } from '../../domain';
 import type {
   CreateCategoryCommand,
   UpdateCategoryCommand,
@@ -81,7 +77,7 @@ export class CategoryAdminService extends CategoryAppService {
     command: UpdateCategoryCommand,
   ) {
     this.assertAdminRole(requestUser.role);
-    this.assertNonEmptyUpdate(command as Record<string, unknown>);
+    this.assertNonEmptyUpdate(command);
 
     const existingCategory =
       await this.categoriesRepository.findById(categoryId);

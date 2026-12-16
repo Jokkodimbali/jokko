@@ -4,7 +4,7 @@ import { IsString, MaxLength, MinLength } from 'class-validator';
 export class UpsertMyProfessionalExpertiseDto {
   @ApiProperty({
     description: 'Expertise ou acte professionnel a ajouter ou retirer.',
-    example: 'Chirurgie dentaire pediatrique',
+    example: 'Chirurgie dentaire pédiatrique',
   })
   @IsString()
   @MinLength(2)

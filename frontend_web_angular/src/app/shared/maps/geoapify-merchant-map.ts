@@ -12,7 +12,7 @@ export async function renderGeoapifyMerchantMap<T extends { id: string; latitude
   select: (item: T) => void,
 ): Promise<Leaflet.Map> {
   const [config, leaflet] = await Promise.all([provider.config(), loadLeaflet()]);
-  if (!config.geoapifyBrowserApiKey) throw new Error('Cle navigateur Geoapify manquante.');
+  if (!config.geoapifyBrowserApiKey) throw new Error('Clé navigateur Geoapify manquante.');
   const map = leaflet.map(element).setView([position.latitude, position.longitude], 13);
   leaflet.tileLayer(geoapifyTileUrl(config.geoapifyBrowserApiKey), {
     maxZoom: 19,

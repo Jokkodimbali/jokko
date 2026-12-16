@@ -59,7 +59,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   body {
     padding-bottom: calc(70px + env(safe-area-inset-bottom));
   }
@@ -1924,4 +1924,13 @@ textarea {
   .doctor-space__portfolio-grid {
     grid-template-columns: 1fr;
   }
+}
+
+body:has(.app-navbar__mobile-drawer--open) .app-support-button {
+  display: none;
+}
+
+// One weight for every page title (pages used anything from 400 to 950).
+app-root h1 {
+  font-weight: 800 !important;
 }

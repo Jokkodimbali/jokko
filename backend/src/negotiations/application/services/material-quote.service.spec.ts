@@ -1,6 +1,6 @@
 import { MaterialQuoteService } from './material-quote.service';
-import { PrismaService } from '../../../prisma/prisma.service';
-import { NotificationsService } from '../../../notifications/application/services/notifications.service';
+import { type PrismaService } from '../../../prisma/prisma.service';
+import { type NotificationsService } from '../../../notifications/application/services/notifications.service';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
 
 const provider = { sub: 'provider', role: 'PRESTATAIRE' } as AuthUser;
@@ -8,13 +8,11 @@ const items = [{ designation: ' PVC ', unitPrice: 0, quantity: 3 }];
 function setup(status = 'PAYEE_SEQUESTRE') {
   const prisma = {
     reservation: {
-      findUnique: jest
-        .fn()
-        .mockResolvedValue({
-          clientId: 'client',
-          statut: status,
-          professionnel: { utilisateurId: 'provider' },
-        }),
+      findUnique: jest.fn().mockResolvedValue({
+        clientId: 'client',
+        statut: status,
+        professionnel: { utilisateurId: 'provider' },
+      }),
     },
     devisMaterielNegotiation: {
       create: jest

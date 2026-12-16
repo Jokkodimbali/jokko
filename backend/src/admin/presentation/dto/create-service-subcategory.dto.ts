@@ -11,7 +11,7 @@ import { VALIDATION_MESSAGES } from '../../../core/http/message-catalog';
 
 export class CreateServiceSubCategoryDto {
   @ApiProperty({
-    example: 'Reparation et depannage',
+    example: 'Réparation et dépannage',
     minLength: 2,
     maxLength: 120,
   })
@@ -36,5 +36,4 @@ export class CreateServiceSubCategoryDto {
   @IsString()
   @MaxLength(500)
   description?: string | null;
-
 }

@@ -123,7 +123,7 @@ export type ReservationDetailedView = Reservation & {
     noteGlobale: number;
     nombreAvis: number;
     typeVehicule: 'MOTO_SCOOTER' | 'VOITURE' | 'CAMIONNETTE' | null;
-    modeleOrdonnance: unknown | null;
+    modeleOrdonnance: unknown;
     utilisateur: {
       id: string;
       nom: string;

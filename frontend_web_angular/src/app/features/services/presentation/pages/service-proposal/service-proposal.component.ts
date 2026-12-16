@@ -367,11 +367,11 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     );
   });
   protected readonly providerInterventionAddressLabel = computed(
-    () => this.providerInterventionAddress() || 'Adresse du prestataire non renseignee',
+    () => this.providerInterventionAddress() || 'Adresse du prestataire non renseignée',
   );
   protected readonly appointmentAddressLabel = computed(() =>
     this.isParcelDeliveryService()
-      ? 'Arrivee destinataire'
+      ? 'Arrivée destinataire'
       : this.clientTravelsToProvider()
         ? 'Adresse du prestataire'
         : "Adresse d'intervention",
@@ -392,9 +392,9 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   });
   protected readonly reservationTravelModeLabel = computed(() => {
     const mode = this.currentService()?.modeDeplacement;
-    if (mode === 'CLIENT_SE_DEPLACE') return 'Le client se deplace';
+    if (mode === 'CLIENT_SE_DEPLACE') return 'Le client se déplace';
     if (mode === 'TRANSPORT_COLIS') return 'Transport de colis';
-    return 'Le prestataire se deplace';
+    return 'Le prestataire se déplace';
   });
   protected readonly reservationTravelModeImageUrl = computed(() => {
     const mode = this.currentService()?.modeDeplacement;
@@ -585,7 +585,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     this.isProviderProposalMode ? 'Client' : 'Prestataire',
   );
   protected readonly confirmedCounterpartSubtitle = computed(() =>
-    this.isProviderProposalMode ? 'Reservation acceptee' : this.confirmedReservationServiceLabel(),
+    this.isProviderProposalMode ? 'Réservation acceptée' : this.confirmedReservationServiceLabel(),
   );
   protected readonly confirmedCounterpartAvatarUrl = computed(() =>
     this.isProviderProposalMode
@@ -602,7 +602,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   );
 
   protected readonly categoryLabel = computed(
-    () => this.customServiceName() || this.currentService()?.nom || 'Selectionnez un motif...',
+    () => this.customServiceName() || this.currentService()?.nom || 'Sélectionnez un motif...',
   );
   protected readonly isFixedPriceService = computed(
     () => !this.customServiceName() && this.currentService()?.typePrix === 'FIXE',
@@ -658,7 +658,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected readonly initialPriceLabel = computed(() => {
     const price = this.fairServiceAmount();
-    return price > 0 ? `${this.formatAmount(price)} FCFA` : 'A definir';
+    return price > 0 ? `${this.formatAmount(price)} FCFA` : 'A définir';
   });
 
   protected readonly offerDifferenceLabel = computed(() =>
@@ -728,7 +728,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   }
 
   protected equityTextWithoutDirection(label: string | null | undefined): string {
-    return (label || 'Prix equitable du service').trim().replace(/^[+-]\s*/, '');
+    return (label || 'Prix équitable du service').trim().replace(/^[+-]\s*/, '');
   }
 
   protected shortOfferName(name: string | null | undefined): string {
@@ -786,7 +786,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   protected readonly selectedSlotLabel = computed(() => {
     const selectedIso = this.toIsoDateTime(this.appointmentDate());
     const slot = this.availabilitySlots().find((item) => item.dateHeure === selectedIso);
-    return slot?.label || 'Heure a choisir';
+    return slot?.label || 'Heure à choisir';
   });
   protected readonly availabilityLabel = computed(() => {
     if (this.isLoadingAvailabilitySlots()) {
@@ -794,19 +794,19 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     }
 
     if (this.isCheckingAvailability()) {
-      return 'Verification du creneau selectionne...';
+      return 'Vérification du créneau sélectionné...';
     }
 
     if (this.availabilitySlots().length === 0) {
-      return 'Aucun creneau disponible pour cette date.';
+      return 'Aucun créneau disponible pour cette date.';
     }
 
     const status = this.availabilityStatus();
     if (!status) {
-      return 'Selectionnez une heure disponible.';
+      return 'Sélectionnez une heure disponible.';
     }
 
-    return status.available ? 'Creneau disponible pour ce prestataire.' : status.reason;
+    return status.available ? 'Créneau disponible pour ce prestataire.' : status.reason;
   });
   protected readonly isAvailabilityValid = computed(
     () => this.availabilityStatus()?.available === true && !this.isCheckingAvailability(),
@@ -865,7 +865,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (modal === 'address' && this.clientTravelsToProvider()) {
       this.syncAddressForCurrentTravelMode();
       this.feedback.info(
-        'Cette adresse est celle renseignee par le prestataire dans ses parametres.',
+        'Cette adresse est celle renseignée par le prestataire dans ses paramètres.',
       );
       return;
     }
@@ -905,7 +905,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected goToClientPriceStep(): void {
     if (!this.validateClientDetailsStep()) {
-      this.feedback.info('Completez tous les champs de la partie 1 avant de continuer.');
+      this.feedback.info('Complétez tous les champs de la partie 1 avant de continuer.');
       return;
     }
 
@@ -926,7 +926,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected requestMaterialQuoteItem(): void {
     if (!this.canCurrentUserCreateMaterialQuote()) {
-      this.feedback.info('Le devis materiel doit etre renseigne par le prestataire.');
+      this.feedback.info('Le devis matériel doit être renseigné par le prestataire.');
       return;
     }
     this.materialQuoteExpanded.set(true);
@@ -945,7 +945,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected validateMaterialQuoteDraft(): void {
     if (!this.canCurrentUserCreateMaterialQuote()) {
-      this.feedback.info('Le devis materiel doit etre renseigne par le prestataire.');
+      this.feedback.info('Le devis matériel doit être renseigné par le prestataire.');
       return;
     }
     const designation = this.materialQuoteDraft.designation.trim();
@@ -953,7 +953,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const quantity = Math.max(1, Math.trunc(Number(this.materialQuoteDraft.quantity)));
 
     if (!designation) {
-      this.feedback.info('Renseignez le nom du materiel.');
+      this.feedback.info('Renseignez le nom du matériel.');
       return;
     }
 
@@ -984,7 +984,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           ]);
           this.resetMaterialQuoteDraft();
           this.isMaterialQuoteFormOpen.set(false);
-          this.feedback.success('Materiel ajoute au devis.');
+          this.feedback.success('Matériel ajoute au devis.');
         },
         error: (error) => this.handleProposalError(error),
       });
@@ -1158,7 +1158,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   protected selectCustomService(name: string): void {
     const normalizedName = name.trim().replace(/\s+/g, ' ');
     if (normalizedName.length < 3 || normalizedName.length > 200) {
-      this.feedback.info('Le motif doit contenir entre 3 et 200 caracteres.');
+      this.feedback.info('Le motif doit contenir entre 3 et 200 caractères.');
       return;
     }
 
@@ -1167,7 +1167,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (!supportService) {
       this.customServiceName.set('');
       this.feedback.info(
-        'Ce prestataire doit avoir au moins un service negociable disponible pour recevoir une offre personnalisee.',
+        'Ce prestataire doit avoir au moins un service négociable disponible pour recevoir une offre personnalisée.',
       );
       return;
     }
@@ -1180,7 +1180,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     this.availabilitySlots.set([]);
     this.clearClientDetailsErrors('service', 'schedule', 'availability');
     this.scheduleAvailabilityCheck();
-    this.feedback.success('Le nouveau motif a ete ajoute a votre proposition.');
+    this.feedback.success('Le nouveau motif a été ajouté à votre proposition.');
   }
 
   protected respondToClientProposal(): void {
@@ -1262,13 +1262,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     this.isProviderProposalSubmitting.set(true);
     this.proposalService
-      .rejectPriceProposal(proposal.id, 'Negociation annulee par le prestataire.')
+      .rejectPriceProposal(proposal.id, 'Négociation annulée par le prestataire.')
       .subscribe({
         next: (updated) => {
           this.applyIncomingProposal(updated, { force: true });
           this.isProviderOfferDirty.set(false);
           this.isProviderProposalSubmitting.set(false);
-          this.feedback.success('La negociation a ete annulee.');
+          this.feedback.success('La négociation a été annulée.');
         },
         error: (error) => {
           this.isProviderProposalSubmitting.set(false);
@@ -1327,7 +1327,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected messageProvider(): void {
     if (!this.authSession.getAccessToken()) {
-      this.feedback.info('Connectez-vous d abord pour ecrire au prestataire.');
+      this.feedback.info('Connectez-vous d’abord pour écrire au prestataire.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -1338,7 +1338,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const proposal = this.pendingProposal();
     const professionalId = proposal?.professionnelId ?? service?.profilProfessionnelId;
     if (!professionalId) {
-      this.feedback.error('Impossible d ouvrir la discussion avec ce prestataire.');
+      this.feedback.error('Impossible d’ouvrir la discussion avec ce prestataire.');
       return;
     }
 
@@ -1361,7 +1361,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected messageClient(): void {
     if (!this.authSession.getAccessToken()) {
-      this.feedback.info('Connectez-vous d abord pour ecrire au client.');
+      this.feedback.info('Connectez-vous d’abord pour écrire au client.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -1370,7 +1370,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     const proposal = this.pendingProposal();
     if (!proposal) {
-      this.feedback.error('Impossible d ouvrir la discussion avec ce client.');
+      this.feedback.error('Impossible d’ouvrir la discussion avec ce client.');
       return;
     }
 
@@ -1449,10 +1449,10 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     this.isCancellingProposal.set(true);
     this.proposalService
-      .cancelPriceProposal(proposal.id, 'Annulation demandee par le client.')
+      .cancelPriceProposal(proposal.id, 'Annulation demandée par le client.')
       .subscribe({
         next: () => {
-          this.feedback.success('Votre offre a ete annulee.');
+          this.feedback.success('Votre offre a été annulée.');
           this.pendingProposal.set(null);
           this.stopProposalRefresh();
           this.isCancellingProposal.set(false);
@@ -1483,12 +1483,12 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     }
 
     if (!this.isMaterialQuoteStateReady()) {
-      this.feedback.info('Synchronisation du devis materiel en cours. Reessayez dans un instant.');
+      this.feedback.info('Synchronisation du devis matériel en cours. Réessayez dans un instant.');
       return;
     }
 
     if (this.hasBlockingMaterialQuote()) {
-      this.feedback.info('Validez ou refusez le devis materiel avant de finaliser la reservation.');
+      this.feedback.info('Validez ou refusez le devis matériel avant de finaliser la réservation.');
       return;
     }
 
@@ -1507,10 +1507,10 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     this.isCancellingProposal.set(true);
     this.proposalService
-      .cancelPriceProposal(proposal.id, 'Negociation annulee par le client.')
+      .cancelPriceProposal(proposal.id, 'Négociation annulée par le client.')
       .subscribe({
         next: () => {
-          this.feedback.success('La negociation a ete annulee.');
+          this.feedback.success('La négociation a été annulée.');
           this.pendingProposal.set(null);
           this.stopProposalRefresh();
           this.isCancellingProposal.set(false);
@@ -1733,13 +1733,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (this.clientTravelsToProvider() && !isParcelAddressModal) {
       this.syncAddressForCurrentTravelMode();
       this.feedback.info(
-        'La geolocalisation nest pas necessaire: le rendez-vous se fait chez le prestataire.',
+        'La geolocalisation n’est pas nécessaire: le rendez-vous se fait chez le prestataire.',
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      this.feedback.info('La geolocalisation nest pas disponible sur cet appareil.');
+      this.feedback.info('La geolocalisation n’est pas disponible sur cet appareil.');
       return;
     }
 
@@ -1770,13 +1770,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
       if (!bestPosition) {
         this.isLocatingAddress.set(false);
-        this.feedback.info('Impossible de recuperer une position precise pour le moment.');
+        this.feedback.info('Impossible de récupérer une position précise pour le moment.');
         return;
       }
 
       const { latitude, longitude, accuracy } = bestPosition.coords;
       const coordinate = { latitude, longitude };
-      const fallbackLabel = 'Position precise selectionnee, Dakar, Senegal';
+      const fallbackLabel = 'Position précise sélectionnée, Dakar, Sénégal';
 
       this.updateActiveParcelAddressWithCoordinate(fallbackLabel, coordinate);
       this.addressSuggestions.set([]);
@@ -1784,8 +1784,8 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       this.isLocatingAddress.set(false);
       this.feedback.success(
         accuracy
-          ? `Position exacte recuperee avec une precision d'environ ${Math.round(accuracy)} m.`
-          : 'Position exacte recuperee.',
+          ? `Position exacte récupérée avec une précision d'environ ${Math.round(accuracy)} m.`
+          : 'Position exacte récupérée.',
       );
 
       this.mapsApi.reverseGeocode(coordinate).subscribe({
@@ -1817,7 +1817,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
         this.isLocatingAddress.set(false);
         stopWatching();
         this.feedback.info(
-          'Autorisez la localisation precise pour renseigner automatiquement votre adresse.',
+          'Autorisez la localisation précise pour renseigner automatiquement votre adresse.',
         );
       },
       {
@@ -1832,7 +1832,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected selectAvailabilitySlot(slot: ReservationAvailabilitySlotView): void {
     if (!slot.available) {
-      this.feedback.info(slot.reason || 'Ce creneau nest pas disponible.');
+      this.feedback.info(slot.reason || 'Ce créneau n’est pas disponible.');
       return;
     }
 
@@ -1860,7 +1860,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       : this.currentService();
 
     if (!this.authSession.getAccessToken()) {
-      this.feedback.info('Connectez-vous d abord pour proposer un prix.');
+      this.feedback.info('Connectez-vous d’abord pour proposer un prix.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -1912,9 +1912,9 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           const hasExistingHistory = (proposal.propositions?.length ?? 0) > 1;
           this.clearClientReservationDraft();
           if (hasExistingHistory) {
-            this.feedback.info('Une discussion est deja ouverte pour ce service.');
+            this.feedback.info('Une discussion est déjà ouverte pour ce service.');
           } else {
-            this.feedback.success('Votre proposition a ete envoyee au prestataire.');
+            this.feedback.success('Votre proposition a été envoyée au prestataire.');
           }
           this.ensureNegotiationConversation(proposal);
           this.syncLocalMaterialQuotes(proposal.id, () =>
@@ -1933,7 +1933,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     draft: ReservationDraft,
   ): void {
     if (activeProposal.statut !== 'EN_ATTENTE_CLIENT') {
-      this.feedback.info('Une proposition est deja en attente de reponse du prestataire.');
+      this.feedback.info('Une proposition est déjà en attente de réponse du prestataire.');
       this.showPendingProposal(activeProposal, draft);
       return;
     }
@@ -1950,7 +1950,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       .subscribe({
         next: (proposal) => {
           this.clearClientReservationDraft();
-          this.feedback.success('Votre nouvelle proposition a ete envoyee.');
+          this.feedback.success('Votre nouvelle proposition a été envoyée.');
           this.syncLocalMaterialQuotes(proposal.id, () =>
             this.showPendingProposal(proposal, draft),
           );
@@ -1981,7 +1981,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       })
       .subscribe({
         next: (reservation) => {
-          this.feedback.success('Votre rendez-vous a ete cree avec succes.');
+          this.feedback.success('Votre rendez-vous a été créé avec succès.');
           this.clearClientReservationDraft();
           if (reservation.id) {
             this.ensureReservationConversation(reservation.id);
@@ -2039,7 +2039,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       next: (proposal) => {
         if (!proposal) return;
         this.proposalService
-          .cancelPriceProposal(proposal.id, 'Reservation directe finalisee au prix equitable.')
+          .cancelPriceProposal(proposal.id, 'Réservation directe finalisée au prix équitable.')
           .subscribe({ error: () => undefined });
       },
       error: () => undefined,
@@ -2094,7 +2094,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       .subscribe({
         next: (updatedProposal) => {
           this.applyIncomingProposal(updatedProposal, { force: true });
-          this.feedback.success('Votre contre-offre a ete envoyee au prestataire.');
+          this.feedback.success('Votre contre-offre a été envoyée au prestataire.');
           this.isRespondingToCounterOffer.set(false);
           this.startProposalRefresh(updatedProposal.id);
         },
@@ -2113,7 +2113,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (!reservationPayload) {
       this.reservationCreationNegotiationId = null;
       this.isRespondingToCounterOffer.set(false);
-      this.feedback.error('Date ou adresse manquante pour creer la reservation.');
+      this.feedback.error('Date ou adresse manquante pour créer la réservation.');
       return;
     }
 
@@ -2127,9 +2127,9 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           const reservationId = reservation.id;
           this.isRespondingToCounterOffer.set(false);
           this.stopProposalRefresh();
-          this.feedback.success('Offre acceptee. Vous pouvez finaliser le paiement.');
+          this.feedback.success('Offre acceptée. Vous pouvez finaliser le paiement.');
           if (!reservationId) {
-            this.feedback.error('Reservation creee, mais identifiant de paiement manquant.');
+            this.feedback.error('Réservation créée, mais identifiant de paiement manquant.');
             return;
           }
 
@@ -2178,7 +2178,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   protected openConfirmedReservation(): void {
     const reservationId = this.confirmedReservationId();
     if (!reservationId) {
-      this.feedback.info('La reservation est en cours de finalisation.');
+      this.feedback.info('La réservation est en cours de finalisation.');
       return;
     }
 
@@ -2396,7 +2396,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       }
 
       if (errorCode === 'NEGOTIATIONS_ALREADY_ACTIVE') {
-        this.feedback.info('Une proposition de prix est deja ouverte pour ce service.');
+        this.feedback.info('Une proposition de prix est déjà ouverte pour ce service.');
         const service = this.currentService();
         if (service) {
           this.proposalService.findActiveProposalForService(service.id).subscribe({
@@ -2446,7 +2446,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const dateHeure = this.toIsoDateTime(this.appointmentDate());
     const message = getHttpErrorMessage(
       error,
-      'Ce creneau vient detre reserve par un autre client. Choisissez un autre horaire.',
+      'Ce créneau vient d’être réservé par un autre client. Choisissez un autre horaire.',
     );
 
     this.isSubmitting.set(false);
@@ -2862,7 +2862,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     return [
       `Adresse pointee sur carte: ${this.resolveAppointmentAddress()}.`,
-      'Position exacte conservee pour le trajet.',
+      'Position exacte conservée pour le trajet.',
     ];
   }
 
@@ -3015,16 +3015,16 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     }
 
     if (this.isCheckingAvailability() || this.isLoadingAvailabilitySlots()) {
-      errors.availability = 'Patientez pendant la verification de la disponibilite du creneau.';
+      errors.availability = 'Patientez pendant la vérification de la disponibilité du créneau.';
     } else if (service && dateHeure) {
       const availabilityStatus = this.availabilityStatus();
       if (!availabilityStatus || availabilityStatus.dateHeure !== dateHeure) {
-        errors.availability = 'Selectionnez un creneau disponible avant de continuer.';
+        errors.availability = 'Sélectionnez un créneau disponible avant de continuer.';
         if (triggerAvailabilityCheck) {
           this.checkAvailabilityNow(service, dateHeure);
         }
       } else if (!availabilityStatus.available) {
-        errors.availability = availabilityStatus.reason || 'Ce creneau nest pas disponible.';
+        errors.availability = availabilityStatus.reason || 'Ce créneau n’est pas disponible.';
       }
     }
 
@@ -3042,19 +3042,19 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       }
 
       if (!this.parcelService.isValidContact(pickupContact)) {
-        errors.pickupContact = "Renseignez le nom et le telephone de l'expediteur.";
+        errors.pickupContact = "Renseignez le nom et le téléphone de l'expéditeur.";
       }
 
       if (pickupAddress.length < 5 || pickupAddress.length > 180) {
-        errors.pickupAddress = 'Renseignez une adresse de depart entre 5 et 180 caracteres.';
+        errors.pickupAddress = 'Renseignez une adresse de départ entre 5 et 180 caractères.';
       }
 
       if (!this.parcelService.isValidContact(dropoffContact)) {
-        errors.dropoffContact = 'Renseignez le nom et le telephone du destinataire.';
+        errors.dropoffContact = 'Renseignez le nom et le téléphone du destinataire.';
       }
 
       if (dropoffAddress.length < 5 || dropoffAddress.length > 180) {
-        errors.dropoffAddress = "Renseignez une adresse d'arrivee entre 5 et 180 caracteres.";
+        errors.dropoffAddress = "Renseignez une adresse d'arrivée entre 5 et 180 caractères.";
       }
 
       return errors;
@@ -3063,8 +3063,8 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const address = this.resolveAppointmentAddress().replace(/\s+/g, ' ');
     if (address.length < 5 || address.length > 180) {
       errors.address = this.clientTravelsToProvider()
-        ? 'Adresse du prestataire non renseignee pour ce service.'
-        : 'Renseignez une adresse precise entre 5 et 180 caracteres.';
+        ? 'Adresse du prestataire non renseignée pour ce service.'
+        : 'Renseignez une adresse précise entre 5 et 180 caractères.';
     }
 
     return errors;
@@ -3074,13 +3074,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     service: BackendProfessionalDetailService | null,
   ): ReservationDraft | null {
     if (!service) {
-      this.feedback.info('Selectionnez un service valide avant de confirmer.');
+      this.feedback.info('Sélectionnez un service valide avant de confirmer.');
       return null;
     }
 
     if (this.customServiceName() && service.typePrix !== 'NEGOCIABLE') {
       this.feedback.info(
-        'Ce prestataire doit avoir au moins un service negociable disponible pour recevoir une offre personnalisee.',
+        'Ce prestataire doit avoir au moins un service négociable disponible pour recevoir une offre personnalisée.',
       );
       return null;
     }
@@ -3095,12 +3095,12 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       (!Number.isFinite(amount) || amount <= 0)
     ) {
       this.feedback.info(
-        "Choisissez l'adresse de retrait et l'adresse de depot sur la carte pour calculer le prix de livraison.",
+        "Choisissez l'adresse de retrait et l'adresse de dépôt sur la carte pour calculer le prix de livraison.",
       );
       return null;
     }
     if (service.typePrix === 'FIXE' && (!Number.isFinite(amount) || amount <= 0)) {
-      this.feedback.info('Ce service fixe doit avoir un tarif renseigne avant la reservation.');
+      this.feedback.info('Ce service fixe doit avoir un tarif renseigné avant la réservation.');
       return null;
     }
 
@@ -3119,19 +3119,19 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     }
 
     if (this.isCheckingAvailability() || this.isLoadingAvailabilitySlots()) {
-      this.feedback.info('Patientez pendant la verification des creneaux.');
+      this.feedback.info('Patientez pendant la vérification des créneaux.');
       return null;
     }
 
     const availabilityStatus = this.availabilityStatus();
     if (!availabilityStatus || availabilityStatus.dateHeure !== dateHeure) {
-      this.feedback.info('Verifiez la disponibilite du creneau avant de confirmer.');
+      this.feedback.info('Vérifiez la disponibilité du créneau avant de confirmer.');
       this.checkAvailabilityNow(service, dateHeure);
       return null;
     }
 
     if (!availabilityStatus.available) {
-      this.feedback.info(availabilityStatus.reason || 'Ce creneau nest pas disponible.');
+      this.feedback.info(availabilityStatus.reason || 'Ce créneau n’est pas disponible.');
       return null;
     }
 
@@ -3147,10 +3147,10 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (adresseClient.length < 5 || adresseClient.length > 180) {
       this.feedback.info(
         this.clientTravelsToProvider()
-          ? 'Adresse du prestataire non renseignee pour ce service.'
+          ? 'Adresse du prestataire non renseignée pour ce service.'
           : this.isParcelDeliveryService()
-            ? "Renseignez une adresse d'arrivee precise entre 5 et 180 caracteres."
-            : 'Renseignez une adresse precise entre 5 et 180 caracteres.',
+            ? "Renseignez une adresse d'arrivée précise entre 5 et 180 caractères."
+            : 'Renseignez une adresse précise entre 5 et 180 caractères.',
       );
       return null;
     }
@@ -3160,13 +3160,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       this.durationMinutes() < 5 ||
       this.durationMinutes() > 1440
     ) {
-      this.feedback.info('La duree du rendez-vous est invalide.');
+      this.feedback.info('La durée du rendez-vous est invalide.');
       return null;
     }
 
     const paymentMethod = this.selectedPayment();
     if (!this.paymentOptions.some((payment) => payment.id === paymentMethod)) {
-      this.feedback.info('Selectionnez un moyen de paiement valide.');
+      this.feedback.info('Sélectionnez un moyen de paiement valide.');
       return null;
     }
 
@@ -3224,7 +3224,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           } else if (selectedSlot) {
             this.availabilityStatus.set({
               available: false,
-              reason: selectedSlot.reason || 'Ce creneau nest pas disponible.',
+              reason: selectedSlot.reason || 'Ce créneau n’est pas disponible.',
               professionalId: service.profilProfessionnelId,
               dateHeure: selectedSlot.dateHeure,
               dureeMinutes: this.durationMinutes(),
@@ -3287,8 +3287,8 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       this.isParcelPriceLoading.set(false);
       this.parcelPriceError.set(
         pricePerKm <= 0
-          ? 'Tarif kilometrique non renseigne.'
-          : 'Renseignez depart et arrivee pour calculer le prix.',
+          ? 'Tarif kilométrique non renseigné.'
+          : 'Renseignez départ et arrivée pour calculer le prix.',
       );
       if (!this.isProviderProposalMode) {
         this.offerAmount.set(0);
@@ -3365,7 +3365,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     const selectedDate = this.toIsoDateTime(this.appointmentDate());
     if (!selectedDate || !this.isValidAppointmentDate()) {
-      this.feedback.info("L'ancien horaire est depasse. Choisissez un nouveau creneau disponible.");
+      this.feedback.info("L'ancien horaire est dépasse. Choisissez un nouveau créneau disponible.");
       this.openDetailsModal('schedule');
       return false;
     }
@@ -3374,7 +3374,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (!availability || availability.dateHeure !== selectedDate || !availability.available) {
       this.feedback.info(
         availability?.reason ||
-          "L'ancien horaire est depasse. Selectionnez et verifiez un nouveau creneau.",
+          "L'ancien horaire est dépasse. Sélectionnez et vérifiez un nouveau créneau.",
       );
       this.openDetailsModal('schedule');
       this.checkAvailabilityNow(service, selectedDate);
@@ -3418,7 +3418,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
         error: () => {
           this.availabilityStatus.set({
             available: false,
-            reason: 'Impossible de verifier ce creneau pour le moment.',
+            reason: 'Impossible de vérifier ce créneau pour le moment.',
             professionalId: service.profilProfessionnelId,
             dateHeure,
             dureeMinutes: this.durationMinutes(),

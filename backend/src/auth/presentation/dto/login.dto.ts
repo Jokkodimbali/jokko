@@ -46,7 +46,7 @@ class LoginIdentifierConstraint implements ValidatorConstraintInterface {
 
 export class LoginDto {
   @ApiProperty({
-    description: 'Numero de telephone senegalais ou adresse email',
+    description: 'Numéro de téléphone sénégalais ou adresse email',
     example: '+221770000000',
   })
   @Transform(({ value }: { value: unknown }) => normalizeLoginIdentifier(value))
@@ -57,7 +57,7 @@ export class LoginDto {
   identifier?: string;
 
   @ApiPropertyOptional({
-    description: 'Alias historique du numero de telephone pour compatibilite',
+    description: 'Alias historique du numéro de téléphone pour compatibilité',
     example: '+221770000000',
   })
   @Transform(({ value }: { value: unknown }) => normalizeLoginIdentifier(value))

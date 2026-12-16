@@ -209,12 +209,12 @@ export class MaterialOrdersService {
     });
     if (!reservation) {
       throw new NotFoundException(
-        'Reservation confirmée introuvable ou prestation deja demarree.',
+        'Réservation confirmée introuvable ou prestation déjà démarrée.',
       );
     }
     if (reservation.devisMateriel.length === 0) {
       throw new BadRequestException(
-        'Aucun materiel valide par le client ne doit etre recherche.',
+        'Aucun matériel valide par le client ne doit être recherche.',
       );
     }
     const store = await this.prisma.profilProfessionnel.findFirst({
@@ -227,7 +227,7 @@ export class MaterialOrdersService {
       select: { id: true },
     });
     if (!store) {
-      throw new NotFoundException('Quincaillerie introuvable ou non verifiee.');
+      throw new NotFoundException('Quincaillerie introuvable ou non vérifiée.');
     }
     const existing = await this.prisma.commandeMateriel.findUnique({
       where: {
@@ -313,7 +313,7 @@ export class MaterialOrdersService {
       },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande materiel introuvable.');
+    if (!order) throw new NotFoundException('Commande matériel introuvable.');
     return this.toView(order, {
       hideReservationDetails: order.quincaillerieId === professional?.id,
     });
@@ -391,7 +391,7 @@ export class MaterialOrdersService {
       include: ORDER_INCLUDE,
     });
     if (!order || !order.livraisonDemandee) {
-      throw new NotFoundException('Cette livraison a deja ete attribuee.');
+      throw new NotFoundException('Cette livraison a déjà été attribuée.');
     }
     return {
       ...this.toView(order),
@@ -423,7 +423,7 @@ export class MaterialOrdersService {
       !orderForPricing.adresseLivraison
     ) {
       throw new BadRequestException(
-        'Cette livraison vient deja d etre acceptee ou est incomplete.',
+        'Cette livraison vient déjà d’être acceptée ou est incomplète.',
       );
     }
     const deliveryAmount = Number(orderForPricing.montantLivraison);
@@ -463,9 +463,13 @@ export class MaterialOrdersService {
             `Distance estimee: ${deliveryDistanceKm.toFixed(1)} km`,
             `Tarif kilometrique: ${pricing.pricePerKm} FCFA`,
             `Prix calcule: ${deliveryAmount} FCFA`,
-            'Frais deja inclus dans le paiement de la commande materiel',
+            'Frais déjà inclus dans le paiement de la commande matériel',
           ].join('. '),
         },
+      });
+      const orderPayment = await tx.paiementCommandeMateriel.findUnique({
+        where: { commandeMaterielId: orderId },
+        select: { referenceFournisseur: true },
       });
       await tx.paiement.create({
         data: {
@@ -479,6 +483,8 @@ export class MaterialOrdersService {
           statut: 'SUCCES',
           escrowStatus: 'LOCKED',
           referenceTransaction: `MATERIAL-DELIVERY-${orderId}`,
+          referenceFournisseur: orderPayment?.referenceFournisseur,
+          gatewayReference: orderPayment?.referenceFournisseur,
           processedAt: new Date(),
         },
       });
@@ -490,7 +496,7 @@ export class MaterialOrdersService {
     });
     if (!accepted) {
       throw new BadRequestException(
-        'Cette livraison vient d etre acceptee par un autre livreur.',
+        'Cette livraison vient d être acceptée par un autre livreur.',
       );
     }
     await this.notifications.resolveDeliveryOffers('materialOrderId', orderId);
@@ -558,21 +564,21 @@ export class MaterialOrdersService {
     });
     if (!store) {
       throw new ForbiddenException(
-        'Seule une quincaillerie verifiee peut repondre a cette demande.',
+        'Seule une quincaillerie vérifiée peut répondre à cette demande.',
       );
     }
     const order = await this.prisma.commandeMateriel.findFirst({
       where: { id: orderId, quincaillerieId: store.id },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande materiel introuvable.');
+    if (!order) throw new NotFoundException('Commande matériel introuvable.');
     if (order.statut !== StatutCommandeMateriel.EN_ATTENTE_QUINCAILLERIE) {
-      throw new BadRequestException('Cette demande a deja ete traitee.');
+      throw new BadRequestException('Cette demande a déjà été traitée.');
     }
     const requested = this.parseItems(order.detailsMateriel);
     if (dto.items.length !== requested.length) {
       throw new BadRequestException(
-        'Chaque materiel demande doit etre marque disponible ou indisponible.',
+        'Chaque matériel demande doit être marque disponible ou indisponible.',
       );
     }
     const byPosition = new Map(dto.items.map((item) => [item.position, item]));
@@ -580,7 +586,7 @@ export class MaterialOrdersService {
       const answer = byPosition.get(item.position);
       if (!answer || answer.name.trim() !== item.name) {
         throw new BadRequestException(
-          'La liste du materiel ne correspond pas au devis.',
+          'La liste du matériel ne correspond pas au devis.',
         );
       }
       const unitPrice = Number(answer.unitPrice);
@@ -607,7 +613,7 @@ export class MaterialOrdersService {
           : StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE;
     if (dto.status !== expectedStatus) {
       throw new BadRequestException(
-        'Le statut ne correspond pas aux disponibilites renseignees.',
+        'Le statut ne correspond pas aux disponibilités renseignées.',
       );
     }
     const amount = items.reduce(
@@ -634,11 +640,11 @@ export class MaterialOrdersService {
       type: NOTIFICATION_TYPES.RESERVATION_CONFIRMEE,
       title:
         expectedStatus === StatutCommandeMateriel.INDISPONIBLE
-          ? 'Materiel indisponible'
+          ? 'Matériel indisponible'
           : expectedStatus === StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE
-            ? 'Materiel partiellement disponible'
-            : 'Materiel disponible',
-      body: `${this.storeName(updated)} a verifie votre liste. Consultez le detail avant le debut de la prestation.`,
+            ? 'Matériel partiellement disponible'
+            : 'Matériel disponible',
+      body: `${this.storeName(updated)} a vérifié votre liste. Consultez le détail avant le début de la prestation.`,
       data: {
         materialOrderId: updated.id,
         reservationId: updated.reservationSource.id,
@@ -658,7 +664,7 @@ export class MaterialOrdersService {
       where: { id: orderId, clientId: requestUser.sub },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande materiel introuvable.');
+    if (!order) throw new NotFoundException('Commande matériel introuvable.');
     if (
       order.statut !== StatutCommandeMateriel.EN_ATTENTE_PAIEMENT &&
       order.statut !== StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE
@@ -669,7 +675,7 @@ export class MaterialOrdersService {
     }
     if (order.paiement && order.paiement.statut !== StatutPaiement.ECHEC) {
       throw new BadRequestException(
-        "Le choix de livraison n'est plus modifiable apres l'initialisation du paiement.",
+        "Le choix de livraison n'est plus modifiable après l'initialisation du paiement.",
       );
     }
     let deliveryData = {

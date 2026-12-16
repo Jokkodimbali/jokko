@@ -302,13 +302,13 @@
                   <img
                     class="messages-page__media-image"
                     [src]="mediaDisplayUrl(mediaUrl)"
-                    [alt]="message.content || 'Image envoyee'"
+                    [alt]="message.content || 'Image envoyée'"
                   />
                 </a>
                 <button
                   type="button"
                   class="messages-page__media-download"
-                  [attr.aria-label]="'Telecharger ' + mediaFileName(mediaUrl)"
+                  [attr.aria-label]="'Télécharger ' + mediaFileName(mediaUrl)"
                   (click)="downloadMedia(mediaUrl, $event)"
                 >
                   <lucide-icon name="download" size="15" [strokeWidth]="2.5"></lucide-icon>
@@ -337,7 +337,7 @@
                     <button
                       type="button"
                       class="messages-page__media-file-download"
-                      [attr.aria-label]="'Telecharger ' + mediaFileName(mediaUrl)"
+                      [attr.aria-label]="'Télécharger ' + mediaFileName(mediaUrl)"
                       (click)="downloadMedia(mediaUrl, $event)"
                     >
                       <lucide-icon name="download" size="16" [strokeWidth]="2.5"></lucide-icon>
@@ -346,7 +346,7 @@
                 </ng-template>
               </ng-template>
             </ng-container>
-            <small>{{ formatDate(message.createdAt) }} a {{ formatTime(message.createdAt) }}</small>
+            <small>{{ formatDate(message.createdAt) }} à {{ formatTime(message.createdAt) }}</small>
           </span>
         </article>
 
@@ -400,7 +400,7 @@
           *ngIf="conversationReservationCard() as card"
           class="messages-page__reservation-row messages-page__reservation-row--thread"
         >
-          <section class="messages-page__reservation-card" aria-label="Resume du rendez-vous">
+          <section class="messages-page__reservation-card" aria-label="Résumé du rendez-vous">
             <span class="messages-page__reservation-avatar">
               <img
                 *ngIf="visibleAvatarUrl(card.avatarUrl) as avatarUrl; else reservationInitials"
@@ -453,7 +453,7 @@
                 [routerLink]="card.detailLink"
                 [queryParams]="card.detailQueryParams"
               >
-                Voir le detail
+                Voir le détail
               </a>
             </footer>
           </section>
@@ -463,16 +463,16 @@
       <section
         *ngIf="pendingAttachmentPreview() as preview"
         class="messages-page__preview"
-        aria-label="Apercu de la piece jointe"
+        aria-label="Aperçu de la pièce jointe"
       >
         <header class="messages-page__preview-head">
-          <button type="button" aria-label="Fermer l'apercu" (click)="clearPendingMedia()">
+          <button type="button" aria-label="Fermer l'aperçu" (click)="clearPendingMedia()">
             <lucide-icon name="x" size="22" [strokeWidth]="2.4"></lucide-icon>
           </button>
           <strong>{{ preview.name }}</strong>
           <button
             type="button"
-            [attr.aria-label]="'Telecharger ' + preview.name"
+            [attr.aria-label]="'Télécharger ' + preview.name"
             (click)="downloadPendingAttachment()"
           >
             <lucide-icon name="download" size="21" [strokeWidth]="2.4"></lucide-icon>
@@ -497,7 +497,7 @@
       </section>
 
       <article *ngIf="conversationReservationCard() as card" class="messages-page__reservation-row">
-        <section class="messages-page__reservation-card" aria-label="Resume du rendez-vous">
+        <section class="messages-page__reservation-card" aria-label="Résumé du rendez-vous">
           <span class="messages-page__reservation-avatar">
             <img
               *ngIf="visibleAvatarUrl(card.avatarUrl) as avatarUrl; else reservationDockInitials"
@@ -550,7 +550,7 @@
               [routerLink]="card.detailLink"
               [queryParams]="card.detailQueryParams"
             >
-              Voir le detail
+              Voir le détail
             </a>
           </footer>
         </section>
@@ -593,8 +593,8 @@
         </ng-container>
         <ng-template #chooseConversation>
           <lucide-icon name="message-circle" size="52" [strokeWidth]="2"></lucide-icon>
-          <h2>Selectionnez une conversation</h2>
-          <p>Vos echanges avec les prestataires et clients apparaitront ici.</p>
+          <h2>Sélectionnez une conversation</h2>
+          <p>Vos échanges avec les prestataires et clients apparaîtront ici.</p>
           <a *ngIf="!currentUser()" routerLink="/auth/login">Se connecter</a>
         </ng-template>
       </section>

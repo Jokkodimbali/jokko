@@ -114,7 +114,7 @@ export class PharmacyOrdersService {
   async create(requestUser: AuthUser, dto: CreatePharmacyOrderCommand) {
     if (requestUser.role !== 'CLIENT')
       throw new ForbiddenException(
-        'Seul le patient peut envoyer son ordonnance a une pharmacie.',
+        'Seul le patient peut envoyer son ordonnance à une pharmacie.',
       );
 
     const medicalReservation = await this.prisma.reservation.findFirst({
@@ -127,11 +127,11 @@ export class PharmacyOrdersService {
     });
     if (!medicalReservation)
       throw new NotFoundException(
-        'Consultation medicale terminee introuvable.',
+        'Consultation médicale terminée introuvable.',
       );
     if (!this.isMedicalReservation(medicalReservation.service)) {
       throw new BadRequestException(
-        'Seule une consultation medicale terminee peut etre envoyee a une pharmacie.',
+        'Seule une consultation médicale terminée peut être envoyée à une pharmacie.',
       );
     }
 
@@ -145,7 +145,7 @@ export class PharmacyOrdersService {
       select: { id: true },
     });
     if (!pharmacy)
-      throw new NotFoundException('Pharmacie introuvable ou non verifiee.');
+      throw new NotFoundException('Pharmacie introuvable ou non vérifiée.');
 
     const order = await this.prisma.commandePharmacie.create({
       data: {
@@ -303,7 +303,7 @@ export class PharmacyOrdersService {
       include: ORDER_INCLUDE,
     });
     if (!order) {
-      throw new NotFoundException('Cette livraison a deja ete attribuee.');
+      throw new NotFoundException('Cette livraison a déjà été attribuée.');
     }
     if (
       !order.livraisonDemandee ||
@@ -341,7 +341,7 @@ export class PharmacyOrdersService {
     });
     if (!orderForPricing) {
       throw new BadRequestException(
-        'Cette livraison vient deja d etre acceptee par un autre livreur.',
+        'Cette livraison vient déjà d’être acceptée par un autre livreur.',
       );
     }
     if (
@@ -413,6 +413,10 @@ export class PharmacyOrdersService {
           ].join('. '),
         },
       });
+      const orderPayment = await tx.paiementCommandePharmacie.findUnique({
+        where: { commandePharmacieId: orderId },
+        select: { referenceFournisseur: true },
+      });
       await tx.paiement.create({
         data: {
           reservationId,
@@ -425,6 +429,8 @@ export class PharmacyOrdersService {
           statut: StatutPaiement.SUCCES,
           escrowStatus: EscrowStatus.LOCKED,
           referenceTransaction: `PHARMACY-DELIVERY-${orderId}`,
+          referenceFournisseur: orderPayment?.referenceFournisseur,
+          gatewayReference: orderPayment?.referenceFournisseur,
           processedAt: new Date(),
         },
       });
@@ -437,7 +443,7 @@ export class PharmacyOrdersService {
 
     if (!accepted) {
       throw new BadRequestException(
-        'Cette livraison vient deja d etre acceptee par un autre livreur.',
+        'Cette livraison vient déjà d’être acceptée par un autre livreur.',
       );
     }
 
@@ -517,7 +523,7 @@ export class PharmacyOrdersService {
     }
     if (order.paiement && order.paiement.statut !== StatutPaiement.ECHEC) {
       throw new BadRequestException(
-        "Le choix de livraison n'est plus modifiable apres l'initialisation du paiement.",
+        "Le choix de livraison n'est plus modifiable après l'initialisation du paiement.",
       );
     }
 
@@ -580,7 +586,7 @@ export class PharmacyOrdersService {
       pharmacy.statutKyc !== StatutKyc.VERIFIE
     )
       throw new ForbiddenException(
-        'Seule la pharmacie selectionnee peut valider cette commande.',
+        'Seule la pharmacie sélectionnée peut valider cette commande.',
       );
     const order = await this.prisma.commandePharmacie.findFirst({
       where: { id: orderId, pharmacieId: pharmacy.id },
@@ -599,7 +605,7 @@ export class PharmacyOrdersService {
     });
     if (!order) throw new NotFoundException('Commande pharmacie introuvable.');
     if (order.statut !== StatutCommandePharmacie.EN_ATTENTE_PHARMACIE) {
-      throw new BadRequestException('Cette commande a deja ete traitee.');
+      throw new BadRequestException('Cette commande a déjà été traitée.');
     }
 
     const prescribedMedicines = [
@@ -620,7 +626,7 @@ export class PharmacyOrdersService {
 
     if (medicineItems.length !== prescribedMedicines.length) {
       throw new BadRequestException(
-        'Renseignez la disponibilite de chaque medicament prescrit.',
+        'Renseignez la disponibilité de chaque médicament prescrit.',
       );
     }
     medicineItems.forEach((item, position) => {
@@ -629,7 +635,7 @@ export class PharmacyOrdersService {
         item.name !== prescribedMedicines[position]
       ) {
         throw new BadRequestException(
-          "La liste des medicaments ne correspond pas a l'ordonnance.",
+          "La liste des médicaments ne correspond pas a l'ordonnance.",
         );
       }
       if (
@@ -639,7 +645,7 @@ export class PharmacyOrdersService {
           (item.price ?? 0) > 100_000_000)
       ) {
         throw new BadRequestException(
-          `Renseignez le prix du medicament disponible : ${item.name}.`,
+          `Renseignez le prix du médicament disponible : ${item.name}.`,
         );
       }
     });
@@ -650,7 +656,7 @@ export class PharmacyOrdersService {
       .map((item) => item.name);
     if (dto.status === 'EN_ATTENTE_PAIEMENT' && unavailableItems.length > 0) {
       throw new BadRequestException(
-        'Tous les medicaments doivent etre disponibles pour accepter toute la commande.',
+        'Tous les médicaments doivent être disponibles pour accepter toute la commande.',
       );
     }
     if (
@@ -658,12 +664,12 @@ export class PharmacyOrdersService {
       (availableItems.length === 0 || unavailableItems.length === 0)
     ) {
       throw new BadRequestException(
-        'Une disponibilite partielle doit contenir au moins un medicament disponible et un indisponible.',
+        'Une disponibilité partielle doit contenir au moins un médicament disponible et un indisponible.',
       );
     }
     if (dto.status === 'INDISPONIBLE' && availableItems.length > 0) {
       throw new BadRequestException(
-        'Aucun medicament ne peut etre marque disponible pour une commande indisponible.',
+        'Aucun médicament ne peut être marque disponible pour une commande indisponible.',
       );
     }
 
@@ -680,14 +686,14 @@ export class PharmacyOrdersService {
       data: {
         statut: dto.status,
         montantMedicaments: medicineAmount > 0 ? medicineAmount : null,
-        detailsMedicaments: medicineItems as Prisma.InputJsonValue,
+        detailsMedicaments: medicineItems,
         notePharmacie: dto.pharmacyNote?.trim() || null,
         indisponibilites: unavailableItems,
         valideePharmacieLe: new Date(),
       },
     });
     if (updateResult.count !== 1) {
-      throw new BadRequestException('Cette commande a deja ete traitee.');
+      throw new BadRequestException('Cette commande a déjà été traitée.');
     }
     const updated = await this.prisma.commandePharmacie.findFirst({
       where: { id: order.id, pharmacieId: pharmacy.id },
@@ -806,11 +812,11 @@ export class PharmacyOrdersService {
   private clientNotificationTitle(status: StatutCommandePharmacie): string {
     switch (status) {
       case StatutCommandePharmacie.EN_ATTENTE_PAIEMENT:
-        return 'Ordonnance validee : paiement disponible';
+        return 'Ordonnance validée : paiement disponible';
       case StatutCommandePharmacie.PARTIELLEMENT_DISPONIBLE:
         return 'Ordonnance partiellement disponible';
       default:
-        return 'Medicaments indisponibles';
+        return 'Médicaments indisponibles';
     }
   }
 
@@ -819,9 +825,9 @@ export class PharmacyOrdersService {
       return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} a valide votre ordonnance. Prix fixe : ${Number(order.montantMedicaments).toLocaleString('fr-FR')} FCFA.`;
     }
     if (order.statut === StatutCommandePharmacie.PARTIELLEMENT_DISPONIBLE) {
-      return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} peut fournir une partie des medicaments prescrits pour ${Number(order.montantMedicaments).toLocaleString('fr-FR')} FCFA.`;
+      return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} peut fournir une partie des médicaments prescrits pour ${Number(order.montantMedicaments).toLocaleString('fr-FR')} FCFA.`;
     }
-    return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} ne peut pas fournir les medicaments demandes pour le moment.`;
+    return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} ne peut pas fournir les médicaments demandes pour le moment.`;
   }
 
   private toView(order: PharmacyOrderRecord) {

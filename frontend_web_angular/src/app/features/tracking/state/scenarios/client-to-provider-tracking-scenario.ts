@@ -28,11 +28,11 @@ export class ClientToProviderTrackingScenario extends BaseServiceTrackingScenari
   }
 
   protected idleClientDescription(): string {
-    return "Vous devez partager votre position pour que le prestataire puisse voir votre deplacement et preparer l'intervention a votre arrivee.";
+    return "Vous devez partager votre position pour que le prestataire puisse voir votre déplacement et préparer l'intervention à votre arrivée.";
   }
 
   protected completedClientDescription(): string {
-    return "L'intervention s'est deroulee avec succes. Tout est desormais parfaitement fonctionnel.";
+    return "L'intervention s'est déroulée avec succès. Tout est désormais parfaitement fonctionnel.";
   }
 
   protected providerNameLabel(context: TrackingScenarioViewContext): string {

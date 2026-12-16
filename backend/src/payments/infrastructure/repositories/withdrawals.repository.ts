@@ -16,7 +16,7 @@ export class WithdrawalsRepositoryImpl implements WithdrawalsRepository {
         id: withdrawal.id,
         profilProfessionnelId: withdrawal.professionalId,
         montant: withdrawal.amount.getValue(),
-        methode: withdrawal.method as MethodePaiement,
+        methode: withdrawal.method,
         statut: this.mapStatusToPrisma(withdrawal.status),
         referenceFournisseur: withdrawal.gatewayReference,
         demandeLe: withdrawal.requestedAt,

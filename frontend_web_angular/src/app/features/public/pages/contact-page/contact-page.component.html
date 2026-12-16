@@ -5,9 +5,9 @@
         <lucide-icon name="message-square-text" size="15" [strokeWidth]="2.4"></lucide-icon>
         Assistance et contact
       </span>
-      <h1>Une question ? <strong>Nous sommes la.</strong></h1>
+      <h1>Une question ? <strong>Nous sommes là.</strong></h1>
       <p>
-        Notre equipe basee a Dakar vous accompagne pour vos demandes de service, vos rendez-vous,
+        Notre équipe basée à Dakar vous accompagne pour vos demandes de service, vos rendez-vous,
         vos messages, vos paiements et le suivi de votre compte Jokko Dimbali.
       </p>
       <nav class="contact-breadcrumb" aria-label="Fil d Ariane">
@@ -17,7 +17,7 @@
     </div>
   </section>
 
-  <section class="contact-cards" aria-label="Coordonnees Jokko Dimbali">
+  <section class="contact-cards" aria-label="Coordonnées Jokko Dimbali">
     <article *ngFor="let channel of channels" class="contact-card reveal">
       <span class="contact-card__icon">
         <lucide-icon [name]="channel.icon" size="22" [strokeWidth]="2.4"></lucide-icon>
@@ -38,8 +38,8 @@
       </span>
       <h2>Un support clair pour avancer sans perdre de temps.</h2>
       <p>
-        Nous aidons les clients a trouver le bon professionnel, comprendre une reservation,
-        contacter un prestataire, suivre un paiement ou signaler une difficulte.
+        Nous aidons les clients à trouver le bon professionnel, comprendre une réservation,
+        contacter un prestataire, suivre un paiement ou signaler une difficulté.
       </p>
 
       <div class="contact-official">
@@ -56,7 +56,7 @@
       </div>
 
       <div id="faq" class="contact-faq">
-        <h3>Questions frequentes</h3>
+        <h3>Questions fréquentes</h3>
         <details *ngFor="let item of faqs">
           <summary>
             {{ item.question }}
@@ -66,8 +66,8 @@
         </details>
       </div>
 
-      <div class="contact-socials" aria-label="Reseaux sociaux">
-        <h3>Reseaux Jokko</h3>
+      <div class="contact-socials" aria-label="Réseaux sociaux">
+        <h3>Réseaux Jokko</h3>
         <div>
           <a
             *ngFor="let social of socialLinks"
@@ -91,7 +91,7 @@
 
       <form class="contact-form">
         <label>
-          <span>Prenom *</span>
+          <span>Prénom *</span>
           <input type="text" placeholder="Ex. Moustapha" autocomplete="given-name" />
         </label>
 
@@ -106,22 +106,22 @@
         </label>
 
         <label>
-          <span>Telephone</span>
+          <span>Téléphone</span>
           <input type="tel" placeholder="+221 77 000 00 00" autocomplete="tel" />
         </label>
 
         <label class="contact-form__full">
           <span>Sujet *</span>
           <select>
-            <option value="">-- Selectionnez un sujet --</option>
+            <option value="">-- Sélectionnez un sujet --</option>
             <option *ngFor="let subject of subjects">{{ subject }}</option>
           </select>
         </label>
 
         <label class="contact-form__full">
           <span>Message *</span>
-          <textarea rows="6" placeholder="Decrivez votre demande en detail..."></textarea>
-          <small>0 caracteres</small>
+          <textarea rows="6" placeholder="Décrivez votre demande en détail..."></textarea>
+          <small>0 caractères</small>
         </label>
 
         <button type="button" class="contact-submit">

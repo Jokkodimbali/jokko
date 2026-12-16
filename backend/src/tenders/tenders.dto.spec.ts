@@ -22,7 +22,11 @@ it('accepts a complete tender and supplies the search radius', async () => {
   expect(dto.radiusKm).toBe(25);
 });
 it('accepts a tender without a description', async () => {
-  expect(await validate(plainToInstance(CreateTenderDto, { ...valid, description: undefined }))).toHaveLength(0);
+  expect(
+    await validate(
+      plainToInstance(CreateTenderDto, { ...valid, description: undefined }),
+    ),
+  ).toHaveLength(0);
 });
 it.each([
   { proposedPrice: -1 },

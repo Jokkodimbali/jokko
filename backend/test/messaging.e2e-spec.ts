@@ -1,3 +1,5 @@
+import { ConfigService } from '@nestjs/config';
+import { CloudinaryMediaService } from '../src/shared/media/cloudinary-media.service';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { RoleUtilisateur, StatutKyc } from '@prisma/client';
 import { Test, type TestingModule } from '@nestjs/testing';
@@ -226,7 +228,17 @@ describe('MessagingModule (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(CloudinaryMediaService)
+      // A fake account so that attachment addresses are really checked.
+      .useValue(
+        new CloudinaryMediaService(
+          new ConfigService({
+            CLOUDINARY_URL: 'cloudinary://key:secret@testcloud',
+          }),
+        ),
+      )
+      .compile();
 
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(
@@ -334,6 +346,8 @@ describe('MessagingModule (e2e)', () => {
   });
 
   afterAll(async () => {
+    // Let fire-and-forget event handlers finish their queries.
+    await new Promise((resolve) => setTimeout(resolve, 500));
     await app.close();
     await prisma.$disconnect();
   });
@@ -388,7 +402,7 @@ describe('MessagingModule (e2e)', () => {
     ).toBe(sharedReservationId);
   });
 
-  it('POST /api/v1/conversations returns the same conversation for the same reservation and a distinct one for another reservation', async () => {
+  it('POST /api/v1/conversations keeps one thread per client and provider, linked to the latest reservation', async () => {
     const reservation = await createReservation(26);
 
     const firstConversation = await createConversation({
@@ -399,7 +413,7 @@ describe('MessagingModule (e2e)', () => {
     });
 
     expect(firstConversation.id).toBe(sharedConversationId);
-    expect(secondConversation.id).not.toBe(sharedConversationId);
+    expect(secondConversation.id).toBe(sharedConversationId);
     expect(secondConversation.reservationId).toBe(reservation.id);
 
     const matchingConversations = await prisma.conversation.findMany({
@@ -410,16 +424,9 @@ describe('MessagingModule (e2e)', () => {
       select: { id: true, reservationId: true },
     });
 
-    expect(
-      matchingConversations.filter((item) => item.id === firstConversation.id),
-    ).toHaveLength(1);
-    expect(
-      matchingConversations.some(
-        (item) =>
-          item.id === secondConversation.id &&
-          item.reservationId === reservation.id,
-      ),
-    ).toBe(true);
+    expect(matchingConversations).toEqual([
+      { id: sharedConversationId, reservationId: reservation.id },
+    ]);
   });
 
   it('POST /api/v1/conversations rejects a reservation that does not match the conversation participants', async () => {
@@ -431,11 +438,11 @@ describe('MessagingModule (e2e)', () => {
       .send({
         reservationId: reservation.id,
       })
-      .expect(409);
+      .expect(403);
 
     const body = response.body as ApiResponse<null>;
     expect(body.success).toBe(false);
-    expect(body.errorCode).toBe('MESSAGING_RESERVATION_PARTICIPANTS_MISMATCH');
+    expect(body.errorCode).toBe('MESSAGING_UNAUTHORIZED');
   });
 
   it('POST /api/v1/conversations/:id/messages persists message, notification, outbox and conversation activity', async () => {
@@ -449,7 +456,7 @@ describe('MessagingModule (e2e)', () => {
 
     const body = response.body as ApiResponse<MessageResponse>;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Message envoye avec succes.');
+    expect(body.message).toBe('Message envoyé avec succès.');
     expect(body.data?.content).toBe(
       'Bonjour, avez-vous bien recu mon adresse ?',
     );
@@ -524,11 +531,7 @@ describe('MessagingModule (e2e)', () => {
     const clientBody = clientList.body as ApiResponse<ConversationResponse[]>;
     expect(clientBody.success).toBe(true);
     expect(
-      clientBody.data?.some(
-        (item) =>
-          item.id === sharedConversationId &&
-          item.reservationId === sharedReservationId,
-      ),
+      clientBody.data?.some((item) => item.id === sharedConversationId),
     ).toBe(true);
 
     const professionalList = await request(app.getHttpServer())
@@ -736,5 +739,24 @@ describe('MessagingModule (e2e)', () => {
       clientSocket.close();
       professionalSocket.close();
     }
+  });
+
+  it('POST /api/v1/conversations/:id/messages only accepts platform attachments', async () => {
+    const send = (mediaUrl: string) =>
+      request(app.getHttpServer())
+        .post(`/api/v1/conversations/${sharedConversationId}/messages`)
+        .set('Authorization', `Bearer ${clientToken}`)
+        .send({ mediaUrl });
+
+    const refused = await send('https://evil.example/invoice.pdf').expect(400);
+    expect((refused.body as ApiResponse<null>).errorCode).toBe(
+      'MESSAGING_MEDIA_URL_FORBIDDEN',
+    );
+    await send(
+      'https://res.cloudinary.com/other/image/upload/v1/jokko/conversation-media/a.jpg',
+    ).expect(400);
+    await send(
+      'https://res.cloudinary.com/testcloud/image/upload/v1/jokko/conversation-media/a.jpg',
+    ).expect(201);
   });
 });

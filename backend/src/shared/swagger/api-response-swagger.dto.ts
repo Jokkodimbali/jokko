@@ -122,7 +122,7 @@ export class ApiErrorSwaggerDto {
   @ApiProperty({ example: 'VALIDATION_REQUEST_INVALID' })
   errorCode!: string;
 
-  @ApiProperty({ example: 'Les donnees envoyees sont invalides.' })
+  @ApiProperty({ example: 'Les données envoyées sont invalides.' })
   message!: string;
 
   @ApiProperty({ example: '2026-04-24T10:00:00.000Z' })

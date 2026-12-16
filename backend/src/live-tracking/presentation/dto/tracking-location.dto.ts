@@ -14,7 +14,7 @@ import { VALIDATION_MESSAGE_CATALOG } from '../../../core/messages/validation-me
 
 export class TrackingLocationDto {
   @ApiPropertyOptional({
-    description: 'Horodatage ISO de la mesure GPS sur le telephone.',
+    description: 'Horodatage ISO de la mesure GPS sur le téléphone.',
     example: '2026-08-10T12:15:30.123Z',
   })
   @IsOptional()

@@ -396,7 +396,7 @@ export class AuthRepository implements AuthRepositoryPort {
     }
 
     const sections = [
-      data.medicalSpecialty ? `Specialite: ${data.medicalSpecialty}` : null,
+      data.medicalSpecialty ? `Spécialité: ${data.medicalSpecialty}` : null,
       data.medicalExpertises?.length
         ? `Expertises: ${data.medicalExpertises.join(', ')}`
         : null,
@@ -423,7 +423,7 @@ export class AuthRepository implements AuthRepositoryPort {
     const subCategoryIds = this.uniqueIds(data.subCategoryIds);
 
     if (categoryIds.length === 0) {
-      throw appHttpException('VALIDATION_REQUEST_INVALID');
+      throw appHttpException('AUTH_CATEGORY_REQUIRED');
     }
 
     const categories = await tx.categorie.findMany({
@@ -444,7 +444,7 @@ export class AuthRepository implements AuthRepositoryPort {
     });
 
     if (categories.length !== categoryIds.length) {
-      throw appHttpException('VALIDATION_REQUEST_INVALID');
+      throw appHttpException('AUTH_CATEGORY_INVALID');
     }
 
     const allowedSpaces: TypeEspaceProfessionnel[] =
@@ -460,7 +460,7 @@ export class AuthRepository implements AuthRepositoryPort {
         (category) => !allowedSpaces.includes(category.typeEspace),
       )
     ) {
-      throw appHttpException('VALIDATION_REQUEST_INVALID');
+      throw appHttpException('AUTH_CATEGORY_INVALID');
     }
 
     const subCategoryToCategory = new Map<string, string>();
@@ -561,7 +561,7 @@ export class AuthRepository implements AuthRepositoryPort {
           categorieId: category.id,
           nom: category.nom,
           description: specialtyNames.length
-            ? `Service ${category.nom}. Specialites: ${specialtyNames.join(', ')}.`
+            ? `Service ${category.nom}. Spécialités: ${specialtyNames.join(', ')}.`
             : `Service ${category.nom}.`,
           prix: 0,
           typePrix: category.typePrix,

@@ -4,12 +4,19 @@ import { appMessage } from './app-http.exception';
 import { VALIDATION_MESSAGES } from './app-messages';
 import { resolveValidationMessage } from '../messages/validation-message.catalog';
 
+// class-validator writes its default messages in English ("x must be a
+// string"): users only ever read French, so name the field instead.
+const DEFAULT_ENGLISH_MESSAGE =
+  /^(?:each value in )?(?:nested property )?([\w.]+) (?:must|should|has to|is not) /;
+
 function normalizeValidationMessage(message: string): string {
   if (message.includes('should not exist')) {
     return resolveValidationMessage(VALIDATION_MESSAGES.NON_WHITELISTED_FIELD);
   }
 
-  return resolveValidationMessage(message);
+  const resolved = resolveValidationMessage(message);
+  const field = DEFAULT_ENGLISH_MESSAGE.exec(resolved)?.[1];
+  return field ? `La valeur du champ "${field}" est invalide.` : resolved;
 }
 
 function flattenValidationErrors(

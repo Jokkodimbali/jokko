@@ -40,20 +40,20 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (orders) => this.orders.set(orders),
-        error: () => this.error.set('Impossible de charger les demandes de materiel.'),
+        error: () => this.error.set('Impossible de charger les demandes de matériel.'),
       });
   }
 
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
-      EN_ATTENTE_QUINCAILLERIE: 'A verifier',
+      EN_ATTENTE_QUINCAILLERIE: 'A vérifier',
       EN_ATTENTE_PAIEMENT: 'Disponible - paiement attendu',
       PARTIELLEMENT_DISPONIBLE: 'Partiellement disponible',
       INDISPONIBLE: 'Indisponible',
-      PAYEE_QUINCAILLERIE: 'Payee - retrait sur place',
+      PAYEE_QUINCAILLERIE: 'Payée - retrait sur place',
       EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
-      TRANSPORTEUR_ASSIGNE: 'Livreur assigne',
-      LIVREE: 'Livree',
+      TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
+      LIVREE: 'Livrée',
     };
     return labels[status] ?? status;
   }

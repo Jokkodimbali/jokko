@@ -63,6 +63,7 @@ const PROFESSIONAL_SELECT = {
       adresse: true,
       urlAvatar: true,
       estActif: true,
+      role: true,
     },
   },
 } as const;
@@ -293,14 +294,30 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
 
   async submitKyc(input: SubmitKycInput): Promise<SubmitKycResult> {
     try {
-      const profile = await this.prisma.profilProfessionnel.update({
-        where: { utilisateurId: input.utilisateurId },
+      // A verified profile can never be sent back to review by re-submitting.
+      const { count } = await this.prisma.profilProfessionnel.updateMany({
+        where: {
+          utilisateurId: input.utilisateurId,
+          statutKyc: { not: StatutKyc.VERIFIE },
+        },
         data: {
           urlPieceIdentiteRecto: input.idCardUrlRecto,
           urlPieceIdentiteVerso: input.idCardUrlVerso,
           statutKyc: StatutKyc.EN_ATTENTE,
           raisonRejetKyc: null,
         },
+      });
+      if (count === 0) {
+        const existing = await this.prisma.profilProfessionnel.findUnique({
+          where: { utilisateurId: input.utilisateurId },
+          select: { id: true },
+        });
+        return existing
+          ? { status: 'already_verified' }
+          : { status: 'profile_not_found' };
+      }
+      const profile = await this.prisma.profilProfessionnel.findUniqueOrThrow({
+        where: { utilisateurId: input.utilisateurId },
         select: PROFESSIONAL_SELECT,
       });
       return { status: 'updated', profile: this.mapProfile(profile) };
@@ -315,12 +332,33 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
 
   async approveKyc(profileId: string): Promise<ApproveKycResult> {
     try {
-      const profile = await this.prisma.profilProfessionnel.update({
-        where: { id: profileId },
+      // A pending file, or a rejected one the admin reconsiders, can be
+      // approved as long as it carries an ID document. The guard lives in the WHERE clause so two admins acting at
+      // the same time cannot both succeed on a stale read.
+      const { count } = await this.prisma.profilProfessionnel.updateMany({
+        where: {
+          id: profileId,
+          statutKyc: { in: [StatutKyc.EN_ATTENTE, StatutKyc.REJETE] },
+          urlPieceIdentiteRecto: { not: null },
+        },
         data: {
           statutKyc: StatutKyc.VERIFIE,
           raisonRejetKyc: null,
         },
+      });
+      if (count === 0) {
+        const existing = await this.prisma.profilProfessionnel.findUnique({
+          where: { id: profileId },
+          select: { statutKyc: true },
+        });
+        if (!existing) return { status: 'profile_not_found' };
+        if (existing.statutKyc === StatutKyc.VERIFIE) {
+          return { status: 'invalid_state', current: existing.statutKyc };
+        }
+        return { status: 'documents_missing' };
+      }
+      const profile = await this.prisma.profilProfessionnel.findUniqueOrThrow({
+        where: { id: profileId },
         select: PROFESSIONAL_SELECT,
       });
       return { status: 'approved', profile: this.mapProfile(profile) };
@@ -335,12 +373,29 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
 
   async rejectKyc(profileId: string, reason: string): Promise<RejectKycResult> {
     try {
-      const profile = await this.prisma.profilProfessionnel.update({
-        where: { id: profileId },
+      // A pending file can be rejected, and an admin can revoke a verified one.
+      // Rejecting an already rejected file is a no-op the caller must know about.
+      const { count } = await this.prisma.profilProfessionnel.updateMany({
+        where: {
+          id: profileId,
+          statutKyc: { in: [StatutKyc.EN_ATTENTE, StatutKyc.VERIFIE] },
+        },
         data: {
           statutKyc: StatutKyc.REJETE,
           raisonRejetKyc: reason,
         },
+      });
+      if (count === 0) {
+        const existing = await this.prisma.profilProfessionnel.findUnique({
+          where: { id: profileId },
+          select: { statutKyc: true },
+        });
+        return existing
+          ? { status: 'invalid_state', current: existing.statutKyc }
+          : { status: 'profile_not_found' };
+      }
+      const profile = await this.prisma.profilProfessionnel.findUniqueOrThrow({
+        where: { id: profileId },
         select: PROFESSIONAL_SELECT,
       });
       return { status: 'rejected', profile: this.mapProfile(profile) };

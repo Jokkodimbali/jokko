@@ -108,9 +108,13 @@ export class GeoapifyApiClient {
       ),
     ]) {
       const key = route.coordinates
-        .map(({ latitude, longitude }) => `${latitude.toFixed(5)},${longitude.toFixed(5)}`)
+        .map(
+          ({ latitude, longitude }) =>
+            `${latitude.toFixed(5)},${longitude.toFixed(5)}`,
+        )
         .join('|');
-      if (!unique.has(key)) unique.set(key, { ...route, id: `route-${unique.size}` });
+      if (!unique.has(key))
+        unique.set(key, { ...route, id: `route-${unique.size}` });
     }
     return [...unique.values()];
   }
@@ -121,14 +125,18 @@ export class GeoapifyApiClient {
     timeoutMs: number,
   ): Promise<MapRoute[]> {
     const { origin, destination } = input;
-    const payload = await this.request<RouteResult>('/v1/routing', {
-      waypoints: `${origin.latitude},${origin.longitude}|${destination.latitude},${destination.longitude}`,
-      mode: 'drive',
-      type: optimization,
-      lang: 'fr',
-      traffic: 'approximated',
-      details: 'polyline5,instruction_details',
-    }, timeoutMs);
+    const payload = await this.request<RouteResult>(
+      '/v1/routing',
+      {
+        waypoints: `${origin.latitude},${origin.longitude}|${destination.latitude},${destination.longitude}`,
+        mode: 'drive',
+        type: optimization,
+        lang: 'fr',
+        traffic: 'approximated',
+        details: 'polyline5,instruction_details',
+      },
+      timeoutMs,
+    );
     return (payload.features ?? []).flatMap((feature, routeIndex) => {
       const properties = feature.properties;
       const coordinates = (feature.geometry?.coordinates ?? [])

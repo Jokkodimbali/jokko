@@ -37,7 +37,8 @@ describe('Admin governance (e2e)', () => {
     success: boolean;
     message?: string;
     errorCode?: string;
-    data?: Record<string, unknown> | Record<string, unknown>[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    data?: any;
   };
 
   function stringFromRecordValue(value: unknown): string {
@@ -140,7 +141,7 @@ describe('Admin governance (e2e)', () => {
       })
       .expect(201);
     adminUserId = String(
-      (adminRegister.body as ApiResponse).data?.['user']?.['id'] ?? '',
+      (adminRegister.body as { data: { user: { id: string } } }).data.user.id,
     );
 
     const clientRegister = await request(app.getHttpServer())
@@ -282,6 +283,16 @@ describe('Admin governance (e2e)', () => {
       'AUTH_ACCOUNT_INACTIVE',
     );
 
+    // The access token issued before the block must stop working at once,
+    // not when it expires.
+    const staleTokenResponse = await request(app.getHttpServer())
+      .get('/api/v1/users/me')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .expect(403);
+    expect((staleTokenResponse.body as ApiResponse).errorCode).toBe(
+      'AUTH_ACCOUNT_INACTIVE',
+    );
+
     await request(app.getHttpServer())
       .patch(`/api/v1/admin/users/${clientUserId}/unblock`)
       .set('Authorization', `Bearer ${adminToken}`)
@@ -291,6 +302,17 @@ describe('Admin governance (e2e)', () => {
       .post('/api/v1/auth/login')
       .send({ phoneNumber: clientPhone, password: clientPassword })
       .expect(200);
+  });
+
+  it('an admin cannot block their own account', async () => {
+    const response = await request(app.getHttpServer())
+      .patch(`/api/v1/admin/users/${adminUserId}/block`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(403);
+
+    expect((response.body as ApiResponse).errorCode).toBe(
+      'USERS_ADMIN_CANNOT_BLOCK_SELF',
+    );
   });
 
   it('GET /api/v1/admin/users and /:id/history expose platform user management views', async () => {
@@ -394,7 +416,7 @@ describe('Admin governance (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         target: 'CLIENT',
-        title: 'Maintenance planifiee',
+        title: 'Maintenance planifiée',
         body: 'Une maintenance courte est prevue ce soir.',
         data: { kind: 'maintenance' },
       })

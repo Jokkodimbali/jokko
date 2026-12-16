@@ -43,7 +43,8 @@ async function login(page: Page): Promise<void> {
   await inputs.nth(0).fill(clientIdentifier);
   await inputs.nth(1).fill(clientPassword);
   await page.locator('button[type="submit"], button:has-text("Se connecter")').first().click();
-  await page.waitForURL('**/services', { timeout: 15_000 });
+  // Providers land on their workspace, clients on the catalogue.
+  await page.waitForURL((url) => !url.pathname.startsWith('/auth/'), { timeout: 15_000 });
 }
 
 async function settle(page: Page): Promise<void> {

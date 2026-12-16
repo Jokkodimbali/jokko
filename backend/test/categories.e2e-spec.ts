@@ -167,7 +167,7 @@ describe('CategoriesModule (e2e)', () => {
     categoryId = data.id ?? '';
 
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Categorie creee avec succes.');
+    expect(body.message).toBe('Catégorie créée avec succès.');
     expect(data.nom).toBe(categoryName);
     expect(data.tauxCommission).toBe(12.5);
     expect(categoryId).not.toHaveLength(0);
@@ -211,7 +211,7 @@ describe('CategoriesModule (e2e)', () => {
     const body = response.body as ApiResponse;
     const data = body.data as CategoryResponseData;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Categorie mise a jour avec succes.');
+    expect(body.message).toBe('Catégorie mise à jour avec succès.');
     expect(data.nom).toBe(updatedCategoryName);
     expect(data.tauxCommission).toBe(15);
   });
@@ -237,7 +237,7 @@ describe('CategoriesModule (e2e)', () => {
     const body = response.body as ApiResponse;
     const data = body.data as CategoryResponseData;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Categorie desactivee avec succes.');
+    expect(body.message).toBe('Catégorie désactivée avec succès.');
     expect(data.estActive).toBe(false);
   });
 

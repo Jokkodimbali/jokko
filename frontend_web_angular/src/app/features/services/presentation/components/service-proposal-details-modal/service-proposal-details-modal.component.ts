@@ -75,19 +75,19 @@ export class ServiceProposalDetailsModalComponent {
   }
 
   protected get addressHeaderTitle(): string {
-    if (this.mode === 'parcelPickup') return 'Point de depart & expediteur';
-    if (this.mode === 'parcelDropoff') return 'Point d arrivee & destinataire';
+    if (this.mode === 'parcelPickup') return 'Point de départ & expéditeur';
+    if (this.mode === 'parcelDropoff') return 'Point d’arrivée & destinataire';
     return "Adresse d'intervention";
   }
 
   protected get contactNameLabel(): string {
     return this.mode === 'parcelPickup'
-      ? "Nom & prenom de l'expediteur"
-      : 'Nom & prenom du destinataire';
+      ? "Nom & prénom de l'expéditeur"
+      : 'Nom & prénom du destinataire';
   }
 
   protected get contactPhoneLabel(): string {
-    return this.mode === 'parcelPickup' ? "Telephone de l'expediteur" : 'Telephone du destinataire';
+    return this.mode === 'parcelPickup' ? "Téléphone de l'expéditeur" : 'Téléphone du destinataire';
   }
 
   protected get contactNamePlaceholder(): string {

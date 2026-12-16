@@ -44,7 +44,7 @@ export class PharmacyOrdersController {
   ) {
     return createApiResponse(
       await this.orders.create(user, dto),
-      'Ordonnance envoyee a la pharmacie.',
+      'Ordonnance envoyée à la pharmacie.',
     );
   }
 
@@ -90,7 +90,7 @@ export class PharmacyOrdersController {
   async acceptDelivery(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return createApiResponse(
       await this.orders.acceptDelivery(user, id),
-      'Livraison acceptee.',
+      'Livraison acceptée.',
     );
   }
 
@@ -102,7 +102,7 @@ export class PharmacyOrdersController {
   ) {
     return createApiResponse(
       await this.orders.validate(user, id, dto),
-      'Commande pharmacie mise a jour.',
+      'Commande pharmacie mise à jour.',
     );
   }
 
@@ -120,7 +120,7 @@ export class PharmacyOrdersController {
         dto.deliveryAddress,
       ),
       dto.deliveryRequested
-        ? 'Livraison ajoutee.'
+        ? 'Livraison ajoutée.'
         : 'Retrait en pharmacie selectionne.',
     );
   }
@@ -135,7 +135,7 @@ export class PharmacyOrdersController {
   ) {
     return createApiResponse(
       await this.payments.initiate(user, id, { ...dto, idempotencyKey }),
-      'Paiement des medicaments initialise.',
+      'Paiement des médicaments initialise.',
     );
   }
 
@@ -146,7 +146,7 @@ export class PharmacyOrdersController {
   ) {
     return createApiResponse(
       await this.payments.confirmMock(user, id),
-      'Paiement des medicaments confirme.',
+      'Paiement des médicaments confirme.',
     );
   }
 }

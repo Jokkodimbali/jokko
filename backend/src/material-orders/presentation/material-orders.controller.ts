@@ -24,7 +24,7 @@ import {
   ValidateMaterialOrderDto,
 } from './dto/material-orders.dto';
 
-@ApiTags('Commandes materiel')
+@ApiTags('Commandes matériel')
 @ApiBearerAuth()
 @Controller('material-orders')
 @UseGuards(JwtAuthGuard)
@@ -61,7 +61,7 @@ export class MaterialOrdersController {
   ) {
     return createApiResponse(
       await this.orders.create(user, dto),
-      'Demande envoyee a la quincaillerie.',
+      'Demande envoyée à la quincaillerie.',
     );
   }
 
@@ -94,7 +94,7 @@ export class MaterialOrdersController {
   async acceptDelivery(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return createApiResponse(
       await this.orders.acceptDelivery(user, id),
-      'Livraison de materiel acceptee.',
+      'Livraison de matériel acceptée.',
     );
   }
 
@@ -106,7 +106,7 @@ export class MaterialOrdersController {
   ) {
     return createApiResponse(
       await this.orders.validate(user, id, dto),
-      'Disponibilite du materiel mise a jour.',
+      'Disponibilité du matériel mise à jour.',
     );
   }
 
@@ -124,7 +124,7 @@ export class MaterialOrdersController {
         dto.deliveryAddress,
       ),
       dto.deliveryRequested
-        ? 'Livraison ajoutee.'
+        ? 'Livraison ajoutée.'
         : 'Retrait en quincaillerie selectionne.',
     );
   }
@@ -138,7 +138,7 @@ export class MaterialOrdersController {
   ) {
     return createApiResponse(
       await this.payments.initiate(user, id, { ...dto, idempotencyKey }),
-      'Paiement du materiel initialise.',
+      'Paiement du matériel initialise.',
     );
   }
 
@@ -149,7 +149,7 @@ export class MaterialOrdersController {
   ) {
     return createApiResponse(
       await this.payments.confirmMock(user, id),
-      'Paiement du materiel confirme.',
+      'Paiement du matériel confirme.',
     );
   }
 }

@@ -39,7 +39,7 @@ export class LiveTrackingRepository implements LiveTrackingRepositoryPort {
         statut: 'EN_ROUTE',
         demarreLe: new Date(selection.sessionStartedAt),
       },
-      data: { routeSelection: selection as unknown as Prisma.InputJsonValue },
+      data: { routeSelection: selection },
     });
     return result.count === 1;
   }

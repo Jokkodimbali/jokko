@@ -44,7 +44,7 @@ describe('PaymentsController simulated payment availability', () => {
   it('keeps manual confirmation disabled for external payments', async () => {
     const { instance, simulateReservationPayment } = controller('external');
 
-    expect(instance.availableMethods().data.simulated).toBe(false);
+    expect(instance.availableMethods().data?.simulated).toBe(false);
     await expect(
       instance.simulateReservationPayment(user, 'reservation-1'),
     ).rejects.toBeInstanceOf(ForbiddenException);

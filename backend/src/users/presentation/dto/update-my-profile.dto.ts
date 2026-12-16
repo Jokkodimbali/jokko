@@ -49,7 +49,7 @@ export class UpdateMyProfileDto {
   email?: string | null;
 
   @ApiPropertyOptional({
-    description: 'Numero de telephone senegalais',
+    description: 'Numéro de téléphone sénégalais',
     example: '+221770000000',
   })
   @Transform(({ value }: { value: unknown }) => {

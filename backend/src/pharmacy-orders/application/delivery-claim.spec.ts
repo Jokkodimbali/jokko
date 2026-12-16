@@ -28,6 +28,11 @@ describe('pharmacy delivery claim', () => {
       },
       reservation: { create: jest.fn() },
       paiement: { create: jest.fn() },
+      paiementCommandePharmacie: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ referenceFournisseur: 'gateway-order' }),
+      },
     };
     const prisma = {
       commandePharmacie: {
@@ -44,18 +49,26 @@ describe('pharmacy delivery claim', () => {
       prisma as never,
       notifications as never,
       {} as never,
-      { get: jest.fn().mockResolvedValue({ pricePerKm: 500, courierCommissionRate: 10 }) } as never,
+      {
+        get: jest
+          .fn()
+          .mockResolvedValue({ pricePerKm: 500, courierCommissionRate: 10 }),
+      } as never,
     );
-    jest.spyOn(service as any, 'findEligibleCourier').mockResolvedValue({
+    // Private collaborators stubbed so only the claim logic is exercised.
+    const internals = service as unknown as {
+      findEligibleCourier: () => Promise<unknown>;
+      pharmacyAddress: () => string;
+      toView: () => unknown;
+    };
+    jest.spyOn(internals, 'findEligibleCourier').mockResolvedValue({
       professionalId: 'courier-profile',
       serviceId: 'service',
       durationMinutes: 10,
       commissionRate: 10,
     });
-    jest
-      .spyOn(service as any, 'pharmacyAddress')
-      .mockReturnValue('Pharmacie Dakar');
-    jest.spyOn(service as any, 'toView').mockReturnValue(order);
+    jest.spyOn(internals, 'pharmacyAddress').mockReturnValue('Pharmacie Dakar');
+    jest.spyOn(internals, 'toView').mockReturnValue(order);
     const results = await Promise.allSettled([
       service.acceptDelivery({ sub: 'courier-a' } as never, 'order'),
       service.acceptDelivery({ sub: 'courier-b' } as never, 'order'),
@@ -67,6 +80,12 @@ describe('pharmacy delivery claim', () => {
       results.filter((result) => result.status === 'rejected'),
     ).toHaveLength(1);
     expect(tx.reservation.create).toHaveBeenCalledTimes(1);
+    // The courier payment keeps the original transaction, to stay refundable.
+    expect(tx.paiement.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ gatewayReference: 'gateway-order' }),
+      }),
+    );
     expect(notifications.resolveDeliveryOffers).toHaveBeenCalledTimes(1);
     expect(notifications.resolveDeliveryOffers).toHaveBeenCalledWith(
       'pharmacyOrderId',

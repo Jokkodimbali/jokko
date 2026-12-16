@@ -24,12 +24,12 @@
       </article>
       <article>
         <lucide-icon name="calendar-days" size="20" [strokeWidth]="2.1"></lucide-icon>
-        <span>Reservations</span>
+        <span>Réservations</span>
         <strong>{{ totalReservations() }}</strong>
       </article>
       <article>
         <lucide-icon name="wallet-cards" size="20" [strokeWidth]="2.1"></lucide-icon>
-        <span>Revenus generes</span>
+        <span>Revenus générés</span>
         <strong>{{ formatMoney(totalRevenue()) }} FCFA</strong>
       </article>
     </section>
@@ -39,7 +39,7 @@
         <lucide-icon name="search" size="18" [strokeWidth]="2.2"></lucide-icon>
         <input
           type="search"
-          placeholder="Rechercher par nom, entreprise, ville ou telephone"
+          placeholder="Rechercher par nom, entreprise, ville ou téléphone"
           [ngModel]="search()"
           (ngModelChange)="onSearchChange($event)"
           (keyup.enter)="applyFilters(1)"
@@ -47,14 +47,14 @@
       </label>
       <select [ngModel]="statusFilter()" (ngModelChange)="onFilterChange('kyc', $event)">
         <option value="">Tous les statuts KYC</option>
-        <option value="VERIFIE">Verifies</option>
+        <option value="VERIFIE">Vérifiés</option>
         <option value="EN_ATTENTE">En validation</option>
-        <option value="REJETE">Rejetes</option>
+        <option value="REJETE">Rejetés</option>
       </select>
       <select [ngModel]="activeFilter()" (ngModelChange)="onFilterChange('active', $event)">
         <option value="">Tous les comptes</option>
         <option value="true">Actifs</option>
-        <option value="false">Desactives</option>
+        <option value="false">Désactivés</option>
       </select>
     </section>
 
@@ -75,7 +75,7 @@
               <th>KYC</th>
               <th>Compte</th>
               <th>Services</th>
-              <th>Reservations</th>
+              <th>Réservations</th>
               <th>Revenus</th>
               <th>Actions</th>
             </tr>
@@ -102,7 +102,7 @@
                   </div>
                 </div>
               </td>
-              <td>{{ provider.city || 'Non renseignee' }}</td>
+              <td>{{ provider.city || 'Non renseignée' }}</td>
               <td>
                 <span
                   class="admin-provider-pill"
@@ -116,7 +116,7 @@
                   class="admin-provider-pill"
                   [class.admin-provider-pill--danger]="!provider.active"
                 >
-                  {{ provider.active ? 'Actif' : 'Desactive' }}
+                  {{ provider.active ? 'Actif' : 'Désactivé' }}
                 </span>
               </td>
               <td>{{ provider.activeServicesCount }} / {{ provider.servicesCount }}</td>
@@ -130,7 +130,7 @@
                     (click)="select(provider.id)"
                   >
                     <lucide-icon name="eye" size="15" [strokeWidth]="2.2"></lucide-icon>
-                    Details
+                    Détails
                   </button>
                   <button
                     type="button"
@@ -140,7 +140,7 @@
                     (click)="toggleActivation(provider)"
                   >
                     <lucide-icon name="power" size="15" [strokeWidth]="2.2"></lucide-icon>
-                    {{ provider.active ? 'Desactiver' : 'Activer' }}
+                    {{ provider.active ? 'Désactiver' : 'Activer' }}
                   </button>
                 </div>
               </td>
@@ -178,7 +178,7 @@
       </button>
       <div>
         <h1>{{ detailProvider() ? displayName(detailProvider()!) : 'Dossier prestataire' }}</h1>
-        <p>Vue detaillee du dossier prestataire selectionne.</p>
+        <p>Vue détaillée du dossier prestataire sélectionné.</p>
       </div>
     </header>
 
@@ -208,11 +208,11 @@
         </ng-template>
         <div>
           <h2>{{ displayName(provider) }}</h2>
-          <p>{{ provider.name }} . {{ provider.city || 'Localisation non renseignee' }}</p>
+          <p>{{ provider.name }} . {{ provider.city || 'Localisation non renseignée' }}</p>
           <div>
             <b>{{ kycLabel(provider.kycStatus) }}</b>
             <b [class.admin-provider-status--inactive]="!provider.active">{{
-              provider.active ? 'Compte actif' : 'Compte desactive'
+              provider.active ? 'Compte actif' : 'Compte désactivé'
             }}</b>
           </div>
         </div>
@@ -225,7 +225,7 @@
             (click)="toggleActivation(provider)"
           >
             <lucide-icon name="power" size="16" [strokeWidth]="2.1"></lucide-icon>
-            {{ provider.active ? 'Desactiver' : 'Activer' }}
+            {{ provider.active ? 'Désactiver' : 'Activer' }}
           </button>
         </div>
       </header>
@@ -244,25 +244,25 @@
         <article>
           <span>Revenu net</span>
           <strong>{{ formatMoney(provider.revenueNet) }} FCFA</strong>
-          <small>Apres commissions</small>
+          <small>Après commissions</small>
         </article>
         <article>
           <span>Litiges</span>
           <strong>{{ provider.disputesCount }}</strong>
-          <small>Sur {{ provider.reservationsCount }} reservations</small>
+          <small>Sur {{ provider.reservationsCount }} réservations</small>
         </article>
       </section>
 
       <section class="admin-provider-grid">
         <article>
-          <h3>Activite</h3>
+          <h3>Activité</h3>
           <dl>
             <div>
-              <dt>Reservations actives</dt>
+              <dt>Réservations actives</dt>
               <dd>{{ provider.activeReservationsCount }}</dd>
             </div>
             <div>
-              <dt>Reservations terminees</dt>
+              <dt>Réservations terminées</dt>
               <dd>{{ provider.completedReservationsCount }}</dd>
             </div>
           </dl>
@@ -291,12 +291,12 @@
           <lucide-icon name="phone" size="16" [strokeWidth]="2"></lucide-icon>
           <span>{{ provider.phone }}</span>
         </div>
-        <p>{{ provider.bio || 'Aucune biographie renseignee pour ce prestataire.' }}</p>
+        <p>{{ provider.bio || 'Aucune biographie renseignée pour ce prestataire.' }}</p>
       </section>
 
       <section class="admin-provider-deep-grid">
         <article>
-          <h3>Dernieres reservations</h3>
+          <h3>Dernières réservations</h3>
           <ul *ngIf="provider.recentReservations?.length; else emptyBookings">
             <li *ngFor="let reservation of provider.recentReservations">
               <span>{{ reservation.serviceName }}</span>
@@ -310,7 +310,7 @@
       </section>
 
       <ng-template #emptyBookings>
-        <p class="admin-provider-empty">Aucune reservation recente.</p>
+        <p class="admin-provider-empty">Aucune réservation récente.</p>
       </ng-template>
     </article>
   </ng-template>

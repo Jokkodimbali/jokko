@@ -821,51 +821,6 @@
   color: #ffffff;
 }
 
-.app-navbar__hamburger {
-  align-items: center;
-  background: rgba(255, 255, 255, 0.15);
-  border: 0;
-  border-radius: 12px;
-  cursor: pointer;
-  display: none;
-  flex-direction: column;
-  gap: 5px;
-  height: 44px;
-  justify-content: center;
-  padding: 10px 11px;
-  width: 44px;
-}
-
-.app-navbar__hamburger:hover,
-.app-navbar__hamburger:focus-visible {
-  background: rgba(255, 255, 255, 0.28);
-  outline: none;
-}
-
-.app-navbar__hamburger-line {
-  background: var(--color-white, #fff);
-  border-radius: 2px;
-  display: block;
-  height: 2px;
-  transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.25s ease;
-  width: 22px;
-}
-
-.app-navbar__hamburger--open .app-navbar__hamburger-line:nth-child(1) {
-  transform: translateY(7px) rotate(45deg);
-}
-
-.app-navbar__hamburger--open .app-navbar__hamburger-line:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.app-navbar__hamburger--open .app-navbar__hamburger-line:nth-child(3) {
-  transform: translateY(-7px) rotate(-45deg);
-}
-
 /* ─── Mobile Overlay ────────────────────────────────────────────── */
 .app-navbar__mobile-overlay {
   backdrop-filter: none;
@@ -1533,13 +1488,6 @@
     display: grid;
   }
 
-  /* Show hamburger */
-  .app-navbar__hamburger {
-    display: flex;
-    grid-column: 3;
-    justify-self: end;
-  }
-
   .app-navbar__brand {
     grid-column: 1;
     border-radius: 18px;
@@ -1645,6 +1593,46 @@
     right: 14px;
   }
 
+  .app-navbar__notification--mobile.app-navbar__notification--featured {
+    max-width: min(58vw, 310px);
+    width: min(58vw, 310px);
+  }
+
+  .app-navbar--notification-featured {
+    min-height: 96px;
+  }
+
+  .app-navbar--notification-featured .app-navbar__notification--mobile {
+    box-sizing: border-box;
+    bottom: 16px;
+    left: 10px;
+    margin: 0;
+    max-width: none;
+    min-width: 0;
+    right: 10px;
+    width: auto;
+  }
+
+  .app-navbar--notification-featured .app-navbar__notification-copy {
+    min-width: 0;
+  }
+
+  .app-navbar--notification-featured .app-navbar__notification-copy small {
+    font-size: 9px;
+  }
+
+  .app-navbar--notification-featured .app-navbar__notification-copy strong {
+    font-size: 10px;
+  }
+
+  .app-navbar--notification-featured .app-navbar__notification-avatar,
+  .app-navbar--notification-featured .app-navbar__notification-bell {
+    height: 36px;
+    width: 36px;
+  }
+}
+
+@media (max-width: 1023px) {
   .app-navbar__bottom-nav {
     align-items: stretch;
     background: #965b24;
@@ -1661,10 +1649,6 @@
     z-index: 220;
   }
 
-  .app-navbar__notification--mobile.app-navbar__notification--featured {
-    max-width: min(58vw, 310px);
-    width: min(58vw, 310px);
-  }
 
   .app-navbar__bottom-nav > :is(a, button) {
     align-items: center;
@@ -1749,39 +1733,6 @@
     height: 34px;
     width: 34px;
   }
-
-  .app-navbar--notification-featured {
-    min-height: 96px;
-  }
-
-  .app-navbar--notification-featured .app-navbar__notification--mobile {
-    box-sizing: border-box;
-    bottom: 16px;
-    left: 10px;
-    margin: 0;
-    max-width: none;
-    min-width: 0;
-    right: 10px;
-    width: auto;
-  }
-
-  .app-navbar--notification-featured .app-navbar__notification-copy {
-    min-width: 0;
-  }
-
-  .app-navbar--notification-featured .app-navbar__notification-copy small {
-    font-size: 9px;
-  }
-
-  .app-navbar--notification-featured .app-navbar__notification-copy strong {
-    font-size: 10px;
-  }
-
-  .app-navbar--notification-featured .app-navbar__notification-avatar,
-  .app-navbar--notification-featured .app-navbar__notification-bell {
-    height: 36px;
-    width: 36px;
-  }
 }
 
 @media (max-width: 420px) {
@@ -1805,10 +1756,7 @@
     width: 42px;
   }
 
-  .app-navbar__hamburger {
-    height: 42px;
-    width: 42px;
-  }
+  
 
   .app-navbar__mobile-drawer {
     width: 100vw;
@@ -2168,16 +2116,6 @@
     opacity: 0;
   }
 }
-@media (min-width: 1024px) {
-  .app-navbar__nav > * {
-    transition: translate 160ms ease-out;
-    transition-delay: 0ms;
-    translate: 0;
-  }
-  .app-navbar--notification-expanded .app-navbar__nav > * {
-    translate: -28px 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .app-navbar__notification.app-navbar__notification--featured.app-navbar__notification--entering,
   .app-navbar__notification.app-navbar__notification--featured.app-navbar__notification--leaving {
@@ -2200,12 +2138,6 @@
   .app-navbar__notification {
     padding: 0;
     width: 52px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-navbar__nav > * {
-    transition: none;
   }
 }
 
@@ -2250,13 +2182,6 @@
     flex: 0 0 auto;
     overflow: visible;
     text-overflow: clip;
-  }
-}
-
-@media (min-width: 1024px) {
-  .app-navbar__notification.app-navbar__notification--featured {
-    top: 50%;
-    translate: 0 -50%;
   }
 }
 
@@ -2721,7 +2646,7 @@
   .app-navbar__mobile-professional-links a {
     align-items: center;
     border-radius: 12px;
-    color: #fff;
+    color: #2f2118;
     display: flex;
     gap: 12px;
     min-height: 44px;
@@ -2731,7 +2656,7 @@
 
   .app-navbar__mobile-professional-links a:hover,
   .app-navbar__mobile-professional-links a:focus-visible {
-    background: rgb(255 255 255 / 15%);
+    background: rgb(134 82 33 / 10%);
   }
 
   .app-navbar__mobile-professional-links span {
@@ -3138,36 +3063,75 @@
   }
 }
 
-/* On narrower screens the full labels remain in the drawer, without a second navbar row. */
+/* Small desktop: every tab stays visible, icon above label. */
 @media (min-width: 1024px) and (max-width: 1199px) {
   :host,
   :host:has(.app-navbar--professional) {
-    --app-navbar-height: 80px;
+    --app-navbar-height: 88px;
   }
 
-  .app-navbar {
-    grid-template-columns: 112px minmax(0, 1fr) auto auto;
+  .app-navbar,
+  .app-navbar--professional,
+  .app-navbar--notification-featured,
+  .app-navbar--professional.app-navbar--notification-featured {
+    column-gap: 6px;
+    grid-template-columns: 72px minmax(0, 1fr) max-content;
     height: var(--app-navbar-height);
+    padding-inline: 8px;
   }
 
-  .app-navbar__nav,
-  .app-navbar__actions {
-    display: none;
+  .app-navbar .app-navbar__brand {
+    margin-left: 0;
+    width: 72px;
   }
 
-  .app-navbar .app-navbar__notification--mobile {
+  .app-navbar .app-navbar__brand img {
+    width: 66px;
+  }
+
+  .app-navbar .app-navbar__nav {
+    gap: 2px;
+  }
+
+  .app-navbar .app-navbar__nav-tabs {
+    flex: 1 1 auto;
+    gap: 2px;
+  }
+
+  .app-navbar .app-navbar__nav-tabs > a {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .app-navbar .app-navbar__nav-item {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 4px;
+    height: 64px;
+    justify-content: center;
+    line-height: 1.15;
+    padding: 4px;
+    text-align: center;
+  }
+
+  .app-navbar .app-navbar__nav-item > span {
+    white-space: normal;
+  }
+
+  .app-navbar .app-navbar__nav-item lucide-icon {
     display: inline-flex;
-    grid-column: 3;
-    justify-self: end;
+    flex: none;
+    height: 20px;
+    width: 20px;
   }
 
-  .app-navbar__hamburger {
-    display: flex;
-    grid-column: 4;
+  .app-navbar .app-navbar__nav-item lucide-icon ::ng-deep svg {
+    height: 100%;
+    width: 100%;
   }
 
-  .app-navbar__notifications--mobile {
-    display: grid;
+  .app-navbar .app-navbar__profile strong {
+    display: none;
   }
 }
 
@@ -3204,8 +3168,15 @@
   }
 
   .app-navbar--professional .app-navbar__nav-item lucide-icon {
+    display: inline-flex;
+    flex: none;
     height: 18px;
     width: 18px;
+  }
+
+  .app-navbar--professional .app-navbar__nav-item lucide-icon ::ng-deep svg {
+    height: 100%;
+    width: 100%;
   }
 }
 
@@ -3226,5 +3197,132 @@
     overflow-wrap: anywhere;
     text-overflow: clip;
     white-space: normal;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .app-navbar.app-navbar .app-navbar__nav-item > span {
+    white-space: normal;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .app-navbar--professional .app-navbar__info-menu .app-navbar__nav-item lucide-icon:first-child {
+    height: 18px;
+    width: 18px;
+  }
+}
+
+/* The bottom navigation stays on top of the drawer: keep its last action reachable. */
+@media (max-width: 1023px) {
+  .app-navbar .app-navbar__mobile-drawer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Featured notification: it stays on the navbar line. The menu slides left to make
+   room; tabs keep their size and are never covered. */
+@media (min-width: 1024px) {
+  .app-navbar.app-navbar.app-navbar--notification-featured {
+    grid-template-columns: max-content max-content minmax(0, 1fr);
+  }
+
+  .app-navbar--notification-featured .app-navbar__nav {
+    justify-content: flex-start;
+    width: max-content;
+  }
+
+  .app-navbar.app-navbar.app-navbar--notification-featured .app-navbar__actions {
+    justify-content: flex-end;
+    justify-self: stretch;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .app-navbar.app-navbar--notification-featured .app-navbar__notification-menu {
+    display: flex;
+    flex: 1 1 0;
+    height: 52px;
+    justify-content: flex-end;
+    max-width: none;
+    min-width: 52px;
+    width: auto;
+  }
+
+  .app-navbar.app-navbar--notification-featured
+    .app-navbar__notification-menu
+    > .app-navbar__notification.app-navbar__notification--featured {
+    animation: navbar-notification-slide 240ms ease-out;
+    max-width: 340px;
+    position: relative;
+    right: auto;
+    top: auto;
+    translate: none;
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1759px) {
+  /* The avatar alone leaves the notification enough room. */
+  .app-navbar.app-navbar--notification-featured .app-navbar__profile strong {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .app-navbar.app-navbar--notification-featured .app-navbar__nav-tabs {
+    flex: 0 0 auto;
+  }
+
+  .app-navbar.app-navbar--notification-featured .app-navbar__nav-tabs > a {
+    flex: 0 0 auto;
+    min-width: 56px;
+    width: min-content;
+  }
+}
+
+@keyframes navbar-notification-slide {
+  from {
+    max-width: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-navbar .app-navbar__notification--featured {
+    animation: none;
+  }
+}
+
+/* Compact tabs wrap between words only, never inside a word. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .app-navbar.app-navbar.app-navbar .app-navbar__nav-tabs > a {
+    min-width: min-content;
+  }
+
+  .app-navbar.app-navbar.app-navbar .app-navbar__nav-item > span {
+    font-size: 11px;
+    hyphens: manual;
+    line-height: 1.15;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+}
+
+/* Long notification text is cut with an ellipsis instead of becoming unreadable. */
+@media (min-width: 1024px) {
+  .app-navbar .app-navbar__notification--featured .app-navbar__notification-heading > span,
+  .app-navbar .app-navbar__notification--featured .app-navbar__notification-copy small {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Tablet: the header grows with a featured notification, so reserve the same height. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :host:has(.app-navbar--notification-featured) {
+    --app-navbar-height: 108px;
   }
 }

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { PaymentDomainError } from '../errors/payment.domain-error';
 
 export class TransactionReference {
@@ -24,7 +25,9 @@ export class TransactionReference {
 
   static generate(prefix: string = 'TXN'): TransactionReference {
     const timestamp = Date.now();
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
+    // CSPRNG: references must not be guessable (they are used to look
+    // payments up from webhooks).
+    const random = randomBytes(6).toString('hex').toUpperCase();
     const reference = `${prefix}_${timestamp}_${random}`;
     return new TransactionReference(reference);
   }

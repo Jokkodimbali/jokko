@@ -296,8 +296,23 @@ export class UsersService {
     return history;
   }
 
-  async blockUser(requestUser: { role: RoleUtilisateur }, userId: string) {
+  async blockUser(
+    requestUser: { sub: string; role: RoleUtilisateur },
+    userId: string,
+  ) {
     this.assertAdminRole(requestUser.role);
+    // An admin must not be able to lock themselves out, nor take down another
+    // admin: the platform could be left with nobody able to unblock anyone.
+    if (requestUser.sub === userId) {
+      throw appHttpException('USERS_ADMIN_CANNOT_BLOCK_SELF');
+    }
+    const target = await this.usersRepository.findMeById(userId);
+    if (!target) {
+      throw appHttpException('USERS_USER_NOT_FOUND');
+    }
+    if (target.role === RoleUtilisateur.ADMIN) {
+      throw appHttpException('USERS_ADMIN_CANNOT_BLOCK_ADMIN');
+    }
     const user = await this.usersRepository.setUserActiveStatus(userId, false);
     if (!user) {
       throw appHttpException('USERS_USER_NOT_FOUND');
@@ -332,7 +347,23 @@ export class UsersService {
   }
 
   async anonymizeMe(userId: string) {
-    await this.findUserOrThrow(userId);
+    const user = await this.findUserOrThrow(userId);
+    if (user.role === RoleUtilisateur.ADMIN) {
+      throw appHttpException('USERS_ACCOUNT_DELETION_ADMIN_FORBIDDEN');
+    }
+
+    // Anonymizing is irreversible. It must not strand money in escrow, a
+    // wallet balance or a withdrawal that the owner can no longer claim.
+    const blockers =
+      await this.usersRepository.getAccountDeletionBlockers(userId);
+    if (
+      blockers.activeReservations > 0 ||
+      blockers.walletBalance > 0 ||
+      blockers.pendingWithdrawals > 0
+    ) {
+      throw appHttpException('USERS_ACCOUNT_DELETION_BLOCKED');
+    }
+
     const anonymized = await this.usersRepository.anonymizeAndRevokeById(
       userId,
       this.buildAnonymizedPhoneNumber(userId),
@@ -340,6 +371,8 @@ export class UsersService {
     if (!anonymized) {
       throw appHttpException('USERS_USER_NOT_FOUND');
     }
+    // Lets the public catalog and the guards drop the account right away.
+    this.emitCatalogAccountStatus(anonymized);
   }
 
   private async findUserOrThrow(userId: string): Promise<UserMeView> {

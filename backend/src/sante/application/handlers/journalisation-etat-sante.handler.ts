@@ -13,7 +13,7 @@ export class JournalisationEtatSanteHandler {
       event.payload.baseDeDonnees === 'deconnectee'
     ) {
       this.logger.error(
-        `Etat de sante: ${event.payload.statut} (db: ${event.payload.baseDeDonnees})`,
+        `État de santé: ${event.payload.statut} (db: ${event.payload.baseDeDonnees})`,
       );
     }
   }

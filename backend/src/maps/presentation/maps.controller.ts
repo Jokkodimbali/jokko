@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Header, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../../auth/security/jwt-auth.guard';
 import { GeocodeAddressUseCase } from '../../geolocation/application/use-cases/geocode-address.use-case';
@@ -23,12 +31,12 @@ export class MapsController {
   @Get('config')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: 'Recuperer la configuration publique du fournisseur de cartes.',
+    summary: 'Récupérer la configuration publique du fournisseur de cartes.',
   })
   getConfig() {
     return createApiResponse(
       this.mapsConfig.getConfig(),
-      'Configuration des cartes recuperee.',
+      'Configuration des cartes récupérée.',
     );
   }
 
@@ -39,7 +47,7 @@ export class MapsController {
   async autocomplete(@Query('text') text = '') {
     return createApiResponse(
       await this.autocompleteAddresses.execute(text),
-      'Suggestions recuperees.',
+      'Suggestions récupérées.',
     );
   }
 
@@ -47,30 +55,30 @@ export class MapsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Convertir une adresse en coordonnees GPS.',
+    summary: 'Convertir une adresse en coordonnées GPS.',
   })
   async geocode(@Query('address') address = '') {
     const result = await this.geocodeAddress.execute(address);
-    return createApiResponse(result, 'Adresse localisee.');
+    return createApiResponse(result, 'Adresse localisée.');
   }
 
   @Get('reverse-geocode')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Convertir des coordonnees GPS en adresse au Senegal.',
+    summary: 'Convertir des coordonnées GPS en adresse au Senegal.',
   })
   async reverseGeocode(@Query() query: ReverseGeocodeQueryDto) {
     const result = await this.reverseGeocodeAddress.execute(query);
-    return createApiResponse(result, 'Coordonnees localisees.');
+    return createApiResponse(result, 'Coordonnées localisées.');
   }
 
   @Post('routes')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Calculer un itineraire.' })
+  @ApiOperation({ summary: 'Calculer un itinéraire.' })
   async computeRoutes(@Body() body: ComputeRoutesDto) {
     const result = await this.computeRoutesUseCase.execute(body);
-    return createApiResponse(result, 'Itineraire calcule.');
+    return createApiResponse(result, 'Itinéraire calcule.');
   }
 }

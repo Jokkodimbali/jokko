@@ -4,7 +4,7 @@ import { ArrayMaxSize, IsArray, IsUUID } from 'class-validator';
 export class AssignServiceSubCategoriesDto {
   @ApiProperty({
     type: [String],
-    description: 'Identifiants des sous-categories a rattacher a la categorie.',
+    description: 'Identifiants des sous-categories a rattacher à la catégorie.',
   })
   @IsArray()
   @ArrayMaxSize(200)

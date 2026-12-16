@@ -52,7 +52,13 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authenticatedRequest).pipe(
     catchError((error) => {
-      if (error?.status === 401 && shouldHandleUnauthorized(req.url, router.url)) {
+      // A visitor without a session has nothing to refresh: a protected call
+      // failing for them must not send them to the login page.
+      if (
+        error?.status === 401 &&
+        (token || authSession.currentUser()) &&
+        shouldHandleUnauthorized(req.url, router.url)
+      ) {
         return refreshAndRetry(
           authenticatedRequest,
           next,
@@ -65,12 +71,12 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
       if (error?.status === 403) {
         feedback.error(
-          getHttpErrorMessage(error, 'Vous n avez pas les droits necessaires pour cette action.'),
+          getHttpErrorMessage(error, 'Vous n’avez pas les droits nécessaires pour cette action.'),
         );
       } else if (error?.status === 0) {
-        feedback.error('Connexion au serveur impossible. Verifiez votre reseau puis reessayez.');
+        feedback.error('Connexion au serveur impossible. Vérifiez votre réseau puis réessayez.');
       } else if (error?.status >= 500) {
-        feedback.error(getHttpErrorMessage(error, 'Le serveur est momentanement indisponible.'));
+        feedback.error(getHttpErrorMessage(error, 'Le serveur est momentanément indisponible.'));
       }
 
       return throwError(() => error);

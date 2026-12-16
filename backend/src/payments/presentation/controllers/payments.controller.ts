@@ -11,8 +11,11 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  type RawBodyRequest,
   UseGuards,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -177,14 +180,35 @@ export class PaymentsController {
     errorCode: 'VALIDATION_REQUEST_INVALID',
     messageExample: API_DOCS.common.validationBadRequest,
   })
-  async webhook(@Body() webhookData: PaymentWebhookDto) {
+  async webhook(
+    @Body() webhookData: PaymentWebhookDto,
+    @Req() request: RawBodyRequest<Request>,
+    @Headers('x-webhook-signature') signatureHeader?: string,
+    @Headers('x-webhook-timestamp') timestampHeader?: string,
+  ) {
+    const payload = webhookData.toRecord();
+    // Preferred: the provider signs the exact bytes it sent and puts the
+    // signature in headers. Fallback for senders that embed it in the body:
+    // sign the body without the signature fields themselves (a signature can
+    // never cover itself).
+    const signedFromHeaders = Boolean(signatureHeader);
+    const unsignedPayload = Object.fromEntries(
+      Object.entries(payload).filter(
+        ([field]) => field !== 'signature' && field !== 'timestamp',
+      ),
+    );
+    const rawPayload = signedFromHeaders
+      ? (request.rawBody?.toString('utf8') ?? JSON.stringify(payload))
+      : JSON.stringify(unsignedPayload);
+
     const result = await this.paymentsFacade.processGatewayWebhookEvent({
       gatewayReference: webhookData.gatewayReference,
       invoiceToken: webhookData.invoice_token,
       status: webhookData.status,
-      signature: webhookData.signature,
-      timestamp: webhookData.timestamp,
-      payload: webhookData.toRecord(),
+      signature: signatureHeader ?? webhookData.signature,
+      timestamp: timestampHeader ?? webhookData.timestamp,
+      rawPayload,
+      payload,
     });
 
     return createApiResponse(
@@ -238,7 +262,11 @@ export class PaymentsController {
       user.sub,
       query,
     );
-    return createApiResponse(result);
+    // Domain objects keep private fields: only their view leaves the API.
+    return createApiResponse({
+      payments: result.payments.map((payment) => payment.toView()),
+      total: result.total,
+    });
   }
 
   @Get('withdrawals')
@@ -259,7 +287,12 @@ export class PaymentsController {
   async getWithdrawalHistory(@CurrentUser() user: AuthUser) {
     const withdrawals =
       await this.paymentsFacade.getProfessionalWithdrawalsForUser(user);
-    return createApiResponse(withdrawals);
+    return createApiResponse(
+      withdrawals.map((withdrawal) => ({
+        ...withdrawal,
+        amount: withdrawal.amount.getValue(),
+      })),
+    );
   }
 
   @Get('wallet')

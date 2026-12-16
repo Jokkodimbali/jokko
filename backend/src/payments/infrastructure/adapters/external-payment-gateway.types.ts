@@ -34,7 +34,7 @@ export const toGatewayResponse = (
   if (!gatewayReference || !paymentUrl) {
     return {
       success: false,
-      error: 'Reponse provider paiement invalide.',
+      error: 'Réponse provider paiement invalide.',
       data: response,
     };
   }

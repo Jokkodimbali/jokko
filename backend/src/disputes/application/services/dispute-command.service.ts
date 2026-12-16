@@ -164,10 +164,14 @@ export class DisputeCommandService {
       input.clientRefundPercentage,
     );
     const entity = DisputeEntity.reconstitute(current);
-    const clientRefundAmount = this.calculateClientRefundAmount(
-      current.payment?.montant ?? 0,
-      normalizedPercentage,
-    );
+    const fundsHeld = this.areFundsStillHeld(current.payment);
+    const clientRefundAmount =
+      current.payment?.statut === 'SUCCES'
+        ? this.calculateClientRefundAmount(
+            current.payment.montant,
+            normalizedPercentage,
+          )
+        : 0;
     entity.resolve({
       adminUserId: requestUser.sub,
       decision: input.decision,
@@ -199,8 +203,8 @@ export class DisputeCommandService {
       professionalUserId: resolved.dispute.professional.userId,
       paymentId: resolved.dispute.paiementId,
       reservationId: resolved.dispute.reservationId,
-      amount: resolved.professionalPayoutAmount,
-      source: 'resolution du litige',
+      amount: fundsHeld ? resolved.professionalPayoutAmount : 0,
+      source: 'résolution du litige',
       serviceName: resolved.dispute.reservation.service.nom,
     });
     await this.eventBus.publier({
@@ -236,13 +240,14 @@ export class DisputeCommandService {
       notes: input.notes,
     });
 
+    const fundsHeld = this.areFundsStillHeld(current.payment);
     const rejected = await this.disputesRepository.reject(entity.toView());
     await this.notifyPartiesAfterRejection(rejected);
     await this.notifyProfessionalWalletCredit({
       professionalUserId: rejected.professional.userId,
       paymentId: rejected.paiementId,
       reservationId: rejected.reservationId,
-      amount: rejected.payment?.montantNet ?? 0,
+      amount: fundsHeld ? (rejected.payment?.montantNet ?? 0) : 0,
       source: 'rejet du litige',
       serviceName: rejected.reservation.service.nom,
     });
@@ -357,6 +362,16 @@ export class DisputeCommandService {
     return updated;
   }
 
+  /** True when settling the dispute is what pays the professional. */
+  private areFundsStillHeld(
+    payment: { statut: string; escrowStatus: string } | null,
+  ): boolean {
+    return (
+      payment?.statut === 'SUCCES' &&
+      ['LOCKED', 'DISPUTED'].includes(payment.escrowStatus)
+    );
+  }
+
   private assertAdmin(user: AuthUser): void {
     if (user.role !== 'ADMIN') {
       throw appHttpException('AUTH_TOKEN_INVALID');
@@ -367,7 +382,10 @@ export class DisputeCommandService {
     return hasPayment ? 'HAUTE' : 'MOYENNE';
   }
 
-  private calculateClientRefundAmount(grossAmount: number, percentage: number): number {
+  private calculateClientRefundAmount(
+    grossAmount: number,
+    percentage: number,
+  ): number {
     return Math.round(grossAmount * (percentage / 100) * 100) / 100;
   }
 

@@ -5,9 +5,9 @@
         <lucide-icon name="chart-no-axes-combined" size="18" [strokeWidth]="2.2"></lucide-icon>
         Trafic & Analytics
       </span>
-      <h1>Lecture temps reel de l'activite</h1>
+      <h1>Lecture temps réel de l'activité</h1>
       <p>
-        Suivez les utilisateurs connectes, les plateformes actives et les signaux recents de la
+        Suivez les utilisateurs connectes, les plateformes actives et les signaux récents de la
         plateforme.
       </p>
     </div>
@@ -45,9 +45,9 @@
       <header>
         <div>
           <h2>Utilisateurs connectes sur 7 jours</h2>
-          <p>Repartition par jour et par plateforme des utilisateurs authentifies.</p>
+          <p>Répartition par jour et par plateforme des utilisateurs authentifies.</p>
         </div>
-        <ul class="admin-traffic-legend" aria-label="Legende trafic">
+        <ul class="admin-traffic-legend" aria-label="Légende trafic">
           <li><i class="admin-traffic-dot admin-traffic-dot--web"></i> Web</li>
           <li><i class="admin-traffic-dot admin-traffic-dot--ios"></i> iOS</li>
           <li><i class="admin-traffic-dot admin-traffic-dot--android"></i> Android</li>
@@ -91,7 +91,7 @@
           <span>{{ platform.label }}</span>
         </div>
         <strong>{{ formatNumber(platform.value) }}</strong>
-        <small>{{ platform.share }} % du total detecte</small>
+        <small>{{ platform.share }} % du total détecté</small>
         <i><b [style.width.%]="platform.share"></b></i>
       </article>
     </aside>
@@ -100,7 +100,7 @@
   <section class="admin-traffic-bottom">
     <article class="admin-traffic-activity">
       <header>
-        <h2>Activite recente</h2>
+        <h2>Activité récente</h2>
         <span>{{ data.overview.recentActivity.length }} flux</span>
       </header>
       <ul>
@@ -116,13 +116,13 @@
     </article>
 
     <article class="admin-traffic-quality">
-      <h2>Lecture operationnelle</h2>
+      <h2>Lecture opérationnelle</h2>
       <div>
         <span>Utilisateurs totaux</span>
         <strong>{{ formatNumber(totalUsers()) }}</strong>
       </div>
       <div>
-        <span>Plateformes detectees</span>
+        <span>Plateformes détectées</span>
         <strong>{{ data.overview.platforms.length }}</strong>
       </div>
     </article>

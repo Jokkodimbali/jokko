@@ -2,7 +2,7 @@
   class="provider-card"
   role="link"
   tabindex="0"
-  [attr.aria-label]="'Voir le detail de ' + provider.name"
+  [attr.aria-label]="'Voir le détail de ' + provider.name"
   (click)="openProfile()"
   (keydown)="openProfileFromKeyboard($event)"
 >
@@ -79,7 +79,7 @@
   </div>
 
   <div class="provider-card__body">
-    <h3>Les services propose</h3>
+    <h3>Les services proposés</h3>
 
     <section class="provider-card__services" *ngIf="selectedService as selected; else emptyGallery">
       <figure class="provider-card__service-main">
@@ -119,7 +119,7 @@
           [overlay]="true"
         />
 
-        <div class="provider-card__service-thumbs" aria-label="Services proposes">
+        <div class="provider-card__service-thumbs" aria-label="Services proposés">
           <button
             *ngFor="let service of serviceVisuals"
             type="button"

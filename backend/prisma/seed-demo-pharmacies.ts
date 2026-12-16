@@ -143,7 +143,9 @@ async function seedDemoPharmacies(): Promise<void> {
       distanceKm: Number(pharmacy.distanceKm).toFixed(2),
     })),
   );
-  console.log(`Mot de passe des comptes pharmacie de démonstration : ${DEMO_PASSWORD}`);
+  console.log(
+    `Mot de passe des comptes pharmacie de démonstration : ${DEMO_PASSWORD}`,
+  );
 }
 
 seedDemoPharmacies()

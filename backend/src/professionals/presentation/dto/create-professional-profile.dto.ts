@@ -15,7 +15,7 @@ import { API_DOCS } from '../../../core/messages/api-docs.messages';
 export class CreateProfessionalProfileDto {
   @ApiProperty({
     description: API_DOCS.professionals.bioField,
-    example: 'Developpeur web avec 5 ans d experience',
+    example: 'Développeur web avec 5 ans d expérience',
     required: false,
     maxLength: 1000,
   })
@@ -42,7 +42,7 @@ export class CreateProfessionalProfileDto {
   companyName?: string | null;
 
   @ApiProperty({
-    description: 'URL de la banniere du profil professionnel.',
+    description: 'URL de la bannière du profil professionnel.',
     example: '/uploads/professionals/banner.webp',
     required: false,
     maxLength: 2048,
@@ -92,7 +92,7 @@ export class CreateProfessionalProfileDto {
   longitude?: number | null;
 
   @ApiProperty({
-    description: 'Type de vehicule utilise pour les deplacements.',
+    description: 'Type de véhicule utilise pour les déplacements.',
     example: 'VOITURE',
     required: false,
     enum: ['MOTO_SCOOTER', 'VOITURE', 'CAMIONNETTE'],

@@ -73,7 +73,7 @@ Sans authentification, `401 Unauthorized` est attendu et confirme que la protect
 
 ## 7. Notes CORS Production
 
-En production Render, `CORS_ORIGINS=*` autorise les origines web en reflet dynamique avec `credentials: true`. C'est volontairement different d'un header brut `Access-Control-Allow-Origin: *`, qui est incompatible avec les cookies cross-site.
+En production, `CORS_ORIGINS` doit lister les adresses exactes du site, separees par des virgules (ex. `https://votre-site.vercel.app`). La valeur `*` est refusee au demarrage : les cookies de session sont envoyes entre sites, et n'importe quel site pourrait sinon agir au nom d'un utilisateur connecte.
 
 Pour le frontend Vercel actuel, l'origine principale est :
 

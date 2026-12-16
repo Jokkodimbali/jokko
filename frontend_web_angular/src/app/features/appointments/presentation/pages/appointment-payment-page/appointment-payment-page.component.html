@@ -28,7 +28,7 @@
     <section
       *ngIf="isPaymentConfirmed(); else paymentForm"
       class="appointment-payment__confirmed"
-      aria-label="Paiement confirme"
+      aria-label="Paiement confirmé"
     >
       <article class="appointment-payment__confirmed-card">
         <span class="appointment-payment__confirmed-icon" aria-hidden="true">
@@ -36,7 +36,7 @@
         </span>
 
         <header class="appointment-payment__confirmed-heading">
-          <h1>Rendez-vous confirme !</h1>
+          <h1>Rendez-vous confirmé !</h1>
           <p>{{ confirmedHeadingDescription() }}</p>
         </header>
         <p *ngIf="simulatedPayment()" class="appointment-payment__simulation-note" role="status">
@@ -45,7 +45,7 @@
 
         <section
           class="appointment-payment__confirmed-summary"
-          aria-label="Resume du rendez-vous confirme"
+          aria-label="Résumé du rendez-vous confirmé"
         >
           <header>
             <span>
@@ -115,7 +115,7 @@
             </div>
             <span class="appointment-payment__confirmed-status">
               <i aria-hidden="true"></i>
-              Confirme
+              Confirmé
             </span>
           </footer>
         </section>
@@ -134,16 +134,16 @@
     </section>
 
     <ng-template #paymentForm>
-      <section class="appointment-payment__content" aria-label="Paiement de la reservation">
+      <section class="appointment-payment__content" aria-label="Paiement de la réservation">
         <article class="appointment-payment__shell">
-          <section class="appointment-payment__summary-panel" aria-label="Resume de la prestation">
+          <section class="appointment-payment__summary-panel" aria-label="Résumé de la prestation">
             <article class="appointment-payment__offer-card">
               <header class="appointment-payment__offer-banner">
                 <span
                   ><lucide-icon name="circle-check" size="24" [strokeWidth]="1.9"></lucide-icon
                 ></span>
                 <div>
-                  <small>Offre acceptee</small>
+                  <small>Offre acceptée</small>
                   <strong>{{ acceptedOfferBannerTitle() }}</strong>
                 </div>
               </header>
@@ -175,7 +175,7 @@
                   <dd>{{ paymentCommissionLabel() }} FCFA</dd>
                 </div>
                 <div class="appointment-payment__offer-total">
-                  <dt>Total a payer</dt>
+                  <dt>Total à payer</dt>
                   <dd>
                     <strong>{{ amountValueLabel() }}</strong> <small>FCFA</small>
                   </dd>
@@ -193,7 +193,7 @@
           <section class="appointment-payment__payment-panel" aria-label="Choix du paiement">
             <header>
               <h2>Paiement</h2>
-              <p>Choisissez votre moyen de paiement pour finaliser la reservation.</p>
+              <p>Choisissez votre moyen de paiement pour finaliser la réservation.</p>
             </header>
             <p *ngIf="simulatedPayment()" class="appointment-payment__simulation-note" role="status">
               Mode simulation : aucun argent ne sera débité ni remboursé par Wave ou Orange Money.

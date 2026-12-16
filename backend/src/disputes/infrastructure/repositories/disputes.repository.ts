@@ -7,6 +7,7 @@ import {
   TypeTransactionPortefeuille,
 } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { appHttpException } from '../../../core/http/app-http.exception';
 import { domainMessage } from '../../../core/messages/domain-message.catalog';
 import type {
   DisputeAdminListFilters,
@@ -153,7 +154,9 @@ export class DisputesRepository implements DisputesRepositoryPort {
       include: DISPUTE_INCLUDE,
     });
 
-    return dispute ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0] : null;
+    return dispute
+      ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0]
+      : null;
   }
 
   async findByReservationId(
@@ -164,7 +167,9 @@ export class DisputesRepository implements DisputesRepositoryPort {
       include: DISPUTE_INCLUDE,
     });
 
-    return dispute ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0] : null;
+    return dispute
+      ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0]
+      : null;
   }
 
   async createOrGetOpenForReservation(input: {
@@ -299,8 +304,12 @@ export class DisputesRepository implements DisputesRepositoryPort {
     const messages = await this.prisma.message.findMany({
       where: { litigeId: { in: disputes.map((dispute) => dispute.id) } },
       select: {
-        id: true, litigeId: true, expediteurId: true, contenu: true,
-        urlMedia: true, creeLe: true,
+        id: true,
+        litigeId: true,
+        expediteurId: true,
+        contenu: true,
+        urlMedia: true,
+        creeLe: true,
         expediteur: { select: { id: true, nom: true, role: true } },
       },
       orderBy: { creeLe: 'asc' },
@@ -357,6 +366,7 @@ export class DisputesRepository implements DisputesRepositoryPort {
 
   async reject(dispute: Dispute): Promise<DisputeAdminListItem> {
     const updated = await this.prisma.$transaction(async (tx) => {
+      await this.claimOpenDispute(tx, dispute.id);
       const existing = await tx.litige.findUniqueOrThrow({
         where: { id: dispute.id },
         include: DISPUTE_INCLUDE,
@@ -403,6 +413,7 @@ export class DisputesRepository implements DisputesRepositoryPort {
     clientRefundPercentage: number;
   }): Promise<DisputeResolutionResult> {
     const result = await this.prisma.$transaction(async (tx) => {
+      await this.claimOpenDispute(tx, input.dispute.id);
       const existing = await tx.litige.findUniqueOrThrow({
         where: { id: input.dispute.id },
         include: DISPUTE_INCLUDE,
@@ -414,18 +425,22 @@ export class DisputesRepository implements DisputesRepositoryPort {
       const netAmount = existing.paiement
         ? Number(existing.paiement.montantNet)
         : 0;
+      // A payment that was never captured moves no money at all.
+      const collected = existing.paiement?.statut === StatutPaiement.SUCCES;
       const refundRate = input.clientRefundPercentage / 100;
-      const clientRefundAmount = this.roundMoney(grossAmount * refundRate);
-      const professionalPayoutAmount = this.roundMoney(
-        netAmount * (1 - refundRate),
-      );
+      const clientRefundAmount = collected
+        ? this.roundMoney(grossAmount * refundRate)
+        : 0;
+      const professionalPayoutAmount = collected
+        ? this.roundMoney(netAmount * (1 - refundRate))
+        : 0;
 
-      if (existing.paiementId && existing.paiement) {
+      if (existing.paiementId && collected) {
         if (professionalPayoutAmount > 0) {
           await this.releaseProfessionalFunds(tx, {
             disputeId: existing.id,
             paymentId: existing.paiementId,
-            professionalId: existing.paiement.professionalId,
+            professionalId: existing.paiement!.professionalId,
             payoutAmount: professionalPayoutAmount,
           });
         } else {
@@ -577,15 +592,23 @@ export class DisputesRepository implements DisputesRepositoryPort {
       return;
     }
 
-    await tx.paiement.update({
-      where: { id: input.paymentId },
-      data: {
+    // Only money still held can be released: never credit twice, never credit
+    // a payment that was not captured.
+    const held = await tx.paiement.updateMany({
+      where: {
+        id: input.paymentId,
         statut: StatutPaiement.SUCCES,
+        escrowStatus: { in: ['LOCKED', 'DISPUTED'] },
+      },
+      data: {
         escrowStatus: 'RELEASED',
         escrowReleasedAt: new Date(),
         misAJourLe: new Date(),
       },
     });
+    if (held.count !== 1) {
+      return;
+    }
 
     const profile = await tx.profilProfessionnel.update({
       where: { id: input.professionalId },
@@ -608,6 +631,19 @@ export class DisputesRepository implements DisputesRepositoryPort {
         reference,
       },
     });
+  }
+
+  private async claimOpenDispute(
+    tx: Prisma.TransactionClient,
+    disputeId: string,
+  ): Promise<void> {
+    const claimed = await tx.litige.updateMany({
+      where: { id: disputeId, statut: { in: ['OUVERT', 'EN_REVUE'] } },
+      data: { misAJourLe: new Date() },
+    });
+    if (claimed.count !== 1) {
+      throw appHttpException('DISPUTES_INVALID_STATUS');
+    }
   }
 
   private mapToAdminItem(record: DisputeRecord): DisputeAdminListItem {

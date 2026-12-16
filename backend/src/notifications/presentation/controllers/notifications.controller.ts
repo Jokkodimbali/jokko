@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -41,12 +42,17 @@ export class NotificationsController {
 
   @Get('delivery-offers')
   async deliveryOffers(@CurrentUser() user: AuthUser) {
-    return createApiResponse(await this.notificationsService.listDeliveryOffers(user.sub));
+    return createApiResponse(
+      await this.notificationsService.listDeliveryOffers(user.sub),
+    );
   }
 
   @Post(':id/delivery-offer/decline')
   @HttpCode(HttpStatus.OK)
-  async declineDeliveryOffer(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+  async declineDeliveryOffer(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+  ) {
     await this.notificationsService.declineDeliveryOffer(user.sub, id);
     return createApiResponse(null);
   }
@@ -166,7 +172,35 @@ export class NotificationsController {
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateFcmTokenDto,
   ) {
-    await this.notificationsService.updateFcmToken(user.sub, dto.fcmToken);
+    await this.notificationsService.registerDeviceToken(
+      user.sub,
+      dto.fcmToken,
+      dto.platform,
+    );
+    return createApiResponse(
+      null,
+      appMessage('NOTIFICATIONS_FCM_TOKEN_UPDATED').message,
+    );
+  }
+
+  /** Call it before logging out so the phone stops receiving this account's notifications. */
+  @Delete('device-token')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: API_DOCS.notifications.removeFcmTokenSummary })
+  @ApiStandardSuccessResponse({
+    status: 200,
+    description: appMessage('NOTIFICATIONS_FCM_TOKEN_UPDATED').message,
+    messageExample: appMessage('NOTIFICATIONS_FCM_TOKEN_UPDATED').message,
+    dataSchema: {
+      type: 'null',
+      example: null,
+    },
+  })
+  async removeFcmToken(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateFcmTokenDto,
+  ) {
+    await this.notificationsService.removeDeviceToken(user.sub, dto.fcmToken);
     return createApiResponse(
       null,
       appMessage('NOTIFICATIONS_FCM_TOKEN_UPDATED').message,

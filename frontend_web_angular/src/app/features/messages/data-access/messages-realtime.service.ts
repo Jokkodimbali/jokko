@@ -42,6 +42,8 @@ export class MessagesRealtimeService {
   readonly deliveryOfferResolved$ = this.deliveryOfferResolvedSubject.asObservable();
   private readonly joinedConversationIds = new Set<string>();
   private socket: Socket | null = null;
+  // Replaceable so tests do not depend on module mocking order.
+  private readonly createSocket: typeof io = io;
 
   readonly messageCreated$: Observable<ConversationMessage> =
     this.messageCreatedSubject.asObservable();
@@ -61,7 +63,7 @@ export class MessagesRealtimeService {
       return;
     }
 
-    this.socket = io(this.resolveSocketUrl(), {
+    this.socket = this.createSocket(this.resolveSocketUrl(), {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnection: true,

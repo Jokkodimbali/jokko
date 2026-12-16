@@ -1806,3 +1806,10 @@
   }
 
 }
+
+.doctor-space__kyc {
+  max-width: 640px;
+  margin-bottom: 1.5rem;
+}
+.doctor-space__kyc header { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; text-align: left; }
+.doctor-space__kyc h3, .doctor-space__kyc header p { margin: 0 0 4px; }

@@ -4,7 +4,7 @@
       <lucide-icon name="scale" size="40" [strokeWidth]="2.2"></lucide-icon>
       <h1>Gestion des litiges</h1>
     </div>
-    <p>Mediation entre prestataires et clients - {{ averageResponseLabel() }}</p>
+    <p>Médiation entre prestataires et clients - {{ averageResponseLabel() }}</p>
   </header>
 
   <section class="admin-validation-empty" *ngIf="isLoading">Chargement des litiges...</section>
@@ -34,7 +34,7 @@
     <article
       class="admin-dispute-detail"
       *ngIf="selectedDispute() as dispute"
-      aria-label="Discussion du litige selectionne"
+      aria-label="Discussion du litige sélectionné"
     >
       <section class="admin-dispute-detail__fixed">
         <header>
@@ -59,13 +59,13 @@
 
         <section class="admin-dispute-summary">
           <lucide-icon name="triangle-alert" size="15" [strokeWidth]="2.2"></lucide-icon>
-          <strong>Resume du litige</strong>
+          <strong>Résumé du litige</strong>
           <p>{{ dispute.raison }}</p>
           <b>montant en jeu : {{ formatMoney(disputeAmount(dispute)) }} FCFA</b>
         </section>
 
         <section class="admin-dispute-evidence" *ngIf="dispute.evidence.length > 0">
-          <strong>Preuves ajoutees</strong>
+          <strong>Preuves ajoutées</strong>
           <a
             *ngFor="let evidence of dispute.evidence"
             [href]="evidence.fileUrl"
@@ -89,7 +89,7 @@
           <strong>{{ message.author }}</strong>
           <p>{{ message.content }}</p>
           <a *ngIf="message.mediaUrl" [href]="message.mediaUrl" target="_blank" rel="noreferrer"
-            >Voir le media</a
+            >Voir le média</a
           >
         </article>
       </section>
@@ -126,7 +126,7 @@
           [value]="resolutionNote()"
           (input)="updateNote($event)"
           [disabled]="isClosed(dispute)"
-          placeholder="Message officiel de la moderation..."
+          placeholder="Message officiel de la modération..."
           rows="2"
         ></textarea>
 
@@ -171,7 +171,7 @@
   class="admin-financial-modal-backdrop"
   *ngIf="financialDecision() as decision"
   (click)="closeFinancialDecision()"
-  aria-label="Decision financiere du litige"
+  aria-label="Décision financière du litige"
 >
   <article
     class="admin-financial-modal"
@@ -183,16 +183,16 @@
         <lucide-icon name="wallet-cards" size="26" [strokeWidth]="2.1"></lucide-icon>
       </span>
       <div>
-        <h2>Decision financiere - {{ shortDisputeCode(dispute) }}</h2>
+        <h2>Décision financière - {{ shortDisputeCode(dispute) }}</h2>
         <p>
-          Choisissez le beneficiaire du remboursement. Le montant sera preleve sur le sequestre du
+          Choisissez le bénéficiaire du remboursement. Le montant sera prélevé sur le séquestre du
           litige
         </p>
       </div>
     </header>
 
-    <section class="admin-financial-fieldset" aria-label="Beneficiaire">
-      <strong>BENEFICIAIRE</strong>
+    <section class="admin-financial-fieldset" aria-label="Bénéficiaire">
+      <strong>BÉNÉFICIAIRE</strong>
       <button
         type="button"
         class="admin-financial-recipient"
@@ -228,7 +228,7 @@
     </label>
 
     <label class="admin-financial-input">
-      <span>Motif de la decision</span>
+      <span>Motif de la décision</span>
       <input type="text" [value]="financialNote()" (input)="updateFinancialNote($event)" />
     </label>
 

@@ -38,7 +38,11 @@ describe('conversation history', () => {
       urlAvatar: null,
       role: 'ADMIN',
     };
-    const message = (id: string, minute: number, litigeId: string | null = null) => ({
+    const message = (
+      id: string,
+      minute: number,
+      litigeId: string | null = null,
+    ) => ({
       id,
       conversationId: 'conversation',
       litigeId,
@@ -85,11 +89,13 @@ describe('conversation history', () => {
         findFirst: jest.fn().mockResolvedValue({ litigeId: 'dispute-1' }),
       },
     };
-    const repository = new MessagingRepository(prisma as unknown as PrismaService);
-
-    await expect(repository.findLatestDisputeIdInConversation('support-thread')).resolves.toBe(
-      'dispute-1',
+    const repository = new MessagingRepository(
+      prisma as unknown as PrismaService,
     );
+
+    await expect(
+      repository.findLatestDisputeIdInConversation('support-thread'),
+    ).resolves.toBe('dispute-1');
     expect(prisma.message.findFirst).toHaveBeenCalledWith({
       where: { conversationId: 'support-thread', litigeId: { not: null } },
       orderBy: [{ creeLe: 'desc' }, { id: 'desc' }],

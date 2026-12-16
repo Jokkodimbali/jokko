@@ -4,19 +4,34 @@ import { WithdrawalStatus } from '../../domain/value-objects/payment-types.vo';
 import type { WithdrawalRequest } from '../../domain/entities/withdrawal-request.entity';
 
 describe('WithdrawalService', () => {
-  function setup(method: 'WAVE' | 'ORANGE_MONEY' = 'WAVE') {
+  function setup(
+    options: {
+      method?: 'WAVE' | 'ORANGE_MONEY';
+      mode?: 'mock' | 'external';
+    } = {},
+  ) {
+    const { method = 'WAVE', mode = 'mock' } = options;
     let saved: WithdrawalRequest | undefined;
     const repository = {
-      save: jest.fn(async (withdrawal: WithdrawalRequest) => {
-        saved = withdrawal;
-      }),
       findById: jest.fn(async () => saved),
     };
     const ledger = {
-      getAvailableBalance: jest.fn().mockResolvedValue(10000),
-      debitWithdrawal: jest.fn(async () => {
+      reserveWithdrawal: jest.fn(
+        async (input: { withdrawalId: string; amount: number }) => {
+          saved = {
+            id: input.withdrawalId,
+            professionalId: 'professional-profile-id',
+            amount: PaymentAmount.create(input.amount),
+            method,
+            status: WithdrawalStatus.PROCESSING,
+            requestedAt: new Date(),
+          };
+        },
+      ),
+      completeWithdrawal: jest.fn(async () => {
         saved = { ...saved!, status: WithdrawalStatus.COMPLETED };
       }),
+      failWithdrawal: jest.fn().mockResolvedValue(undefined),
     };
     const dispatcher = { publish: jest.fn() };
     const notifications = {
@@ -35,12 +50,16 @@ describe('WithdrawalService', () => {
           .mockResolvedValue({ utilisateurId: 'professional-user-id' }),
       },
     };
+    const config = {
+      get: (key: string) => (key === 'PAYMENT_GATEWAY_MODE' ? mode : undefined),
+    };
     const service = new WithdrawalService(
       repository as never,
       ledger as never,
       dispatcher as never,
       notifications as never,
       prisma as never,
+      config as never,
     );
     const params = {
       professionalId: 'professional-profile-id',
@@ -51,23 +70,24 @@ describe('WithdrawalService', () => {
   }
 
   it.each(['WAVE', 'ORANGE_MONEY'] as const)(
-    'completes a %s withdrawal and notifies the user account',
+    'reserves, completes and notifies a %s withdrawal',
     async (method) => {
-      const { service, ledger, notifications, prisma, params } = setup(method);
+      const { service, ledger, notifications, params } = setup({ method });
       const result = await service.requestWithdrawal(params);
+
       expect(result.status).toBe(WithdrawalStatus.COMPLETED);
-      expect(prisma.profilProfessionnel.findUniqueOrThrow).toHaveBeenCalledWith(
-        {
-          where: { id: params.professionalId },
-          select: { utilisateurId: true },
-        },
-      );
-      expect(ledger.debitWithdrawal).toHaveBeenCalledTimes(1);
-      expect(ledger.debitWithdrawal).toHaveBeenCalledWith(
+      expect(ledger.reserveWithdrawal).toHaveBeenCalledTimes(1);
+      expect(ledger.reserveWithdrawal).toHaveBeenCalledWith(
         expect.objectContaining({
           professionalId: params.professionalId,
           amount: 3000,
+          method,
+        }),
+      );
+      expect(ledger.completeWithdrawal).toHaveBeenCalledWith(
+        expect.objectContaining({
           withdrawalId: result.id,
+          gatewayReference: `SIM_WD_${result.id}`,
         }),
       );
       expect(notifications.createInAppNotification).toHaveBeenCalledWith(
@@ -85,30 +105,57 @@ describe('WithdrawalService', () => {
     },
   );
 
-  it('does not debit when the recipient account cannot be resolved', async () => {
-    const { service, ledger, notifications, prisma, params } = setup();
-    prisma.profilProfessionnel.findUniqueOrThrow.mockRejectedValue(
-      new Error('Profile missing'),
+  it('refuses to fake a payout when no real provider is configured', async () => {
+    const { service, ledger, params } = setup({ mode: 'external' });
+    await expect(service.requestWithdrawal(params)).rejects.toMatchObject({
+      code: 'WITHDRAWAL_PROVIDER_NOT_CONFIGURED',
+    });
+    expect(ledger.reserveWithdrawal).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [1999, 'WITHDRAWAL_AMOUNT_TOO_LOW'],
+    [500001, 'WITHDRAWAL_AMOUNT_TOO_HIGH'],
+    [3000.5, 'PAYMENT_AMOUNT_NOT_WHOLE_XOF'],
+  ])(
+    'rejects an amount of %s before touching the wallet',
+    async (amount, code) => {
+      const { service, ledger, params } = setup();
+      await expect(
+        service.requestWithdrawal({ ...params, amount }),
+      ).rejects.toMatchObject({ code });
+      expect(ledger.reserveWithdrawal).not.toHaveBeenCalled();
+    },
+  );
+
+  it('propagates insufficient funds raised by the atomic debit', async () => {
+    const { service, ledger, notifications, params } = setup();
+    ledger.reserveWithdrawal.mockRejectedValue(
+      Object.assign(new Error('insufficient'), {
+        code: 'PAYMENT_INSUFFICIENT_FUNDS',
+      }),
     );
-    await expect(service.requestWithdrawal(params)).rejects.toThrow(
-      'Profile missing',
-    );
-    expect(ledger.debitWithdrawal).not.toHaveBeenCalled();
+    await expect(service.requestWithdrawal(params)).rejects.toMatchObject({
+      code: 'PAYMENT_INSUFFICIENT_FUNDS',
+    });
+    expect(ledger.completeWithdrawal).not.toHaveBeenCalled();
     expect(notifications.createInAppNotification).not.toHaveBeenCalled();
   });
 
-  it('does not debit an already completed withdrawal again', async () => {
-    const { service, repository, ledger, notifications } = setup();
-    repository.findById.mockResolvedValue({
-      id: 'withdrawal-id',
-      professionalId: 'professional-profile-id',
-      amount: PaymentAmount.create(3000),
-      method: 'WAVE',
-      status: WithdrawalStatus.COMPLETED,
-      requestedAt: new Date(),
-    });
-    await expect(service.processWithdrawal('withdrawal-id')).rejects.toThrow();
-    expect(ledger.debitWithdrawal).not.toHaveBeenCalled();
+  it('gives the money back when the payout step fails', async () => {
+    const { service, ledger, notifications, params } = setup();
+    ledger.completeWithdrawal.mockRejectedValue(new Error('payout failed'));
+
+    await expect(service.requestWithdrawal(params)).rejects.toThrow(
+      'payout failed',
+    );
+
+    expect(ledger.failWithdrawal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        professionalId: params.professionalId,
+        amount: 3000,
+      }),
+    );
     expect(notifications.createInAppNotification).not.toHaveBeenCalled();
   });
 });

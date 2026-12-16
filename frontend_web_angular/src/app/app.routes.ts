@@ -319,4 +319,8 @@ export const routes: Routes = [
     redirectTo: 'services',
     pathMatch: 'full',
   },
+  {
+    path: '**',
+    redirectTo: 'services',
+  },
 ];

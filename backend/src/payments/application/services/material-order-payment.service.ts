@@ -50,7 +50,7 @@ export class MaterialOrderPaymentService {
   ) {
     const idempotencyKey = input.idempotencyKey?.trim();
     if (!idempotencyKey) {
-      throw new BadRequestException("La cle d'idempotence est obligatoire.");
+      throw new BadRequestException("La clé d'idempotence est obligatoire.");
     }
     const order = await this.prisma.commandeMateriel.findFirst({
       where: { id: orderId, clientId: requestUser.sub },
@@ -65,7 +65,7 @@ export class MaterialOrderPaymentService {
         paiement: true,
       },
     });
-    if (!order) throw new NotFoundException('Commande materiel introuvable.');
+    if (!order) throw new NotFoundException('Commande matériel introuvable.');
     if (
       (order.statut !== StatutCommandeMateriel.EN_ATTENTE_PAIEMENT &&
         order.statut !== StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE) ||
@@ -88,7 +88,7 @@ export class MaterialOrderPaymentService {
       (order.livraisonDemandee ? Number(order.montantLivraison ?? 0) : 0);
     if (order.livraisonDemandee && Number(order.montantLivraison ?? 0) <= 0) {
       throw new BadRequestException(
-        'Le devis de livraison doit etre calcule avant le paiement.',
+        'Le devis de livraison doit être calcule avant le paiement.',
       );
     }
     const payment = await this.prisma.paiementCommandeMateriel.create({
@@ -107,7 +107,7 @@ export class MaterialOrderPaymentService {
     const gatewayResult = await this.gateway.initiatePayment({
       amount: totalAmount,
       currency: 'XOF',
-      description: `${order.livraisonDemandee ? 'Materiel et livraison' : 'Materiel'} - ${storeName}`,
+      description: `${order.livraisonDemandee ? 'Matériel et livraison' : 'Matériel'} - ${storeName}`,
       customerName: order.client.nom,
       customerEmail: order.client.email ?? undefined,
       customerPhone: order.client.numeroTelephone,
@@ -129,7 +129,7 @@ export class MaterialOrderPaymentService {
         where: { id: payment.id },
         data: {
           statut: StatutPaiement.ECHEC,
-          erreur: gatewayResult.error || 'Echec de la passerelle de paiement.',
+          erreur: gatewayResult.error || 'Échec de la passerelle de paiement.',
         },
       });
       throw new BadRequestException(
@@ -158,7 +158,7 @@ export class MaterialOrderPaymentService {
     const payment = await this.prisma.paiementCommandeMateriel.findFirst({
       where: { commandeMaterielId: orderId, clientId: requestUser.sub },
     });
-    if (!payment) throw new NotFoundException('Paiement materiel introuvable.');
+    if (!payment) throw new NotFoundException('Paiement matériel introuvable.');
     return this.complete(
       payment.referenceFournisseur ?? payment.referenceTransaction,
     );
@@ -206,7 +206,7 @@ export class MaterialOrderPaymentService {
         },
       },
     });
-    if (!payment) throw new NotFoundException('Paiement materiel introuvable.');
+    if (!payment) throw new NotFoundException('Paiement matériel introuvable.');
     if (payment.statut === StatutPaiement.SUCCES) return this.toView(payment);
 
     const completed = await this.prisma.$transaction(async (tx) => {
@@ -224,7 +224,7 @@ export class MaterialOrderPaymentService {
         });
         if (current.statut !== StatutPaiement.SUCCES) {
           throw new ConflictException(
-            'Ce paiement ne peut plus etre confirme.',
+            'Ce paiement ne peut plus être confirmé.',
           );
         }
         return current;
@@ -266,7 +266,7 @@ export class MaterialOrderPaymentService {
           type: TypeTransactionPortefeuille.CREDIT_QUINCAILLERIE,
           montant: payment.commandeMateriel.montantMateriel!,
           soldeApres: store.soldePortefeuille,
-          description: `Paiement materiel commande ${payment.commandeMaterielId}`,
+          description: `Paiement matériel commande ${payment.commandeMaterielId}`,
           reference: `MATERIAL-PAYMENT-${payment.id}`,
         },
       });
@@ -281,8 +281,8 @@ export class MaterialOrderPaymentService {
         type: NOTIFICATION_TYPES.PAIEMENT_CONFIRME,
         title: 'Paiement du matériel confirmé',
         body: payment.commandeMateriel.livraisonDemandee
-          ? 'Le paiement incluant la livraison est confirme. Nous recherchons maintenant un livreur.'
-          : 'Le paiement est confirme. Votre materiel sera a retirer en quincaillerie.',
+          ? 'Le paiement incluant la livraison est confirmé. Nous recherchons maintenant un livreur.'
+          : 'Le paiement est confirmé. Votre matériel sera à retirer en quincaillerie.',
         data: {
           materialOrderId: payment.commandeMaterielId,
           amount: Number(payment.commandeMateriel.montantMateriel),
@@ -310,7 +310,7 @@ export class MaterialOrderPaymentService {
     return this.toView(completed);
   }
 
-  private async notifyNearbyCouriers(orderId: string): Promise<void> {
+  async notifyNearbyCouriers(orderId: string): Promise<void> {
     const couriers = await this.prisma.$queryRaw<
       Array<{ userId: string; distanceKm: number }>
     >(Prisma.sql`

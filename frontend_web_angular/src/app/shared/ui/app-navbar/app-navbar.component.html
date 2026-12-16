@@ -153,7 +153,7 @@
           *ngIf="isNotificationsOpen()"
           class="app-navbar__notifications"
           role="menu"
-          aria-label="Notifications recentes"
+          aria-label="Notifications récentes"
         >
           <header>
             <div>
@@ -296,7 +296,7 @@
           <span class="app-navbar__dropdown-icon">
             <lucide-icon name="settings" size="18" [strokeWidth]="2.2"></lucide-icon>
           </span>
-          <span>Mes Param&egrave;tres</span>
+          <span>Mes Param&egrave;très</span>
         </a>
         <a
           *ngIf="showAdminSpace()"
@@ -404,7 +404,7 @@
     *ngIf="isNotificationsOpen()"
     class="app-navbar__notifications app-navbar__notifications--mobile"
     role="menu"
-    aria-label="Notifications recentes"
+    aria-label="Notifications récentes"
   >
     <header>
       <div>
@@ -512,13 +512,12 @@
           }
           <a routerLink="/settings" (click)="closeMobileNav()">
             <i><lucide-icon name="settings" size="23" [strokeWidth]="2.5"></lucide-icon></i>
-            <span>Param&egrave;tres</span>
+            <span>Param&egrave;très</span>
           </a>
         </nav>
 
-        @if (professionalNavItems().length) {
-          <nav class="app-navbar__mobile-professional-links" aria-label="Pages professionnelles">
-            <a *ngFor="let item of professionalNavItems()"
+        <nav class="app-navbar__mobile-professional-links" aria-label="Toutes les pages">
+            <a *ngFor="let item of navItems()"
               [routerLink]="item.route"
               [queryParams]="item.section ? (item.view ? { section: item.section, view: item.view } : { section: item.section }) : null"
               (click)="closeMobileNav()">
@@ -526,7 +525,6 @@
               <span>{{ item.label }}</span>
             </a>
           </nav>
-        }
 
         <nav class="app-navbar__mobile-card" aria-label="Compte et assistance">
           <button type="button" (click)="closeMobileNav(); toggleNotificationsMenu()">
@@ -588,6 +586,16 @@
         <a routerLink="/auth/login" class="app-navbar__mobile-login" (click)="closeMobileNav()">
           Connexion
         </a>
+        <nav class="app-navbar__mobile-professional-links" aria-label="Toutes les pages">
+          <a *ngFor="let item of navItems()" [routerLink]="item.route" (click)="closeMobileNav()">
+            <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
+            <span>{{ item.label }}</span>
+          </a>
+          <a *ngFor="let item of infoNavItems()" [routerLink]="item.route" (click)="closeMobileNav()">
+            <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        </nav>
       </ng-template>
     </div>
   </aside>

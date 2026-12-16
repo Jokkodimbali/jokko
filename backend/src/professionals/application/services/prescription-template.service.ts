@@ -7,7 +7,7 @@ import {
 import { Prisma, RoleUtilisateur } from '@prisma/client';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
 import { PrismaService } from '../../../prisma/prisma.service';
-import type { UpdatePrescriptionTemplateDto } from '../../presentation/dto/update-prescription-template.dto';
+import type { UpdatePrescriptionTemplateInput } from '../commands/update-prescription-template.command';
 
 @Injectable()
 export class PrescriptionTemplateService {
@@ -24,7 +24,7 @@ export class PrescriptionTemplateService {
     return profile.modeleOrdonnance ?? null;
   }
 
-  async updateMine(user: AuthUser, input: UpdatePrescriptionTemplateDto) {
+  async updateMine(user: AuthUser, input: UpdatePrescriptionTemplateInput) {
     this.assertDoctor(user);
     for (const url of [input.logoUrl, input.signatureUrl, input.cachetUrl]) {
       if (!url) continue;
@@ -61,7 +61,7 @@ export class PrescriptionTemplateService {
     const profile = await this.prisma.profilProfessionnel
       .update({
         where: { utilisateurId: user.sub },
-        data: { modeleOrdonnance: template as Prisma.InputJsonValue },
+        data: { modeleOrdonnance: template },
         select: { modeleOrdonnance: true },
       })
       .catch((error: unknown) => {

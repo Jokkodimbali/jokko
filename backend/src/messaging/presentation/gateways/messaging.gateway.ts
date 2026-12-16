@@ -15,6 +15,7 @@ import { MessagingFacade } from '../../application/services/messaging-facade.ser
 import type { ConversationMessageView } from '../../application/ports/messaging-repository.port';
 import type { NotificationView } from '../../../notifications/domain/entities/notification.entity';
 import { buildSocketCorsOptionsFromProcessEnv } from '../../../core/config/cors.config';
+import { AccountStatusService } from '../../../auth/security/account-status.service';
 
 type AuthenticatedSocket = Socket & {
   data: {
@@ -57,6 +58,7 @@ export class MessagingGateway implements OnGatewayConnection {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly messagingFacade: MessagingFacade,
+    private readonly accountStatus: AccountStatusService,
   ) {}
 
   async handleConnection(client: AuthenticatedSocket): Promise<void> {
@@ -70,6 +72,11 @@ export class MessagingGateway implements OnGatewayConnection {
       const user = await this.jwtService.verifyAsync<AuthUser>(token, {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
       });
+      // A valid token is not enough: the account may have been blocked since.
+      if (!(await this.accountStatus.isActive(user.sub))) {
+        client.disconnect();
+        return;
+      }
       this.setSocketUser(client, user);
       await client.join(this.buildUserRoom(user.sub));
     } catch {
@@ -340,6 +347,16 @@ export class MessagingGateway implements OnGatewayConnection {
     }
 
     return null;
+  }
+
+  @OnEvent('catalog.account-status.changed')
+  handleAccountStatusChanged(payload: {
+    userId: string;
+    active: boolean;
+  }): void {
+    if (payload.active) return;
+    // A blocked or anonymized account loses its live connections right away.
+    this.server.in(this.buildUserRoom(payload.userId)).disconnectSockets(true);
   }
 
   private buildUserRoom(userId: string): string {

@@ -57,11 +57,7 @@ export class Category {
     );
 
     category.domainEvents.push(
-      new CategoryCreated(
-        category.id,
-        category.name,
-        category.iconUrl,
-      ),
+      new CategoryCreated(category.id, category.name, category.iconUrl),
     );
 
     return category;

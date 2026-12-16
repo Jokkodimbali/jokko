@@ -26,6 +26,7 @@ import {
 import { AdminDashboardService } from '../../../data-access/admin-dashboard.service';
 import { AdminDisputesService } from '../../../data-access/admin-disputes.service';
 import { AdminKycService } from '../../../data-access/admin-kyc.service';
+import { getHttpErrorMessage } from '../../../../../core/http/api-response.utils';
 import { AdminMedicalCredentialsService } from '../../../data-access/admin-medical-credentials.service';
 import { AdminProvidersService } from '../../../data-access/admin-providers.service';
 import { AdminArchivesPanelComponent } from '../../components/admin-archives-panel/admin-archives-panel.component';
@@ -194,7 +195,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     icon: string;
     badge?: () => number;
   }> = [
-    { key: 'overview', label: 'Vue d ensemble', icon: 'layout-dashboard' },
+    { key: 'overview', label: 'Vue d’ensemble', icon: 'layout-dashboard' },
     {
       key: 'validations',
       label: 'Validations',
@@ -203,7 +204,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     },
     {
       key: 'doctors',
-      label: 'Medecins- Diplomes',
+      label: 'Medecins- Diplômes',
       icon: 'stethoscope',
       badge: () => this.medicalCredentialProfiles().length,
     },
@@ -211,7 +212,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     { key: 'providers', label: 'Utilisateurs', icon: 'users', badge: () => this.providerCount() },
     {
       key: 'reservations',
-      label: 'Reservations',
+      label: 'Réservations',
       icon: 'calendar-days',
       badge: () => this.dashboard()?.reservations.active ?? 0,
     },
@@ -222,7 +223,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       badge: () => this.dashboard()?.reservations.inEscrow ?? 0,
     },
     { key: 'notifications', label: 'Notifications', icon: 'bell' },
-    { key: 'settings', label: 'Parametres application', icon: 'sliders-horizontal' },
+    { key: 'settings', label: 'Paramètres application', icon: 'sliders-horizontal' },
     {
       key: 'traffic',
       label: 'Trafic & Analytics',
@@ -231,13 +232,13 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     },
     {
       key: 'revenue',
-      label: 'Chiffre d affaire',
+      label: 'Chiffre d’affaires',
       icon: 'wallet-cards',
       badge: () => this.dashboard()?.revenue.monthlyGross ?? 0,
     },
     {
       key: 'regions',
-      label: 'Regions Senegal',
+      label: 'Régions Sénégal',
       icon: 'globe-2',
       badge: () => this.regionsReport()?.totals.regions ?? 0,
     },
@@ -286,7 +287,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.isLoading.set(false);
-          this.feedback.error('Impossible de charger les donnees admin pour le moment.');
+          this.feedback.error('Impossible de charger les données admin pour le moment.');
           return of(null);
         }),
       )
@@ -451,7 +452,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       return;
     }
     if (file.size > APP_BANNER_MAX_FILE_SIZE) {
-      this.feedback.error('L image de bannière ne doit pas dépasser 2 Mo.');
+      this.feedback.error('L’image de bannière ne doit pas dépasser 2 Mo.');
       input.value = '';
       return;
     }
@@ -475,7 +476,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .uploadAppBannerImage(file)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible d envoyer cette image.');
+          this.feedback.error('Impossible d’envoyer cette image.');
           return of(null);
         }),
       )
@@ -510,13 +511,13 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     if (ratioMatches) {
       return `Dimensions détectées : ${width} × ${height} px. Le ratio est correct, mais 950 × 500 px est recommandé.`;
     }
-    return `Dimensions détectées : ${width} × ${height} px. Ratio non conforme : l image sera recadrée. Utilisez 950 × 500 px et gardez le texte important au centre.`;
+    return `Dimensions détectées : ${width} × ${height} px. Ratio non conforme : l’image sera recadrée. Utilisez 950 × 500 px et gardez le texte important au centre.`;
   }
 
   protected saveAppBanners(): void {
     const banners = this.appBanners();
     if (banners.some((banner) => !banner.imageUrl)) {
-      this.feedback.error('Chaque banniere doit avoir une image.');
+      this.feedback.error('Chaque bannière doit avoir une image.');
       return;
     }
     this.isAppBannersLoading.set(true);
@@ -524,13 +525,13 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .saveAppBanners(banners)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible d enregistrer les bannieres.');
+          this.feedback.error('Impossible d’enregistrer les bannières.');
           return of(null);
         }),
       )
       .subscribe((result) => {
         this.isAppBannersLoading.set(false);
-        if (result !== null) this.feedback.success('Bannieres enregistrees.');
+        if (result !== null) this.feedback.success('Bannières enregistrées.');
       });
   }
 
@@ -591,7 +592,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.isRegionsLoading.set(false);
-          this.feedback.error('Impossible de charger les donnees regionales pour le moment.');
+          this.feedback.error('Impossible de charger les données régionales pour le moment.');
           return of(null);
         }),
       )
@@ -623,7 +624,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .createCategory(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Categorie creee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie créée.'));
   }
 
   protected bulkCreateCategories(payload: AdminCategoryPayload[]): void {
@@ -631,7 +632,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .bulkCreateCategories(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Categories importees.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégories importées.'));
   }
 
   protected updateCategory(payload: { categoryId: string; payload: AdminCategoryPayload }): void {
@@ -639,20 +640,21 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .updateCategory(payload.categoryId, payload.payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Categorie mise a jour.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie mise à jour.'));
   }
 
   protected updateSubCategorySpace(payload: {
     subCategoryId: string;
     professionalSpaceType:
-      import('../../../data-access/admin.models').AdminProfessionalSpaceType | null;
+      | import('../../../data-access/admin.models').AdminProfessionalSpaceType
+      | null;
   }): void {
     this.structureActionId.set(payload.subCategoryId);
     this.adminDashboardService
       .updateSubCategorySpace(payload.subCategoryId, payload.professionalSpaceType)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Type d espace de la sous-categorie mis a jour.'),
+        this.afterCategoryMutation(!!result, 'Type d’espace de la sous-catégorie mis à jour.'),
       );
   }
 
@@ -661,7 +663,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .disableCategory(categoryId)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Categorie desactivee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie désactivée.'));
   }
 
   protected activateCategory(categoryId: string): void {
@@ -669,7 +671,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .activateCategory(categoryId)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Categorie activee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie activée.'));
   }
 
   protected deleteEmptyCategory(categoryId: string): void {
@@ -678,7 +680,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .deleteEmptyCategory(categoryId)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Categorie supprimee definitivement.'),
+        this.afterCategoryMutation(!!result, 'Catégorie supprimée définitivement.'),
       );
   }
 
@@ -687,7 +689,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .createSubCategory(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categorie creee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categorie créée.'));
   }
 
   protected bulkCreateSubCategories(payload: AdminSubCategoryPayload[]): void {
@@ -695,7 +697,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .bulkCreateSubCategories(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories importees.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories importées.'));
   }
 
   protected assignSubCategories(payload: { categoryId: string; subCategoryIds: string[] }): void {
@@ -703,7 +705,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .assignSubCategories(payload.categoryId, payload.subCategoryIds)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories affectees.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories affectées.'));
   }
 
   protected deleteUnusedSubCategory(subCategoryId: string): void {
@@ -712,7 +714,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .deleteUnusedSubCategory(subCategoryId)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Sous-categorie supprimee definitivement.'),
+        this.afterCategoryMutation(!!result, 'Sous-categorie supprimée définitivement.'),
       );
   }
 
@@ -793,9 +795,12 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
 
     request
       .pipe(
-        catchError(() => {
+        catchError((error: { error?: { message?: string } }) => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible de traiter ce litige pour le moment.');
+          // The server says why (refund refused, wallet already withdrawn...).
+          this.feedback.error(
+            error.error?.message ?? 'Impossible de traiter ce litige pour le moment.',
+          );
           return of(null);
         }),
       )
@@ -870,7 +875,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   ): void {
     this.kycActionId.set(null);
     if (updated && this.isAdminDisputeCase(updated)) {
-      this.feedback.success('Litige mis a jour avec succes.');
+      this.feedback.success('Litige mis à jour avec succès.');
       this.disputeCases.set(
         this.disputeCases().map((dispute) => (dispute.id === updated.id ? updated : dispute)),
       );
@@ -919,7 +924,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .get(providerId)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible de charger le detail de ce prestataire.');
+          this.feedback.error('Impossible de charger le détail de ce prestataire.');
           return of(null);
         }),
       )
@@ -940,7 +945,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     request
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible de mettre a jour ce prestataire.');
+          this.feedback.error('Impossible de mettre à jour ce prestataire.');
           return of(null);
         }),
       )
@@ -950,7 +955,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   private afterProviderMutation(provider: AdminProviderProfile | null): void {
     this.isProviderActionLoading.set(false);
     if (!provider) return;
-    this.feedback.success('Statut du prestataire mis a jour.');
+    this.feedback.success('Statut du prestataire mis à jour.');
     const query = this.providerQuery();
     const remainsVisible = query.active === undefined || query.active === provider.active;
     const previousProvider = this.providerProfiles().find((item) => item.id === provider.id);
@@ -1064,7 +1069,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible d approuver ce dossier KYC.');
+          this.feedback.error('Impossible d’approuver ce dossier KYC.');
           return of(null);
         }),
       )
@@ -1088,9 +1093,9 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminKycService
       .reject(payload.profileId, payload.reason)
       .pipe(
-        catchError(() => {
+        catchError((error) => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible de rejeter ce dossier KYC.');
+          this.feedback.error(getHttpErrorMessage(error, 'Impossible de rejeter ce dossier KYC.'));
           return of(null);
         }),
       )
@@ -1100,7 +1105,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   protected afterKycMutation(updated: AdminKycProfile | null): void {
     this.kycActionId.set(null);
     if (!updated) return;
-    this.feedback.success('Dossier KYC traite avec succes.');
+    this.feedback.success('Dossier KYC traité avec succès.');
     const remaining = this.kycProfiles().filter((profile) => profile.id !== updated.id);
     this.kycProfiles.set(remaining);
     const dashboard = this.dashboard();
@@ -1124,7 +1129,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.isMedicalLoading.set(false);
-          this.feedback.error('Impossible de charger les diplomes medecins pour le moment.');
+          this.feedback.error('Impossible de charger les diplômes médecins pour le moment.');
           return of([]);
         }),
       )
@@ -1141,7 +1146,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible de certifier ce medecin.');
+          this.feedback.error('Impossible de certifier ce médecin.');
           return of(null);
         }),
       )
@@ -1153,9 +1158,11 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminMedicalCredentialsService
       .reject(payload.profileId, payload.reason)
       .pipe(
-        catchError(() => {
+        catchError((error) => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible de rejeter ce diplome medecin.');
+          this.feedback.error(
+            getHttpErrorMessage(error, 'Impossible de rejeter ce diplôme médecin.'),
+          );
           return of(null);
         }),
       )
@@ -1165,7 +1172,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   protected afterMedicalMutation(profileId: string | null): void {
     this.kycActionId.set(null);
     if (!profileId) return;
-    this.feedback.success('Dossier medecin traite avec succes.');
+    this.feedback.success('Dossier médecin traité avec succès.');
     const dashboard = this.dashboard();
     const remaining = this.medicalCredentialProfiles().filter(
       (profile) => profile.id !== profileId,

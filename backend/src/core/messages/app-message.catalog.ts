@@ -12,24 +12,24 @@ export const APP_MESSAGES_BY_MODULE = {
     VALIDATION_REQUEST_INVALID: {
       code: 'VALIDATION_REQUEST_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Les donnees envoyees sont invalides.',
+      message: 'Les données envoyées sont invalides.',
     },
   },
   auth: {
     AUTH_OTP_SENT: {
       code: 'AUTH_OTP_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Code OTP envoye avec succes.',
+      message: 'Code OTP envoyé avec succès.',
     },
     AUTH_PHONE_ALREADY_USED: {
       code: 'AUTH_PHONE_ALREADY_USED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Ce numero de telephone est deja utilise.',
+      message: 'Ce numéro de téléphone est déjà utilise.',
     },
     AUTH_EMAIL_ALREADY_USED: {
       code: 'AUTH_EMAIL_ALREADY_USED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Cette adresse email est deja utilisee.',
+      message: 'Cette adresse email est déjà utilisée.',
     },
     AUTH_INVALID_CREDENTIALS: {
       code: 'AUTH_INVALID_CREDENTIALS',
@@ -44,7 +44,7 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_GOOGLE_NOT_CONFIGURED: {
       code: 'AUTH_GOOGLE_NOT_CONFIGURED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.UNAUTHORIZED,
-      message: "La connexion Google n'est pas configuree.",
+      message: "La connexion Google n'est pas configurée.",
     },
     AUTH_GOOGLE_ACCOUNT_INVALID: {
       code: 'AUTH_GOOGLE_ACCOUNT_INVALID',
@@ -60,7 +60,7 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_APPLE_NOT_CONFIGURED: {
       code: 'AUTH_APPLE_NOT_CONFIGURED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.UNAUTHORIZED,
-      message: "La connexion Apple n'est pas configuree.",
+      message: "La connexion Apple n'est pas configurée.",
     },
     AUTH_APPLE_ACCOUNT_INVALID: {
       code: 'AUTH_APPLE_ACCOUNT_INVALID',
@@ -70,7 +70,7 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_LOGOUT_SUCCESS: {
       code: 'AUTH_LOGOUT_SUCCESS',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Deconnexion effectuee avec succes.',
+      message: 'Déconnexion effectuée avec succès.',
     },
     AUTH_USER_NOT_FOUND: {
       code: 'AUTH_USER_NOT_FOUND',
@@ -91,7 +91,7 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'AUTH_FORBIDDEN',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
       message:
-        "Vous n'avez pas les droits necessaires pour acceder a cette ressource.",
+        "Vous n'avez pas les droits nécessaires pour accéder à cette ressource.",
     },
     AUTH_OTP_INVALID_OR_EXPIRED: {
       code: 'AUTH_OTP_INVALID_OR_EXPIRED',
@@ -101,7 +101,7 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_OTP_TOO_MANY_REQUESTS: {
       code: 'AUTH_OTP_TOO_MANY_REQUESTS',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.TOO_MANY_REQUESTS,
-      message: 'Trop de tentatives OTP. Reessayez plus tard.',
+      message: 'Trop de tentatives OTP. Réessayez plus tard.',
     },
     AUTH_OTP_RESEND_TOO_EARLY: {
       code: 'AUTH_OTP_RESEND_TOO_EARLY',
@@ -111,12 +111,28 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_PHONE_INVALID: {
       code: 'AUTH_PHONE_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Le numero de telephone est invalide.',
+      message: 'Le numéro de téléphone est invalide.',
+    },
+    AUTH_LOGIN_TOO_MANY_ATTEMPTS: {
+      code: 'AUTH_LOGIN_TOO_MANY_ATTEMPTS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.TOO_MANY_REQUESTS,
+      message: 'Trop de tentatives de connexion. Réessayez dans 15 minutes.',
+    },
+    AUTH_CATEGORY_REQUIRED: {
+      code: 'AUTH_CATEGORY_REQUIRED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'Choisissez au moins une catégorie d activité.',
+    },
+    AUTH_CATEGORY_INVALID: {
+      code: 'AUTH_CATEGORY_INVALID',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'La catégorie choisie n’est plus disponible pour ce type de compte.',
     },
     AUTH_ACCOUNT_INACTIVE: {
       code: 'AUTH_ACCOUNT_INACTIVE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: 'Ce compte est bloque ou desactive par un administrateur.',
+      message: 'Ce compte est bloque ou désactivé par un administrateur.',
     },
   },
   users: {
@@ -128,62 +144,62 @@ export const APP_MESSAGES_BY_MODULE = {
     USERS_UPDATE_EMPTY: {
       code: 'USERS_UPDATE_EMPTY',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Aucune donnee a mettre a jour.',
+      message: 'Aucune donnée à mettre à jour.',
     },
     USERS_EMAIL_ALREADY_USED: {
       code: 'USERS_EMAIL_ALREADY_USED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Cette adresse email est deja utilisee.',
+      message: 'Cette adresse email est déjà utilisée.',
     },
     USERS_PROFILE_UPDATED: {
       code: 'USERS_PROFILE_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Profil mis a jour avec succes.',
+      message: 'Profil mis à jour avec succès.',
     },
     USERS_PASSWORD_UPDATED: {
       code: 'USERS_PASSWORD_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Mot de passe mis a jour avec succes.',
+      message: 'Mot de passe mis à jour avec succès.',
     },
     USERS_MEDICAL_PROFILE_RETRIEVED: {
       code: 'USERS_MEDICAL_PROFILE_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Fiche medicale recuperee avec succes.',
+      message: 'Fiche médicale récupérée avec succès.',
     },
     USERS_MEDICAL_PROFILE_UPDATED: {
       code: 'USERS_MEDICAL_PROFILE_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Fiche medicale mise a jour avec succes.',
+      message: 'Fiche médicale mise à jour avec succès.',
     },
     USERS_MEDICAL_TREATMENT_CREATED: {
       code: 'USERS_MEDICAL_TREATMENT_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Traitement medical ajoute avec succes.',
+      message: 'Traitement médical ajoute avec succès.',
     },
     USERS_MEDICAL_TREATMENT_UPDATED: {
       code: 'USERS_MEDICAL_TREATMENT_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Traitement medical mis a jour avec succes.',
+      message: 'Traitement médical mis à jour avec succès.',
     },
     USERS_MEDICAL_TREATMENT_DELETED: {
       code: 'USERS_MEDICAL_TREATMENT_DELETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Traitement medical supprime avec succes.',
+      message: 'Traitement médical supprime avec succès.',
     },
     USERS_MEDICAL_TREATMENT_NOT_FOUND: {
       code: 'USERS_MEDICAL_TREATMENT_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Traitement medical introuvable.',
+      message: 'Traitement médical introuvable.',
     },
     USERS_PROFESSIONAL_CREDENTIAL_UPLOADED: {
       code: 'USERS_PROFESSIONAL_CREDENTIAL_UPLOADED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Document professionnel ajoute avec succes.',
+      message: 'Document professionnel ajoute avec succès.',
     },
     USERS_PROFESSIONAL_CREDENTIAL_DELETED: {
       code: 'USERS_PROFESSIONAL_CREDENTIAL_DELETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Document professionnel supprime avec succes.',
+      message: 'Document professionnel supprime avec succès.',
     },
     USERS_PROFESSIONAL_CREDENTIAL_NOT_FOUND: {
       code: 'USERS_PROFESSIONAL_CREDENTIAL_NOT_FOUND',
@@ -193,12 +209,12 @@ export const APP_MESSAGES_BY_MODULE = {
     USERS_PROFESSIONAL_PROFILE_REQUIRED: {
       code: 'USERS_PROFESSIONAL_PROFILE_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: 'Seuls les prestataires et medecins peuvent gerer ce profil.',
+      message: 'Seuls les prestataires et médecins peuvent gérer ce profil.',
     },
     USERS_MEDICAL_CREDENTIAL_REQUIRED: {
       code: 'USERS_MEDICAL_CREDENTIAL_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: 'Seuls les medecins peuvent ajouter ce document.',
+      message: 'Seuls les médecins peuvent ajouter ce document.',
     },
     USERS_PROFESSIONAL_PROFILE_NOT_FOUND: {
       code: 'USERS_PROFESSIONAL_PROFILE_NOT_FOUND',
@@ -208,27 +224,49 @@ export const APP_MESSAGES_BY_MODULE = {
     USERS_PROFESSIONAL_EXPERTISE_ADDED: {
       code: 'USERS_PROFESSIONAL_EXPERTISE_ADDED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Expertise ajoutee avec succes.',
+      message: 'Expertise ajoutée avec succès.',
     },
     USERS_PROFESSIONAL_EXPERTISE_REMOVED: {
       code: 'USERS_PROFESSIONAL_EXPERTISE_REMOVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Expertise retiree avec succes.',
+      message: 'Expertise retirée avec succès.',
     },
     USERS_PROFESSIONAL_ABOUT_UPDATED: {
       code: 'USERS_PROFESSIONAL_ABOUT_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Presentation professionnelle mise a jour avec succes.',
+      message: 'Présentation professionnelle mise à jour avec succès.',
     },
     USERS_AVATAR_UPDATED: {
       code: 'USERS_AVATAR_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Photo de profil mise a jour avec succes.',
+      message: 'Photo de profil mise à jour avec succès.',
     },
     USERS_ACCOUNT_ANONYMIZED: {
       code: 'USERS_ACCOUNT_ANONYMIZED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Compte anonymise avec succes.',
+      message: 'Compte anonymise avec succès.',
+    },
+    USERS_ACCOUNT_DELETION_BLOCKED: {
+      code: 'USERS_ACCOUNT_DELETION_BLOCKED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Suppression impossible : une réservation est en cours, un solde reste a retirer ou un retrait est en attente.',
+    },
+    USERS_ACCOUNT_DELETION_ADMIN_FORBIDDEN: {
+      code: 'USERS_ACCOUNT_DELETION_ADMIN_FORBIDDEN',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
+      message:
+        "Un compte administrateur ne peut pas être supprimé depuis l'application.",
+    },
+    USERS_ADMIN_CANNOT_BLOCK_SELF: {
+      code: 'USERS_ADMIN_CANNOT_BLOCK_SELF',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
+      message: 'Vous ne pouvez pas bloquer votre propre compte.',
+    },
+    USERS_ADMIN_CANNOT_BLOCK_ADMIN: {
+      code: 'USERS_ADMIN_CANNOT_BLOCK_ADMIN',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
+      message: 'Un compte administrateur ne peut pas être bloque.',
     },
     USERS_ADMIN_FORBIDDEN_ROLE: {
       code: 'USERS_ADMIN_FORBIDDEN_ROLE',
@@ -238,22 +276,22 @@ export const APP_MESSAGES_BY_MODULE = {
     USERS_LISTED: {
       code: 'USERS_LISTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Utilisateurs recuperes avec succes.',
+      message: 'Utilisateurs recuperes avec succès.',
     },
     USERS_HISTORY_RETRIEVED: {
       code: 'USERS_HISTORY_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: "Historique de l'utilisateur recupere avec succes.",
+      message: "Historique de l'utilisateur recupere avec succès.",
     },
     USERS_BLOCKED: {
       code: 'USERS_BLOCKED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Utilisateur bloque avec succes.',
+      message: 'Utilisateur bloque avec succès.',
     },
     USERS_UNBLOCKED: {
       code: 'USERS_UNBLOCKED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Utilisateur debloque avec succes.',
+      message: 'Utilisateur debloque avec succès.',
     },
   },
   professionals: {
@@ -271,12 +309,12 @@ export const APP_MESSAGES_BY_MODULE = {
     PROFESSIONALS_PROFILE_CREATED: {
       code: 'PROFESSIONALS_PROFILE_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Profil professionnel cree avec succes.',
+      message: 'Profil professionnel créé avec succès.',
     },
     PROFESSIONALS_PROFILE_ALREADY_EXISTS: {
       code: 'PROFESSIONALS_PROFILE_ALREADY_EXISTS',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Un profil professionnel existe deja pour ce compte.',
+      message: 'Un profil professionnel existe déjà pour ce compte.',
     },
     PROFESSIONALS_PROFILE_NOT_FOUND: {
       code: 'PROFESSIONALS_PROFILE_NOT_FOUND',
@@ -286,33 +324,55 @@ export const APP_MESSAGES_BY_MODULE = {
     PROFESSIONALS_KYC_SUBMITTED: {
       code: 'PROFESSIONALS_KYC_SUBMITTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Document KYC soumis avec succes.',
+      message: 'Document KYC soumis avec succès.',
     },
     PROFESSIONALS_PROFILE_UPDATED: {
       code: 'PROFESSIONALS_PROFILE_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Profil professionnel mis a jour avec succes.',
+      message: 'Profil professionnel mis à jour avec succès.',
     },
     PROFESSIONALS_KYC_APPROVED: {
       code: 'PROFESSIONALS_KYC_APPROVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'KYC approuve avec succes.',
+      message: 'KYC approuve avec succès.',
     },
     PROFESSIONALS_KYC_REJECTED: {
       code: 'PROFESSIONALS_KYC_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'KYC rejete avec succes.',
+      message: 'KYC rejeté avec succès.',
     },
     PROFESSIONALS_KYC_NOT_VERIFIED: {
       code: 'PROFESSIONALS_KYC_NOT_VERIFIED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
       message:
-        'Votre profil KYC doit etre verifie pour effectuer cette action.',
+        'Votre profil KYC doit être vérifié pour effectuer cette action.',
+    },
+    PROFESSIONALS_KYC_ALREADY_VERIFIED: {
+      code: 'PROFESSIONALS_KYC_ALREADY_VERIFIED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Votre profil est déjà vérifié : les pièces ne peuvent plus être remplacées.',
+    },
+    PROFESSIONALS_KYC_INVALID_STATE: {
+      code: 'PROFESSIONALS_KYC_INVALID_STATE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Ce dossier KYC ne peut pas passer dans cet état.',
+    },
+    PROFESSIONALS_KYC_DOCUMENTS_MISSING: {
+      code: 'PROFESSIONALS_KYC_DOCUMENTS_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'Aucune pièce d’identité n’a été soumise pour ce dossier.',
+    },
+    PROFESSIONALS_KYC_URL_NOT_ALLOWED: {
+      code: 'PROFESSIONALS_KYC_URL_NOT_ALLOWED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'La pièce d’identité doit être televersee via la plateforme avant d être soumise.',
     },
     PROFESSIONALS_CATEGORY_NOT_FOUND: {
       code: 'PROFESSIONALS_CATEGORY_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Categorie introuvable.',
+      message: 'Catégorie introuvable.',
     },
     PROFESSIONALS_SERVICE_NOT_FOUND: {
       code: 'PROFESSIONALS_SERVICE_NOT_FOUND',
@@ -322,62 +382,62 @@ export const APP_MESSAGES_BY_MODULE = {
     PROFESSIONALS_SERVICE_CREATED: {
       code: 'PROFESSIONALS_SERVICE_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Service cree avec succes.',
+      message: 'Service créé avec succès.',
     },
     PROFESSIONALS_SERVICE_UPDATED: {
       code: 'PROFESSIONALS_SERVICE_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Service mis a jour avec succes.',
+      message: 'Service mis à jour avec succès.',
     },
     PROFESSIONALS_SERVICE_DISABLED: {
       code: 'PROFESSIONALS_SERVICE_DISABLED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Service desactive avec succes.',
+      message: 'Service désactivé avec succès.',
     },
     PROFESSIONALS_PORTFOLIO_ITEM_CREATED: {
       code: 'PROFESSIONALS_PORTFOLIO_ITEM_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Element portfolio ajoute avec succes.',
+      message: 'Élément portfolio ajoute avec succès.',
     },
     PROFESSIONALS_PORTFOLIO_ITEM_DELETED: {
       code: 'PROFESSIONALS_PORTFOLIO_ITEM_DELETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Element portfolio supprime avec succes.',
+      message: 'Élément portfolio supprime avec succès.',
     },
     PROFESSIONALS_PORTFOLIO_ITEM_NOT_FOUND: {
       code: 'PROFESSIONALS_PORTFOLIO_ITEM_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Element portfolio introuvable.',
+      message: 'Élément portfolio introuvable.',
     },
     PROFESSIONALS_AVAILABILITY_CREATED: {
       code: 'PROFESSIONALS_AVAILABILITY_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Disponibilite ajoutee avec succes.',
+      message: 'Disponibilité ajoutée avec succès.',
     },
     PROFESSIONALS_AVAILABILITY_DISABLED: {
       code: 'PROFESSIONALS_AVAILABILITY_DISABLED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Disponibilite desactivee avec succes.',
+      message: 'Disponibilité désactivée avec succès.',
     },
     PROFESSIONALS_AVAILABILITY_UPDATED: {
       code: 'PROFESSIONALS_AVAILABILITY_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Disponibilite modifiee avec succes.',
+      message: 'Disponibilité modifiée avec succès.',
     },
     PROFESSIONALS_UPDATE_EMPTY: {
       code: 'PROFESSIONALS_UPDATE_EMPTY',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Au moins un champ doit etre fourni pour la mise a jour.',
+      message: 'Au moins un champ doit être fourni pour la mise à jour.',
     },
     PROFESSIONALS_REJECT_REASON_EMPTY: {
       code: 'PROFESSIONALS_REJECT_REASON_EMPTY',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Le motif de rejet ne peut pas etre vide.',
+      message: 'Le motif de rejet ne peut pas être vide.',
     },
     PROFESSIONALS_AVAILABILITY_NOT_FOUND: {
       code: 'PROFESSIONALS_AVAILABILITY_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Disponibilite introuvable.',
+      message: 'Disponibilité introuvable.',
     },
   },
   categories: {
@@ -389,72 +449,72 @@ export const APP_MESSAGES_BY_MODULE = {
     CATEGORIES_CATEGORY_NOT_FOUND: {
       code: 'CATEGORIES_CATEGORY_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Categorie introuvable.',
+      message: 'Catégorie introuvable.',
     },
     CATEGORIES_NAME_ALREADY_USED: {
       code: 'CATEGORIES_NAME_ALREADY_USED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Une categorie avec ce nom existe deja.',
+      message: 'Une catégorie avec ce nom existe déjà.',
     },
     CATEGORIES_CATEGORY_CREATED: {
       code: 'CATEGORIES_CATEGORY_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Categorie creee avec succes.',
+      message: 'Catégorie créée avec succès.',
     },
     CATEGORIES_CATEGORY_UPDATED: {
       code: 'CATEGORIES_CATEGORY_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Categorie mise a jour avec succes.',
+      message: 'Catégorie mise à jour avec succès.',
     },
     CATEGORIES_CATEGORY_DISABLED: {
       code: 'CATEGORIES_CATEGORY_DISABLED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Categorie desactivee avec succes.',
+      message: 'Catégorie désactivée avec succès.',
     },
     CATEGORIES_CATEGORY_ACTIVATED: {
       code: 'CATEGORIES_CATEGORY_ACTIVATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Categorie activee avec succes.',
+      message: 'Catégorie activée avec succès.',
     },
     CATEGORIES_COMMISSION_RATE_INVALID: {
       code: 'CATEGORIES_COMMISSION_RATE_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Le taux de commission de la categorie est invalide.',
+      message: 'Le taux de commission de la catégorie est invalide.',
     },
     CATEGORIES_UPDATE_EMPTY: {
       code: 'CATEGORIES_UPDATE_EMPTY',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Au moins un champ doit etre fourni pour la mise a jour.',
+      message: 'Au moins un champ doit être fourni pour la mise à jour.',
     },
     ADMIN_SERVICE_STRUCTURE_RETRIEVED: {
       code: 'ADMIN_SERVICE_STRUCTURE_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Structure des services recuperee avec succes.',
+      message: 'Structure des services récupérée avec succès.',
     },
     ADMIN_CATEGORIES_BULK_CREATED: {
       code: 'ADMIN_CATEGORIES_BULK_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Categories importees avec succes.',
+      message: 'Catégories importées avec succès.',
     },
     ADMIN_SERVICE_SUBCATEGORY_CREATED: {
       code: 'ADMIN_SERVICE_SUBCATEGORY_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Sous-categorie creee avec succes.',
+      message: 'Sous-categorie créée avec succès.',
     },
     ADMIN_SERVICE_SUBCATEGORIES_CREATED: {
       code: 'ADMIN_SERVICE_SUBCATEGORIES_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Sous-categories importees avec succes.',
+      message: 'Sous-categories importées avec succès.',
     },
     ADMIN_SERVICE_SUBCATEGORIES_ASSIGNED: {
       code: 'ADMIN_SERVICE_SUBCATEGORIES_ASSIGNED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Sous-categories affectees avec succes.',
+      message: 'Sous-categories affectées avec succès.',
     },
     ADMIN_SERVICE_IMAGE_UPLOADED: {
       code: 'ADMIN_SERVICE_IMAGE_UPLOADED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Image de categorie importee avec succes.',
+      message: 'Image de catégorie importée avec succès.',
     },
     ADMIN_SERVICE_SUBCATEGORY_NOT_FOUND: {
       code: 'ADMIN_SERVICE_SUBCATEGORY_NOT_FOUND',
@@ -464,43 +524,43 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_SERVICE_CATEGORY_DELETED: {
       code: 'ADMIN_SERVICE_CATEGORY_DELETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Categorie supprimee definitivement avec succes.',
+      message: 'Catégorie supprimée définitivement avec succès.',
     },
     ADMIN_SERVICE_CATEGORY_NOT_EMPTY: {
       code: 'ADMIN_SERVICE_CATEGORY_NOT_EMPTY',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Cette categorie contient encore des services ou des sous-categories affectees.',
+        'Cette catégorie contient encore des services ou des sous-categories affectées.',
     },
     ADMIN_SERVICE_SUBCATEGORY_DELETED: {
       code: 'ADMIN_SERVICE_SUBCATEGORY_DELETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Sous-categorie supprimee definitivement avec succes.',
+      message: 'Sous-categorie supprimée définitivement avec succès.',
     },
     ADMIN_SERVICE_SUBCATEGORY_IN_USE: {
       code: 'ADMIN_SERVICE_SUBCATEGORY_IN_USE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Cette sous-categorie est encore affectee a une ou plusieurs categories.',
+        'Cette sous-categorie est encore affectée à une ou plusieurs catégories.',
     },
     ADMIN_SERVICE_SUBCATEGORY_ALREADY_ASSIGNED: {
       code: 'ADMIN_SERVICE_SUBCATEGORY_ALREADY_ASSIGNED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Une ou plusieurs sous-categories selectionnees sont deja affectees a une autre categorie.',
+        'Une ou plusieurs sous-categories sélectionnées sont déjà affectées à une autre catégorie.',
     },
   },
   search: {
     SEARCH_RESULTS_RETRIEVED: {
       code: 'SEARCH_RESULTS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Resultats de recherche recuperes avec succes.',
+      message: 'Résultats de recherche recuperes avec succès.',
     },
     SEARCH_COORDINATES_PAIR_REQUIRED: {
       code: 'SEARCH_COORDINATES_PAIR_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
       message:
-        'La latitude et la longitude doivent etre fournies ensemble pour une recherche geolocalisee.',
+        'La latitude et la longitude doivent être fournies ensemble pour une recherche geolocalisee.',
     },
   },
   negotiations: {
@@ -514,7 +574,7 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'NEGOTIATIONS_PROFESSIONAL_ROLE_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
       message:
-        'Seuls les prestataires peuvent repondre a cette action de negotiation.',
+        'Seuls les prestataires peuvent répondre à cette action de negotiation.',
     },
     NEGOTIATIONS_NOT_FOUND: {
       code: 'NEGOTIATIONS_NOT_FOUND',
@@ -524,7 +584,7 @@ export const APP_MESSAGES_BY_MODULE = {
     NEGOTIATIONS_UNAUTHORIZED: {
       code: 'NEGOTIATIONS_UNAUTHORIZED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: "Vous n'etes pas autorise a acceder a cette negotiation.",
+      message: "Vous n'etes pas autorise a accéder à cette negotiation.",
     },
     NEGOTIATIONS_SERVICE_NOT_NEGOTIABLE: {
       code: 'NEGOTIATIONS_SERVICE_NOT_NEGOTIABLE',
@@ -535,13 +595,13 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'NEGOTIATIONS_ALREADY_ACTIVE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Une negotiation active existe deja pour ce service et ce client.',
+        'Une negotiation active existe déjà pour ce service et ce client.',
     },
     NEGOTIATIONS_SELF_NEGOTIATION_FORBIDDEN: {
       code: 'NEGOTIATIONS_SELF_NEGOTIATION_FORBIDDEN',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Un prestataire ne peut pas negocier son propre service en tant que client.',
+        'Un prestataire ne peut pas négocier son propre service en tant que client.',
     },
     NEGOTIATIONS_WRONG_TURN: {
       code: 'NEGOTIATIONS_WRONG_TURN',
@@ -552,18 +612,18 @@ export const APP_MESSAGES_BY_MODULE = {
     NEGOTIATIONS_ALREADY_CLOSED: {
       code: 'NEGOTIATIONS_ALREADY_CLOSED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Cette negotiation est deja cloturee.',
+      message: 'Cette negotiation est déjà clôturée.',
     },
     NEGOTIATIONS_ACCEPTED_REQUIRED: {
       code: 'NEGOTIATIONS_ACCEPTED_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'La negotiation doit etre acceptee avant de creer une reservation.',
+        'La negotiation doit être acceptée avant de créer une réservation.',
     },
     NEGOTIATIONS_ALREADY_CONVERTED: {
       code: 'NEGOTIATIONS_ALREADY_CONVERTED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Cette negotiation est deja convertie en reservation.',
+      message: 'Cette negotiation est déjà convertie en réservation.',
     },
     NEGOTIATIONS_AMOUNT_INVALID: {
       code: 'NEGOTIATIONS_AMOUNT_INVALID',
@@ -573,44 +633,49 @@ export const APP_MESSAGES_BY_MODULE = {
     NEGOTIATIONS_CREATED: {
       code: 'NEGOTIATIONS_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Negotiation creee avec succes.',
+      message: 'Negotiation créée avec succès.',
     },
     NEGOTIATIONS_COUNTERED: {
       code: 'NEGOTIATIONS_COUNTERED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Contre-proposition enregistree avec succes.',
+      message: 'Contre-proposition enregistrée avec succès.',
     },
     NEGOTIATIONS_ACCEPTED: {
       code: 'NEGOTIATIONS_ACCEPTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Negotiation acceptee avec succes.',
+      message: 'Negotiation acceptée avec succès.',
     },
     NEGOTIATIONS_REJECTED: {
       code: 'NEGOTIATIONS_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Negotiation rejetee avec succes.',
+      message: 'Negotiation rejetée avec succès.',
     },
     NEGOTIATIONS_CANCELLED: {
       code: 'NEGOTIATIONS_CANCELLED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Negotiation annulee avec succes.',
+      message: 'Negotiation annulée avec succès.',
     },
   },
   messaging: {
     MESSAGING_CONVERSATION_CREATED: {
       code: 'MESSAGING_CONVERSATION_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Conversation disponible avec succes.',
+      message: 'Conversation disponible avec succès.',
     },
     MESSAGING_MESSAGES_RETRIEVED: {
       code: 'MESSAGING_MESSAGES_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Messages recuperes avec succes.',
+      message: 'Messages recuperes avec succès.',
+    },
+    MESSAGING_MEDIA_URL_FORBIDDEN: {
+      code: 'MESSAGING_MEDIA_URL_FORBIDDEN',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'La pièce jointe doit être envoyée depuis Jokko.',
     },
     MESSAGING_MESSAGE_SENT: {
       code: 'MESSAGING_MESSAGE_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Message envoye avec succes.',
+      message: 'Message envoyé avec succès.',
     },
     MESSAGING_NOT_FOUND: {
       code: 'MESSAGING_NOT_FOUND',
@@ -620,7 +685,7 @@ export const APP_MESSAGES_BY_MODULE = {
     MESSAGING_UNAUTHORIZED: {
       code: 'MESSAGING_UNAUTHORIZED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: "Vous n'etes pas autorise a acceder a cette conversation.",
+      message: "Vous n'etes pas autorise a accéder à cette conversation.",
     },
     MESSAGING_PROFESSIONAL_NOT_FOUND: {
       code: 'MESSAGING_PROFESSIONAL_NOT_FOUND',
@@ -635,81 +700,168 @@ export const APP_MESSAGES_BY_MODULE = {
     MESSAGING_RESERVATION_NOT_FOUND: {
       code: 'MESSAGING_RESERVATION_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Reservation introuvable pour cette conversation.',
+      message: 'Réservation introuvable pour cette conversation.',
     },
     MESSAGING_RESERVATION_REQUIRED: {
       code: 'MESSAGING_RESERVATION_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Une reservation est obligatoire pour ouvrir une conversation.',
+      message: 'Une réservation est obligatoire pour ouvrir une conversation.',
     },
     MESSAGING_RESERVATION_PARTICIPANTS_MISMATCH: {
       code: 'MESSAGING_RESERVATION_PARTICIPANTS_MISMATCH',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'La reservation ne correspond pas aux participants de cette conversation.',
+        'La réservation ne correspond pas aux participants de cette conversation.',
     },
     MESSAGING_SELF_CONVERSATION_FORBIDDEN: {
       code: 'MESSAGING_SELF_CONVERSATION_FORBIDDEN',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Impossible de creer une conversation avec soi-meme sur la plateforme.',
+        'Impossible de créer une conversation avec soi-meme sur la plateforme.',
     },
   },
   disputes: {
     DISPUTES_CREATED: {
       code: 'DISPUTES_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Litige ouvert avec succes.',
+      message: 'Litige ouvert avec succès.',
     },
     DISPUTES_LISTED: {
       code: 'DISPUTES_LISTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Litiges recuperes avec succes.',
+      message: 'Litiges recuperes avec succès.',
     },
     DISPUTES_RETRIEVED: {
       code: 'DISPUTES_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Litige recupere avec succes.',
+      message: 'Litige recupere avec succès.',
     },
     DISPUTES_MARKED_IN_REVIEW: {
       code: 'DISPUTES_MARKED_IN_REVIEW',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Litige pris en charge avec succes.',
+      message: 'Litige pris en charge avec succès.',
     },
     DISPUTES_RESOLVED: {
       code: 'DISPUTES_RESOLVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Litige resolu avec succes.',
+      message: 'Litige résolu avec succès.',
     },
     DISPUTES_REJECTED: {
       code: 'DISPUTES_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Litige rejete avec succes.',
+      message: 'Litige rejeté avec succès.',
     },
     DISPUTES_MESSAGE_SENT: {
       code: 'DISPUTES_MESSAGE_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Message de mediation envoye avec succes.',
+      message: 'Message de médiation envoyé avec succès.',
     },
     DISPUTES_EVIDENCE_UPLOADED: {
       code: 'DISPUTES_EVIDENCE_UPLOADED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Preuves du litige ajoutees avec succes.',
+      message: 'Preuves du litige ajoutées avec succès.',
     },
     DISPUTES_EVIDENCE_UPLOAD_FAILED: {
       code: 'DISPUTES_EVIDENCE_UPLOAD_FAILED',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
-      message: 'Impossible d uploader cette piece pour le moment.',
+      message: 'Impossible d uploader cette pièce pour le moment.',
     },
     DISPUTES_EVIDENCE_DELETED: {
       code: 'DISPUTES_EVIDENCE_DELETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Preuve supprimee avec succes.',
+      message: 'Preuve supprimée avec succès.',
     },
     DISPUTES_NOT_FOUND: {
       code: 'DISPUTES_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
       message: 'Litige introuvable.',
+    },
+    PAYMENTS_REFUND_PAYMENT_MISSING: {
+      code: 'PAYMENTS_REFUND_PAYMENT_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Aucun paiement a rembourser.',
+    },
+    PAYMENTS_CANCELLATION_REFUND_NOT_AVAILABLE: {
+      code: 'PAYMENTS_CANCELLATION_REFUND_NOT_AVAILABLE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Ce paiement ne peut pas être remboursé dans son état actuel.',
+    },
+    PAYMENTS_CANCELLATION_PAYMENT_MISSING: {
+      code: 'PAYMENTS_CANCELLATION_PAYMENT_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le paiement attendu pour cette réservation est introuvable.',
+    },
+    PAYMENTS_CANCELLATION_PAYMENT_PENDING: {
+      code: 'PAYMENTS_CANCELLATION_PAYMENT_PENDING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Un paiement est en cours de traitement. Réessayez dans quelques minutes.',
+    },
+    PAYMENTS_CANCELLATION_REFUND_INVALID_AMOUNT: {
+      code: 'PAYMENTS_CANCELLATION_REFUND_INVALID_AMOUNT',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le montant a rembourser est invalide.',
+    },
+    PAYMENTS_CANCELLATION_REFUND_STATUS_NOT_UPDATED: {
+      code: 'PAYMENTS_CANCELLATION_REFUND_STATUS_NOT_UPDATED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le remboursement n’a pas pu être enregistré sur le paiement.',
+    },
+    PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED: {
+      code: 'PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Un remboursement réel auprès du prestataire de paiement est requis.',
+    },
+    PAYMENTS_REFUND_IN_PROGRESS: {
+      code: 'PAYMENTS_REFUND_IN_PROGRESS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Un remboursement est déjà en cours pour ce paiement.',
+    },
+    PAYMENTS_REFUND_REFERENCE_MISSING: {
+      code: 'PAYMENTS_REFUND_REFERENCE_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'La référence du paiement d origine est introuvable.',
+    },
+    PAYMENTS_REFUND_ESCROW_NOT_AVAILABLE: {
+      code: 'PAYMENTS_REFUND_ESCROW_NOT_AVAILABLE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Les fonds de ce paiement ne sont plus disponibles pour un remboursement.',
+    },
+    PAYMENTS_REFUND_REQUIRES_DISPUTE_RESOLUTION: {
+      code: 'PAYMENTS_REFUND_REQUIRES_DISPUTE_RESOLUTION',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Un litige est ouvert sur cette réservation : remboursez en le traitant.',
+    },
+    PAYMENTS_REFUND_ALREADY_EXISTS: {
+      code: 'PAYMENTS_REFUND_ALREADY_EXISTS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Un remboursement existe déjà pour ce paiement.',
+    },
+    PAYMENTS_REFUND_PROVIDER_REJECTED: {
+      code: 'PAYMENTS_REFUND_PROVIDER_REJECTED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le fournisseur de paiement a refuse le remboursement.',
+    },
+    PAYMENTS_REFUND_WALLET_INSUFFICIENT: {
+      code: 'PAYMENTS_REFUND_WALLET_INSUFFICIENT',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Le portefeuille du prestataire ne couvre pas la part a récupérer (retrait déjà effectue). Régularisez avec le prestataire avant de rembourser.',
+    },
+    NEGOTIATIONS_QUOTE_LOCKED: {
+      code: 'NEGOTIATIONS_QUOTE_LOCKED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Ce devis matériel ne peut plus être modifie : la négociation est fermée ou le devis a déjà été envoyé.',
+    },
+    NEGOTIATIONS_CONCURRENT_UPDATE: {
+      code: 'NEGOTIATIONS_CONCURRENT_UPDATE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'La négociation vient d être modifiée par l autre partie. Actualisez la page.',
     },
     DISPUTES_INVALID_STATUS: {
       code: 'DISPUTES_INVALID_STATUS',
@@ -719,54 +871,54 @@ export const APP_MESSAGES_BY_MODULE = {
     DISPUTES_INVALID_RESOLUTION: {
       code: 'DISPUTES_INVALID_RESOLUTION',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'La decision de resolution du litige est invalide.',
+      message: 'La décision de résolution du litige est invalide.',
     },
   },
   liveTracking: {
     LIVE_TRACKING_ON_THE_WAY_MARKED: {
       code: 'LIVE_TRACKING_ON_THE_WAY_MARKED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Le trajet du prestataire vers la reservation a ete active.',
+      message: 'Le trajet du prestataire vers la réservation a été activé.',
     },
     LIVE_TRACKING_STATUS_RETRIEVED: {
       code: 'LIVE_TRACKING_STATUS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
       message:
-        'Le suivi temps reel de la reservation a ete recupere avec succes.',
+        'Le suivi temps réel de la réservation a été récupéré avec succès.',
     },
     LIVE_TRACKING_LOCATION_UPDATED: {
       code: 'LIVE_TRACKING_LOCATION_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'La position GPS du prestataire a ete mise a jour.',
+      message: 'La position GPS du prestataire a été mise à jour.',
     },
     LIVE_TRACKING_PRESENCE_RETRIEVED: {
       code: 'LIVE_TRACKING_PRESENCE_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'La presence du prestataire a ete recuperee avec succes.',
+      message: 'La présence du prestataire a été récupérée avec succès.',
     },
     LIVE_TRACKING_INVALID_RESERVATION_STATUS: {
       code: 'LIVE_TRACKING_INVALID_RESERVATION_STATUS',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Le suivi en route ne peut etre active que pour une reservation payee et non demarree.',
+        'Le suivi en route ne peut être active que pour une réservation payée et non démarrée.',
     },
     LIVE_TRACKING_ACTIVE_SESSION_REQUIRED: {
       code: 'LIVE_TRACKING_ACTIVE_SESSION_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Aucune session de suivi active nest disponible pour cette reservation.',
+        'Aucune session de suivi active nest disponible pour cette réservation.',
     },
     LIVE_TRACKING_PROFESSIONAL_PROFILE_NOT_FOUND: {
       code: 'LIVE_TRACKING_PROFESSIONAL_PROFILE_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Profil professionnel introuvable pour le suivi temps reel.',
+      message: 'Profil professionnel introuvable pour le suivi temps réel.',
     },
   },
   maps: {
     MAPS_API_KEY_MISSING: {
       code: 'MAPS_API_KEY_MISSING',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
-      message: "La cle du fournisseur de cartes n'est pas configuree.",
+      message: "La clé du fournisseur de cartes n'est pas configurée.",
     },
     MAPS_ADDRESS_INVALID: {
       code: 'MAPS_ADDRESS_INVALID',
@@ -776,17 +928,17 @@ export const APP_MESSAGES_BY_MODULE = {
     MAPS_COORDINATES_INVALID: {
       code: 'MAPS_COORDINATES_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: 'Les coordonnees GPS sont invalides.',
+      message: 'Les coordonnées GPS sont invalides.',
     },
     MAPS_GOOGLE_UNAVAILABLE: {
       code: 'MAPS_GOOGLE_UNAVAILABLE',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
-      message: 'Google Maps est momentanement indisponible.',
+      message: 'Google Maps est momentanément indisponible.',
     },
     MAPS_GEOAPIFY_UNAVAILABLE: {
       code: 'MAPS_GEOAPIFY_UNAVAILABLE',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
-      message: 'Geoapify est momentanement indisponible.',
+      message: 'Geoapify est momentanément indisponible.',
     },
   },
   reservations: {
@@ -794,17 +946,17 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_FORBIDDEN_ROLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
       message:
-        'Ce role ne peut pas effectuer cette action sur les reservations.',
+        'Ce rôle ne peut pas effectuer cette action sur les réservations.',
     },
     RESERVATIONS_NOT_FOUND: {
       code: 'RESERVATIONS_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
-      message: 'Reservation introuvable.',
+      message: 'Réservation introuvable.',
     },
     RESERVATIONS_UNAUTHORIZED: {
       code: 'RESERVATIONS_UNAUTHORIZED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: "Vous n'etes pas autorise a acceder a cette reservation.",
+      message: "Vous n'etes pas autorise a accéder à cette réservation.",
     },
     RESERVATIONS_SERVICE_NOT_FOUND: {
       code: 'RESERVATIONS_SERVICE_NOT_FOUND',
@@ -819,7 +971,7 @@ export const APP_MESSAGES_BY_MODULE = {
     RESERVATIONS_SERVICE_NOT_AVAILABLE: {
       code: 'RESERVATIONS_SERVICE_NOT_AVAILABLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Ce service nest pas disponible pour reservation.',
+      message: 'Ce service nest pas disponible pour réservation.',
     },
     RESERVATIONS_SERVICE_PROFESSIONAL_MISMATCH: {
       code: 'RESERVATIONS_SERVICE_PROFESSIONAL_MISMATCH',
@@ -830,31 +982,31 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_SELF_BOOKING_FORBIDDEN',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Un prestataire ne peut pas reserver son propre service en tant que client.',
+        'Un prestataire ne peut pas réserver son propre service en tant que client.',
     },
     RESERVATIONS_NEGOTIATION_REQUIRED: {
       code: 'RESERVATIONS_NEGOTIATION_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Ce service necessite une negotiation de prix avant de creer une reservation.',
+        'Ce service necessite une negotiation de prix avant de créer une réservation.',
     },
     RESERVATIONS_NEGOTIATION_DETAILS_MISMATCH: {
       code: 'RESERVATIONS_NEGOTIATION_DETAILS_MISMATCH',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Les details de reservation ne correspondent pas a la negotiation acceptee.',
+        'Les détails de réservation ne correspondent pas à la negotiation acceptée.',
     },
     RESERVATIONS_NEGOTIATION_NOT_AVAILABLE: {
       code: 'RESERVATIONS_NEGOTIATION_NOT_AVAILABLE',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.NOT_IMPLEMENTED,
       message:
-        'Le flux de reservation depuis une negotiation nest pas encore disponible.',
+        'Le flux de réservation depuis une negotiation nest pas encore disponible.',
     },
     RESERVATIONS_TIME_SLOT_UNAVAILABLE: {
       code: 'RESERVATIONS_TIME_SLOT_UNAVAILABLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Ce creneau vient detre reserve par un autre client. Choisissez un autre horaire.',
+        'Ce créneau vient detre réservé par un autre client. Choisissez un autre horaire.',
     },
     RESERVATIONS_OUTSIDE_AVAILABILITY: {
       code: 'RESERVATIONS_OUTSIDE_AVAILABILITY',
@@ -865,102 +1017,102 @@ export const APP_MESSAGES_BY_MODULE = {
     RESERVATIONS_STATUS_PENDING_REQUIRED: {
       code: 'RESERVATIONS_STATUS_PENDING_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'La reservation doit etre en attente pour cette action.',
+      message: 'La réservation doit être en attente pour cette action.',
     },
     RESERVATIONS_CONFIRMATION_NOT_REQUIRED: {
       code: 'RESERVATIONS_CONFIRMATION_NOT_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Le prestataire ne confirme pas les reservations. Le rendez-vous est confirme par la reservation du client puis securise par le paiement.',
+        'Le prestataire ne confirme pas les réservations. Le rendez-vous est confirmé par la réservation du client puis sécurisé par le paiement.',
     },
     RESERVATIONS_STATUS_ACTIVE_REQUIRED: {
       code: 'RESERVATIONS_STATUS_ACTIVE_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'La reservation doit etre confirmee ou en cours pour cette action.',
+        'La réservation doit être confirmée ou en cours pour cette action.',
     },
     RESERVATIONS_ARRIVAL_REQUIRED: {
       code: 'RESERVATIONS_ARRIVAL_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'La prestation peut commencer uniquement lorsque le participant qui se deplace est arrive a destination.',
+        'La prestation peut commencer uniquement lorsque le participant qui se déplace est arrive à destination.',
     },
     RESERVATIONS_ALREADY_CLOSED: {
       code: 'RESERVATIONS_ALREADY_CLOSED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'La reservation est deja terminee ou annulee.',
+      message: 'La réservation est déjà terminée ou annulée.',
     },
     RESERVATIONS_CREATED: {
       code: 'RESERVATIONS_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Reservation creee avec succes.',
+      message: 'Réservation créée avec succès.',
     },
     RESERVATIONS_CONFIRMED: {
       code: 'RESERVATIONS_CONFIRMED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Reservation confirmee avec succes.',
+      message: 'Réservation confirmée avec succès.',
     },
     RESERVATIONS_CANCELLED: {
       code: 'RESERVATIONS_CANCELLED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Reservation annulee avec succes.',
+      message: 'Réservation annulée avec succès.',
     },
     RESERVATIONS_RESCHEDULED: {
       code: 'RESERVATIONS_RESCHEDULED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Reservation reprogrammee avec succes.',
+      message: 'Réservation reprogrammée avec succès.',
     },
     RESERVATIONS_PRICE_ADJUSTMENT_PROPOSED: {
       code: 'RESERVATIONS_PRICE_ADJUSTMENT_PROPOSED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: "Demande d'ajustement de prix envoyee au client avec succes.",
+      message: "Demande d'ajustement de prix envoyée au client avec succès.",
     },
     RESERVATIONS_PRICE_ADJUSTMENT_ACCEPTED: {
       code: 'RESERVATIONS_PRICE_ADJUSTMENT_ACCEPTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Ajustement de prix accepte avec succes.',
+      message: 'Ajustement de prix accepte avec succès.',
     },
     RESERVATIONS_PRICE_ADJUSTMENT_REJECTED: {
       code: 'RESERVATIONS_PRICE_ADJUSTMENT_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Ajustement de prix refuse avec succes.',
+      message: 'Ajustement de prix refuse avec succès.',
     },
     RESERVATIONS_COMPLETED: {
       code: 'RESERVATIONS_COMPLETED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Reservation terminee avec succes.',
+      message: 'Réservation terminée avec succès.',
     },
     RESERVATIONS_REVIEW_SUBMITTED: {
       code: 'RESERVATIONS_REVIEW_SUBMITTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Avis client enregistre avec succes.',
+      message: 'Avis client enregistre avec succès.',
     },
     RESERVATIONS_NO_SHOW_MARKED: {
       code: 'RESERVATIONS_NO_SHOW_MARKED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Absence du client enregistree avec succes.',
+      message: 'Absence du client enregistrée avec succès.',
     },
     RESERVATIONS_DATE_RANGE_REQUIRED: {
       code: 'RESERVATIONS_DATE_RANGE_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
       message:
-        'Les dates de debut et de fin sont obligatoires pour cette requete.',
+        'Les dates de début et de fin sont obligatoires pour cette requete.',
     },
     RESERVATIONS_PRICE_ADJUSTMENT_FORBIDDEN_AFTER_PAYMENT: {
       code: 'RESERVATIONS_PRICE_ADJUSTMENT_FORBIDDEN_AFTER_PAYMENT',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        "Impossible d'ajuster le prix car un paiement est deja en cours ou enregistre pour cette reservation.",
+        "Impossible d'ajuster le prix car un paiement est déjà en cours ou enregistre pour cette réservation.",
     },
     RESERVATIONS_REVIEW_ALREADY_SUBMITTED: {
       code: 'RESERVATIONS_REVIEW_ALREADY_SUBMITTED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Un avis client existe deja pour cette reservation.',
+      message: 'Un avis client existe déjà pour cette réservation.',
     },
     RESERVATIONS_REVIEW_COMPLETED_REQUIRED: {
       code: 'RESERVATIONS_REVIEW_COMPLETED_REQUIRED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
-      message: 'Seules les reservations terminees peuvent etre notees.',
+      message: 'Seules les réservations terminées peuvent être notées.',
     },
   },
   payments: {
@@ -978,32 +1130,32 @@ export const APP_MESSAGES_BY_MODULE = {
     PAYMENTS_INITIATED: {
       code: 'PAYMENTS_INITIATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Paiement initie avec succes.',
+      message: 'Paiement initie avec succès.',
     },
     PAYMENTS_WEBHOOK_PROCESSED: {
       code: 'PAYMENTS_WEBHOOK_PROCESSED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Webhook de paiement traite avec succes.',
+      message: 'Webhook de paiement traite avec succès.',
     },
     PAYMENTS_ESCROW_RELEASED: {
       code: 'PAYMENTS_ESCROW_RELEASED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Fonds liberes avec succes au prestataire.',
+      message: 'Fonds libérés avec succès au prestataire.',
     },
     PAYMENTS_ESCROW_DISPUTED: {
       code: 'PAYMENTS_ESCROW_DISPUTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Le paiement a ete place en litige.',
+      message: 'Le paiement a été placé en litige.',
     },
     PAYMENTS_ESCROW_REFUNDED: {
       code: 'PAYMENTS_ESCROW_REFUNDED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Le paiement a ete rembourse.',
+      message: 'Le paiement a été remboursé.',
     },
     PAYMENTS_WITHDRAWAL_REQUESTED: {
       code: 'PAYMENTS_WITHDRAWAL_REQUESTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Demande de retrait initiee avec succes.',
+      message: 'Demande de retrait initiée avec succès.',
     },
   },
   notifications: {
@@ -1015,64 +1167,64 @@ export const APP_MESSAGES_BY_MODULE = {
     NOTIFICATIONS_MARKED_AS_READ: {
       code: 'NOTIFICATIONS_MARKED_AS_READ',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Notification marquee comme lue avec succes.',
+      message: 'Notification marquée comme lue avec succès.',
     },
     NOTIFICATIONS_ALL_MARKED_AS_READ: {
       code: 'NOTIFICATIONS_ALL_MARKED_AS_READ',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Toutes les notifications ont ete marquees comme lues.',
+      message: 'Toutes les notifications ont été marquées comme lues.',
     },
     NOTIFICATIONS_FCM_TOKEN_UPDATED: {
       code: 'NOTIFICATIONS_FCM_TOKEN_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Token de notification mis a jour avec succes.',
+      message: 'Token de notification mis à jour avec succès.',
     },
     NOTIFICATIONS_ADMIN_BROADCAST_SENT: {
       code: 'NOTIFICATIONS_ADMIN_BROADCAST_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Notification de masse envoyee avec succes.',
+      message: 'Notification de masse envoyée avec succès.',
     },
   },
   admin: {
     ADMIN_DASHBOARD_RETRIEVED: {
       code: 'ADMIN_DASHBOARD_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Tableau de bord admin recupere avec succes.',
+      message: 'Tableau de bord admin recupere avec succès.',
     },
     ADMIN_ARCHIVES_RETRIEVED: {
       code: 'ADMIN_ARCHIVES_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Archives admin recuperees avec succes.',
+      message: 'Archives admin récupérées avec succès.',
     },
     ADMIN_MEDICAL_CREDENTIALS_RETRIEVED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Diplomes medecins recuperes avec succes.',
+      message: 'Diplomes médecins recuperes avec succès.',
     },
     ADMIN_MEDICAL_CREDENTIALS_CERTIFIED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_CERTIFIED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Diplomes medecins certifies avec succes.',
+      message: 'Diplomes médecins certifies avec succès.',
     },
     ADMIN_MEDICAL_CREDENTIALS_REJECTED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Diplomes medecins rejetes avec succes.',
+      message: 'Diplomes médecins rejetés avec succès.',
     },
     ADMIN_PROVIDERS_RETRIEVED: {
       code: 'ADMIN_PROVIDERS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Prestataires admin recuperes avec succes.',
+      message: 'Prestataires admin recuperes avec succès.',
     },
     ADMIN_REVENUE_RETRIEVED: {
       code: 'ADMIN_REVENUE_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: "Chiffre d'affaires admin recupere avec succes.",
+      message: "Chiffre d'affaires admin recupere avec succès.",
     },
     ADMIN_REGIONS_RETRIEVED: {
       code: 'ADMIN_REGIONS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Couverture regionale admin recuperee avec succes.',
+      message: 'Couverture régionale admin récupérée avec succès.',
     },
   },
   system: {
@@ -1080,6 +1232,21 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'SYSTEM_DATABASE_URL_MISSING',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
       message: "La variable d'environnement DATABASE_URL est obligatoire.",
+    },
+    SYSTEM_RESOURCE_NOT_FOUND: {
+      code: 'SYSTEM_RESOURCE_NOT_FOUND',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
+      message: 'Élément introuvable.',
+    },
+    SYSTEM_TOO_MANY_REQUESTS: {
+      code: 'SYSTEM_TOO_MANY_REQUESTS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.TOO_MANY_REQUESTS,
+      message: 'Trop de tentatives. Patientez un instant puis réessayez.',
+    },
+    SYSTEM_RESOURCE_CONFLICT: {
+      code: 'SYSTEM_RESOURCE_CONFLICT',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Cet élément existe déjà.',
     },
     SYSTEM_INTERNAL_SERVER_ERROR: {
       code: 'SYSTEM_INTERNAL_SERVER_ERROR',

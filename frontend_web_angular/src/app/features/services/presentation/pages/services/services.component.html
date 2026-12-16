@@ -67,7 +67,7 @@
         "
         (click)="selectCategory(null)"
       >
-        Toutes categories
+        Toutes catégories
       </button>
       <div
         *ngFor="let category of filterCategories()"
@@ -89,7 +89,7 @@
             type="button"
             class="service-filters__dropdown-toggle"
             [class.service-filters__dropdown-toggle--active]="activeCategoryId() === category.id"
-            [attr.aria-label]="'Afficher les sous-categories de ' + category.nom"
+            [attr.aria-label]="'Afficher les sous-catégories de ' + category.nom"
             [attr.aria-expanded]="expandedCategoryId() === category.id"
             [attr.aria-controls]="'service-subcategories-' + category.id"
             (click)="toggleCategoryDropdown(category.id)"
@@ -108,7 +108,7 @@
             [class.service-filters__dropdown-item--active]="activeCategoryId() === category.id && activeSubCategoryId() === null"
             (click)="selectCategory(category.id)"
           >
-            Toute la categorie
+            Toute la catégorie
           </button>
           <button
             *ngFor="let subCategory of category.subCategories"
@@ -201,7 +201,7 @@
 
       <div *ngIf="errorMessage()" class="error-state" role="status">
         <p>{{ errorMessage() }}</p>
-        <button type="button" (click)="loadHomeData()" class="retry-button">Reessayer</button>
+        <button type="button" (click)="loadHomeData()" class="retry-button">Réessayer</button>
       </div>
 
       <div *ngIf="!isLoading() && sections().length === 0" class="empty-state">
@@ -214,7 +214,7 @@
         <h3>Aucun service trouve</h3>
         <p>
           Il semble que nous n'ayons pas encore de prestataires actifs dans votre secteur ou pour
-          ces categories.
+          ces catégories.
         </p>
         <button type="button" (click)="ngOnInit()" class="retry-button">
           <svg viewBox="0 0 24 24" aria-hidden="true">

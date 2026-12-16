@@ -39,6 +39,18 @@ export class PortfolioService extends ProfessionalAppService {
     return { success: true };
   }
 
+  /** The owner sees their work even while the profile awaits verification. */
+  async listMine(requestUser: AuthUser) {
+    this.assertProfessionalRole(requestUser.role);
+    const profile = await this.professionalsRepository.findByUserId(
+      requestUser.sub,
+    );
+    if (!profile) {
+      throw appHttpException('PROFESSIONALS_PROFILE_NOT_FOUND');
+    }
+    return this.professionalsRepository.listPortfolio(profile.id);
+  }
+
   async listByProfile(profileId: string) {
     await this.assertVerifiedProfile(profileId);
     return this.professionalsRepository.listPortfolio(profileId);

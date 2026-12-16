@@ -11,6 +11,7 @@ import { GoogleAuthService } from './application/services/google-auth.service';
 import { AppleAuthService } from './application/services/apple-auth.service';
 import { OtpService } from './application/services/otp.service';
 import { JwtAuthGuard } from './security/jwt-auth.guard';
+import { AccountStatusModule } from './security/account-status.module';
 import { AuthRepository } from './infrastructure/repositories/auth.repository';
 import { OtpRepository } from './infrastructure/repositories/otp.repository';
 import { PhoneNumberValidator } from './domain/validators/phone-number.validator';
@@ -21,6 +22,7 @@ import { OTP_REPOSITORY_PORT } from './application/ports/otp-repository.port';
 @Module({
   imports: [
     PrismaModule,
+    AccountStatusModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({

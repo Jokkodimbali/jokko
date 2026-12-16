@@ -63,7 +63,7 @@ export class AdminKycValidationPanelComponent implements OnChanges {
   protected confirmReject(): void {
     const profileId = this.rejectionProfileId();
     const reason = this.rejectionReason.trim();
-    if (!profileId || !reason) return;
+    if (!profileId || reason.length < 10) return;
     this.reject.emit({ profileId, reason });
     this.closeRejectModal();
   }

@@ -170,7 +170,7 @@ describe('shared notification presentation', () => {
     };
     expect(formatNotificationTitle(withdrawal)).toBe('Votre wallet est débité de - 10 000 FCFA');
     expect(notificationIcon(withdrawal)).toBe('wallet-cards');
-    expect(notificationSubtitle(withdrawal)).toBe('');
+    expect(notificationSubtitle(withdrawal)).toBe('Voir le wallet');
   });
   it('shows a wallet credit amount and the reservation motive', () => {
     const credit = {

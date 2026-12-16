@@ -12,10 +12,13 @@ const DEVELOPMENT_CORS_ORIGINS = [
 ];
 
 export function parseCorsOrigins(value: string): string[] {
-  return value
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0);
+  return (
+    value
+      .split(',')
+      // A browser never sends a trailing slash in the Origin header.
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter((origin) => origin.length > 0)
+  );
 }
 
 export function buildCorsOptionsFromValues(

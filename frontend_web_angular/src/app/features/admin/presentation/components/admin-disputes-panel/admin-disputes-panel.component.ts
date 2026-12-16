@@ -193,9 +193,9 @@ export class AdminDisputesPanelComponent implements OnChanges {
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
       OUVERT: 'Nouveau',
-      EN_REVUE: 'En mediation',
-      RESOLU: 'Resolu',
-      REJETE: 'Rejete',
+      EN_REVUE: 'En médiation',
+      RESOLU: 'Résolu',
+      REJETE: 'Rejeté',
     };
     return labels[status] ?? status;
   }
@@ -207,9 +207,9 @@ export class AdminDisputesPanelComponent implements OnChanges {
 
   protected priorityLabel(priority: string): string {
     const labels: Record<string, string> = {
-      HAUTE: 'Priorite haute',
-      MOYENNE: 'Priorite moyenne',
-      BASSE: 'Priorite basse',
+      HAUTE: 'Priorité haute',
+      MOYENNE: 'Priorité moyenne',
+      BASSE: 'Priorité basse',
     };
     return labels[priority] ?? priority;
   }
@@ -234,14 +234,14 @@ export class AdminDisputesPanelComponent implements OnChanges {
     const conversationItems = dispute.reservation.messages.map((message) => ({
       id: message.id,
       author: this.messageAuthor(dispute, message),
-      content: message.contenu || 'Piece jointe envoyee.',
+      content: message.contenu || 'Pièce jointe envoyée.',
       mediaUrl: message.urlMedia,
       tone: this.messageTone(dispute, message),
       createdAt: message.creeLe,
     }));
     const mediationItems = dispute.reservation.mediationMessages.map((message) => ({
       id: message.id,
-      author: `Moderation -> ${this.recipientLabel(message.destinataire)}`,
+      author: `Modération -> ${this.recipientLabel(message.destinataire)}`,
       content: message.contenu,
       mediaUrl: null,
       tone: 'moderation' as const,
@@ -330,7 +330,7 @@ export class AdminDisputesPanelComponent implements OnChanges {
   private messageAuthor(dispute: AdminDisputeCase, message: AdminDisputeMessage): string {
     if (message.expediteurId === dispute.client.id) return 'CLIENTS';
     if (message.expediteurId === dispute.professional.userId) return 'Prestataire';
-    return 'Moderation';
+    return 'Modération';
   }
 
   private messageTone(
@@ -350,12 +350,12 @@ export class AdminDisputesPanelComponent implements OnChanges {
       })
       .filter((duration): duration is number => typeof duration === 'number' && duration >= 0);
 
-    if (durations.length === 0) return 'temps de reponse non disponible';
+    if (durations.length === 0) return 'temps de réponse non disponible';
     const averageMinutes = Math.round(
       durations.reduce((sum, duration) => sum + duration, 0) / durations.length / 60_000,
     );
     const hours = Math.floor(averageMinutes / 60);
     const minutes = averageMinutes % 60;
-    return `temps de reponse moyen : ${hours > 0 ? `${hours} h ` : ''}${minutes} min`;
+    return `temps de réponse moyen : ${hours > 0 ? `${hours} h ` : ''}${minutes} min`;
   }
 }

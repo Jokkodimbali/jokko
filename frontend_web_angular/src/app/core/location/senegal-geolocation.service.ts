@@ -60,7 +60,7 @@ export class SenegalGeolocationService {
         () =>
           bestPosition
             ? finish(bestPosition)
-            : fail(new Error(outsideSenegalReceived ? 'Geolocation outside Senegal' : 'Geolocation timeout')),
+            : fail(new Error(outsideSenegalReceived ? 'Geolocation outside Sénégal' : 'Geolocation timeout')),
         timeoutMs,
       );
 

@@ -198,7 +198,7 @@ export class FavoritesPageComponent {
         name: service.name,
         imageUrl: service.imageUrl,
       })),
-      primaryActionLabel: isMedical ? 'Prendre rendez-vous' : 'Negocier',
+      primaryActionLabel: isMedical ? 'Prendre rendez-vous' : 'Négocier',
       profileCommands: route,
       messageCommands: ['/messages'],
       queryParams,
@@ -212,7 +212,7 @@ export class FavoritesPageComponent {
       .map((service) => Number(service.price))
       .filter((price) => Number.isFinite(price) && price > 0);
     if (!prices.length) {
-      return favorite.service?.priceType === 'NEGOCIABLE' ? 'Prix negociable' : 'Tarif a confirmer';
+      return favorite.service?.priceType === 'NEGOCIABLE' ? 'Prix négociable' : 'Tarif à confirmer';
     }
 
     const suffix = favorite.service?.travelMode === 'TRANSPORT_COLIS' ? ' FCFA/KM' : ' FCFA';
@@ -266,7 +266,7 @@ export class FavoritesPageComponent {
     return favorite.portfolioImages
       .map((image) => ({
         url: image.url.trim(),
-        label: image.title || favorite.service?.name || favorite.subtitle || 'Realisation',
+        label: image.title || favorite.service?.name || favorite.subtitle || 'Réalisation',
       }))
       .filter((image) => image.url.length > 0 && !this.failedImageUrls().has(image.url))
       .slice(0, 2);
@@ -275,12 +275,12 @@ export class FavoritesPageComponent {
   private favoriteMovementTitle(travelMode: NonNullable<ProviderCardView['travelMode']>): string {
     switch (travelMode) {
       case 'CLIENT_SE_DEPLACE':
-        return 'Vous vous deplacez chez lui';
+        return 'Vous vous déplacez chez lui';
       case 'TRANSPORT_COLIS':
         return 'Trajet personnalise';
       case 'PRESTATAIRE_SE_DEPLACE':
       default:
-        return 'Il se deplace chez vous';
+        return 'Il se déplace chez vous';
     }
   }
 
@@ -301,7 +301,7 @@ export class FavoritesPageComponent {
         : visibleLabels.join(' / ');
     }
 
-    return favorite.subtitle || favorite.service?.name || 'Sous categorie non renseignee';
+    return favorite.subtitle || favorite.service?.name || 'Sous catégorie non renseignée';
   }
 
   private isMedicalFavorite(favorite: FavoriteItem): boolean {

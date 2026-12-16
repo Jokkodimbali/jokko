@@ -73,7 +73,8 @@ async function login(page: Page, identifier: string, password: string): Promise<
   const response = await responsePromise;
 
   expect(response.ok()).toBe(true);
-  await page.waitForURL('**/services');
+  // Providers land on their workspace, clients on the catalogue.
+  await page.waitForURL((url) => !url.pathname.startsWith('/auth/'), { timeout: 15_000 });
   await waitForPageReady(page);
 }
 

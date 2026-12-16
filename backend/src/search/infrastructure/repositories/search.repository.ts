@@ -123,8 +123,10 @@ export class SearchRepository implements SearchRepositoryPort {
 
     const cityFilter = normalizedCity
       ? Prisma.sql`
+          -- The account address and the city of the professional profile are
+          -- edited separately: either one may match.
           AND translate(
-            lower(COALESCE(u.address, pp.city)),
+            lower(concat_ws(' ', u.address, pp.city)),
             'éèêëîïôöùûüàâäç',
             'eeeeiioouuuaaac'
           ) LIKE ${`%${normalizedCity}%`}

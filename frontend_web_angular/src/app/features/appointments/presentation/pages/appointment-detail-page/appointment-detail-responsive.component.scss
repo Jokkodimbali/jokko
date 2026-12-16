@@ -565,3 +565,25 @@
     width: 36px;
   }
 }
+
+// Some finished states (teleconsultation) have nothing to show in the map column:
+// drop the empty card and centre the summary instead of leaving a blank half page.
+.appointment-detail__live-map:empty {
+  display: none;
+}
+
+.appointment-detail__route-layout:has(> .appointment-detail__live-map:empty) {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+
+  > * {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 920px) {
+  // The stepper floats over the map column; keep its room when that column is gone.
+  .appointment-detail__route-layout:has(> .appointment-detail__live-map:empty) {
+    padding-top: 140px;
+  }
+}

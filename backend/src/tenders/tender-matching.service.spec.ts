@@ -97,7 +97,7 @@ it('invites eligible providers beyond the first result page', async () => {
     latitude: 14.69,
     longitude: -17.46,
     radiusKm: 25,
-  } as never);
+  });
   expect(recipients).toHaveLength(51);
   expect(search.searchProfessionals).toHaveBeenCalledTimes(2);
 });

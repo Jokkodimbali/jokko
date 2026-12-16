@@ -57,7 +57,17 @@ export interface PaymentsRepository {
     disputedAt?: Date,
   ): Promise<void>;
   findPendingEscrowReleases(): Promise<Payment[]>;
-  findExpiredPayments(): Promise<Payment[]>;
+  findDueEscrowReleases(
+    now: Date,
+    fallbackWindowMs: number,
+    limit: number,
+  ): Promise<Payment[]>;
+  findCapturedPaymentsWithUnpaidReservation(limit: number): Promise<Payment[]>;
+  findCapturedPaymentsOnClosedReservations(
+    olderThan: Date,
+    limit: number,
+  ): Promise<Payment[]>;
+  findExpiredPayments(maxAgeMs?: number, limit?: number): Promise<Payment[]>;
   getAdminStatistics(): Promise<{
     totalPayments: number;
     totalRevenue: number;

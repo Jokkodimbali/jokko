@@ -20,6 +20,7 @@ import type {
 } from '../../application/ports/live-tracking-repository.port';
 import type { TrackingLocationDto } from '../dto/tracking-location.dto';
 import { buildSocketCorsOptionsFromProcessEnv } from '../../../core/config/cors.config';
+import { AccountStatusService } from '../../../auth/security/account-status.service';
 
 type AuthenticatedSocket = Socket & {
   data: {
@@ -50,6 +51,7 @@ export class LiveTrackingGateway
     private readonly configService: ConfigService,
     private readonly liveTrackingFacade: LiveTrackingFacade,
     private readonly realtimeEvents: EventEmitter2,
+    private readonly accountStatus: AccountStatusService,
   ) {}
 
   async handleConnection(client: AuthenticatedSocket): Promise<void> {
@@ -63,6 +65,11 @@ export class LiveTrackingGateway
       const user = await this.jwtService.verifyAsync<AuthUser>(token, {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
       });
+      // A valid token is not enough: the account may have been blocked since.
+      if (!(await this.accountStatus.isActive(user.sub))) {
+        client.disconnect();
+        return;
+      }
       this.setSocketUser(client, user);
       await client.join(this.buildUserRoom(user.sub));
       const sockets = this.userSockets.get(user.sub) ?? new Set<string>();
@@ -106,7 +113,7 @@ export class LiveTrackingGateway
   @SubscribeMessage('session.logout')
   handleSessionLogout(
     @ConnectedSocket() client: AuthenticatedSocket,
-    @Ack() acknowledge: () => void,
+    @Ack() acknowledge?: () => void,
   ): void {
     const user = this.getSocketUser(client);
     if (!user) return;
@@ -116,7 +123,7 @@ export class LiveTrackingGateway
       isOnline: false,
       changedAt: new Date().toISOString(),
     });
-    acknowledge();
+    acknowledge?.();
     queueMicrotask(() => {
       this.server.in(this.buildUserRoom(user.sub)).disconnectSockets(true);
     });
@@ -229,11 +236,11 @@ export class LiveTrackingGateway
     payload: TrackingLocationDto & {
       reservationId: string;
     },
-    @Ack() acknowledge: (response: TrackingLocationAcknowledgement) => void,
+    @Ack() acknowledge?: (response: TrackingLocationAcknowledgement) => void,
   ): Promise<void> {
     const user = this.getSocketUser(client);
     if (!user || !this.isValidIdentifier(payload?.reservationId)) {
-      acknowledge({ accepted: false });
+      acknowledge?.({ accepted: false });
       client.disconnect();
       return;
     }
@@ -244,9 +251,9 @@ export class LiveTrackingGateway
         payload.reservationId,
         payload,
       );
-      acknowledge({ accepted: result.accepted, tracking: result.tracking });
+      acknowledge?.({ accepted: result.accepted, tracking: result.tracking });
     } catch {
-      acknowledge({ accepted: false });
+      acknowledge?.({ accepted: false });
     }
   }
 
@@ -423,6 +430,16 @@ export class LiveTrackingGateway
 
   private buildProfessionalRoom(professionalId: string): string {
     return `tracking:professional:${professionalId}`;
+  }
+
+  @OnEvent('catalog.account-status.changed')
+  handleAccountStatusChanged(payload: {
+    userId: string;
+    active: boolean;
+  }): void {
+    if (payload.active) return;
+    // A blocked or anonymized account loses its live connections right away.
+    this.server.in(this.buildUserRoom(payload.userId)).disconnectSockets(true);
   }
 
   private buildUserRoom(userId: string): string {

@@ -81,7 +81,7 @@ export class PaymentsFacade {
       command.bookingId,
     );
     if (reservation.clientId !== requestUser.sub) {
-      throw PaymentDomainError.unauthorizedAccess(requestUser.sub);
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const service = await this.professionalsRepository.getServiceById(
@@ -119,11 +119,17 @@ export class PaymentsFacade {
   }
 
   async verifyReservationPayment(requestUser: AuthUser, bookingId: string) {
-    return this.paymentCommandService.verifyReservationPayment(bookingId, requestUser.sub);
+    return this.paymentCommandService.verifyReservationPayment(
+      bookingId,
+      requestUser.sub,
+    );
   }
 
   async simulateReservationPayment(requestUser: AuthUser, bookingId: string) {
-    return this.paymentCommandService.simulateReservationPayment(bookingId, requestUser.sub);
+    return this.paymentCommandService.simulateReservationPayment(
+      bookingId,
+      requestUser.sub,
+    );
   }
 
   async processGatewayWebhook(gatewayReference: string, status: string) {
@@ -155,6 +161,8 @@ export class PaymentsFacade {
     status?: string;
     signature?: string;
     timestamp?: string;
+    /** Exact signed bytes; falls back to the re-serialised payload. */
+    rawPayload?: string;
     payload: Record<string, unknown>;
   }): Promise<{ received: boolean; processed: boolean; replay: boolean }> {
     const gatewayReference = params.gatewayReference ?? params.invoiceToken;
@@ -162,7 +170,7 @@ export class PaymentsFacade {
       return { received: true, processed: false, replay: false };
     }
 
-    const rawPayload = JSON.stringify(params.payload);
+    const rawPayload = params.rawPayload ?? JSON.stringify(params.payload);
     const signatureValid = this.paymentWebhookSecurity.verifySignature({
       rawPayload,
       signature: params.signature,
@@ -311,7 +319,7 @@ export class PaymentsFacade {
 
   async getProfessionalWalletForUser(requestUser: AuthUser) {
     if (!this.isProfessionalWalletRole(requestUser.role)) {
-      throw PaymentDomainError.unauthorizedAccess('wallet');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     return this.walletQueryService.getProfessionalWalletByUserId(
@@ -342,9 +350,17 @@ export class PaymentsFacade {
       }
     }
 
-    throw PaymentDomainError.unauthorizedAccess(paymentId);
+    throw PaymentDomainError.unauthorizedAccess();
   }
 
+  /**
+   * Who may release the funds:
+   * - an administrator, at any time;
+   * - the client who paid, at any time (this is the explicit confirmation
+   *   that the service was delivered);
+   * - the provider, only once the client's contestation window is over, so a
+   *   provider can no longer pay himself the moment he marks a job done.
+   */
   private async assertCanReleaseEscrow(
     requestUser: AuthUser,
     paymentId: string,
@@ -352,6 +368,10 @@ export class PaymentsFacade {
     const payment = await this.paymentQueryService.getPaymentById(paymentId);
 
     if (requestUser.role === RoleUtilisateur.ADMIN) {
+      return payment;
+    }
+
+    if (payment.clientId === requestUser.sub) {
       return payment;
     }
 
@@ -363,7 +383,15 @@ export class PaymentsFacade {
       requestUser.sub,
     );
     if (profile?.id !== payment.professionalId) {
-      throw PaymentDomainError.unauthorizedAccess(paymentId);
+      throw PaymentDomainError.unauthorizedAccess();
+    }
+
+    // No window is enforced when funds are released at completion (delay 0).
+    if (
+      this.escrowService.getReleaseDelayMs() > 0 &&
+      !payment.isEscrowReleaseWindowElapsed()
+    ) {
+      throw PaymentDomainError.escrowReleaseWindowNotElapsed();
     }
 
     return payment;
@@ -391,14 +419,14 @@ export class PaymentsFacade {
     requestUser: AuthUser,
   ): Promise<string> {
     if (!this.isProfessionalWalletRole(requestUser.role)) {
-      throw PaymentDomainError.unauthorizedAccess('withdrawals');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const profile = await this.professionalsRepository.findByUserId(
       requestUser.sub,
     );
     if (!profile) {
-      throw PaymentDomainError.unauthorizedAccess('withdrawals');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     return profile.id;

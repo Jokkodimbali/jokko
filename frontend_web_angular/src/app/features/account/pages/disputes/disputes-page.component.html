@@ -9,11 +9,11 @@
   <ng-container *ngIf="currentUser(); else loginRequired">
     <section class="disputes-page__content">
       <header class="disputes-page__heading">
-        <h1>Mes reservations</h1>
-        <p>Choisissez la reservation pour laquelle vous considerez qu'il y a un litige.</p>
+        <h1>Mes réservations</h1>
+        <p>Choisissez la réservation pour laquelle vous considérez qu'il y a un litige.</p>
       </header>
 
-      <nav class="disputes-page__filters" aria-label="Filtres des reservations">
+      <nav class="disputes-page__filters" aria-label="Filtres des réservations">
         <button
           type="button"
           [class.active]="activeFilter() === 'all'"
@@ -26,7 +26,7 @@
           [class.active]="activeFilter() === 'upcoming'"
           (click)="selectFilter('upcoming')"
         >
-          A venir
+          À venir
           <span *ngIf="upcomingCount() > 0">{{ upcomingCount() }}</span>
         </button>
         <button
@@ -34,7 +34,7 @@
           [class.active]="activeFilter() === 'completed'"
           (click)="selectFilter('completed')"
         >
-          Terminees
+          Terminées
           <span *ngIf="completedCount() > 0">{{ completedCount() }}</span>
         </button>
         <button
@@ -48,7 +48,7 @@
         </button>
       </nav>
 
-      <p *ngIf="isLoading()" class="disputes-page__state">Chargement de vos reservations...</p>
+      <p *ngIf="isLoading()" class="disputes-page__state">Chargement de vos réservations...</p>
       <p *ngIf="errorMessage()" class="disputes-page__state disputes-page__state--error">
         {{ errorMessage() }}
       </p>
@@ -170,7 +170,7 @@
                   multiple
                   (change)="onEvidenceSelected($event)"
                 />
-                {{ isUploading() ? 'Ajout en cours...' : 'Ajouter une piece' }}
+                {{ isUploading() ? 'Ajout en cours...' : 'Ajouter une pièce' }}
               </label>
             </div>
 
@@ -227,13 +227,13 @@
                 [strokeWidth]="2"
               ></lucide-icon>
               <strong>{{
-                isLoadingDispute() ? 'Chargement du litige...' : 'Selectionnez un litige'
+                isLoadingDispute() ? 'Chargement du litige...' : 'Sélectionnez un litige'
               }}</strong>
               <p>
                 {{
                   isLoadingDispute()
-                    ? 'Le resume du dossier arrive.'
-                    : 'Cliquez sur un dossier en litige pour afficher son resume et ses actions.'
+                    ? 'Le résumé du dossier arrive.'
+                    : 'Cliquez sur un dossier en litige pour afficher son résumé et ses actions.'
                 }}
               </p>
             </section>
@@ -244,8 +244,8 @@
       <ng-template #emptyList>
         <section *ngIf="!isLoading()" class="disputes-page__empty">
           <lucide-icon name="calendar-days" size="34" [strokeWidth]="2.1"></lucide-icon>
-          <h2>Aucune reservation a afficher</h2>
-          <p>Les reservations disponibles pour votre compte apparaitront ici.</p>
+          <h2>Aucune réservation a afficher</h2>
+          <p>Les réservations disponibles pour votre compte apparaîtront ici.</p>
         </section>
       </ng-template>
     </section>
@@ -254,7 +254,7 @@
   <ng-template #loginRequired>
     <section class="disputes-page__empty disputes-page__empty--login">
       <h1>Connexion requise</h1>
-      <p>Connectez-vous pour consulter vos reservations et signaler un litige.</p>
+      <p>Connectez-vous pour consulter vos réservations et signaler un litige.</p>
       <a routerLink="/auth/login">Se connecter</a>
     </section>
   </ng-template>

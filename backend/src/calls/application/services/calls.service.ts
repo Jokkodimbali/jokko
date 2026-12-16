@@ -55,7 +55,7 @@ export class CallsService {
       expiresAt: new Date('9999-12-31T23:59:59.999Z'),
     });
     if (creation === 'BUSY') {
-      throw new ConflictException('Un des participants est deja en appel.');
+      throw new ConflictException('Un des participants est déjà en appel.');
     }
     if (creation === 'IDEMPOTENT') return signal;
     // L'appel vocal est déjà signalé en temps réel par l'overlay d'appel.
@@ -97,7 +97,7 @@ export class CallsService {
       user.sub !== call.recipientId
     ) {
       throw new ForbiddenException(
-        'Seul le destinataire peut repondre a cet appel.',
+        'Seul le destinataire peut répondre a cet appel.',
       );
     }
     const signal = this.toSignal(call);
@@ -120,7 +120,7 @@ export class CallsService {
         current?.status === status ||
         (status === 'ENDED' && current?.status === 'MISSED');
       if (!idempotent) {
-        throw new ConflictException("L'etat de l'appel a deja change.");
+        throw new ConflictException("L'état de l'appel a déjà change.");
       }
     }
     if (
@@ -271,7 +271,7 @@ export class CallsService {
     if (!call) throw new NotFoundException('Appel introuvable.');
     if (call.conversationId !== conversationId) {
       throw new ForbiddenException(
-        "Cet appel n'appartient pas a cette conversation.",
+        "Cet appel n'appartient pas à cette conversation.",
       );
     }
     return call;

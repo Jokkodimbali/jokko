@@ -44,13 +44,13 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   clientTimelineSteps(context: TrackingScenarioViewContext): TrackingScenarioStep[] {
     return [
       {
-        label: 'Confirme',
-        description: 'Reservation validee',
+        label: 'Confirmé',
+        description: 'Réservation validée',
         icon: 'calendar-days',
       },
       {
         label: 'En route',
-        description: `${context.travelerName} se deplace`,
+        description: `${context.travelerName} se déplace`,
         icon: 'send',
       },
       {
@@ -59,8 +59,8 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
         icon: this.workStepIcon(),
       },
       {
-        label: 'Termine',
-        description: 'Mission cloturee',
+        label: 'Terminé',
+        description: 'Mission clôturée',
         icon: 'check',
       },
     ];
@@ -68,19 +68,19 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
 
   providerTimelineSteps(_context: TrackingScenarioViewContext): TrackingScenarioStep[] {
     return [
-      { label: 'A venir', description: 'Mission planifiee', icon: 'briefcase-business' },
+      { label: 'À venir', description: 'Mission planifiée', icon: 'briefcase-business' },
       { label: 'Trajet', description: 'Navigation active', icon: 'send' },
       {
         label: this.workStepLabel(),
         description: this.workStepDescription(),
         icon: this.workStepIcon(),
       },
-      { label: 'Cloture', description: 'Mission terminee', icon: 'check' },
+      { label: 'Clôture', description: 'Mission terminée', icon: 'check' },
     ];
   }
 
   clientTrackingTitle(context: TrackingScenarioViewContext): string {
-    if (context.appointmentCompleted) return 'Termine';
+    if (context.appointmentCompleted) return 'Terminé';
     if (context.providerWorking) return this.workInProgressTitle();
     if (context.travelerArrived) return this.arrivedTitle();
     if (context.providerOnTheWay) return this.onTheWayTitle();
@@ -105,7 +105,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
 
   providerOnTheWayActionLabel(context: TrackingScenarioViewContext): string {
     if (this.isClientTraveler()) {
-      return context.travelerArrived ? 'Commencer la prestation' : 'Client en deplacement';
+      return context.travelerArrived ? 'Commencer la prestation' : 'Client en déplacement';
     }
     return 'Je suis arrive sur place';
   }
@@ -128,16 +128,16 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   protected abstract providerNameLabel(context: TrackingScenarioViewContext): string;
 
   protected arrivedTitle(): string {
-    return this.isClientTraveler() ? 'Vous etes sur place' : 'Prestataire sur place';
+    return this.isClientTraveler() ? 'Vous êtes sur place' : 'Prestataire sur place';
   }
 
   protected onTheWayTitle(): string {
-    return this.isClientTraveler() ? 'Vous etes en deplacement' : 'En route vers vous';
+    return this.isClientTraveler() ? 'Vous êtes en déplacement' : 'En route vers vous';
   }
 
   protected arrivedClientDescription(context: TrackingScenarioViewContext): string {
     return this.isClientTraveler()
-      ? `Vous etes sur place. ${this.providerNameLabel(context)} peut commencer la prestation.`
+      ? `Vous êtes sur place. ${this.providerNameLabel(context)} peut commencer la prestation.`
       : `${this.providerNameLabel(context)} est sur place. La prestation peut commencer.`;
   }
 
@@ -147,17 +147,17 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
 
   protected onTheWayClientDescription(context: TrackingScenarioViewContext): string {
     return this.isClientTraveler()
-      ? `Vous etes en deplacement. ${this.providerNameLabel(context)} attend votre arrivee a destination.`
-      : `${this.providerNameLabel(context)} est en deplacement. Il utilise l'itineraire le plus rapide pour arriver a l'heure.`;
+      ? `Vous êtes en déplacement. ${this.providerNameLabel(context)} attend votre arrivée à destination.`
+      : `${this.providerNameLabel(context)} est en déplacement. Il utilise l'itinéraire le plus rapide pour arriver à l'heure.`;
   }
 
   providerIdleEyebrow(): string {
-    return this.isClientTraveler() ? 'Arrivee client attendue' : 'Arrivee client souhaitee';
+    return this.isClientTraveler() ? 'Arrivée client attendue' : 'Arrivée client souhaitée';
   }
 
   providerIdleDescription(): string {
     return this.isClientTraveler()
-      ? 'En attente du client. Il doit partager sa position pour que vous puissiez voir son deplacement sur la carte et commencer la prestation.'
+      ? 'En attente du client. Il doit partager sa position pour que vous puissiez voir son déplacement sur la carte et commencer la prestation.'
       : 'Activez le trajet le jour du rendez-vous pour partager votre position au client.';
   }
 }

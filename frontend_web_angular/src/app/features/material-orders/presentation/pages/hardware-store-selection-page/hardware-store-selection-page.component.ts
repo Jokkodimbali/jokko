@@ -43,7 +43,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
 
   protected readonly steps: AppointmentTrackingStep[] = [
     { label: 'Quincaillerie', icon: 'circle', state: 'active' },
-    { label: 'Materiel', icon: 'circle', state: 'pending' },
+    { label: 'Matériel', icon: 'circle', state: 'pending' },
     { label: 'Paiement', icon: 'circle', state: 'pending' },
     { label: 'Livraison', icon: 'circle', state: 'pending' },
   ];
@@ -123,7 +123,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
         error: (error: { error?: { message?: string } }) =>
           this.error.set(
             error.error?.message ??
-              "Impossible d'envoyer la liste de materiel a cette quincaillerie.",
+              "Impossible d'envoyer la liste de matériel à cette quincaillerie.",
           ),
       });
   }
@@ -200,7 +200,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
     marker.type = 'button';
     marker.className = 'hardware-map-marker';
     marker.title = store.name;
-    marker.setAttribute('aria-label', `Selectionner ${store.name}`);
+    marker.setAttribute('aria-label', `Sélectionner ${store.name}`);
 
     const icon = document.createElement('span');
     icon.className = 'hardware-map-marker__icon';

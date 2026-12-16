@@ -37,6 +37,7 @@ import {
   appMessage,
 } from '../../../core/http/app-http.exception';
 import { CloudinaryMediaService } from '../../../shared/media/cloudinary-media.service';
+import { matchesDeclaredFileType } from '../../../shared/media/file-signature';
 import { CreateProfessionalProfileDto } from '../dto/create-professional-profile.dto';
 import { SubmitKycDto } from '../dto/submit-kyc.dto';
 import { UpdateProfessionalProfileDto } from '../dto/update-professional-profile.dto';
@@ -314,6 +315,15 @@ export class ProfessionalsController {
 
   // ─── Portfolio (Authenticated) ────────────────────────────────────────────
 
+  @Get('me/portfolio')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: API_DOCS.professionals.listPortfolioSummary })
+  async myPortfolio(@CurrentUser() user: AuthUser) {
+    const result = await this.professionalsFacade.listMyPortfolio(user);
+    return createApiResponse(result);
+  }
+
   @Post('me/portfolio')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
@@ -390,9 +400,16 @@ export class ProfessionalsController {
     summary: 'Uploader un fichier professionnel pour KYC ou portfolio',
   })
   async uploadMyProfessionalAsset(
+    @CurrentUser() user: AuthUser,
     @UploadedFile() file: UploadedProfessionalAssetFile | undefined,
   ) {
-    if (!file) {
+    // These files are KYC documents, diplomas and portfolio pictures: only
+    // professionals have a use for them.
+    if (user.role !== 'PRESTATAIRE' && user.role !== 'MEDECIN') {
+      throw appHttpException('PROFESSIONALS_FORBIDDEN_ROLE');
+    }
+    // The declared Content-Type is only a claim; check the real bytes.
+    if (!file || !matchesDeclaredFileType(file.buffer, file.mimetype)) {
       throw appHttpException('VALIDATION_REQUEST_INVALID');
     }
 
@@ -415,7 +432,7 @@ export class ProfessionalsController {
         mimeType: file.mimetype,
         sizeBytes: file.size,
       },
-      'Fichier professionnel uploade avec succes.',
+      'Fichier professionnel uploade avec succès.',
     );
   }
 
@@ -469,7 +486,7 @@ export class ProfessionalsController {
   @Patch('me/availabilities/:availabilityId')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Modifier une disponibilite' })
+  @ApiOperation({ summary: 'Modifier une disponibilité' })
   @ApiStandardSuccessResponse({
     status: 200,
     description: appMessage('PROFESSIONALS_AVAILABILITY_UPDATED').message,
@@ -551,7 +568,7 @@ export class ProfessionalsController {
     name: 'role',
     required: false,
     enum: ['PRESTATAIRE', 'MEDECIN'],
-    description: 'Filtre les resultats par type de profil professionnel.',
+    description: 'Filtre les résultats par type de profil professionnel.',
   })
   @ApiQuery({
     name: 'latitude',

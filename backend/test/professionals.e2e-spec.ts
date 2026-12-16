@@ -54,6 +54,7 @@ describe('ProfessionalsModule (e2e)', () => {
   };
 
   type ApiResponse = {
+    meta?: unknown;
     success: boolean;
     message?: string;
     errorCode?: string;
@@ -206,7 +207,7 @@ describe('ProfessionalsModule (e2e)', () => {
     professionalProfileId = data.id ?? '';
 
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Profil professionnel cree avec succes.');
+    expect(body.message).toBe('Profil professionnel créé avec succès.');
     expect(professionalProfileId).not.toHaveLength(0);
   });
 
@@ -235,7 +236,7 @@ describe('ProfessionalsModule (e2e)', () => {
     const body = response.body as ApiResponse;
     const data = body.data as ProfessionalProfileData;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Profil professionnel mis a jour avec succes.');
+    expect(body.message).toBe('Profil professionnel mis à jour avec succès.');
     expect(data.biographie).toBe('Bio mise a jour');
     expect(data.ville).toBe('Thies');
   });
@@ -251,7 +252,7 @@ describe('ProfessionalsModule (e2e)', () => {
 
     const body = response.body as ApiResponse;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Document KYC soumis avec succes.');
+    expect(body.message).toBe('Document KYC soumis avec succès.');
   });
 
   it('POST /api/v1/professionals/me/services should fail if KYC is not verified', async () => {
@@ -280,6 +281,18 @@ describe('ProfessionalsModule (e2e)', () => {
     expect(body.errorCode).toBe('PROFESSIONALS_KYC_NOT_VERIFIED');
   });
 
+  it('PATCH /api/v1/admin/medical-credentials/:id/reject should return 400 without a valid reason', async () => {
+    const url = `/api/v1/admin/medical-credentials/${professionalProfileId}/reject`;
+    for (const body of [undefined, {}, { reason: 'court' }, { reason: 42 }]) {
+      const response = await request(app.getHttpServer())
+        .patch(url)
+        .set('Authorization', `Bearer ${adminAccessToken}`)
+        .send(body)
+        .expect(400);
+      expect((response.body as ApiResponse).success).toBe(false);
+    }
+  });
+
   it('PATCH /api/v1/admin/kyc/:id/reject then approve', async () => {
     const rejectResponse = await request(app.getHttpServer())
       .patch(`/api/v1/admin/kyc/${professionalProfileId}/reject`)
@@ -292,7 +305,7 @@ describe('ProfessionalsModule (e2e)', () => {
     const rejectBody = rejectResponse.body as ApiResponse;
     const rejectData = rejectBody.data as ProfessionalProfileData;
     expect(rejectBody.success).toBe(true);
-    expect(rejectBody.message).toBe('KYC rejete avec succes.');
+    expect(rejectBody.message).toBe('KYC rejeté avec succès.');
     expect(rejectData.statutKyc).toBe(StatutKyc.REJETE);
 
     const approveResponse = await request(app.getHttpServer())
@@ -303,7 +316,7 @@ describe('ProfessionalsModule (e2e)', () => {
     const approveBody = approveResponse.body as ApiResponse;
     const approveData = approveBody.data as ProfessionalProfileData;
     expect(approveBody.success).toBe(true);
-    expect(approveBody.message).toBe('KYC approuve avec succes.');
+    expect(approveBody.message).toBe('KYC approuve avec succès.');
     expect(approveData.statutKyc).toBe(StatutKyc.VERIFIE);
   });
 
@@ -349,6 +362,20 @@ describe('ProfessionalsModule (e2e)', () => {
       unknown
     >;
     portfolioItemId = getStringId(portfolioCreateData.id);
+
+    const mine = await request(app.getHttpServer())
+      .get('/api/v1/professionals/me/portfolio')
+      .set('Authorization', `Bearer ${proAccessToken}`)
+      .expect(200);
+    expect(
+      (mine.body as { data: Array<{ id: string }> }).data.map(
+        (item) => item.id,
+      ),
+    ).toContain(portfolioItemId);
+    await request(app.getHttpServer())
+      .get('/api/v1/professionals/me/portfolio')
+      .set('Authorization', `Bearer ${clientAccessToken}`)
+      .expect(403);
 
     const availabilityCreateResponse = await request(app.getHttpServer())
       .post('/api/v1/professionals/me/availabilities')

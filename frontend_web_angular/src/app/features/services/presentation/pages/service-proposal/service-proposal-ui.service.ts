@@ -50,7 +50,7 @@ export class ServiceProposalUiService {
       }
 
       return input.isFixedPriceService || !input.isOfferAdjusted
-        ? 'Creation de la reservation...'
+        ? 'Création de la réservation...'
         : 'Envoi de la contre-offre...';
     }
 
@@ -59,7 +59,7 @@ export class ServiceProposalUiService {
     }
 
     return input.isFixedPriceService || !input.isOfferAdjusted
-      ? 'Finaliser la reservation'
+      ? 'Finaliser la réservation'
       : 'Contre-offre';
   }
 
@@ -75,7 +75,7 @@ export class ServiceProposalUiService {
         ? "Envoyer l'offre"
         : input.isOfferAdjusted
           ? 'Contre-offre'
-          : 'Finaliser la reservation';
+          : 'Finaliser la réservation';
   }
 
   ratingLabel(detail: ProviderProfileDetail | null): string {
@@ -87,7 +87,7 @@ export class ServiceProposalUiService {
 
   formattedDate(value: string): string {
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Date a choisir';
+    if (Number.isNaN(date.getTime())) return 'Date à choisir';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
@@ -101,7 +101,7 @@ export class ServiceProposalUiService {
 
   formattedTime(value: string): string {
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Heure a choisir';
+    if (Number.isNaN(date.getTime())) return 'Heure à choisir';
 
     return new Intl.DateTimeFormat('fr-FR', {
       hour: '2-digit',

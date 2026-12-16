@@ -118,7 +118,9 @@ export interface MessagingRepositoryPort {
     limit: number;
     offset: number;
   }): Promise<ConversationMessageView[]>;
-  findLatestDisputeIdInConversation(conversationId: string): Promise<string | null>;
+  findLatestDisputeIdInConversation(
+    conversationId: string,
+  ): Promise<string | null>;
   markMessagesAsRead(
     conversationId: string,
     currentUserId: string,

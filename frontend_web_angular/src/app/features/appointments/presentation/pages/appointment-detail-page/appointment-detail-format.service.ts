@@ -33,9 +33,9 @@ export class AppointmentDetailFormatService {
   }
 
   formatLongDateTime(value: string | null | undefined): string {
-    if (!value) return 'date non renseignee';
+    if (!value) return 'date non renseignée';
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'date non renseignee';
+    if (Number.isNaN(date.getTime())) return 'date non renseignée';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
@@ -77,11 +77,11 @@ export class AppointmentDetailFormatService {
     const message = error instanceof Error ? error.message : '';
 
     if (message.includes('permission denied')) {
-      return "Autorisez la localisation pour partager automatiquement votre position. Cliquez sur le cadenas de la barre d'adresse, choisissez Localisation > Autoriser, puis reessayez.";
+      return "Autorisez la localisation pour partager automatiquement votre position. Cliquez sur le cadenas de la barre d'adresse, choisissez Localisation > Autoriser, puis réessayez.";
     }
 
     if (message.includes('timeout')) {
-      return "La position GPS prend trop de temps. Activez le GPS, rapprochez-vous d'une zone couverte, puis reessayez.";
+      return "La position GPS prend trop de temps. Activez le GPS, rapprochez-vous d'une zone couverte, puis réessayez.";
     }
 
     if (message.includes('unavailable')) {
@@ -89,13 +89,13 @@ export class AppointmentDetailFormatService {
     }
 
     if (message.includes('outside Senegal')) {
-      return 'La position detectee est hors du Senegal. Verifiez le GPS avant de demarrer le trajet.';
+      return 'La position détectée est hors du Sénégal. Vérifiez le GPS avant de démarrer le trajet.';
     }
 
     if (message.includes('Invalid geolocation coordinates')) {
-      return 'La position GPS recue est invalide. Activez la localisation precise puis reessayez.';
+      return 'La position GPS reçue est invalide. Activez la localisation précise puis réessayez.';
     }
 
-    return 'Impossible de recuperer votre position exacte. Autorisez la localisation GPS du navigateur et reessayez.';
+    return 'Impossible de récupérer votre position exacte. Autorisez la localisation GPS du navigateur et réessayez.';
   }
 }

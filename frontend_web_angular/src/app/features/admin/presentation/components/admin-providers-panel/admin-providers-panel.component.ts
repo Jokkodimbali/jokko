@@ -182,9 +182,9 @@ export class AdminProvidersPanelComponent implements OnChanges, OnDestroy {
 
   protected kycLabel(status: string): string {
     const labels: Record<string, string> = {
-      VERIFIE: 'Verifie',
+      VERIFIE: 'Vérifié',
       EN_ATTENTE: 'En validation',
-      REJETE: 'Rejete',
+      REJETE: 'Rejeté',
     };
     return labels[status] ?? status;
   }
@@ -194,7 +194,7 @@ export class AdminProvidersPanelComponent implements OnChanges, OnDestroy {
   }
 
   protected formatDate(date: string | Date | null): string {
-    if (!date) return 'Aucune reservation';
+    if (!date) return 'Aucune réservation';
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
       month: 'short',

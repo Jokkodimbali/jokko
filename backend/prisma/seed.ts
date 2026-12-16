@@ -21,11 +21,32 @@ const adapter = new PrismaPg(
 
 const prisma = new PrismaClient({ adapter });
 
+const isProduction = process.env.NODE_ENV === 'production';
+const MIN_PRODUCTION_ADMIN_PASSWORD_LENGTH = 12;
+
+/**
+ * The convenience password only exists for local development. In production
+ * the admin password must be supplied explicitly: a known default would hand
+ * the back-office to anyone who has read this file.
+ */
+const resolveAdminPassword = (): string => {
+  const provided = process.env.SEED_ADMIN_PASSWORD;
+  if (!isProduction) {
+    return provided || 'admin123';
+  }
+  if (!provided || provided.length < MIN_PRODUCTION_ADMIN_PASSWORD_LENGTH) {
+    throw new Error(
+      `SEED_ADMIN_PASSWORD est obligatoire en production (${MIN_PRODUCTION_ADMIN_PASSWORD_LENGTH} caracteres minimum).`,
+    );
+  }
+  return provided;
+};
+
 const SEED_USERS = {
   admin: {
     phone: process.env.SEED_ADMIN_PHONE || '+221771234567',
     name: 'Admin mamadou dia',
-    password: process.env.SEED_ADMIN_PASSWORD || 'admin123',
+    password: resolveAdminPassword(),
     role: RoleUtilisateur.ADMIN,
   },
   client: {
@@ -47,14 +68,18 @@ async function upsertUser(input: (typeof SEED_USERS)[keyof typeof SEED_USERS]) {
 
   return prisma.utilisateur.upsert({
     where: { numeroTelephone: input.phone },
-    update: {
-      nom: input.name,
-      role: input.role,
-      motDePasseHash: passwordHash,
-      fournisseurOauth: null,
-      identifiantOauth: null,
-      estActif: true,
-    },
+    // Re-running the seed in production must never reset the password or
+    // reactivate an account that an administrator changed on purpose.
+    update: isProduction
+      ? {}
+      : {
+          nom: input.name,
+          role: input.role,
+          motDePasseHash: passwordHash,
+          fournisseurOauth: null,
+          identifiantOauth: null,
+          estActif: true,
+        },
     create: {
       numeroTelephone: input.phone,
       nom: input.name,
@@ -67,6 +92,10 @@ async function upsertUser(input: (typeof SEED_USERS)[keyof typeof SEED_USERS]) {
 
 export async function runSeed() {
   await upsertUser(SEED_USERS.admin);
+  if (isProduction) {
+    // Demo accounts use well-known passwords: never create them in production.
+    return;
+  }
   await upsertUser(SEED_USERS.client);
   await upsertUser(SEED_USERS.professional);
 }

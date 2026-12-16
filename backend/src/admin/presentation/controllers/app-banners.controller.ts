@@ -22,7 +22,6 @@ import {
   IsArray,
   IsBoolean,
   IsOptional,
-  IsString,
   IsUrl,
   ValidateNested,
 } from 'class-validator';
@@ -60,7 +59,7 @@ class ReplaceAppBannersDto {
   banners!: AppBannerDto[];
 }
 
-@ApiTags('Bannieres application')
+@ApiTags('Bannières application')
 @Controller()
 export class AppBannersController {
   constructor(
@@ -68,11 +67,11 @@ export class AppBannersController {
     private readonly cloudinaryMedia: CloudinaryMediaService,
   ) {}
   @Get('public/app-banners')
-  @ApiOperation({ summary: 'Recuperer les bannieres publiques actives' })
+  @ApiOperation({ summary: 'Récupérer les bannières publiques actives' })
   async listPublic() {
     return createApiResponse(
       await this.banners.listPublic(),
-      'Bannieres recuperees.',
+      'Bannières récupérées.',
     );
   }
   @Get('admin/app-settings/banners')
@@ -82,7 +81,7 @@ export class AppBannersController {
   async listAdmin(@CurrentUser() user: AuthUser) {
     return createApiResponse(
       await this.banners.listAdmin(user),
-      'Bannieres recuperees.',
+      'Bannières récupérées.',
     );
   }
   @Post('admin/app-settings/banners')
@@ -96,7 +95,7 @@ export class AppBannersController {
   ) {
     return createApiResponse(
       await this.banners.replaceAll(user, dto.banners),
-      'Bannieres enregistrees.',
+      'Bannières enregistrées.',
     );
   }
 
@@ -120,7 +119,7 @@ export class AppBannersController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader une image de banniere' })
+  @ApiOperation({ summary: 'Uploader une image de bannière' })
   async uploadImage(@UploadedFile() file: UploadedBannerImageFile | undefined) {
     if (!file) throw appHttpException('VALIDATION_REQUEST_INVALID');
     const uploaded = await this.cloudinaryMedia
@@ -135,7 +134,7 @@ export class AppBannersController {
       });
     return createApiResponse(
       { imageUrl: uploaded.secureUrl },
-      'Image de banniere telechargee.',
+      'Image de bannière téléchargée.',
     );
   }
 }

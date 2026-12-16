@@ -49,23 +49,38 @@ export class NotificationDeliveryService {
     const recipient = await this.recipientRepository.findById(
       notification.userId,
     );
-    if (!recipient?.fcmToken) {
+    const tokens = recipient?.fcmTokens ?? [];
+    if (tokens.length === 0) {
       return;
     }
 
-    const result = await this.pushSender.sendPush({
-      token: recipient.fcmToken,
-      title: notification.title,
-      body: notification.body,
-      data: notification.data,
-    });
+    const outcomes = await Promise.all(
+      tokens.map(async (token) => ({
+        token,
+        result: await this.pushSender.sendPush({
+          token,
+          title: notification.title,
+          body: notification.body,
+          data: notification.data,
+        }),
+      })),
+    );
 
-    if (result.status !== 'ENVOYE') {
-      this.logger.warn(
-        TECHNICAL_MESSAGES.NOTIFICATION_PUSH_DELIVERY_SKIPPED(
-          result.error ?? result.status,
-        ),
-      );
+    const staleTokens = outcomes
+      .filter(({ result }) => result.invalidToken)
+      .map(({ token }) => token);
+    if (staleTokens.length > 0) {
+      await this.recipientRepository.removeInvalidDeviceTokens(staleTokens);
+    }
+
+    for (const { result } of outcomes) {
+      if (result.status !== 'ENVOYE' && !result.invalidToken) {
+        this.logger.warn(
+          TECHNICAL_MESSAGES.NOTIFICATION_PUSH_DELIVERY_SKIPPED(
+            result.error ?? result.status,
+          ),
+        );
+      }
     }
   }
 }

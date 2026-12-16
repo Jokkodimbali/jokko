@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { StrictRateLimit } from '../../../core/http/strict-rate-limit';
 import { ConfigService } from '@nestjs/config';
 import type { CookieOptions, Request, Response } from 'express';
 import { AuthService } from '../../application/services/auth.service';
@@ -48,7 +48,7 @@ export class AuthController {
   ) {}
 
   @Post('otp/send')
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @StrictRateLimit(5)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: API_DOCS.auth.sendOtpSummary })
   @ApiStandardSuccessResponse({
@@ -75,7 +75,7 @@ export class AuthController {
   }
 
   @Post('otp/verify')
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @StrictRateLimit(10)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: API_DOCS.auth.verifyOtpSummary })
   @ApiStandardSuccessResponse({

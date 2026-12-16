@@ -1,8 +1,8 @@
 <section class="admin-hero">
-  <span><i></i> Systeme {{ data.overview.status }}</span>
+  <span><i></i> Système {{ data.overview.status }}</span>
   <h1>Bonjour {{ userName || 'Administrateur' }}, tout va bien</h1>
   <p>
-    Vue d ensemble de Jokko Dimbal - la plateforme qui connecte tous les prestataires du Senegal a
+    Vue d’ensemble de Jokko Dimbali - la plateforme qui connecte tous les prestataires du Sénégal a
     leurs clients.
   </p>
 </section>
@@ -37,13 +37,13 @@
   <article class="admin-panel admin-panel--wide">
     <header>
       <div>
-        <h2>Chiffre d affaire</h2>
+        <h2>Chiffre d’affaires</h2>
         <p>Montants payes et commissions - FCFA</p>
       </div>
       <small class="admin-chart-legend"><i></i> CA brut <i></i> Commission</small>
     </header>
     <figure class="admin-line-chart">
-      <svg viewBox="0 0 580 180" role="img" aria-label="Evolution du chiffre d affaire">
+      <svg viewBox="0 0 580 180" role="img" aria-label="Évolution du chiffre d'affaires">
         <g class="admin-grid-lines">
           <line x1="40" x2="540" y1="38" y2="38"></line>
           <line x1="40" x2="540" y1="66" y2="66"></line>
@@ -128,10 +128,10 @@
   </article>
 
   <article class="admin-panel admin-donut">
-    <h2>Categories</h2>
-    <p>Repartition des prestataires</p>
+    <h2>Catégories</h2>
+    <p>Répartition des prestataires</p>
     <figure class="admin-donut__visual">
-      <svg viewBox="0 0 120 120" role="img" aria-label="Repartition des categories">
+      <svg viewBox="0 0 120 120" role="img" aria-label="Répartition des catégories">
         <circle class="admin-donut__track" cx="60" cy="60" r="38"></circle>
         <circle
           *ngFor="let category of data.overview.categoryDistribution; let index = index"
@@ -187,8 +187,8 @@
   </article>
 
   <article class="admin-panel admin-activity">
-    <h2>Activite recente</h2>
-    <p>Flux temps reel</p>
+    <h2>Activité récente</h2>
+    <p>Flux temps réel</p>
     <ul>
       <li *ngFor="let activity of data.overview.recentActivity">
         <i></i>

@@ -13,10 +13,10 @@
           <lucide-icon name="triangle-alert" size="34" [strokeWidth]="2.2"></lucide-icon>
         </span>
         <div>
-          <h1>Signalez un probleme</h1>
+          <h1>Signalez un problème</h1>
           <p>
-            Nous sommes desoles que votre experience ne soit pas deroulee comme prevu. Remplissez
-            les etapes ci-dessous pour ouvrir un litige
+            Nous sommes désolés que votre expérience ne soit pas déroulée comme prévu. Remplissez
+            les étapes ci-dessous pour ouvrir un litige
           </p>
         </div>
       </header>
@@ -45,7 +45,7 @@
       <section class="dispute-report__step">
         <header>
           <span>1</span>
-          <h2>Quels est le motif de votre reclamation</h2>
+          <h2>Quel est le motif de votre réclamation</h2>
         </header>
 
         <div class="dispute-report__reasons">
@@ -70,7 +70,7 @@
       <section class="dispute-report__step">
         <header>
           <span>2</span>
-          <h2>Decrivez la situation en detail</h2>
+          <h2>Décrivez la situation en détail</h2>
         </header>
 
         <div class="dispute-report__textarea-wrap">
@@ -80,7 +80,7 @@
             (ngModelChange)="description.set($event)"
             rows="5"
             maxlength="850"
-            placeholder="La fuite est reapparue 3 jours apres leur passage. J ai essaye de les contacter mais ils refusent de revenir gratuitement pour corriger le probleme. Je demande un remboursement"
+            placeholder="La fuite est réapparue 3 jours après leur passage. J’ai essaye de les contacter mais ils refusent de revenir gratuitement pour corriger le problème. Je demande un remboursement"
           ></textarea>
         </div>
       </section>
@@ -141,10 +141,10 @@
 
   <ng-template #loadingOrEmpty>
     <section class="dispute-report__empty">
-      <p *ngIf="isLoading(); else emptyState">Chargement de la reservation...</p>
+      <p *ngIf="isLoading(); else emptyState">Chargement de la réservation...</p>
       <ng-template #emptyState>
-        <h1>Reservation introuvable</h1>
-        <p>{{ errorMessage() || 'Cette reservation ne peut pas etre chargee.' }}</p>
+        <h1>Réservation introuvable</h1>
+        <p>{{ errorMessage() || 'Cette réservation ne peut pas être chargée.' }}</p>
         <button type="button" (click)="goBack()">Retour aux litiges</button>
       </ng-template>
     </section>

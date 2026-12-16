@@ -52,10 +52,10 @@ describe('AuthService', () => {
     jest.clearAllMocks();
     service = new AuthService(
       authRepository as never,
-      otpService as never,
+      otpService,
       jwtTokenService as never,
-      phoneNumberValidator as never,
-      passwordHashService as never,
+      phoneNumberValidator,
+      passwordHashService,
       refreshSessionService as never,
       googleAuthService as never,
       appleAuthService as never,
@@ -236,10 +236,7 @@ describe('AuthService', () => {
     });
     jwtTokenService.getRefreshTokenExpiryDate.mockReturnValue(new Date());
 
-    const result = await service.loginWithApple(
-      'apple-id-token',
-      'Awa Ndiaye',
-    );
+    const result = await service.loginWithApple('apple-id-token', 'Awa Ndiaye');
 
     expect(authRepository.createAppleClient).toHaveBeenCalledWith({
       email: 'awa@privaterelay.appleid.com',

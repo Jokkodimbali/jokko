@@ -31,7 +31,7 @@ export class AdminArchivesPanelComponent {
     icon: string;
   }> = [
     { key: 'closedDisputes', label: 'Litiges clos', icon: 'scale' },
-    { key: 'invoices', label: 'Factures emises', icon: 'file-text' },
+    { key: 'invoices', label: 'Factures émises', icon: 'file-text' },
     { key: 'transactions', label: 'Transaction', icon: 'file-text' },
   ];
 
@@ -134,13 +134,13 @@ export class AdminArchivesPanelComponent {
 
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
-      RESOLU: 'Termine',
-      REJETE: 'Rejete',
-      SUCCES: 'Payee',
-      REMBOURSE: 'Remboursee',
+      RESOLU: 'Terminé',
+      REJETE: 'Rejeté',
+      SUCCES: 'Payée',
+      REMBOURSE: 'Remboursée',
       EN_ATTENTE: 'En attente',
-      ECHEC: 'Echec',
-      TERMINE: 'Termine',
+      ECHEC: 'Échec',
+      TERMINE: 'Terminé',
     };
     return labels[status] ?? this.humanize(status);
   }
@@ -153,7 +153,9 @@ export class AdminArchivesPanelComponent {
       CARTE: 'Carte Visa',
       CREDIT_ESCROW: 'Escrow',
       DEBIT_RETRAIT: 'Retrait',
-      REMBOURSEMENT: 'Remboursement',
+      CREDIT_PHARMACIE: 'Vente pharmacie',
+      CREDIT_QUINCAILLERIE: 'Vente matériel',
+      REMBOURSEMENT: 'Retrait restitue',
       COMMISSION: 'Commission',
       AJUSTEMENT: 'Ajustement',
     };

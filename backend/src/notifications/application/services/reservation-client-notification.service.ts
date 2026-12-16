@@ -249,7 +249,7 @@ export class ReservationClientNotificationService {
       userId: input.professionalUserId,
       type: NOTIFICATION_TYPES.NOUVELLE_RESERVATION,
       title: `${input.clientName} - Nouvelle réservation confirmée pour « ${input.serviceName} ».`,
-      body: `${input.clientName} a confirme une reservation${consultationLabel} pour ${input.serviceName}, prevue le ${formattedDate}.`,
+      body: `${input.clientName} a confirme une réservation${consultationLabel} pour ${input.serviceName}, prévue le ${formattedDate}.`,
       data: {
         reservationId: input.reservationId,
         serviceName: input.serviceName,
@@ -309,7 +309,7 @@ export class ReservationClientNotificationService {
       : `${input.travellerName} - Arrivé sur place pour « ${input.serviceName} ».`;
     const body = input.deliveryStage
       ? input.serviceName
-      : `${input.travellerName} est sur place pour la reservation ${input.serviceName}.`;
+      : `${input.travellerName} est sur place pour la réservation ${input.serviceName}.`;
 
     await this.notificationsService.createInAppNotification({
       userId: input.recipientUserId,
@@ -352,9 +352,14 @@ export class ReservationClientNotificationService {
     method: string | null;
     reference: string | null;
   }): Promise<void> {
-    const method = input.method === 'ORANGE_MONEY' ? 'Orange Money'
-      : input.method === 'WAVE' ? 'Wave'
-      : input.method === 'CARTE' ? 'votre carte' : 'votre moyen de paiement';
+    const method =
+      input.method === 'ORANGE_MONEY'
+        ? 'Orange Money'
+        : input.method === 'WAVE'
+          ? 'Wave'
+          : input.method === 'CARTE'
+            ? 'votre carte'
+            : 'votre moyen de paiement';
     await this.notificationsService.createInAppNotification({
       userId: input.clientId,
       type: NOTIFICATION_TYPES.RESERVATION_ANNULEE,
@@ -383,7 +388,7 @@ export class ReservationClientNotificationService {
       userId: input.professionalUserId,
       type: NOTIFICATION_TYPES.RESERVATION_ANNULEE,
       title: `${input.clientName} - Réservation annulée pour « ${input.serviceName} ».`,
-      body: `${input.clientName} a annule la reservation pour ${input.serviceName} prevue le ${formattedDate}.${reason ? ` Motif : ${reason}` : ''}`,
+      body: `${input.clientName} a annule la réservation pour ${input.serviceName} prévue le ${formattedDate}.${reason ? ` Motif : ${reason}` : ''}`,
       data: {
         reservationId: input.reservationId,
         serviceName: input.serviceName,
@@ -449,12 +454,12 @@ export class ReservationClientNotificationService {
             : {
                 type: NOTIFICATION_TYPES.RESERVATION_FINALISEE,
                 title: `Jokko - Prestation terminée pour « ${input.serviceName} ».`,
-                body: `La reservation ${input.serviceName} est terminee.`,
+                body: `La réservation ${input.serviceName} est terminée.`,
               }
           : {
               type: NOTIFICATION_TYPES.RESERVATION_ANNULEE,
               title: `Jokko - Réservation annulée pour « ${input.serviceName} ».`,
-              body: `La reservation ${input.serviceName} a ete annulee.`,
+              body: `La réservation ${input.serviceName} a été annulée.`,
             };
 
     await this.notificationsService.createInAppNotification({

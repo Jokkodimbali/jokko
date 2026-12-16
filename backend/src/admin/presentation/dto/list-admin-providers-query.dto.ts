@@ -14,7 +14,7 @@ import {
 
 export class ListAdminProvidersQueryDto {
   @ApiPropertyOptional({
-    description: 'Recherche par nom, entreprise, telephone ou ville.',
+    description: 'Recherche par nom, entreprise, téléphone ou ville.',
     example: 'Touba',
     maxLength: 120,
   })
@@ -35,7 +35,7 @@ export class ListAdminProvidersQueryDto {
   kycStatus?: StatutKyc;
 
   @ApiPropertyOptional({
-    description: 'Filtrer par etat du compte utilisateur.',
+    description: 'Filtrer par état du compte utilisateur.',
     example: true,
   })
   @Transform(({ value }: { value: unknown }) => {

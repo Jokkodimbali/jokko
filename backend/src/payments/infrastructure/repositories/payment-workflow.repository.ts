@@ -6,10 +6,18 @@ import {
   type DomaineEventBusPort,
 } from '../../../core/events/domaine-event-bus.port';
 import {
-  type PaymentReservationPaidWorkflowResult,
+  type PaymentReservationWorkflowOutcome,
   type PaymentWorkflowPort,
 } from '../../application/ports/payment-workflow.port';
 import { type Payment } from '../../domain/entities/payment.entity';
+
+/** Reservation states that already include a captured payment. */
+const PAID_OR_LATER_STATUSES: StatutReservation[] = [
+  StatutReservation.PAYEE_SEQUESTRE,
+  StatutReservation.EN_COURS,
+  StatutReservation.TERMINEE,
+  StatutReservation.LITIGE,
+];
 
 @Injectable()
 export class PaymentWorkflowRepository implements PaymentWorkflowPort {
@@ -21,26 +29,34 @@ export class PaymentWorkflowRepository implements PaymentWorkflowPort {
 
   async markReservationAsPaid(
     payment: Payment,
-  ): Promise<PaymentReservationPaidWorkflowResult | null> {
+  ): Promise<PaymentReservationWorkflowOutcome> {
+    // Single conditional write: the status check and the update cannot be
+    // interleaved with another request touching the same reservation.
+    const claimed = await this.prisma.reservation.updateMany({
+      where: {
+        id: payment.bookingId,
+        statut: StatutReservation.CONFIRMEE,
+      },
+      data: { statut: StatutReservation.PAYEE_SEQUESTRE },
+    });
+
     const reservation = await this.prisma.reservation.findUnique({
       where: { id: payment.bookingId },
       include: {
         service: true,
         professionnel: { include: { utilisateur: true } },
-        client: true,
       },
     });
 
     if (!reservation) {
-      return null;
+      return { kind: 'reservation_missing' };
     }
 
-    await this.prisma.$transaction(async (tx) => {
-      await tx.reservation.update({
-        where: { id: payment.bookingId },
-        data: { statut: StatutReservation.PAYEE_SEQUESTRE },
-      });
-    });
+    if (claimed.count === 0) {
+      return PAID_OR_LATER_STATUSES.includes(reservation.statut)
+        ? { kind: 'already_paid' }
+        : { kind: 'not_payable', reservationStatus: reservation.statut };
+    }
 
     await this.eventBus.publier({
       nom: 'reservations.updated',
@@ -53,10 +69,13 @@ export class PaymentWorkflowRepository implements PaymentWorkflowPort {
     });
 
     return {
-      reservationId: reservation.id,
-      clientId: reservation.clientId,
-      professionalUserId: reservation.professionnel.utilisateurId,
-      serviceName: reservation.service.nom,
+      kind: 'paid',
+      result: {
+        reservationId: reservation.id,
+        clientId: reservation.clientId,
+        professionalUserId: reservation.professionnel.utilisateurId,
+        serviceName: reservation.service.nom,
+      },
     };
   }
 }

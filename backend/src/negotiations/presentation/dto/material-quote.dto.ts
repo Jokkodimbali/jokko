@@ -11,6 +11,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -48,7 +49,7 @@ export class CreateMaterialQuoteDto implements CreateMaterialQuoteInput {
 
 export class FinalizeMaterialQuoteDto {
   @ApiProperty({ example: '960e8400-e29b-41d4-a716-446655440031' })
-  @IsString()
+  @IsUUID()
   reservationId!: string;
 }
 

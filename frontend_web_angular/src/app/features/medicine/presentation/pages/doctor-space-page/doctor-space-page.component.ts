@@ -399,14 +399,14 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     {
       value: 'PRESTATAIRE_SE_DEPLACE',
       icon: 'wrench',
-      title: 'Le prestataire se deplace',
-      description: "Vous vous rendez chez le client a l'adresse indiquee lors de la reservation.",
+      title: 'Le prestataire se déplace',
+      description: "Vous vous rendez chez le client a l'adresse indiquée lors de la réservation.",
     },
     {
       value: 'CLIENT_SE_DEPLACE',
       icon: 'map-pin',
-      title: 'Le client se deplace',
-      description: 'Le client vient vous retrouver a votre adresse ou point de rendez-vous defini.',
+      title: 'Le client se déplace',
+      description: 'Le client vient vous retrouver à votre adresse ou point de rendez-vous défini.',
     },
     {
       value: 'TRANSPORT_COLIS',
@@ -448,7 +448,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly interventionAddressHint = computed(() => {
     const address = this.interventionAddress().trim();
     if (address) return address;
-    return 'Selectionnez le point de rendez-vous sur la carte.';
+    return 'Sélectionnez le point de rendez-vous sur la carte.';
   });
   protected readonly withdrawalForm = {
     amount: 0,
@@ -493,14 +493,14 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     {
       id: 'WAVE',
       label: 'WAVE',
-      detail: 'Instantane - 0 FCFA',
+      detail: 'Instantané - 0 FCFA',
       logoUrl: '/wave.png',
       enabled: true,
     },
     {
       id: 'ORANGE_MONEY',
       label: 'Orange Money',
-      detail: 'Instantane - 1% frais',
+      detail: 'Instantané - 0 FCFA',
       logoUrl: '/Orange-Money-logo.png',
       enabled: true,
     },
@@ -522,12 +522,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly hasProfessionalProfile = computed(() => !!this.professionalProfileId());
   protected readonly kycStatusLabel = computed(() => {
     const status = this.professionalProfile()?.statutKyc;
-    if (!status) return 'Profil a creer';
+    if (!status) return 'Profil a créer';
     const labels: Record<BackendProfessionalProfile['statutKyc'], string> = {
       NON_SOUMIS: 'Non soumis',
-      EN_ATTENTE: 'En verification',
-      VERIFIE: 'Verifie',
-      REJETE: 'Rejete',
+      EN_ATTENTE: 'En vérification',
+      VERIFIE: 'Vérifié',
+      REJETE: 'Rejeté',
     };
     return labels[status];
   });
@@ -543,7 +543,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     {
       label: 'Profil',
       done: this.hasProfessionalProfile(),
-      hint: this.hasProfessionalProfile() ? 'Fiche creee' : 'Nom, ville et bio',
+      hint: this.hasProfessionalProfile() ? 'Fiche créée' : 'Nom, ville et bio',
     },
     {
       label: 'KYC',
@@ -578,8 +578,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly serviceFormSubtitle = computed(() =>
     this.isProviderSpace()
       ? this.isAddMotifParcelDelivery()
-        ? 'Nommez votre service et indiquez le prix par kilometre negociable.'
-        : 'Nommez votre service et indiquez le prix de depart negociable.'
+        ? 'Nommez votre service et indiquez le prix par kilomètre négociable.'
+        : 'Nommez votre service et indiquez le prix de départ négociable.'
       : 'Nommez le motif de consultation et indiquez le tarif fixe.',
   );
   protected readonly serviceNameLabel = computed(() =>
@@ -588,42 +588,42 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly serviceNamePlaceholder = computed(() =>
     this.isProviderSpace()
       ? 'Ex : Plomberie sanitaire, installation chauffe-eau'
-      : 'Ex : Consultation generale',
+      : 'Ex : Consultation générale',
   );
   protected readonly servicePriceHelp = computed(() =>
     this.isProviderSpace()
       ? this.isAddMotifParcelDelivery()
-        ? "Prix par kilometre utilise pour calculer automatiquement le prix selon l'adresse de retrait et de depot. Le client pourra negocier."
-        : 'Prix de depart affiche. Le client pourra negocier avec vous.'
-      : 'Prix fixe affiche au client avant reservation.',
+        ? "Prix par kilomètre utilisé pour calculer automatiquement le prix selon l'adresse de retrait et de dépôt. Le client pourra négocier."
+        : 'Prix de départ affiche. Le client pourra négocier avec vous.'
+      : 'Prix fixe affiche au client avant réservation.',
   );
   protected readonly serviceListTitle = computed(() =>
-    this.isProviderSpace() ? 'Mes services et specialites' : 'Mes motifs',
+    this.isProviderSpace() ? 'Mes services et spécialités' : 'Mes motifs',
   );
   protected readonly serviceEmptyLabel = computed(() =>
     this.isProviderSpace()
-      ? 'Aucun service enregistre. Ajoutez au moins un service pour apparaitre clairement sur la page d accueil.'
-      : 'Aucun motif de consultation enregistre.',
+      ? 'Aucun service enregistré. Ajoutez au moins un service pour apparaître clairement sur la page d’accueil.'
+      : 'Aucun motif de consultation enregistré.',
   );
   protected readonly servicePriceFieldLabel = computed(() =>
-    this.isAddMotifParcelDelivery() ? 'Prix par kilometre (FCFA/km)' : 'Tarif (FCFA)',
+    this.isAddMotifParcelDelivery() ? 'Prix par kilomètre (FCFA/km)' : 'Tarif (FCFA)',
   );
   protected readonly servicePriceFieldStep = computed(() =>
     this.isAddMotifParcelDelivery() ? 100 : 500,
   );
 
   protected editServicePriceFieldLabel(): string {
-    return this.isEditMotifParcelDelivery() ? 'Prix par kilometre (FCFA/km)' : 'Tarif (FCFA)';
+    return this.isEditMotifParcelDelivery() ? 'Prix par kilomètre (FCFA/km)' : 'Tarif (FCFA)';
   }
 
   protected editServicePriceHelp(): string {
     if (!this.isProviderSpace()) {
-      return 'Prix fixe affiche au client avant reservation.';
+      return 'Prix fixe affiche au client avant réservation.';
     }
 
     return this.isEditMotifParcelDelivery()
-      ? "Prix par kilometre utilise pour calculer automatiquement le prix selon l'adresse de retrait et de depot. Le client pourra negocier."
-      : 'Prix de depart affiche. Le client pourra negocier avec vous.';
+      ? "Prix par kilomètre utilisé pour calculer automatiquement le prix selon l'adresse de retrait et de dépôt. Le client pourra négocier."
+      : 'Prix de départ affiche. Le client pourra négocier avec vous.';
   }
 
   protected editServicePriceFieldStep(): number {
@@ -1035,19 +1035,19 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           ? 'Services et disponibilités'
           : 'Motifs et disponibilités';
       case 'negotiations':
-        return this.isProviderSpace() ? 'Rendez-vous et négociations clients' : 'RDV et Negociation clients';
+        return this.isProviderSpace() ? 'Rendez-vous et négociations clients' : 'RDV et Négociation clients';
       case 'patient-appointments':
         return 'Gestion des patients';
       case 'agenda':
         return 'Gestion RDV';
       case 'wallet':
-        return 'WALLET';
+        return 'Wallet';
     }
   });
   protected readonly pageSubtitle = computed(() => {
     switch (this.activeSection()) {
       case 'profile':
-        return 'Completez votre fiche publique, vos justificatifs KYC et vos realisations.';
+        return 'Complétez votre fiche publique, vos justificatifs KYC et vos réalisations.';
       case 'availability':
       case 'consultation':
         return "Les modifications s'appliquent immédiatement lors de la prise de rendez-vous.";
@@ -1058,7 +1058,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       case 'agenda':
         return '';
       case 'wallet':
-        return 'Suivez vos revenus et retirez vos gains via Wave, Orange Money ou virement bancaire.';
+        return 'Suivez vos revenus et retirez vos gains via Wave ou Orange Money.';
     }
   });
 
@@ -1239,7 +1239,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         this.professionalName.set(profile.utilisateur.nom);
         this.patchProfileForm(profile);
         this.feedback.success(
-          isUpdate ? 'Profil professionnel enregistre.' : 'Profil professionnel cree.',
+          isUpdate ? 'Profil professionnel enregistré.' : 'Profil professionnel créé.',
         );
         this.loadSchedule();
       },
@@ -1255,7 +1255,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const backFile = this.kycBackFile();
 
     if (!this.professionalProfileId()) {
-      this.feedback.info('Creez votre profil professionnel avant de soumettre le KYC.');
+      this.feedback.info('Créez votre profil professionnel avant de soumettre le KYC.');
       return;
     }
 
@@ -1301,7 +1301,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.kycBackFile.set(null);
           this.kycFrontPreview.set(null);
           this.kycBackPreview.set(null);
-          this.feedback.success('Dossier KYC soumis pour verification.');
+          this.feedback.success('Dossier KYC soumis pour vérification.');
         },
         error: (error) =>
           this.feedback.error(getHttpErrorMessage(error, 'Soumission KYC impossible.')),
@@ -1354,7 +1354,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const file = this.portfolioFile();
 
     if (!this.professionalProfileId()) {
-      this.feedback.info('Creez votre profil professionnel avant d ajouter un portfolio.');
+      this.feedback.info('Créez votre profil professionnel avant d’ajouter un portfolio.');
       return;
     }
 
@@ -1398,7 +1398,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.portfolioFileName.set('');
           this.portfolioPreview.set(null);
           this.portfolioFile.set(null);
-          this.feedback.success('Element portfolio ajoute.');
+          this.feedback.success('Élément portfolio ajoute.');
         },
         error: (error) =>
           this.feedback.error(getHttpErrorMessage(error, 'Ajout du portfolio impossible.')),
@@ -1413,7 +1413,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.portfolioItems.update((items) => items.filter((current) => current.id !== item.id));
-          this.feedback.success('Element portfolio supprime.');
+          this.feedback.success('Élément portfolio supprime.');
         },
         error: (error) =>
           this.feedback.error(getHttpErrorMessage(error, 'Suppression du portfolio impossible.')),
@@ -1510,7 +1510,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected negotiationLocation(negotiation: NegotiationView): string {
-    return negotiation.adresseClientProposee || negotiation.client?.adresse || 'Lieu a confirmer';
+    return negotiation.adresseClientProposee || negotiation.client?.adresse || 'Lieu à confirmer';
   }
 
   protected isTeleconsultationReservation(reservation: BackendReservation): boolean {
@@ -1540,7 +1540,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected negotiationCardTitle(negotiation: NegotiationView): string {
     if (this.isClosedNegotiation(negotiation)) {
-      return 'Prix propose';
+      return 'Prix proposé';
     }
 
     return (
@@ -1634,7 +1634,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected walletMonthlyChangeLabel(): string {
     const change = this.wallet()?.monthlyRevenue.changePercent ?? 0;
     const sign = change > 0 ? '+' : '';
-    return `${sign}${change} % vs mois precedent`;
+    return `${sign}${change} % vs mois précédent`;
   }
 
   protected walletMonthlyChangePercent(): number {
@@ -1669,10 +1669,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected escrowReleaseStatusLabel(escrow: DoctorWalletPendingEscrow): string {
-    if (escrow.reservationStatus === 'TERMINEE') return 'Pret a liberer';
+    if (escrow.reservationStatus === 'TERMINEE') return 'Prêt à libérer';
     if (escrow.reservationStatus === 'LITIGE') return 'Bloque par un litige';
     if (escrow.reservationStatus === 'ANNULEE') return 'Annule ou remboursable';
-    return 'Bloque jusqu a la fin de la prestation';
+    return 'Bloque jusqu’à la fin de la prestation';
   }
 
   protected canRequestEscrowRelease(escrow: DoctorWalletPendingEscrow): boolean {
@@ -1690,11 +1690,11 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.releasingEscrowId.set(null)))
       .subscribe({
         next: () => {
-          this.feedback.success('Fonds liberes dans votre portefeuille.');
+          this.feedback.success('Fonds libérés dans votre portefeuille.');
           this.refreshWallet();
         },
         error: (error) =>
-          this.feedback.error(getHttpErrorMessage(error, 'Impossible de liberer ces fonds.')),
+          this.feedback.error(getHttpErrorMessage(error, 'Impossible de libérer ces fonds.')),
       });
   }
 
@@ -1722,7 +1722,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     }
 
     if (amount > this.walletBalance()) {
-      this.feedback.info('Le montant depasse le solde disponible.');
+      this.feedback.info('Le montant dépasse le solde disponible.');
       return;
     }
 
@@ -1741,7 +1741,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.wallet.set(wallet);
           this.withdrawalForm.amount = 0;
           this.isWithdrawalModalOpen.set(false);
-          this.feedback.success('Retrait demande avec succes.');
+          this.feedback.success('Retrait demande avec succès.');
         },
         error: (error) => this.feedback.error(getHttpErrorMessage(error, 'Retrait impossible.')),
       });
@@ -2038,7 +2038,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         },
         error: (error: unknown) => {
           this.agendaReservationError.set(
-            getHttpErrorMessage(error, 'Impossible de charger le detail de cette reservation.'),
+            getHttpErrorMessage(error, 'Impossible de charger le détail de cette réservation.'),
           );
         },
       });
@@ -2124,7 +2124,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected agendaReservationDateLabel(reservation: BackendReservation): string {
     const date = new Date(reservation.dateHeure);
-    if (Number.isNaN(date.getTime())) return 'Date non renseignee';
+    if (Number.isNaN(date.getTime())) return 'Date non renseignée';
     return new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
       day: 'numeric',
@@ -2180,12 +2180,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected agendaReservationServiceName(reservation: BackendReservation): string {
-    return this.requestedReservationServiceName(reservation) ?? 'Service non renseigne';
+    return this.requestedReservationServiceName(reservation) ?? 'Service non renseigné';
   }
 
   private requestedReservationServiceName(reservation: BackendReservation): string | null {
     const match = reservation.notes?.match(
-      /(?:^|\s)Motif reserve:\s*(.+?)\.\s*(?:Reservation creee|$)/i,
+      /(?:^|\s)Motif reserve:\s*(.+?)\.\s*(?:R[ée]servation cr[ée][ée]e|$)/i,
     );
     return match?.[1]?.trim().replace(/\s+/g, ' ') || reservation.service?.nom || null;
   }
@@ -2207,7 +2207,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected agendaReservationCategoryName(reservation: BackendReservation): string {
-    return reservation.service?.categorie?.nom ?? 'Categorie non renseignee';
+    return reservation.service?.categorie?.nom ?? 'Catégorie non renseignée';
   }
 
   protected isAgendaDayActive(date: Date): boolean {
@@ -2282,7 +2282,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
                 ),
             ),
           );
-          this.feedback.success('Disponibilite supprimee.');
+          this.feedback.success('Disponibilité supprimée.');
         },
         error: (error) =>
           this.feedback.error(getHttpErrorMessage(error, 'Suppression impossible.')),
@@ -2307,11 +2307,11 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.isSaving.set(false)))
       .subscribe({
         next: () => {
-          this.feedback.success('Horaire mis a jour.');
+          this.feedback.success('Horaire mis à jour.');
           this.refreshAvailabilities();
         },
         error: (error) => {
-          this.feedback.error(getHttpErrorMessage(error, 'Mise a jour impossible.'));
+          this.feedback.error(getHttpErrorMessage(error, 'Mise à jour impossible.'));
           this.refreshAvailabilities();
         },
       });
@@ -2388,17 +2388,17 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const interventionCoordinate = this.interventionCoordinate();
 
     if (mustSaveInterventionLocation && !this.professionalProfileId()) {
-      this.feedback.info('Creez votre profil professionnel avant de definir cette adresse.');
+      this.feedback.info('Créez votre profil professionnel avant de définir cette adresse.');
       return;
     }
 
     if (mustSaveInterventionLocation && (!interventionAddress || !interventionCoordinate)) {
-      this.feedback.info("Selectionnez l'adresse d'intervention directement sur la carte.");
+      this.feedback.info("Sélectionnez l'adresse d'intervention directement sur la carte.");
       return;
     }
 
     if (motifs.length === 0 && !mustSaveInterventionLocation && !this.professionalProfileId()) {
-      this.feedback.success('Mode de deplacement enregistre.');
+      this.feedback.success('Mode de déplacement enregistré.');
       return;
     }
 
@@ -2450,10 +2450,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         next: () => {
           this.feedback.success(
             mustSaveInterventionLocation
-              ? "Mode et adresse d'intervention mis a jour."
+              ? "Mode et adresse d'intervention mis à jour."
               : shouldSaveVehicleType
-                ? 'Mode de deplacement et vehicule mis a jour.'
-                : 'Mode de deplacement mis a jour.',
+                ? 'Mode de déplacement et véhicule mis à jour.'
+                : 'Mode de déplacement mis à jour.',
           );
           if (motifs.length > 0) {
             this.refreshServices();
@@ -2461,7 +2461,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         },
         error: (error: unknown) =>
           this.feedback.error(
-            getHttpErrorMessage(error, 'Mise a jour du mode de deplacement impossible.'),
+            getHttpErrorMessage(error, 'Mise à jour du mode de déplacement impossible.'),
           ),
       });
   }
@@ -2586,7 +2586,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const imageFile = this.serviceImageFile();
 
     if (!categoryId) {
-      this.feedback.info('Selectionnez une categorie avant d enregistrer ce service.');
+      this.feedback.info('Sélectionnez une catégorie avant d’enregistrer ce service.');
       return;
     }
     if (!name || price <= 0) {
@@ -2632,7 +2632,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.refreshServices();
         },
         error: (error) =>
-          this.feedback.error(getHttpErrorMessage(error, 'Creation du motif impossible.')),
+          this.feedback.error(getHttpErrorMessage(error, 'Création du motif impossible.')),
       });
   }
 
@@ -2678,7 +2678,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const imageFile = this.serviceEditImageFile();
 
     if (!editingMotifId || !categoryId) {
-      this.feedback.info('Selectionnez un service valide avant de modifier.');
+      this.feedback.info('Sélectionnez un service valide avant de modifier.');
       return;
     }
     if (!name || price <= 0) {
@@ -2716,12 +2716,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.feedback.success('Motif mis a jour.');
+          this.feedback.success('Motif mis à jour.');
           this.closeMotifEditModal();
           this.refreshServices();
         },
         error: (error) =>
-          this.feedback.error(getHttpErrorMessage(error, 'Mise a jour du motif impossible.')),
+          this.feedback.error(getHttpErrorMessage(error, 'Mise à jour du motif impossible.')),
       });
   }
 
@@ -2762,7 +2762,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => this.refreshServices(),
         error: (error) =>
-          this.feedback.error(getHttpErrorMessage(error, 'Mise a jour impossible.')),
+          this.feedback.error(getHttpErrorMessage(error, 'Mise à jour impossible.')),
       });
   }
 
@@ -2928,7 +2928,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     }
 
     if (file.size > maxSizeMb * 1024 * 1024) {
-      this.feedback.info(`Le fichier ne doit pas depasser ${maxSizeMb} Mo.`);
+      this.feedback.info(`Le fichier ne doit pas dépasser ${maxSizeMb} Mo.`);
       return false;
     }
 
@@ -2961,7 +2961,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       next: (negotiations) => this.negotiations.set(negotiations),
       error: (error) =>
         this.feedback.error(
-          getHttpErrorMessage(error, 'Impossible de charger les negociations clients.'),
+          getHttpErrorMessage(error, 'Impossible de charger les négociations clients.'),
         ),
     });
   }
@@ -3111,11 +3111,11 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.motifs.update((motifs) =>
             motifs.map((motif) => ({ ...motif, durationMinutes, pauseMinutes })),
           );
-          this.feedback.success('Parametres des rendez-vous synchronises avec les motifs.');
+          this.feedback.success('Paramètres des rendez-vous synchronises avec les motifs.');
         },
         error: (error) =>
           this.feedback.error(
-            getHttpErrorMessage(error, 'Synchronisation de la duree impossible.'),
+            getHttpErrorMessage(error, 'Synchronisation de la durée impossible.'),
           ),
       });
   }
@@ -3439,7 +3439,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.feedback.success(`${day.label} est maintenant indisponible.`);
         },
         error: (error) => {
-          this.feedback.error(getHttpErrorMessage(error, 'Desactivation impossible.'));
+          this.feedback.error(getHttpErrorMessage(error, 'Désactivation impossible.'));
           this.refreshAvailabilities();
         },
       });
@@ -3462,7 +3462,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.isSaving.set(false)))
       .subscribe({
         next: () => {
-          this.feedback.success('Disponibilites activees.');
+          this.feedback.success('Disponibilités activées.');
           this.refreshAvailabilities();
         },
         error: (error) => this.feedback.error(getHttpErrorMessage(error, 'Activation impossible.')),
@@ -3476,10 +3476,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.isSaving.set(false)))
       .subscribe({
         next: () => {
-          this.feedback.success('Nouvelle disponibilite ajoutee.');
+          this.feedback.success('Nouvelle disponibilité ajoutée.');
           this.refreshAvailabilities();
         },
-        error: (error) => this.feedback.error(getHttpErrorMessage(error, 'Creation impossible.')),
+        error: (error) => this.feedback.error(getHttpErrorMessage(error, 'Création impossible.')),
       });
   }
 

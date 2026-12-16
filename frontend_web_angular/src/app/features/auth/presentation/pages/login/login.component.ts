@@ -240,7 +240,7 @@ export class LoginComponent implements OnInit {
       .catch(() => {
         this.ngZone.run(() => {
           this.isAppleLoading.set(false);
-          this.errorMessage.set('Connexion Apple annulee ou impossible. Veuillez reessayer.');
+          this.errorMessage.set('Connexion Apple annulée ou impossible. Veuillez reessayer.');
         });
       });
   }

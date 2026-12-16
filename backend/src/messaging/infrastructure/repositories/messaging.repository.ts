@@ -423,7 +423,7 @@ export class MessagingRepository implements MessagingRepositoryPort {
           donnees: {
             ...input.notification.data,
             messageId: message.id,
-          } as Prisma.InputJsonObject,
+          },
         },
       });
 
@@ -652,7 +652,7 @@ export class MessagingRepository implements MessagingRepositoryPort {
         notification.donnees &&
         typeof notification.donnees === 'object' &&
         !Array.isArray(notification.donnees)
-          ? (notification.donnees as Record<string, unknown>)
+          ? notification.donnees
           : null,
       isRead: notification.estLue,
       createdAt: notification.creeLe,

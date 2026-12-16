@@ -16,13 +16,13 @@ export class CategoriesController {
 
   @Get('structure')
   @ApiOperation({
-    summary: 'Lister les categories actives avec leurs sous-categories',
+    summary: 'Lister les catégories actives avec leurs sous-categories',
   })
   async listActiveStructure() {
     const result = await this.categoriesFacade.listActiveCategoryStructure();
     return createApiResponse(
       result,
-      'Structure des categories recuperee avec succes.',
+      'Structure des catégories récupérée avec succès.',
     );
   }
 
@@ -46,8 +46,17 @@ export class CategoriesController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    const p = page ? parseInt(page) : 1;
-    const l = limit ? parseInt(limit) : 100;
+    // Anything that is not a sensible page number falls back to the default.
+    const bounded = (
+      value: string | undefined,
+      fallback: number,
+      max: number,
+    ) => {
+      const parsed = Number.parseInt(value ?? '', 10);
+      return parsed >= 1 ? Math.min(parsed, max) : fallback;
+    };
+    const p = bounded(page, 1, 10_000);
+    const l = bounded(limit, 100, 100);
     const result = await this.categoriesFacade.listActiveCategories(p, l);
     return createPaginatedResponse(result.items, result.total, p, l);
   }

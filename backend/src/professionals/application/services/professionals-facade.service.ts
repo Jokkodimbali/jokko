@@ -136,6 +136,10 @@ export class ProfessionalsFacade {
     return this.portfolioService.deleteItem(requestUser, itemId);
   }
 
+  async listMyPortfolio(requestUser: AuthUser) {
+    return this.portfolioService.listMine(requestUser);
+  }
+
   async listProfessionalPortfolio(profileId: string) {
     return this.portfolioService.listByProfile(profileId);
   }
@@ -181,6 +185,8 @@ export class ProfessionalsFacade {
   async listProfessionalReviews(
     profileId: string,
   ): Promise<ProfessionalReviewView[]> {
+    // Same visibility as the public profile: a hidden account has no reviews.
+    await this.profileService.getProfessionalById(profileId);
     return this.professionalsRepository.listReviews(profileId);
   }
 }

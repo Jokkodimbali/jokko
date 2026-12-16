@@ -185,7 +185,7 @@ export class GoogleMapsLoaderService {
       this.config$.subscribe({
         next: (config) => {
           if (config.provider === 'geoapify') {
-            reject(new Error('Google Maps est desactive : fournisseur Geoapify actif.'));
+            reject(new Error('Google Maps est désactivé : fournisseur Geoapify actif.'));
             return;
           }
           const apiKey = config.browserApiKey || environment.googleMapsApiKey;

@@ -84,7 +84,11 @@ describe('PharmacyOrdersService', () => {
   };
   const notifications = { createInAppNotification: jest.fn() };
   const deliveryPricing = { quote: jest.fn() };
-  const pricingSettings = { get: jest.fn().mockResolvedValue({ pricePerKm: 500, courierCommissionRate: 10 }) };
+  const pricingSettings = {
+    get: jest
+      .fn()
+      .mockResolvedValue({ pricePerKm: 500, courierCommissionRate: 10 }),
+  };
   const service = new PharmacyOrdersService(
     prisma as never,
     notifications as never,
@@ -399,7 +403,12 @@ describe('PharmacyOrdersService', () => {
   it('stores each medicine state and totals only available medicines for a partial response', async () => {
     const medicineItems = [
       { position: 0, name: 'Consultation', isAvailable: true, price: 5000 },
-      { position: 1, name: 'Paracetamol', isAvailable: false, price: null },
+      {
+        position: 1,
+        name: 'Paracetamol',
+        isAvailable: false,
+        price: null as unknown as undefined,
+      },
     ];
     const validatedOrder = {
       ...baseOrder,

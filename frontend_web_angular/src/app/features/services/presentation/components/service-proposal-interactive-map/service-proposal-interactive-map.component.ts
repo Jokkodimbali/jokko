@@ -611,11 +611,11 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
     const fallbackAddress = this.coordinateAreaLabel(lat, lng);
     const requestId = ++this.reverseGeocodeRequestId;
 
-    this.placeMarker(lat, lng, 'Recherche de l adresse...');
+    this.placeMarker(lat, lng, 'Recherche de l’adresse...');
     this.placeFallbackMarker(lat, lng);
     this.searchQuery = fallbackAddress;
     this.applyAddress(fallbackAddress, coordinate);
-    this.geocodingStatus = 'Recherche de l adresse...';
+    this.geocodingStatus = 'Recherche de l’adresse...';
 
     this.mapsApi.reverseGeocode(coordinate).subscribe({
       next: (result) => {
@@ -655,7 +655,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
   }
 
   private coordinateAreaLabel(_lat: number, _lng: number): string {
-    return 'Zone selectionnee sur la carte, Dakar, Senegal';
+    return 'Zone sélectionnée sur la carte, Dakar, Sénégal';
   }
 
   private markerAddressLabel(value: string): string {

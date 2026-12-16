@@ -26,17 +26,17 @@ export class FavoritesController {
   @ApiOperation({ summary: 'Lister mes prestataires favoris' })
   async list(@CurrentUser() user: AuthUser) {
     const result = await this.favoritesService.list(user.sub);
-    return createApiResponse(result, 'Favoris recuperes avec succes.');
+    return createApiResponse(result, 'Favoris recuperes avec succès.');
   }
 
   @Get('professionals/:professionalId/status')
-  @ApiOperation({ summary: 'Verifier si un prestataire est dans mes favoris' })
+  @ApiOperation({ summary: 'Vérifier si un prestataire est dans mes favoris' })
   async status(
     @CurrentUser() user: AuthUser,
     @Param('professionalId') professionalId: string,
   ) {
     const result = await this.favoritesService.status(user.sub, professionalId);
-    return createApiResponse(result, 'Statut favori recupere avec succes.');
+    return createApiResponse(result, 'Statut favori recupere avec succès.');
   }
 
   @Post('professionals/:professionalId')

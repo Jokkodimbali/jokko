@@ -113,7 +113,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
       .get(paymentId)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible de charger le detail de ce paiement.');
+          this.feedback.error('Impossible de charger le détail de ce paiement.');
           return of(null);
         }),
       )
@@ -139,7 +139,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
       )
       .subscribe((result) => {
         if (result) {
-          this.feedback.success('Paiement rembourse avec succes.');
+          this.feedback.success('Paiement remboursé avec succès.');
           this.selected.set(result.payment);
           this.payments.update((payments) =>
             payments.map((item) =>
@@ -180,11 +180,11 @@ export class AdminPaymentsPanelComponent implements OnInit {
 
   protected statusLabel(status: string): string {
     return {
-      SUCCESS: 'Succes',
+      SUCCESS: 'Succès',
       PENDING: 'En attente',
       PROCESSING: 'En traitement',
-      FAILED: 'Echec',
-      CANCELLED: 'Annule',
+      FAILED: 'Échec',
+      CANCELLED: 'Annulé',
       REFUNDED: 'Rembourse',
     }[status] ?? status;
   }
@@ -199,11 +199,11 @@ export class AdminPaymentsPanelComponent implements OnInit {
 
   protected escrowLabel(status?: string): string {
     return {
-      LOCKED: 'Bloque',
-      RELEASED: 'Libere',
+      LOCKED: 'Bloqué',
+      RELEASED: 'Libéré',
       DISPUTED: 'En litige',
       REFUNDED: 'Rembourse',
-    }[status ?? ''] ?? 'Non defini';
+    }[status ?? ''] ?? 'Non défini';
   }
 
   protected escrowTone(status?: string): string {
@@ -231,6 +231,6 @@ export class AdminPaymentsPanelComponent implements OnInit {
       ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(
           new Date(value),
         )
-      : 'Date non exposee';
+      : 'Date non exposée';
   }
 }

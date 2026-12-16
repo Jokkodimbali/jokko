@@ -55,7 +55,7 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
   private async createRouteMap(element: HTMLElement, onRouteSelected: (id: string) => void, initialCenter: MapPoint | undefined, generation: number): Promise<void> {
     const [config, leaflet] = await Promise.all([this.provider.config(), loadLeaflet()]);
     if (generation !== this.generation) return;
-    if (!config.geoapifyBrowserApiKey) throw new Error('Cle navigateur Geoapify manquante.');
+    if (!config.geoapifyBrowserApiKey) throw new Error('Clé navigateur Geoapify manquante.');
     this.leaflet = leaflet;
     this.onRouteSelected = onRouteSelected;
     const center = initialCenter ?? { lat: 14.7167, lng: -17.4677 };

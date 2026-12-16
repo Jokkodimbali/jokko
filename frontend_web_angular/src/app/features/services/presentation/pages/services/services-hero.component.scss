@@ -29,7 +29,7 @@
   position: relative;
   width: min(660px, 54vw);
   z-index: 2;
-  font-family: 'Outfit', var(--font-app, sans-serif);
+  font-family: var(--font-app, sans-serif);
 }
 
 :host .search-zone h1 {

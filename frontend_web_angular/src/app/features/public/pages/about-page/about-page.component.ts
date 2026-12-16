@@ -16,24 +16,24 @@ export class AboutPageComponent {
     {
       icon: 'shield-check',
       title: 'Confiance',
-      text: 'Des profils structures pour mieux comprendre le service, la specialite et les avis.',
+      text: 'Des profils structures pour mieux comprendre le service, la spécialité et les avis.',
     },
     {
       icon: 'handshake',
-      title: 'Proximite',
-      text: 'Un acces simple aux prestataires et medecins utiles dans la vie quotidienne.',
+      title: 'Proximité',
+      text: 'Un accès simple aux prestataires et médecins utiles dans la vie quotidienne.',
     },
     {
       icon: 'sparkles',
       title: 'Clarite',
-      text: 'Des parcours courts, des informations visibles et des actions faciles a trouver.',
+      text: 'Des parcours courts, des informations visibles et des actions faciles à trouver.',
     },
   ];
 
   protected readonly milestones = [
-    'Le client recherche un service, une specialite, un medecin ou un prestataire.',
-    'La page Services affiche les profils avec specialite, disponibilite, avis, zone et action utile.',
-    'Le client contacte, negocie un prix ou prend rendez-vous selon le type de professionnel.',
+    'Le client recherche un service, une spécialité, un médecin ou un prestataire.',
+    'La page Services affiche les profils avec spécialité, disponibilité, avis, zone et action utile.',
+    'Le client contacte, négocie un prix ou prend rendez-vous selon le type de professionnel.',
     'Les messages, favoris et rendez-vous gardent le contexte pour suivre la relation facilement.',
   ];
 
@@ -44,48 +44,48 @@ export class AboutPageComponent {
     },
     {
       title: 'Prestataires',
-      text: 'Presenter ses services, recevoir des demandes, negocier et developper sa visibilite locale.',
+      text: 'Présenter ses services, recevoir des demandes, négocier et développer sa visibilité locale.',
     },
     {
-      title: 'Medecins',
-      text: 'Afficher la specialite, centraliser les rendez-vous et permettre aux patients de se deplacer au bon endroit.',
+      title: 'Médecins',
+      text: 'Afficher la spécialité, centraliser les rendez-vous et permettre aux patients de se déplacer au bon endroit.',
     },
   ];
 
   protected readonly strengths = [
-    'Recherche centralisee pour medecins et prestataires',
-    'Specialite visible directement sur les cartes',
+    'Recherche centralisée pour médecins et prestataires',
+    'Spécialité visible directement sur les cartes',
     'Favoris pour retrouver les professionnels importants',
-    'Messagerie avec pieces jointes, images et vocal',
-    'Rendez-vous medicaux separes des negociations de service',
+    'Messagerie avec pièces jointes, images et vocal',
+    'Rendez-vous médicaux séparés des négociations de service',
     'Parcours pense pour le client comme pour le professionnel',
   ];
 
   protected readonly detailedProcesses = [
     {
       icon: 'wallet-cards',
-      title: 'Negociation avec un prestataire',
-      text: 'Pour les services non medicaux, le client peut lancer une proposition de prix. La discussion garde le contexte du prestataire, du service demande et des echanges afin de clarifier le besoin avant de confirmer.',
+      title: 'Négociation avec un prestataire',
+      text: 'Pour les services non médicaux, le client peut lancer une proposition de prix. La discussion garde le contexte du prestataire, du service demande et des échanges afin de clarifier le besoin avant de confirmer.',
     },
     {
       icon: 'scale',
       title: 'Signalement de litige',
-      text: "Si une prestation pose probleme, le client peut signaler un litige depuis son espace. Le suivi permet d'expliquer la situation, conserver les messages utiles et suivre l'evolution du dossier.",
+      text: "Si une prestation pose problème, le client peut signaler un litige depuis son espace. Le suivi permet d'expliquer la situation, conserver les messages utiles et suivre l'évolution du dossier.",
     },
     {
       icon: 'user-round-cog',
       title: 'Suivi des prestataires',
-      text: 'Les prestataires disposent d un espace pour suivre leurs demandes, leurs negociations, leurs clients, leur profil et les informations importantes liees a leur activite.',
+      text: 'Les prestataires disposent d’un espace pour suivre leurs demandes, leurs négociations, leurs clients, leur profil et les informations importantes liées a leur activité.',
     },
     {
       icon: 'calendar-check',
-      title: 'Suivi des rendez-vous medicaux',
-      text: 'Pour les medecins, le parcours est separe de la negociation : le client prend rendez-vous, se deplace au cabinet ou au point de consultation, puis retrouve son historique dans ses rendez-vous.',
+      title: 'Suivi des rendez-vous médicaux',
+      text: 'Pour les médecins, le parcours est séparé de la négociation : le client prend rendez-vous, se déplace au cabinet ou au point de consultation, puis retrouve son historique dans ses rendez-vous.',
     },
     {
       icon: 'message-circle',
       title: 'Messagerie et preuves utiles',
-      text: 'La messagerie permet de discuter, envoyer des images, pieces jointes ou messages vocaux. Elle garde une trace claire pour le client, le prestataire et le suivi en cas de besoin.',
+      text: 'La messagerie permet de discuter, envoyer des images, pièces jointes ou messages vocaux. Elle garde une trace claire pour le client, le prestataire et le suivi en cas de besoin.',
     },
   ];
 }

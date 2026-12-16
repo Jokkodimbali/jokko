@@ -17,7 +17,7 @@ export class ContactPageComponent {
       icon: 'map-pin',
       title: 'Adresse',
       value: 'Plateau de Dakar',
-      detail: 'Senegal, Afrique de l Ouest',
+      detail: 'Sénégal, Afrique de l’Ouest',
     },
     {
       icon: 'phone-call',
@@ -41,24 +41,24 @@ export class ContactPageComponent {
 
   protected readonly faqs = [
     {
-      question: 'Comment trouver un prestataire ou un medecin ?',
+      question: 'Comment trouver un prestataire ou un médecin ?',
       answer:
-        'Depuis la page Services, utilisez la recherche, les categories et les sous-categories pour filtrer les profils disponibles.',
+        'Depuis la page Services, utilisez la recherche, les catégories et les sous-catégories pour filtrer les profils disponibles.',
     },
     {
-      question: 'Comment prendre rendez-vous avec un medecin ?',
+      question: 'Comment prendre rendez-vous avec un médecin ?',
       answer:
-        'Ouvrez la carte du medecin puis cliquez sur Prendre rendez-vous. Le client se deplace ensuite au cabinet ou au point de consultation.',
+        'Ouvrez la carte du médecin puis cliquez sur Prendre rendez-vous. Le client se déplace ensuite au cabinet ou au point de consultation.',
     },
     {
-      question: 'Puis-je negocier un prix avec un prestataire ?',
+      question: 'Puis-je négocier un prix avec un prestataire ?',
       answer:
-        'Oui. Pour les prestataires, le bouton de negociation permet de lancer une proposition claire. Le client explique son besoin, propose un prix ou demande un devis, puis continue l echange dans la messagerie.',
+        'Oui. Pour les prestataires, le bouton de négociation permet de lancer une proposition claire. Le client explique son besoin, propose un prix ou demande un devis, puis continue l échange dans la messagerie.',
     },
     {
       question: 'Comment signaler un litige ?',
       answer:
-        'Depuis l espace compte, un client peut signaler un probleme lie a une prestation. Le litige garde les informations utiles, les messages et le suivi du dossier pour faciliter le traitement.',
+        'Depuis l’espace compte, un client peut signaler un problème lié à une prestation. Le litige garde les informations utiles, les messages et le suivi du dossier pour faciliter le traitement.',
     },
     {
       question: 'Comment suivre un prestataire ou une demande ?',
@@ -68,14 +68,14 @@ export class ContactPageComponent {
     {
       question: 'A quoi sert la messagerie ?',
       answer:
-        'La messagerie sert a clarifier le besoin, envoyer des images, pieces jointes ou vocaux, et garder une trace utile si un suivi ou un litige devient necessaire.',
+        'La messagerie sert a clarifier le besoin, envoyer des images, pièces jointes ou vocaux, et garder une trace utile si un suivi ou un litige devient nécessaire.',
     },
   ];
 
   protected readonly subjects = [
-    'Reservation ou rendez-vous',
+    'Réservation ou rendez-vous',
     'Compte client',
-    'Prestataire ou medecin',
+    'Prestataire ou médecin',
     'Paiement',
     'Signalement ou litige',
   ];

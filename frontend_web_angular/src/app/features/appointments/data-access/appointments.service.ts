@@ -638,8 +638,8 @@ export class AppointmentsService {
       CONFIRMEE: 'Votre intervention est confirmee, paiement a finaliser',
       PAYEE_SEQUESTRE: 'Votre intervention est confirmee',
       EN_COURS: 'Votre rendez-vous est en cours',
-      TERMINEE: 'Votre rendez-vous est termine',
-      ANNULEE: 'Votre rendez-vous est annule',
+      TERMINEE: 'Votre rendez-vous est terminé',
+      ANNULEE: 'Votre rendez-vous est annulé',
       NO_SHOW: 'Rendez-vous marque absent',
       LITIGE: 'Votre rendez-vous est en litige',
     };
@@ -648,7 +648,7 @@ export class AppointmentsService {
   }
 
   private formatDate(date: Date): string {
-    if (Number.isNaN(date.getTime())) return 'Date a confirmer';
+    if (Number.isNaN(date.getTime())) return 'Date à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
@@ -745,7 +745,7 @@ export class AppointmentsService {
   }
 
   private formatFullDate(date: Date): string {
-    if (Number.isNaN(date.getTime())) return 'date a confirmer';
+    if (Number.isNaN(date.getTime())) return 'date à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: 'numeric',

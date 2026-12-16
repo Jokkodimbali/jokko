@@ -80,8 +80,8 @@ export class RegisterComponent implements OnInit {
     if (this.requiresProfessionalSpecialties() && this.selectedCategoryIds().length === 0) {
       this.errorMessage.set(
         formData.role === 'MEDECIN'
-          ? 'Selectionnez au moins une categorie medicale pour creer votre compte medecin.'
-          : 'Selectionnez au moins une categorie de service pour creer votre compte prestataire.',
+          ? 'Sélectionnez au moins une catégorie médicale pour créer votre compte médecin.'
+          : 'Sélectionnez au moins une catégorie de service pour créer votre compte prestataire.',
       );
       return;
     }

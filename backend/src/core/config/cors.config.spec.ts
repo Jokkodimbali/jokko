@@ -49,4 +49,16 @@ describe('buildCorsOptionsFromValues', () => {
       }),
     ).toEqual({ origin: false });
   });
+
+  it('ignores trailing slashes, which browsers never send', () => {
+    expect(
+      buildCorsOptionsFromValues({
+        nodeEnv: 'production',
+        corsOrigins: 'https://site.example/, https://admin.site.example//',
+      }),
+    ).toEqual({
+      origin: ['https://site.example', 'https://admin.site.example'],
+      credentials: true,
+    });
+  });
 });

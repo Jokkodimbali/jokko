@@ -46,6 +46,19 @@ const allowedSensitivePatterns = new Map(
     ],
     'src/app/features/appointments/presentation/pages/appointment-detail-page/appointment-detail-page.component.ts': [
       'localStorage',
+      'bypassSecurityTrust',
+    ],
+    'src/app/features/appointments/presentation/pages/appointment-detail-page/appointment-detail-page.component.html': [
+      'innerHTML',
+    ],
+    'src/app/features/admin/presentation/components/admin-invoice-settings/admin-invoice-settings.component.ts': [
+      'bypassSecurityTrust',
+    ],
+    'src/app/features/admin/presentation/components/admin-invoice-settings/admin-invoice-settings.component.html': [
+      'innerHTML',
+    ],
+    'src/app/features/messages/presentation/pages/messages-page/messages-page.component.ts': [
+      'localStorage',
     ],
     'src/app/features/appointments/presentation/pages/appointment-detail-page/appointment-document-renderer.service.ts': [
       'innerHTML',

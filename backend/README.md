@@ -1,7 +1,7 @@
 # Jokko Backend
 
-mamadouthiamdia@outlook.fr
-KYpYv4QSY8@Dnkh
+Ne placez aucun identifiant ni mot de passe dans cette documentation. Utilisez un fichier `.env.local` ignoré par Git pour le développement et les secrets GitHub pour les déploiements.
+
 Backend NestJS du projet Jokko, une marketplace de services qui relie clients, prestataires verifies et administration de plateforme autour d'un cycle complet :
 
 - authentification

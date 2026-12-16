@@ -1,0 +1,280 @@
+name: Jokko CI/CD
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jokko-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    name: Backend quality, tests, and Docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: jokko
+          POSTGRES_USER: jokko
+          POSTGRES_PASSWORD: jokko_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jokko -d jokko"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://jokko:jokko_ci_password@localhost:5432/jokko?schema=public
+      PRISMA_MIGRATE_DATABASE_URL: postgresql://jokko:jokko_ci_password@localhost:5432/jokko?schema=public
+      JWT_ACCESS_SECRET: ci-access-secret-which-is-at-least-32-characters
+      JWT_REFRESH_SECRET: ci-refresh-secret-which-is-at-least-32-characters
+      PAYMENT_WEBHOOK_SECRET: ci-payment-webhook-secret
+      PAYMENT_GATEWAY_MODE: mock
+      REDIS_ENABLED: "false"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: backend/.nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint backend source and tests
+        run: npm run lint
+
+      - name: Build backend
+        run: npm run build
+
+      - name: Run backend unit tests
+        run: npm test -- --runInBand
+
+      - name: Apply migrations to the isolated CI database
+        run: npm run prisma:migrate:deploy
+
+      - name: Run backend API integration tests
+        run: npm run test:e2e -- --runInBand
+
+      - name: Build production Docker image
+        run: docker build --tag jokko-backend:ci .
+
+  frontend:
+    name: Frontend quality, tests, and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: frontend_web_angular
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend_web_angular/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend_web_angular/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend quality checks
+        run: npm run quality
+
+      - name: Run frontend unit tests
+        run: npm test -- --watch=false
+
+      - name: Build frontend for production
+        run: npm run build -- --configuration production
+
+  deploy-render:
+    name: Deploy API to Render
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: jokko-production-render
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Skip if a newer commit reached main
+        id: freshness
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main --depth=1
+          latest_sha="$(git rev-parse FETCH_HEAD)"
+          if [ "$latest_sha" = "$DEPLOY_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping stale Render deployment ${DEPLOY_SHA}; main is now ${latest_sha}."
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Start deployment for the tested commit
+        id: deploy
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$RENDER_API_KEY" || { echo "Missing production secret RENDER_API_KEY" >&2; exit 1; }
+          test -n "$RENDER_SERVICE_ID" || { echo "Missing production variable RENDER_SERVICE_ID" >&2; exit 1; }
+
+          response="$(curl --fail --silent --show-error \
+            --request POST "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys" \
+            --header "Authorization: Bearer ${RENDER_API_KEY}" \
+            --header 'Accept: application/json' \
+            --header 'Content-Type: application/json' \
+            --data "{\"commitId\":\"${DEPLOY_SHA}\",\"clearCache\":\"do_not_clear\"}")"
+          deploy_id="$(jq --exit-status --raw-output '.id' <<< "$response")"
+          echo "deploy_id=${deploy_id}" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for Render deployment
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          RENDER_DEPLOY_ID: ${{ steps.deploy.outputs.deploy_id }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 60); do
+            response="$(curl --fail --silent --show-error \
+              "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys/${RENDER_DEPLOY_ID}" \
+              --header "Authorization: Bearer ${RENDER_API_KEY}" \
+              --header 'Accept: application/json')"
+            status="$(jq --exit-status --raw-output '.status' <<< "$response")"
+            echo "Render deployment status: ${status}"
+
+            case "$status" in
+              live) exit 0 ;;
+              build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                echo "Render deployment ended with status: ${status}" >&2
+                exit 1
+                ;;
+            esac
+            sleep 15
+          done
+
+          echo "Timed out waiting for Render deployment ${RENDER_DEPLOY_ID}" >&2
+          exit 1
+
+      - name: Verify API and PostgreSQL readiness
+        if: steps.freshness.outputs.current == 'true'
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            health="$(curl --fail --silent --show-error --max-time 15 \
+              https://jokko-dimbali.onrender.com/api/v1/sante || true)"
+            if jq --exit-status '.data.statut == "ok" and .data.baseDeDonnees == "connectee"' \
+              <<< "$health" >/dev/null 2>&1; then
+              echo "Render API and PostgreSQL are healthy."
+              exit 0
+            fi
+            echo "Waiting for API and PostgreSQL readiness (${attempt}/12)."
+            sleep 10
+          done
+
+          echo "The deployed API did not report a healthy PostgreSQL connection." >&2
+          exit 1
+
+  deploy-vercel:
+    name: Deploy frontend to Vercel
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: [deploy-render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: jokko-production-vercel
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Skip if a newer commit reached main
+        id: freshness
+        env:
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main --depth=1
+          latest_sha="$(git rev-parse FETCH_HEAD)"
+          if [ "$latest_sha" = "$DEPLOY_SHA" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Skipping stale Vercel deployment ${DEPLOY_SHA}; main is now ${latest_sha}."
+            echo 'current=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: frontend_web_angular/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend_web_angular/package-lock.json
+
+      - name: Validate Vercel production credentials
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          test -n "$VERCEL_TOKEN" || { echo "Missing production secret VERCEL_TOKEN" >&2; exit 1; }
+          test -n "$VERCEL_ORG_ID" || { echo "Missing production variable VERCEL_ORG_ID" >&2; exit 1; }
+          test -n "$VERCEL_PROJECT_ID" || { echo "Missing production variable VERCEL_PROJECT_ID" >&2; exit 1; }
+
+      - name: Link Vercel production settings
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@69.2.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build Vercel production artifact
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@69.2.0 build --prod --token="$VERCEL_TOKEN"
+
+      - name: Publish the prebuilt artifact
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@69.2.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"

@@ -1,11 +1,11 @@
 # Jokko
 
-
 Jokko est une plateforme de services qui relie des clients et des prestataires verifies autour d'un cycle metier complet : recherche, reservation, negociation, discussion, paiement avec escrow, suivi temps reel, avis et gouvernance admin.
 
 Ce repository sert de base technique du projet. Dans son etat actuel, il est principalement centre sur le backend applicatif.
 
 ## Vision du produit
+
 Jokko vise a fournir une experience de marketplace de services fiable et industrialisable, adaptee a un usage mobile reel et a un contexte de production exigeant.
 
 Le produit repose sur plusieurs piliers :
@@ -17,23 +17,28 @@ Le produit repose sur plusieurs piliers :
 - evolutivite, avec une architecture modulaire et documentee
 
 ## Portee actuelle du repository
-Le repository contient aujourd'hui principalement :
+
+Le repository contient aujourd'hui :
 
 - le backend NestJS de Jokko dans `backend/`
+- le frontend Angular dans `frontend_web_angular/`
 - la documentation technique du backend
 - les scripts de build, test, Docker et Prisma associes
+- la CI GitHub Actions et le deploiement de production Render/Vercel
 
 Arborescence racine actuelle :
 
 ```text
 .
 |- backend/
+|- frontend_web_angular/
 |- .github/
 |- README.md
 `- package-lock.json
 ```
 
 ## Backend principal
+
 Le coeur du projet se trouve dans :
 
 - [backend/README.md](backend/README.md)
@@ -98,6 +103,7 @@ Documents principaux :
 - [backend/docs/POSTMAN_TESTS.md](backend/docs/POSTMAN_TESTS.md)
 - [backend/docs/docker-README.md](backend/docs/docker-README.md)
 - [backend/docs/cahier_des_charges_jokko.md](backend/docs/cahier_des_charges_jokko.md)
+- [docs/CI-CD.md](docs/CI-CD.md)
 
 Ces documents ont des roles differents :
 
@@ -195,6 +201,7 @@ Le coeur backend principal est deja en place. Les prochaines briques majeures en
 Cela veut dire que le travail restant porte surtout sur des briques de plateforme complementaires, pas sur les fondations metier principales.
 
 ## A qui sert ce README
+
 Ce document est pense pour :
 
 - un developpeur backend qui rejoint le projet
@@ -203,6 +210,7 @@ Ce document est pense pour :
 - un reviewer ou auditeur qui veut savoir ou se trouve la vraie documentation
 
 ## Point d'entree recommande
+
 Si vous devez commencer par un seul fichier, utilisez :
 
 - [backend/README.md](backend/README.md)
@@ -216,4 +224,5 @@ Puis, selon votre besoin :
 - Docker : `backend/docs/docker-README.md`
 
 ## Resume
+
 Jokko est aujourd'hui un projet backend deja riche, modulaire et documente, oriente vers une marketplace de services avec logique transactionnelle, temps reel et gouvernance admin. Ce repository doit etre lu comme la base technique serieuse du produit, avec `backend/` comme coeur principal de l'implementation actuelle.

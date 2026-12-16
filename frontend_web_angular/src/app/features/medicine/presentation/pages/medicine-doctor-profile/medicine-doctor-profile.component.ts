@@ -109,7 +109,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
     return { latitude: doctor.latitude, longitude: doctor.longitude };
   });
   protected readonly phoneLabel = computed(
-    () => this.detail()?.profile.utilisateur.numeroTelephone || 'Telephone non renseigne',
+    () => this.detail()?.profile.utilisateur.numeroTelephone || 'Téléphone non renseigné',
   );
   protected readonly isFavorite = signal(false);
   protected readonly isTogglingFavorite = signal(false);
@@ -149,10 +149,10 @@ export class MedicineDoctorProfileComponent implements OnInit {
         .filter(Boolean),
     );
     if (modes.has('PRESTATAIRE_SE_DEPLACE') && modes.has('CLIENT_SE_DEPLACE')) {
-      return 'Deplacement flexible';
+      return 'Déplacement flexible';
     }
     if (modes.has('CLIENT_SE_DEPLACE')) return 'Le client se deplace';
-    if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le medecin se deplace';
+    if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le médecin se deplace';
     return 'Mode a definir';
   });
   protected readonly travelModeImageUrl = computed(() => {
@@ -170,7 +170,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
   ngOnInit(): void {
     const profileId = this.routeProfileId;
     if (!profileId) {
-      this.errorMessage.set('Profil medecin introuvable.');
+      this.errorMessage.set('Profil médecin introuvable.');
       return;
     }
 
@@ -182,7 +182,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
           this.doctor.set(this.mapDoctor(detail));
           this.schedule.set(this.buildSchedule(detail.availabilities));
         },
-        error: () => this.errorMessage.set('Impossible de charger les informations du medecin.'),
+        error: () => this.errorMessage.set('Impossible de charger les informations du médecin.'),
       });
     }
 
@@ -243,7 +243,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
         this.isFavorite.set(!wasFavorite);
         this.isTogglingFavorite.set(false);
         this.feedback.success(
-          wasFavorite ? 'Medecin retire des favoris.' : 'Medecin ajoute aux favoris.',
+          wasFavorite ? 'Médecin retire des favoris.' : 'Médecin ajoute aux favoris.',
         );
       },
       error: () => {
@@ -267,7 +267,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
     const medicalSpecialty = this.extractMedicalSpecialty(profile.biographie);
     const nextAvailability = this.buildNextAvailabilityLabels(detail.availabilities);
     const interventionAddress =
-      profile.utilisateur.adresse || profile.ville || 'Localisation non renseignee';
+      profile.utilisateur.adresse || profile.ville || 'Localisation non renseignée';
     const modes = Array.from(
       new Set(
         detail.services
@@ -367,10 +367,10 @@ export class MedicineDoctorProfileComponent implements OnInit {
     return {
       id: profileId,
       name: 'Medecin',
-      specialty: 'Motif non renseigne',
+      specialty: 'Motif non renseigné',
       rating: 0,
       reviewCount: 0,
-      location: 'Localisation non renseignee',
+      location: 'Localisation non renseignée',
       latitude: null,
       longitude: null,
       imageUrl: '',

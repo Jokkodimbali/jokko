@@ -7,6 +7,7 @@ import { JwtAuthGuard } from '../../../auth/security/jwt-auth.guard';
 import { appMessage } from '../../../core/http/app-http.exception';
 import { createApiResponse } from '../../../shared/dto/api-response.dto';
 import { Roles, RolesGuard } from '../../../shared/guards/roles.guard';
+import { RejectKycDto } from '../../../professionals/presentation/dto/reject-kyc.dto';
 import { AdminMedicalCredentialsService } from '../../application/services/admin-medical-credentials.service';
 
 @ApiTags('Admin - Diplomes medecins')
@@ -49,12 +50,12 @@ export class AdminMedicalCredentialsController {
   async reject(
     @CurrentUser() user: AuthUser,
     @Param('professionalId') professionalId: string,
-    @Body() body: { reason?: string },
+    @Body() body: RejectKycDto,
   ) {
     const result = await this.medicalCredentials.reject(
       user,
       professionalId,
-      body.reason ?? '',
+      body.reason,
     );
     return createApiResponse(
       result,

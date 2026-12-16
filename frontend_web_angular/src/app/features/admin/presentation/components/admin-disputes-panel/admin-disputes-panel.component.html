@@ -4,7 +4,7 @@
       <lucide-icon name="scale" size="40" [strokeWidth]="2.2"></lucide-icon>
       <h1>Gestion des litiges</h1>
     </div>
-    <p>Mediation entre prestataires et clients - {{ averageResponseLabel() }}</p>
+    <p>Médiation entre prestataires et clients - {{ averageResponseLabel() }}</p>
   </header>
 
   <section class="admin-validation-empty" *ngIf="isLoading">Chargement des litiges...</section>
@@ -34,7 +34,7 @@
     <article
       class="admin-dispute-detail"
       *ngIf="selectedDispute() as dispute"
-      aria-label="Discussion du litige selectionne"
+      aria-label="Discussion du litige sélectionné"
     >
       <section class="admin-dispute-detail__fixed">
         <header>
@@ -185,14 +185,14 @@
       <div>
         <h2>Decision financiere - {{ shortDisputeCode(dispute) }}</h2>
         <p>
-          Choisissez le beneficiaire du remboursement. Le montant sera preleve sur le sequestre du
+          Choisissez le bénéficiaire du remboursement. Le montant sera preleve sur le séquestre du
           litige
         </p>
       </div>
     </header>
 
-    <section class="admin-financial-fieldset" aria-label="Beneficiaire">
-      <strong>BENEFICIAIRE</strong>
+    <section class="admin-financial-fieldset" aria-label="Bénéficiaire">
+      <strong>BÉNÉFICIAIRE</strong>
       <button
         type="button"
         class="admin-financial-recipient"

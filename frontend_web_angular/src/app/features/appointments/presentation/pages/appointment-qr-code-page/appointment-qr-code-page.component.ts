@@ -224,7 +224,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     const reservationId = this.route.snapshot.paramMap.get('id');
     if (!reservationId) {
       this.isLoading.set(false);
-      this.errorMessage.set('Reservation introuvable.');
+      this.errorMessage.set('Réservation introuvable.');
       return;
     }
 
@@ -362,13 +362,13 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     if (tokenValidation === 'valid') {
       this.confirmCheckpointValidation(
         this.mode() === 'expediteur'
-          ? 'Retrait confirme. Les informations colis correspondent a cette reservation.'
-          : 'Depot confirme. Les informations colis correspondent a cette reservation.',
+          ? 'Retrait confirme. Les informations colis correspondent a cette réservation.'
+          : 'Depot confirme. Les informations colis correspondent a cette réservation.',
       );
       return;
     }
     if (tokenValidation === 'invalid') {
-      this.validationError.set('QR code invalide ou non conforme a cette reservation.');
+      this.validationError.set('QR code invalide ou non conforme a cette réservation.');
       return;
     }
 
@@ -402,14 +402,14 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
         payload['checkpoint'] !== this.checkpoint() ||
         payload['checksum'] !== expectedChecksum
       ) {
-        this.validationError.set('QR code invalide ou non conforme a cette reservation.');
+        this.validationError.set('QR code invalide ou non conforme a cette réservation.');
         return;
       }
 
       this.confirmCheckpointValidation(
         this.mode() === 'expediteur'
-          ? 'Retrait confirme. Les informations colis correspondent a cette reservation.'
-          : 'Depot confirme. Les informations colis correspondent a cette reservation.',
+          ? 'Retrait confirme. Les informations colis correspondent a cette réservation.'
+          : 'Depot confirme. Les informations colis correspondent a cette réservation.',
       );
     } catch {
       this.validationError.set('Le QR code scanne est illisible ou incomplet.');
@@ -431,7 +431,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     if (!payload) {
       this.qrImageUrl.set(null);
       this.isLoading.set(false);
-      this.errorMessage.set('Donnees de reservation insuffisantes pour generer le QR code.');
+      this.errorMessage.set('Données de réservation insuffisantes pour generer le QR code.');
       return;
     }
 
@@ -611,18 +611,18 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   private cameraActivationErrorMessage(error: unknown): string {
     const name = error instanceof DOMException ? error.name : '';
     if (name === 'NotAllowedError' || name === 'SecurityError') {
-      return 'Acces camera refuse. Autorisez la camera dans le navigateur puis reessayez.';
+      return 'Accès camera refuse. Autorisez la camera dans le navigateur puis reessayez.';
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      return "Aucune camera n'a ete detectee sur cet appareil. Saisissez le numero de colis manuellement.";
+      return "Aucune camera n'a été detectee sur cet appareil. Saisissez le numéro de colis manuellement.";
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
-      return 'La camera est deja utilisee par une autre application. Fermez-la puis reessayez.';
+      return 'La camera est déjà utilisee par une autre application. Fermez-la puis reessayez.';
     }
     if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
-      return 'La camera disponible ne correspond pas aux reglages demandes. Reessayez ou saisissez le numero de colis.';
+      return 'La camera disponible ne correspond pas aux reglages demandes. Reessayez ou saisissez le numéro de colis.';
     }
-    return "Impossible d'activer la camera. Autorisez l'acces camera ou saisissez le numero de colis manuellement.";
+    return "Impossible d'activer la camera. Autorisez l'accès camera ou saisissez le numéro de colis manuellement.";
   }
 
   private validateManualParcelReference(rawReference: string): void {
@@ -641,14 +641,14 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       !submittedReference ||
       !expectedReferences.some((reference) => reference === submittedReference)
     ) {
-      this.validationError.set('Numero de colis invalide pour cette reservation.');
+      this.validationError.set('Numéro de colis invalide pour cette réservation.');
       return;
     }
 
     this.confirmCheckpointValidation(
       this.mode() === 'expediteur'
-        ? 'Retrait confirme. Le numero de colis correspond a cette reservation.'
-        : 'Depot confirme. Le numero de colis correspond a cette reservation.',
+        ? 'Retrait confirme. Le numéro de colis correspond a cette réservation.'
+        : 'Depot confirme. Le numéro de colis correspond a cette réservation.',
     );
   }
 
@@ -815,8 +815,8 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
         this.validationMessage.set(null);
         this.validationError.set(
           this.checkpoint() === 'RETRAIT'
-            ? "QR valide, mais impossible d'activer le trajet vers le destinataire. Verifiez que le livreur est bien sur place."
-            : "QR valide, mais impossible de cloturer la reservation. Verifiez l'etat de la livraison.",
+            ? "QR valide, mais impossible d'activer le trajet vers le destinataire. Vérifiez que le livreur est bien sur place."
+            : "QR valide, mais impossible de cloturer la réservation. Vérifiez l'etat de la livraison.",
         );
       },
     });
@@ -929,10 +929,10 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       deliveryType: this.extractNamedValue(notes, 'Type de livraison') ?? '',
       pickupName: pickup.name,
       pickupPhone: pickup.phone,
-      pickupAddress: this.extractNamedValue(notes, 'Depart colis') ?? '',
+      pickupAddress: this.extractNamedValue(notes, 'Départ colis') ?? '',
       dropoffName: dropoff.name,
       dropoffPhone: dropoff.phone,
-      dropoffAddress: this.extractNamedValue(notes, 'Arrivee destinataire') ?? '',
+      dropoffAddress: this.extractNamedValue(notes, 'Arrivée destinataire') ?? '',
       parcels: this.extractParcels(notes),
       note: this.extractNamedValue(notes, 'Note livraison') ?? '',
     };

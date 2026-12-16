@@ -24,9 +24,12 @@ import type { AppMessageKey } from '../../../core/http/app-messages';
 type AuthSessionContext = {
   userAgent?: string;
 };
+import { LoginAttemptLimiter } from './login-attempt-limiter';
 
 @Injectable()
 export class AuthService {
+  private readonly loginAttempts = new LoginAttemptLimiter();
+
   constructor(
     @Inject(AUTH_REPOSITORY_PORT)
     private readonly authRepository: AuthRepositoryPort,
@@ -141,7 +144,14 @@ export class AuthService {
 
   async login(command: LoginCommand, context: AuthSessionContext = {}) {
     const user = await this.findUserWithPasswordByLoginIdentifier(command);
+    // Keyed on the account when it exists, so that switching between its phone
+    // number and its e-mail does not grant more tries.
+    const attemptKey =
+      user?.id ??
+      (command.identifier ?? command.phoneNumber ?? '').trim().toLowerCase();
+    this.loginAttempts.assertAllowed(attemptKey);
     if (!user?.motDePasseHash) {
+      this.loginAttempts.recordFailure(attemptKey);
       throw appHttpException('AUTH_INVALID_CREDENTIALS');
     }
 
@@ -152,8 +162,10 @@ export class AuthService {
       user.motDePasseHash,
     );
     if (!isValidPassword) {
+      this.loginAttempts.recordFailure(attemptKey);
       throw appHttpException('AUTH_INVALID_CREDENTIALS');
     }
+    this.loginAttempts.reset(attemptKey);
 
     const { accessToken, refreshToken } =
       await this.issueTokensAndPersistSession(user, context);

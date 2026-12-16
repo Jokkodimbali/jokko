@@ -2,7 +2,7 @@
   <header>
     <div>
       <span><lucide-icon name="calendar-days" size="28"></lucide-icon></span>
-      <h1>Reservations</h1>
+      <h1>Réservations</h1>
       <p>Suivi des rendez-vous, des statuts et des dossiers d intervention.</p>
     </div>
     <form (ngSubmit)="applyFilters()">
@@ -19,11 +19,11 @@
         <select name="status" [(ngModel)]="status">
           <option value="">Tous les statuts</option>
           <option value="EN_ATTENTE">En attente</option>
-          <option value="CONFIRMEE">Confirmee</option>
-          <option value="PAYEE_SEQUESTRE">Payee sequestre</option>
+          <option value="CONFIRMEE">Confirmée</option>
+          <option value="PAYEE_SEQUESTRE">Payee séquestre</option>
           <option value="EN_COURS">En cours</option>
-          <option value="TERMINEE">Terminee</option>
-          <option value="ANNULEE">Annulee</option>
+          <option value="TERMINEE">Terminée</option>
+          <option value="ANNULEE">Annulée</option>
           <option value="LITIGE">Litige</option>
         </select>
       </label>
@@ -78,18 +78,18 @@
         </tbody>
       </table>
       <div class="admin-reservations__state" *ngIf="isLoading()">
-        Chargement des reservations...
+        Chargement des réservations...
       </div>
       <div class="admin-reservations__state" *ngIf="!isLoading() && reservations().length === 0">
-        Aucune reservation sur cette periode.
+        Aucune réservation sur cette période.
       </div>
       <footer
         class="admin-reservations__pagination"
         *ngIf="!isLoading() && totalReservations() > 0"
       >
         <span>{{ pageStart() }}-{{ pageEnd() }} sur {{ totalReservations() }} reservation(s)</span>
-        <nav aria-label="Pagination des reservations">
-          <button type="button" [disabled]="page() <= 1" (click)="previousPage()">Precedent</button>
+        <nav aria-label="Pagination des réservations">
+          <button type="button" [disabled]="page() <= 1" (click)="previousPage()">Précédent</button>
           <b>Page {{ page() }} / {{ pageCount() }}</b>
           <button type="button" [disabled]="page() >= pageCount()" (click)="nextPage()">
             Suivant
@@ -109,7 +109,7 @@
           <dd>{{ date(reservation.dateHeure) }}</dd>
         </div>
         <div>
-          <dt>Duree</dt>
+          <dt>Durée</dt>
           <dd>{{ reservation.dureeMinutes }} min</dd>
         </div>
         <div>

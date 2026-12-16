@@ -40,6 +40,7 @@ export type ProfessionalProfileView = {
     adresse: string | null;
     urlAvatar: string | null;
     estActif: boolean;
+    role?: string;
   };
 };
 

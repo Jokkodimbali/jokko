@@ -113,7 +113,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
       .get(paymentId)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible de charger le detail de ce paiement.');
+          this.feedback.error('Impossible de charger le détail de ce paiement.');
           return of(null);
         }),
       )
@@ -139,7 +139,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
       )
       .subscribe((result) => {
         if (result) {
-          this.feedback.success('Paiement rembourse avec succes.');
+          this.feedback.success('Paiement rembourse avec succès.');
           this.selected.set(result.payment);
           this.payments.update((payments) =>
             payments.map((item) =>

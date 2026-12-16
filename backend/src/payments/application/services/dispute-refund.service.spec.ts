@@ -430,12 +430,17 @@ describe('DisputeRefundService', () => {
                   montant: 5000,
                   statut: 'SUCCES',
                   reservationId: 'reservation-1',
+                  reservation: { statut: 'PAYEE_SEQUESTRE' },
                   gatewayReference: 'gateway-1',
                   escrowStatus: 'LOCKED',
                 }
               : null,
           ),
       );
+      const reservationUpdate = jest.fn().mockResolvedValue({ count: 1 });
+      Object.assign(prisma, {
+        reservation: { updateMany: reservationUpdate },
+      });
       const gateway = {
         processRefund: jest
           .fn()
@@ -459,7 +464,45 @@ describe('DisputeRefundService', () => {
           idempotencyKey: 'admin-refund:payment-1',
         }),
       );
-      expect(prisma.paiement.updateMany).toHaveBeenCalled();
+      expect(prisma.paiement.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            escrowStatus: { in: ['LOCKED', 'DISPUTED'] },
+          }),
+        }),
+      );
+      expect(reservationUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: { statut: 'ANNULEE', raisonAnnulation: 'Geste commercial' },
+        }),
+      );
+      expect(deliveries.switchToPickup).toHaveBeenCalledWith('reservation-1');
+    });
+
+    it('refuses a direct refund while a dispute is open on the reservation', async () => {
+      const prisma = buildPrisma();
+      prisma.paiement.findUnique.mockResolvedValue({
+        id: 'payment-1',
+        montant: 5000,
+        statut: 'SUCCES',
+        reservationId: 'reservation-1',
+        reservation: { statut: 'LITIGE' },
+      });
+      const gateway = { processRefund: jest.fn() };
+      const service = new DisputeRefundService(
+        prisma as never,
+        gateway as never,
+        configFor('external'),
+        deliveries as never,
+      );
+
+      await expect(
+        service.refundForAdmin({
+          paymentId: 'payment-1',
+          reason: 'Geste commercial',
+        }),
+      ).rejects.toBeDefined();
+      expect(gateway.processRefund).not.toHaveBeenCalled();
     });
   });
 });

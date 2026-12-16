@@ -135,16 +135,16 @@ export class AppointmentPaymentPageComponent implements OnInit {
       return `La reservation de ${clientName} est confirmee. Vous pouvez maintenant preparer la prestation.`;
     }
 
-    const providerLabel = this.isMedicinePaymentFlow() ? 'Le medecin' : 'Le prestataire';
+    const providerLabel = this.isMedicinePaymentFlow() ? 'Le médecin' : 'Le prestataire';
     return `Votre reservation a ete enregistree. ${providerLabel} se prepare pour votre service.`;
   });
   protected readonly confirmedAmountCaption = computed(() =>
-    this.isProfessionalViewer() ? 'Paiement du client' : 'Total paye',
+    this.isProfessionalViewer() ? 'Paiement du client' : 'Total payé',
   );
   protected readonly confirmedNotificationNote = computed(() =>
     this.isProfessionalViewer()
-      ? 'Le client a recu le recapitulatif par SMS et email'
-      : 'Un recapitulatif vous a ete envoye par SMS et email',
+      ? 'Le client a recu le récapitulatif par SMS et email'
+      : 'Un récapitulatif vous a été envoye par SMS et email',
   );
   protected readonly paymentCommissionLabel = computed(() => {
     const total = this.toPositiveAmount(this.appointment()?.agreedPrice) ?? 0;
@@ -204,7 +204,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
     if (servicePrice && agreedPrice && agreedPrice < servicePrice) {
       return `Vous economisez ${this.formatAmountValue(servicePrice - agreedPrice)} FCFA`;
     }
-    return 'Votre reservation est prete a etre finalisee';
+    return 'Votre réservation est prete a être finalisee';
   });
   protected readonly acceptedOfferBannerTitle = computed(() => {
     const appointment = this.appointment();
@@ -322,7 +322,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
             return;
           }
           this.isPaying.set(false);
-          this.feedback.success('Paiement initialise avec succes.');
+          this.feedback.success('Paiement initialise avec succès.');
 
           if (this.canRedirectToPaymentUrl(payment.paymentUrl)) {
             window.location.href = payment.paymentUrl;
@@ -373,12 +373,12 @@ export class AppointmentPaymentPageComponent implements OnInit {
       .cancelAppointment(appointment.id, 'Annulation demandee depuis la page de paiement.')
       .subscribe({
         next: () => {
-          this.feedback.success('Reservation annulee.');
+          this.feedback.success('Réservation annulée.');
           this.router.navigate(['/appointments']);
         },
         error: (error) => {
           this.errorMessage.set(
-            getHttpErrorMessage(error, "Impossible d'annuler cette reservation."),
+            getHttpErrorMessage(error, "Impossible d'annuler cette réservation."),
           );
           this.isCancelling.set(false);
         },
@@ -417,7 +417,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
             getHttpErrorMessage(
               error,
               this.isMedicinePaymentFlow()
-                ? "Impossible d'ouvrir la discussion avec ce medecin."
+                ? "Impossible d'ouvrir la discussion avec ce médecin."
                 : "Impossible d'ouvrir la discussion avec ce prestataire.",
             ),
           );
@@ -605,7 +605,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
       appointment.specialty,
       appointment.professionalSubCategoryName,
       appointment.serviceCategoryName,
-      this.isMedicinePaymentFlow() ? 'Consultation medicale' : 'Prestation confirmee',
+      this.isMedicinePaymentFlow() ? 'Consultation médicale' : 'Prestation confirmée',
     );
   }
 
@@ -766,7 +766,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
 
   private firstDisplayLabel(...values: Array<string | null | undefined>): string {
     return (
-      values.find((value) => !this.isPlaceholderLabel(value))?.trim() ?? 'Prestation confirmee'
+      values.find((value) => !this.isPlaceholderLabel(value))?.trim() ?? 'Prestation confirmée'
     );
   }
 

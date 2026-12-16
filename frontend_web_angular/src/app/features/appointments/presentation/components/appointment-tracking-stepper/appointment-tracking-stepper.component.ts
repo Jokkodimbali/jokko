@@ -58,7 +58,7 @@ export function appointmentJourneyProgress(currentStep: 1 | 2 | 3 | 4): number {
 export class AppointmentTrackingStepperComponent {
   @Input({ required: true }) steps: AppointmentTrackingStep[] = [];
   @Input() progress = 0;
-  @Input() ariaLabel = 'Suivi de la reservation';
+  @Input() ariaLabel = 'Suivi de la réservation';
   @Input() providerMode = false;
   @Input() pharmacyMode = false;
   @Input() showBack = true;

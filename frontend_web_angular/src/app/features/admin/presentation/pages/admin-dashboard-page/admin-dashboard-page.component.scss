@@ -292,3 +292,26 @@
 }
 
 @media (max-width: 680px) { .app-settings__hero,.app-settings__notice,.app-settings__actions,.delivery-pricing-settings { padding-inline:18px; }.app-settings__hero { align-items:flex-start; }.app-settings__hero b { margin-left:0; }.app-settings__list { padding:16px; }.app-banner-editor { grid-template-columns:1fr; }.app-banner-editor__preview { min-height:0; }.app-settings__actions,.delivery-pricing-settings footer { align-items:stretch; flex-direction:column; }.app-settings__actions button,.delivery-pricing-settings footer button { width:100%; }.delivery-pricing-settings__fields { grid-template-columns:1fr; } }
+
+// Short desktop screens: the last menu entries must stay reachable.
+.admin-sidebar {
+  overflow-y: auto;
+}
+
+// Stacked layout: a single scrollable row instead of a menu filling the first screen.
+@media (max-width: 1100px) {
+  .admin-sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+
+  .admin-sidebar button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .admin-sidebar__brand {
+    display: none;
+  }
+}

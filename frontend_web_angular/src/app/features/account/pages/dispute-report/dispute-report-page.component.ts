@@ -69,14 +69,14 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
     {
       key: 'billing',
       icon: 'banknote',
-      label: 'Probleme de facture',
+      label: 'Problème de facture',
       caption: 'Le prix demande sur place etait different',
     },
     {
       key: 'other',
       icon: 'more-horizontal',
       label: 'Autre motif',
-      caption: 'Veuillez preciser dans la description',
+      caption: 'Veuillez préciser dans la description',
     },
   ];
 
@@ -90,7 +90,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     const reservationId = this.route.snapshot.paramMap.get('id');
     if (!reservationId) {
-      this.errorMessage.set('Reservation introuvable.');
+      this.errorMessage.set('Réservation introuvable.');
       return;
     }
 
@@ -100,7 +100,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError((error) => {
           this.errorMessage.set(
-            getHttpErrorMessage(error, 'Impossible de charger cette reservation.'),
+            getHttpErrorMessage(error, 'Impossible de charger cette réservation.'),
           );
           return of(null);
         }),
@@ -180,12 +180,12 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
 
     const description = this.description().trim();
     if (description.length < 20) {
-      this.errorMessage.set('Decrivez la situation en au moins 20 caracteres.');
+      this.errorMessage.set('Décrivez la situation en au moins 20 caractères.');
       return;
     }
 
     if (!this.canOpenDispute(appointment)) {
-      this.errorMessage.set('Cette reservation ne peut pas encore etre signalee en litige.');
+      this.errorMessage.set('Cette réservation ne peut pas encore être signalée en litige.');
       return;
     }
 
@@ -204,7 +204,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.feedback.success('Litige soumis avec succes.');
+          this.feedback.success('Litige soumis avec succès.');
           this.router.navigate(['/litiges'], {
             queryParams: { reservationId: appointment.id },
           });
@@ -243,7 +243,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
 
   private validateEvidenceFiles(files: File[]): string | null {
     if (files.length > DISPUTE_EVIDENCE_MAX_FILES) {
-      return 'Ajoutez 4 pieces maximum a la fois.';
+      return 'Ajoutez 4 pièces maximum a la fois.';
     }
 
     if (files.some((file) => !DISPUTE_EVIDENCE_ACCEPTED_TYPES.has(file.type))) {
@@ -251,7 +251,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
     }
 
     if (files.some((file) => file.size > DISPUTE_EVIDENCE_MAX_SIZE_BYTES)) {
-      return 'Chaque piece jointe doit faire 10 Mo maximum.';
+      return 'Chaque pièce jointe doit faire 10 Mo maximum.';
     }
 
     return null;

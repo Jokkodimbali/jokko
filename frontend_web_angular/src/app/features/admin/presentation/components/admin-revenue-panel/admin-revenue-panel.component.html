@@ -3,15 +3,15 @@
     <div>
       <span>
         <lucide-icon name="wallet-cards" size="18" [strokeWidth]="2.2"></lucide-icon>
-        Chiffre d'affaires
+        Chiffre d’affaires
       </span>
-      <h1>Evolution financiere de la plateforme</h1>
+      <h1>Évolution financiere de la plateforme</h1>
       <p>
         Analyse des paiements valides, commissions, montants reverses et remboursements sur la
-        periode selectionnee.
+        période selectionnee.
       </p>
     </div>
-    <nav aria-label="Periode chiffre d'affaires">
+    <nav aria-label="Période chiffre d'affaires">
       <button
         *ngFor="let period of periods"
         type="button"
@@ -25,7 +25,7 @@
 
   <section class="admin-revenue-kpis">
     <article class="admin-revenue-kpi admin-revenue-kpi--primary">
-      <span>Chiffre d'affaires brut</span>
+      <span>Chiffre d’affaires brut</span>
       <strong>{{ formatMoney(data.totals.gross) }} FCFA</strong>
       <small>{{ data.totals.successfulPayments }} paiements confirmes</small>
     </article>
@@ -50,8 +50,8 @@
     <article class="admin-revenue-card admin-revenue-card--chart">
       <header>
         <div>
-          <h2>Courbe d'evolution reelle</h2>
-          <p>Les points proviennent des paiements en base pour la periode active.</p>
+          <h2>Courbe d'évolution reelle</h2>
+          <p>Les points proviennent des paiements en base pour la période active.</p>
         </div>
         <ul class="admin-revenue-legend">
           <li><i class="admin-revenue-dot admin-revenue-dot--gross"></i> CA brut</li>
@@ -62,7 +62,7 @@
       </header>
 
       <figure class="admin-revenue-chart" *ngIf="data.series.length > 0; else emptyChart">
-        <svg viewBox="0 0 760 300" role="img" aria-label="Evolution du chiffre d'affaires">
+        <svg viewBox="0 0 760 300" role="img" aria-label="Évolution du chiffre d'affaires">
           <g class="admin-revenue-grid-lines">
             <line
               *ngFor="let tick of chartTicks(data); let index = index"
@@ -143,7 +143,7 @@
         <strong>{{ data.totals.failedPayments }}</strong>
       </div>
       <div>
-        <span>Meilleure periode</span>
+        <span>Meilleure période</span>
         <strong>{{ bestPoint(data)?.label || '-' }}</strong>
       </div>
       <small>Actualise le {{ formatDate(data.generatedAt) }}</small>
@@ -227,7 +227,7 @@
           [disabled]="recentPaymentsPage <= 1"
           (click)="previousRecentPaymentsPage()"
         >
-          Precedent
+          Précédent
         </button>
         <b>Page {{ recentPaymentsPage }} / {{ recentPaymentsPageCount(data) }}</b>
         <button
@@ -259,5 +259,5 @@
 </ng-template>
 
 <ng-template #emptyChart>
-  <div class="admin-revenue-empty-chart">Aucun paiement sur cette periode.</div>
+  <div class="admin-revenue-empty-chart">Aucun paiement sur cette période.</div>
 </ng-template>

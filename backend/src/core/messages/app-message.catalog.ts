@@ -113,6 +113,22 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
       message: 'Le numero de telephone est invalide.',
     },
+    AUTH_LOGIN_TOO_MANY_ATTEMPTS: {
+      code: 'AUTH_LOGIN_TOO_MANY_ATTEMPTS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.TOO_MANY_REQUESTS,
+      message: 'Trop de tentatives de connexion. Reessayez dans 15 minutes.',
+    },
+    AUTH_CATEGORY_REQUIRED: {
+      code: 'AUTH_CATEGORY_REQUIRED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'Choisissez au moins une categorie d activite.',
+    },
+    AUTH_CATEGORY_INVALID: {
+      code: 'AUTH_CATEGORY_INVALID',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'La categorie choisie n est plus disponible pour ce type de compte.',
+    },
     AUTH_ACCOUNT_INACTIVE: {
       code: 'AUTH_ACCOUNT_INACTIVE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
@@ -812,6 +828,12 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
         'Les fonds de ce paiement ne sont plus disponibles pour un remboursement.',
+    },
+    PAYMENTS_REFUND_REQUIRES_DISPUTE_RESOLUTION: {
+      code: 'PAYMENTS_REFUND_REQUIRES_DISPUTE_RESOLUTION',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Un litige est ouvert sur cette reservation : remboursez en le traitant.',
     },
     PAYMENTS_REFUND_ALREADY_EXISTS: {
       code: 'PAYMENTS_REFUND_ALREADY_EXISTS',

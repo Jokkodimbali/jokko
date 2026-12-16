@@ -162,7 +162,7 @@ export class NotificationsPageComponent implements OnInit {
       },
       error: (error) => {
         this.feedback.error(
-          getHttpErrorMessage(error, "La notification n'a pas pu etre marquee comme lue."),
+          getHttpErrorMessage(error, "La notification n'a pas pu être marquee comme lue."),
         );
         this.navigateToTarget(target);
       },
@@ -309,12 +309,12 @@ export class NotificationsPageComponent implements OnInit {
         }
 
         this.feedback.info(
-          "Cette reservation n'est plus disponible ou n'est pas accessible avec ce compte.",
+          "Cette réservation n'est plus disponible ou n'est pas accessible avec ce compte.",
         );
         this.router.navigate(['/appointments']);
       },
       error: () => {
-        this.feedback.info('Impossible de verifier cette reservation pour le moment.');
+        this.feedback.info('Impossible de vérifier cette réservation pour le moment.');
         this.router.navigate(['/appointments']);
       },
     });

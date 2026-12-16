@@ -6,17 +6,17 @@
         Structure des Services
       </span>
       <p>
-        Gere les categories visibles sur la plateforme et controle les services declares par les
+        Gere les catégories visibles sur la plateforme et controle les services declares par les
         prestataires dans chaque famille.
       </p>
     </div>
 
     <div class="service-structure-actions">
-      <button type="button" (click)="openBulkCategoryForm()">Import categories</button>
+      <button type="button" (click)="openBulkCategoryForm()">Import catégories</button>
       <button type="button" (click)="openBulkSubCategoryForm()">Import sous-categories</button>
       <button type="button" class="service-structure-primary" (click)="openCreateForm()">
         <lucide-icon name="plus" size="18" [strokeWidth]="2.4"></lucide-icon>
-        Nouvelle categorie
+        Nouvelle catégorie
       </button>
     </div>
   </header>
@@ -197,7 +197,7 @@
           <label
             class="service-category-action--price"
             [class.service-category-action--fixed]="category.priceType === 'FIXE'"
-            title="Choisir le mode tarifaire de cette categorie"
+            title="Choisir le mode tarifaire de cette catégorie"
           >
             <lucide-icon
               [name]="category.priceType === 'FIXE' ? 'badge-dollar-sign' : 'handshake'"
@@ -205,19 +205,19 @@
               [strokeWidth]="2.2"
             ></lucide-icon>
             <select
-              aria-label="Mode tarifaire de la categorie"
+              aria-label="Mode tarifaire de la catégorie"
               [value]="category.priceType"
               [disabled]="actionId === category.id"
               (click)="$event.stopPropagation()"
               (change)="setCategoryPriceType(category, $any($event.target).value, $event)"
             >
-              <option value="NEGOCIABLE">Negociation</option>
+              <option value="NEGOCIABLE">Négociation</option>
               <option value="FIXE">Prix fixe</option>
             </select>
           </label>
           <label
             class="service-category-action--space"
-            title="Choisir le type d'espace de tous les elements de cette categorie"
+            title="Choisir le type d'espace de tous les elements de cette catégorie"
           >
             <lucide-icon name="users-round" size="16" [strokeWidth]="2.2"></lucide-icon>
             <select
@@ -228,15 +228,15 @@
             >
               <option value="">Espace pour tous</option>
               <option value="PRESTATAIRE">Prestataire</option>
-              <option value="MEDECIN">Medecin</option>
+              <option value="MEDECIN">Médecin</option>
               <option value="QUINCAILLERIE">Quincaillerie</option>
               <option value="PHARMACIE">Pharmacie</option>
             </select>
           </label>
           <button
             type="button"
-            title="Modifier la categorie"
-            aria-label="Modifier la categorie"
+            title="Modifier la catégorie"
+            aria-label="Modifier la catégorie"
             (click)="openEditForm(category)"
           >
             <lucide-icon name="pencil" size="16" [strokeWidth]="2.2"></lucide-icon>
@@ -271,8 +271,8 @@
             *ngIf="canDeleteCategory(category)"
             type="button"
             class="service-category-action--danger"
-            title="Supprimer definitivement la categorie vide"
-            aria-label="Supprimer definitivement la categorie vide"
+            title="Supprimer definitivement la catégorie vide"
+            aria-label="Supprimer definitivement la catégorie vide"
             [disabled]="actionId === category.id"
             (click)="requestDeleteCategory(category)"
           >
@@ -310,9 +310,9 @@
                 (click)="$event.stopPropagation()"
                 aria-label="Type d'espace de la sous-categorie"
               >
-                <option value="HERITER">Heriter de la categorie</option>
+                <option value="HERITER">Heriter de la catégorie</option>
                 <option value="PRESTATAIRE">Espace prestataire</option>
-                <option value="MEDECIN">Espace medecin</option>
+                <option value="MEDECIN">Espace médecin</option>
                 <option value="QUINCAILLERIE">Espace quincaillerie</option>
                 <option value="PHARMACIE">Espace pharmacie</option>
               </select>
@@ -344,7 +344,7 @@
           (click)="openSubCategoryForm(category)"
         >
           <lucide-icon name="plus" size="14" [strokeWidth]="2.3"></lucide-icon>
-          Creer une sous-categorie
+          Créer une sous-categorie
         </button>
 
         <button
@@ -388,33 +388,33 @@
           </span>
           <div>
             <h2 *ngIf="modalMode === 'category'">
-              {{ form.id ? 'Modifier la categorie' : 'Nouvelle categorie' }}
+              {{ form.id ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}
             </h2>
-            <h2 *ngIf="modalMode === 'bulk-categories'">Import des categories</h2>
+            <h2 *ngIf="modalMode === 'bulk-categories'">Import des catégories</h2>
             <h2 *ngIf="modalMode === 'subcategory'">Nouvelle sous-categorie</h2>
             <h2 *ngIf="modalMode === 'bulk-subcategories'">Import des sous-categories</h2>
             <h2 *ngIf="modalMode === 'assign-subcategories'">Affecter les sous-categories</h2>
             <h2 *ngIf="modalMode === 'confirm-disable-category'">Confirmer la desactivation</h2>
             <h2 *ngIf="modalMode === 'confirm-activate-category'">Confirmer la reactivation</h2>
-            <h2 *ngIf="modalMode === 'confirm-delete-category'">Supprimer la categorie</h2>
+            <h2 *ngIf="modalMode === 'confirm-delete-category'">Supprimer la catégorie</h2>
             <h2 *ngIf="modalMode === 'confirm-delete-subcategory'">Supprimer la sous-categorie</h2>
             <small *ngIf="modalMode === 'category'"
               >Renseignez les informations visibles par les utilisateurs.</small
             >
             <small *ngIf="modalMode === 'subcategory'"
-              >Creez un regroupement simple a affecter ensuite a une categorie.</small
+              >Creez un regroupement simple a affecter ensuite a une catégorie.</small
             >
             <small *ngIf="modalMode === 'bulk-categories' || modalMode === 'bulk-subcategories'"
               >Ajoutez une ligne par element pour gagner du temps.</small
             >
             <small *ngIf="modalMode === 'assign-subcategories'"
-              >Selectionnez uniquement ce qui doit apparaitre dans cette categorie.</small
+              >Sélectionnez uniquement ce qui doit apparaitre dans cette catégorie.</small
             >
             <small *ngIf="modalMode === 'confirm-disable-category'"
-              >Cette action retire la categorie de la structure active.</small
+              >Cette action retire la catégorie de la structure active.</small
             >
             <small *ngIf="modalMode === 'confirm-activate-category'"
-              >Cette action remet la categorie dans la structure active.</small
+              >Cette action remet la catégorie dans la structure active.</small
             >
             <small
               *ngIf="
@@ -433,7 +433,7 @@
       <ng-container *ngIf="modalMode === 'category'">
         <div class="service-modal-section">
           <label>
-            <span>Nom de la categorie</span>
+            <span>Nom de la catégorie</span>
             <input
               name="categoryName"
               [(ngModel)]="form.name"
@@ -445,7 +445,7 @@
 
           <div class="service-icon-field">
             <div>
-              <span>Icone de la categorie</span>
+              <span>Icone de la catégorie</span>
               <small>Choisissez une icone simple. Elle ne cassera pas en production.</small>
             </div>
             <figure>
@@ -455,7 +455,7 @@
                 [strokeWidth]="2.3"
               ></lucide-icon>
             </figure>
-            <div class="service-icon-options" aria-label="Choix de l'icone de categorie">
+            <div class="service-icon-options" aria-label="Choix de l'icone de catégorie">
               <button
                 type="button"
                 *ngFor="let option of iconOptions"
@@ -474,7 +474,7 @@
           <label>
             <span>Mode tarifaire</span>
             <select name="categoryPriceType" [(ngModel)]="form.priceType">
-              <option value="NEGOCIABLE">Negociation</option>
+              <option value="NEGOCIABLE">Négociation</option>
               <option value="FIXE">Prix fixe</option>
             </select>
           </label>
@@ -482,7 +482,7 @@
             <span>Type d'espace</span>
             <select name="categoryProfessionalSpaceType" [(ngModel)]="form.professionalSpaceType">
               <option value="PRESTATAIRE">Prestataire</option>
-              <option value="MEDECIN">Medecin</option>
+              <option value="MEDECIN">Médecin</option>
               <option value="QUINCAILLERIE">Quincaillerie</option>
               <option value="PHARMACIE">Pharmacie</option>
             </select>
@@ -502,7 +502,7 @@
       </ng-container>
 
       <ng-container *ngIf="modalMode === 'bulk-categories'">
-        <p>Indique une categorie par ligne. Elles seront affichees par ordre alphabetique.</p>
+        <p>Indique une catégorie par ligne. Elles seront affichees par ordre alphabetique.</p>
         <textarea
           name="bulkCategories"
           [(ngModel)]="bulkCategoriesText"
@@ -547,7 +547,7 @@
       <ng-container *ngIf="modalMode === 'assign-subcategories' && report as currentReport">
         <div class="service-assignment-summary">
           <p class="service-modal-lead">
-            Categorie : <b>{{ assignmentCategory?.name }}</b>
+            Catégorie : <b>{{ assignmentCategory?.name }}</b>
           </p>
           <div>
             <span>{{ selectedSubCategoryIds.size }} selectionnee(s)</span>
@@ -557,7 +557,7 @@
         </div>
         <div class="service-assignment-toolbar">
           <p>
-            Selectionnez les sous-categories libres a afficher. Les sous-categories deja affectees
+            Sélectionnez les sous-categories libres a afficher. Les sous-categories déjà affectees
             ailleurs ne sont pas proposees.
           </p>
           <div>
@@ -569,7 +569,7 @@
                 allAssignmentOptionsSelected(currentReport)
               "
             >
-              Tout selectionner
+              Tout sélectionner
             </button>
             <button
               type="button"
@@ -622,17 +622,17 @@
 
       <ng-container *ngIf="modalMode === 'confirm-disable-category'">
         <p class="service-modal-lead">
-          La categorie <b>{{ categoryPendingDisable?.name }}</b> ne sera plus disponible pour les
+          La catégorie <b>{{ categoryPendingDisable?.name }}</b> ne sera plus disponible pour les
           nouvelles offres.
         </p>
         <p>
-          Confirme uniquement si cette categorie doit vraiment etre retiree de la structure active.
+          Confirme uniquement si cette catégorie doit vraiment être retiree de la structure active.
         </p>
       </ng-container>
 
       <ng-container *ngIf="modalMode === 'confirm-activate-category'">
         <p class="service-modal-lead">
-          La categorie <b>{{ categoryPendingActivation?.name }}</b> sera de nouveau visible et
+          La catégorie <b>{{ categoryPendingActivation?.name }}</b> sera de nouveau visible et
           utilisable dans la plateforme.
         </p>
         <p>
@@ -643,11 +643,11 @@
 
       <ng-container *ngIf="modalMode === 'confirm-delete-category'">
         <p class="service-modal-lead">
-          La categorie <b>{{ categoryPendingDelete?.name }}</b> est vide et peut etre supprimee
+          La catégorie <b>{{ categoryPendingDelete?.name }}</b> est vide et peut être supprimee
           definitivement.
         </p>
         <p>
-          Cette action est irreversible. Elle est bloquee automatiquement si la categorie contient
+          Cette action est irreversible. Elle est bloquee automatiquement si la catégorie contient
           un service ou une sous-categorie affectee.
         </p>
       </ng-container>
@@ -655,7 +655,7 @@
       <ng-container *ngIf="modalMode === 'confirm-delete-subcategory'">
         <p class="service-modal-lead">
           La sous-categorie <b>{{ subCategoryPendingDelete?.name }}</b> n'est affectee a aucune
-          categorie.
+          catégorie.
         </p>
         <p>
           Cette action est irreversible. Elle est bloquee automatiquement si la sous-categorie est
@@ -750,7 +750,7 @@
     <p>
       {{
         isLoading
-          ? 'Preparation des categories et services.'
+          ? 'Preparation des catégories et services.'
           : 'Impossible de charger les services pour le moment.'
       }}
     </p>
@@ -761,10 +761,10 @@
   <section class="service-structure-empty">
     <lucide-icon name="git-fork" size="28" [strokeWidth]="2.2"></lucide-icon>
     <span *ngIf="!searchQuery.trim() && activeFilterCount() === 0"
-      >Aucune categorie disponible.</span
+      >Aucune catégorie disponible.</span
     >
     <span *ngIf="searchQuery.trim() || activeFilterCount() > 0"
-      >Aucune categorie ne correspond a la recherche ou aux filtres.</span
+      >Aucune catégorie ne correspond a la recherche ou aux filtres.</span
     >
   </section>
 </ng-template>

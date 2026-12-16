@@ -11,7 +11,7 @@ import { AppModule } from './app.module';
 import { ApiExceptionFilter } from './core/http/api-exception.filter';
 import { buildValidationException } from './core/http/validation-exception.factory';
 import { API_DOCS } from './core/messages/api-docs.messages';
-import { buildCorsOptions } from './core/config/cors.config';
+import { buildCorsOptions, parseCorsOrigins } from './core/config/cors.config';
 
 function applyCorsHeaders(
   request: Request,
@@ -24,10 +24,7 @@ function applyCorsHeaders(
     return false;
   }
 
-  const allowedOrigins = configuredOrigins
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const allowedOrigins = parseCorsOrigins(configuredOrigins);
   const allowsEveryOrigin = allowedOrigins.includes('*');
   const isAllowedOrigin =
     allowsEveryOrigin || allowedOrigins.includes(requestOrigin);

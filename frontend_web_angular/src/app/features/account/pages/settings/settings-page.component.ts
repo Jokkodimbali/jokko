@@ -202,11 +202,11 @@ export class SettingsPageComponent implements OnInit {
         normalized.includes('senegal') ||
         normalized.includes('sénégal')
           ? 'Senegal'
-          : 'Non renseigne',
+          : 'Non renseigné',
       city:
         segments.find((part) => /dakar|thies|thiès|saint-louis|kaolack|ziguinchor/i.test(part)) ||
-        'Non renseigne',
-      postalCode: 'Non renseigne',
+        'Non renseigné',
+      postalCode: 'Non renseigné',
     };
   });
   protected readonly savedCards = computed(() =>
@@ -224,7 +224,7 @@ export class SettingsPageComponent implements OnInit {
     () => this.defaultCard()?.maskedValue || 'Aucune carte',
   );
   protected readonly defaultWaveLabel = computed(
-    () => this.defaultWaveNumber()?.maskedValue || this.displayPhoneNumber() || 'Non renseigne',
+    () => this.defaultWaveNumber()?.maskedValue || this.displayPhoneNumber() || 'Non renseigné',
   );
   protected readonly visibleCardLabel = computed(() =>
     this.showSensitivePaymentInfo()
@@ -242,7 +242,7 @@ export class SettingsPageComponent implements OnInit {
         ? '****** ' + this.extractLastDigits(this.defaultWaveLabel())
         : this.displayPhoneNumber()
           ? '****** ' + this.extractLastDigits(this.displayPhoneNumber())
-          : 'Non renseigne',
+          : 'Non renseigné',
   );
   protected readonly recentPayments = computed(() => {
     const history = this.paymentHistory();
@@ -252,25 +252,25 @@ export class SettingsPageComponent implements OnInit {
   protected readonly medicalOverview = computed(() => {
     const profile = this.medicalProfile();
     return [
-      { label: 'Groupe sanguin', value: profile?.bloodGroup || 'Non renseigne', tone: 'orange' },
-      { label: 'Rhesus', value: profile?.rhesus || 'Non renseigne', tone: 'green' },
+      { label: 'Groupe sanguin', value: profile?.bloodGroup || 'Non renseigné', tone: 'orange' },
+      { label: 'Rhesus', value: profile?.rhesus || 'Non renseigné', tone: 'green' },
       {
         label: 'Poids',
-        value: profile?.weightKg ? `${profile.weightKg} kg` : 'Non renseigne',
+        value: profile?.weightKg ? `${profile.weightKg} kg` : 'Non renseigné',
         tone: 'blue',
       },
       {
-        label: 'Medecin ref.',
-        value: profile?.referenceDoctorName || 'Non renseigne',
+        label: 'Médecin ref.',
+        value: profile?.referenceDoctorName || 'Non renseigné',
         tone: 'dark',
       },
       { label: 'Profession', value: profile?.profession || this.roleLabel(), tone: 'orange' },
       {
         label: 'Taille',
-        value: profile?.heightCm ? `${profile.heightCm} cm` : 'Non renseigne',
+        value: profile?.heightCm ? `${profile.heightCm} cm` : 'Non renseigné',
         tone: 'blue',
       },
-      { label: 'IMC', value: profile?.bmi ? `${profile.bmi}` : 'Non renseigne', tone: 'dark' },
+      { label: 'IMC', value: profile?.bmi ? `${profile.bmi}` : 'Non renseigné', tone: 'dark' },
     ];
   });
   protected readonly medicalAlerts = computed(() => {
@@ -307,14 +307,14 @@ export class SettingsPageComponent implements OnInit {
     () => this.professionalProfile()?.nomEntreprise || this.displayName(),
   );
   protected readonly professionalCity = computed(
-    () => this.professionalProfile()?.ville || this.profile()?.adresse || 'Ville non renseignee',
+    () => this.professionalProfile()?.ville || this.profile()?.adresse || 'Ville non renseignée',
   );
   protected readonly professionalKycLabel = computed(() => {
     const status = this.professionalProfile()?.statutKyc;
     if (status === 'VERIFIE') return 'Profil verifie';
     if (status === 'EN_ATTENTE') return 'Verification en cours';
     if (status === 'REJETE') return 'Verification rejetee';
-    return 'Verification non soumise';
+    return 'Vérification non soumise';
   });
   protected readonly professionalBiographyLines = computed(() => this.parseProfessionalBiography());
   protected readonly professionalSpecialty = computed(() => {
@@ -484,12 +484,12 @@ export class SettingsPageComponent implements OnInit {
     if (this.isSavingProfile()) return;
     const name = `${this.profileForm.firstName} ${this.profileForm.lastName}`.trim();
     if (name.length < 2) {
-      this.errorMessage.set('Le nom doit contenir au moins 2 caracteres.');
+      this.errorMessage.set('Le nom doit contenir au moins 2 caractères.');
       return;
     }
     const phoneNumber = this.profileForm.phoneNumber.trim();
     if (phoneNumber && !displaySenegalPhoneNumber(phoneNumber)) {
-      const message = 'Renseignez un numero senegalais valide.';
+      const message = 'Renseignez un numéro senegalais valide.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -527,7 +527,7 @@ export class SettingsPageComponent implements OnInit {
     if (this.isSavingProfessionalAbout()) return;
     const about = this.professionalAboutForm.about.trim();
     if (about.length < 20) {
-      const message = 'La presentation doit contenir au moins 20 caracteres.';
+      const message = 'La presentation doit contenir au moins 20 caractères.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -594,8 +594,8 @@ export class SettingsPageComponent implements OnInit {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      this.errorMessage.set('Selectionnez une image valide.');
-      this.feedback.error('Selectionnez une image valide.');
+      this.errorMessage.set('Sélectionnez une image valide.');
+      this.feedback.error('Sélectionnez une image valide.');
       return;
     }
 
@@ -622,7 +622,7 @@ export class SettingsPageComponent implements OnInit {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      this.feedback.error('Selectionnez une image valide.');
+      this.feedback.error('Sélectionnez une image valide.');
       return;
     }
 
@@ -660,7 +660,7 @@ export class SettingsPageComponent implements OnInit {
     if (!file) return;
 
     if (!this.isDoctorSettings()) {
-      const message = 'Les justificatifs de verification sont reserves aux medecins.';
+      const message = 'Les justificatifs de vérification sont reserves aux médecins.';
       this.errorMessage.set(message);
       this.feedback.info(message);
       return;
@@ -676,7 +676,7 @@ export class SettingsPageComponent implements OnInit {
       'image/gif',
     ]);
     if (!allowedTypes.has(file.type)) {
-      const message = 'Selectionnez un document PDF, image ou Word.';
+      const message = 'Sélectionnez un document PDF, image ou Word.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -744,7 +744,7 @@ export class SettingsPageComponent implements OnInit {
     const file = this.portfolioFile();
 
     if (!this.professionalProfileId()) {
-      const message = 'Votre profil professionnel doit etre cree avant d ajouter une realisation.';
+      const message = 'Votre profil professionnel doit être cree avant d ajouter une realisation.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -850,14 +850,14 @@ export class SettingsPageComponent implements OnInit {
 
   protected deleteProfessionalDocument(document: { id: string; label: string }): void {
     if (!this.isDoctorSettings()) {
-      const message = 'Les justificatifs de verification sont reserves aux medecins.';
+      const message = 'Les justificatifs de vérification sont reserves aux médecins.';
       this.errorMessage.set(message);
       this.feedback.info(message);
       return;
     }
 
     if (document.id.startsWith('bio-document-')) {
-      this.feedback.error('Ce document declare ne peut pas etre supprime depuis cette action.');
+      this.feedback.error('Ce document declare ne peut pas être supprime depuis cette action.');
       return;
     }
 
@@ -929,7 +929,7 @@ export class SettingsPageComponent implements OnInit {
     request.pipe(finalize(() => this.isSavingPaymentMethod.set(false))).subscribe({
       next: () => {
         this.feedback.success(
-          editingId ? 'Moyen de paiement modifie.' : 'Moyen de paiement enregistre.',
+          editingId ? 'Moyen de paiement modifie.' : 'Moyen de paiement enregistré.',
         );
         this.editingPaymentMethodId.set(null);
         this.resetPaymentForms();
@@ -1017,10 +1017,10 @@ export class SettingsPageComponent implements OnInit {
 
   private getCardValidationError(digits: string): string | null {
     if (!digits) {
-      return 'Renseignez le numero de carte.';
+      return 'Renseignez le numéro de carte.';
     }
     if (digits.length < 13 || digits.length > 19) {
-      return 'Le numero de carte doit contenir entre 13 et 19 chiffres.';
+      return 'Le numéro de carte doit contenir entre 13 et 19 chiffres.';
     }
     if (
       digits.startsWith('4') &&
@@ -1031,7 +1031,7 @@ export class SettingsPageComponent implements OnInit {
       return 'Une carte Visa contient generalement 16 chiffres, parfois 13 ou 19.';
     }
     if (!this.isValidCardNumber(digits)) {
-      return 'Numero de carte invalide. Pour tester une Visa, utilisez 4242 4242 4242 4242.';
+      return 'Numéro de carte invalide. Pour tester une Visa, utilisez 4242 4242 4242 4242.';
     }
     return null;
   }
@@ -1089,7 +1089,7 @@ export class SettingsPageComponent implements OnInit {
         next: (updated) => {
           this.patchPayment(updated);
           this.loadPaymentEscrowStatus(paymentId);
-          this.feedback.success('Paiement libere avec succes.');
+          this.feedback.success('Paiement libere avec succès.');
         },
         error: (error) => {
           this.feedback.error(getHttpErrorMessage(error, 'Impossible de liberer ce paiement.'));
@@ -1102,7 +1102,7 @@ export class SettingsPageComponent implements OnInit {
     if (!paymentId || this.paymentActionId()) return;
     this.paymentActionId.set(paymentId);
     this.authService
-      .disputePaymentEscrow(paymentId, 'Contestation ouverte depuis les parametres client.')
+      .disputePaymentEscrow(paymentId, 'Contestation ouverte depuis les paramètres client.')
       .pipe(finalize(() => this.paymentActionId.set(null)))
       .subscribe({
         next: (updated) => {
@@ -1145,7 +1145,7 @@ export class SettingsPageComponent implements OnInit {
   }
 
   protected paymentMethod(payment: PaymentHistoryView): string {
-    return payment.method || payment.methode || 'Methode non renseignee';
+    return payment.method || payment.methode || 'Methode non renseignée';
   }
 
   protected paymentDate(payment: PaymentHistoryView): string | null {
@@ -1207,11 +1207,11 @@ export class SettingsPageComponent implements OnInit {
         next: (profile) => {
           this.medicalProfile.set(profile);
           this.isMedicalProfileModalOpen.set(false);
-          this.feedback.success('Fiche medicale mise a jour.');
+          this.feedback.success('Fiche médicale mise a jour.');
         },
         error: (error) => {
           this.errorMessage.set(
-            getHttpErrorMessage(error, 'Impossible de modifier la fiche medicale.'),
+            getHttpErrorMessage(error, 'Impossible de modifier la fiche médicale.'),
           );
         },
       });
@@ -1221,7 +1221,7 @@ export class SettingsPageComponent implements OnInit {
     if (this.isSavingTreatment()) return;
     const name = this.treatmentForm.name.trim();
     if (name.length < 2) {
-      this.errorMessage.set('Le nom du traitement doit contenir au moins 2 caracteres.');
+      this.errorMessage.set('Le nom du traitement doit contenir au moins 2 caractères.');
       return;
     }
 
@@ -1307,7 +1307,7 @@ export class SettingsPageComponent implements OnInit {
     }
 
     if (newPassword.length < 8) {
-      const message = 'Le nouveau mot de passe doit contenir au moins 8 caracteres.';
+      const message = 'Le nouveau mot de passe doit contenir au moins 8 caractères.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -1347,7 +1347,7 @@ export class SettingsPageComponent implements OnInit {
     this.openConfirmation({
       title: 'Supprimer definitivement le compte ?',
       message:
-        'Cette action supprime votre profil et revoque vos sessions. Elle ne peut pas etre annulee.',
+        'Cette action supprime votre profil et revoque vos sessions. Elle ne peut pas être annulée.',
       confirmLabel: 'Supprimer mon compte',
       tone: 'danger',
       action: () => {
@@ -1358,7 +1358,7 @@ export class SettingsPageComponent implements OnInit {
           .subscribe({
             next: () => {
               this.authSession.clear();
-              this.feedback.success('Compte supprime avec succes.');
+              this.feedback.success('Compte supprime avec succès.');
               this.router.navigate(['/auth/login']);
             },
             error: (error) => {

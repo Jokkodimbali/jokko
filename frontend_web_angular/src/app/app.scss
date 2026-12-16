@@ -110,10 +110,22 @@
     top: 84px;
     width: auto;
   }
+}
 
+/* Below 1024px the bottom navigation is shown: the button sits above it. */
+@media (max-width: 1023px) {
   .app-support-button {
-    bottom: 82px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    height: 48px;
+    justify-content: center;
     min-height: 48px;
+    padding: 0;
     right: 14px;
+    width: 48px;
+  }
+
+  // Icon only on small screens so the button does not hide page content.
+  .app-support-button span {
+    display: none;
   }
 }

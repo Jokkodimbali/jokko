@@ -186,7 +186,7 @@ export class CallFacade {
       await this.joinRoom();
     } catch (error) {
       this.feedback.error(
-        getHttpErrorMessage(error, "L'acceptation de l'appel n'a pas ete confirmee."),
+        getHttpErrorMessage(error, "L'acceptation de l'appel n'a pas ete confirmée."),
       );
     }
   }
@@ -222,7 +222,7 @@ export class CallFacade {
       }
       await this.clear();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "La fin de l'appel n'a pas ete confirmee."));
+      this.feedback.error(getHttpErrorMessage(error, "La fin de l'appel n'a pas ete confirmée."));
     }
   }
 
@@ -569,10 +569,10 @@ export class CallFacade {
       if (kind === 'video') {
         this.localVideoTrackState.set(null);
         this.isCameraEnabled.set(false);
-        this.feedback.error("L'acces a la camera a ete interrompu.");
+        this.feedback.error("L'accès a la camera a été interrompu.");
       } else {
         this.isMuted.set(true);
-        this.feedback.error("L'acces au microphone a ete interrompu.");
+        this.feedback.error("L'accès au microphone a été interrompu.");
       }
     });
   }

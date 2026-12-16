@@ -48,7 +48,7 @@
             [class.role-tabs__item--active]="selectedRole() === 'MEDECIN'"
             (click)="selectRole('MEDECIN')"
           >
-            Medecin
+            Médecin
           </button>
         </div>
 
@@ -89,7 +89,7 @@
             class="register-field"
             [class.register-field--invalid]="isFieldInvalid('phoneNumber')"
           >
-            <span>Telephone</span>
+            <span>Téléphone</span>
             <input
               id="registerPhone"
               type="tel"
@@ -119,13 +119,13 @@
             <div>
               <h2>
                 {{
-                  selectedRole() === 'MEDECIN' ? 'Specialites medicales' : 'Categories de services'
+                  selectedRole() === 'MEDECIN' ? 'Spécialités médicales' : 'Catégories de services'
                 }}
               </h2>
               <p>
                 {{
                   selectedRole() === 'MEDECIN'
-                    ? 'Choisissez uniquement les domaines medicaux qui correspondent a votre pratique.'
+                    ? 'Choisissez uniquement les domaines médicaux qui correspondent a votre pratique.'
                     : 'Choisissez les familles de services que vous proposez aux clients.'
                 }}
               </p>
@@ -134,12 +134,12 @@
           </header>
 
           <div class="specialty-picker__empty" *ngIf="availableCategories().length === 0">
-            Aucune categorie compatible n'est disponible pour ce type de compte.
+            Aucune catégorie compatible n'est disponible pour ce type de compte.
           </div>
 
           <div class="specialty-picker__fields" *ngIf="availableCategories().length > 0">
             <div class="specialty-picker__field">
-              <span>Categorie</span>
+              <span>Catégorie</span>
               <button
                 class="specialty-picker__trigger"
                 type="button"
@@ -147,14 +147,14 @@
                 [attr.aria-expanded]="categoryMenuOpen()"
                 (click)="toggleCategoryMenu()"
               >
-                <span>Selectionner une categorie...</span>
+                <span>Sélectionner une catégorie...</span>
                 <span class="specialty-picker__chevron" aria-hidden="true"></span>
               </button>
               <div
                 *ngIf="categoryMenuOpen()"
                 class="specialty-picker__menu"
                 role="listbox"
-                aria-label="Categories de services"
+                aria-label="Catégories de services"
               >
                 <button
                   *ngFor="let category of availableCategories()"
@@ -185,8 +185,8 @@
                 <span>
                   {{
                     selectedCategories().length === 0
-                      ? 'Selectionnez d abord une categorie...'
-                      : 'Selectionner une sous-categorie...'
+                      ? 'Sélectionnez d abord une catégorie...'
+                      : 'Sélectionner une sous-categorie...'
                   }}
                 </span>
                 <span class="specialty-picker__chevron" aria-hidden="true"></span>
@@ -213,7 +213,7 @@
 
           <div class="specialty-picker__selection" *ngIf="selectedCategories().length > 0">
             <div>
-              <span>Categories choisies</span>
+              <span>Catégories choisies</span>
               <button
                 *ngFor="let category of selectedCategories()"
                 type="button"
@@ -237,8 +237,8 @@
             </div>
 
             <p *ngIf="selectedSubCategories().length === 0" class="specialty-picker__hint">
-              Les sous-categories sont optionnelles. Ajoutez-les si vous voulez preciser vos
-              specialites.
+              Les sous-categories sont optionnelles. Ajoutez-les si vous voulez préciser vos
+              spécialités.
             </p>
           </div>
         </section>
@@ -247,7 +247,7 @@
           <input type="hidden" formControlName="medicalSpecialty" />
 
           <section class="document-upload">
-            <p>Diplomes et certifications (PDF, JPG)</p>
+            <p>Diplômes et certifications (PDF, JPG)</p>
             <label>
               <input
                 type="file"
@@ -269,7 +269,7 @@
           </section>
 
           <section class="expertise-table">
-            <h2>Expertises et actes medicaux</h2>
+            <h2>Expertises et actes médicaux</h2>
             <div class="expertise-table__head">
               <span>Intitule de l'expertise</span>
               <span>Action</span>
@@ -288,7 +288,7 @@
               </button>
             </div>
             <div class="expertise-table__empty" *ngIf="!medicalExpertises().length">
-              Ajoutez vos expertises pour constituer votre dossier medical.
+              Ajoutez vos expertises pour constituer votre dossier médical.
             </div>
             <div class="expertise-table__add">
               <input
@@ -342,7 +342,7 @@
           </span>
         </label>
         <small *ngIf="isFieldInvalid('acceptTerms')" class="register-error">
-          Vous devez accepter les conditions pour creer un compte.
+          Vous devez accepter les conditions pour créer un compte.
         </small>
 
         <button type="submit" class="register-submit" [disabled]="isLoading()">
@@ -350,8 +350,8 @@
             isLoading()
               ? 'Creation en cours...'
               : selectedRole() === 'MEDECIN'
-                ? 'Creer mon compte Medecin'
-                : 'Creer mon compte'
+                ? 'Créer mon compte Médecin'
+                : 'Créer mon compte'
           }}
         </button>
 

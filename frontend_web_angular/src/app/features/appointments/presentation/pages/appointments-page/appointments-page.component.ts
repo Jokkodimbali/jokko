@@ -430,7 +430,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     if (appointment.status === 'TERMINEE') {
       return appointment.clientRating
         ? `Evaluation client : ${appointment.clientRating}/5`
-        : 'La prestation est terminee et archivee dans votre dossier';
+        : 'La prestation est terminée et archivee dans votre dossier';
     }
 
     if (appointment.status === 'EN_COURS') {
@@ -543,7 +543,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected cancellationDisabledReason(appointment: AppointmentView): string {
     if (!this.hasCancellableStatus(appointment.status)) {
-      return 'Ce rendez-vous est deja cloture ou son statut ne permet plus une annulation.';
+      return 'Ce rendez-vous est déjà cloture ou son statut ne permet plus une annulation.';
     }
 
     return 'Annuler ce rendez-vous.';
@@ -643,7 +643,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   protected scheduleItemCategory(item: ScheduleItem): string {
     return item.kind === 'appointment'
       ? item.appointment.specialty
-      : item.negotiation.service?.nom || 'Negociation du prix';
+      : item.negotiation.service?.nom || 'Négociation du prix';
   }
 
   protected scheduleItemTitle(item: ScheduleItem): string {
@@ -756,7 +756,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   protected scheduleItemCancelTitle(item: ScheduleItem): string {
     return item.kind === 'appointment'
       ? this.cancellationDisabledReason(item.appointment)
-      : 'Annulation indisponible pour cette negociation.';
+      : 'Annulation indisponible pour cette négociation.';
   }
 
   protected scheduleItemActionLabel(item: ScheduleItem): string {
@@ -777,7 +777,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   protected negotiationActionLabel(negotiation: NegotiationView): string {
-    return this.isNegotiationAwaitingCurrentUser(negotiation) ? 'Negocier' : 'Voir le detail';
+    return this.isNegotiationAwaitingCurrentUser(negotiation) ? 'Negocier' : 'Voir le détail';
   }
 
   protected negotiationActionIcon(negotiation: NegotiationView): string {
@@ -815,7 +815,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     if (negotiation.statut === 'EN_ATTENTE_PRESTATAIRE') return 'Vous proposez un nouveau prix';
     if (negotiation.statut === 'ACCEPTEE') return 'Le prix a ete accepte';
     if (negotiation.statut === 'CONVERTIE_EN_RESERVATION') return 'Le rendez-vous est confirme';
-    return 'La negociation a ete annulee';
+    return 'La négociation a été annulée';
   }
 
   protected negotiationProviderOffer(negotiation: NegotiationView): number {
@@ -856,9 +856,9 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       negotiation.statut === 'EN_ATTENTE_CLIENT' ||
       negotiation.statut === 'EN_ATTENTE_PRESTATAIRE'
     ) {
-      return 'Derniere offre';
+      return 'Dernière offre';
     }
-    return 'Derniere proposition';
+    return 'Dernière proposition';
   }
 
   protected negotiationStatusLabel(negotiation: NegotiationView): string {
@@ -952,7 +952,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
         this.appointments.set([]);
         this.negotiations.set([]);
         this.loadErrorMessage.set(
-          'Impossible de charger vos rendez-vous et negociations pour le moment.',
+          'Impossible de charger vos rendez-vous et négociations pour le moment.',
         );
         this.isLoading.set(false);
       },

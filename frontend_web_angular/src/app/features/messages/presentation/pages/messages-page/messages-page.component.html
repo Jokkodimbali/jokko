@@ -453,7 +453,7 @@
                 [routerLink]="card.detailLink"
                 [queryParams]="card.detailQueryParams"
               >
-                Voir le detail
+                Voir le détail
               </a>
             </footer>
           </section>
@@ -463,7 +463,7 @@
       <section
         *ngIf="pendingAttachmentPreview() as preview"
         class="messages-page__preview"
-        aria-label="Apercu de la piece jointe"
+        aria-label="Apercu de la pièce jointe"
       >
         <header class="messages-page__preview-head">
           <button type="button" aria-label="Fermer l'apercu" (click)="clearPendingMedia()">
@@ -550,7 +550,7 @@
               [routerLink]="card.detailLink"
               [queryParams]="card.detailQueryParams"
             >
-              Voir le detail
+              Voir le détail
             </a>
           </footer>
         </section>
@@ -593,8 +593,8 @@
         </ng-container>
         <ng-template #chooseConversation>
           <lucide-icon name="message-circle" size="52" [strokeWidth]="2"></lucide-icon>
-          <h2>Selectionnez une conversation</h2>
-          <p>Vos echanges avec les prestataires et clients apparaitront ici.</p>
+          <h2>Sélectionnez une conversation</h2>
+          <p>Vos échanges avec les prestataires et clients apparaîtront ici.</p>
           <a *ngIf="!currentUser()" routerLink="/auth/login">Se connecter</a>
         </ng-template>
       </section>

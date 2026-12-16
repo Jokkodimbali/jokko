@@ -1,6 +1,9 @@
 import { afterEveryRender, Directive, ElementRef, inject, OnDestroy } from '@angular/core';
 
-/** Keeps notification rows complete on narrow screens, without wrapping. */
+/** Smallest size the rows are shrunk to; longer text is cut with an ellipsis. */
+const MIN_FONT_SIZE = 10;
+
+/** Keeps notification rows on one line, shrinking them on narrow screens. */
 @Directive({ selector: '[appNotificationFitText]', standalone: true })
 export class NotificationFitTextDirective implements OnDestroy {
   private readonly element: HTMLElement = inject(ElementRef).nativeElement;
@@ -52,7 +55,8 @@ export class NotificationFitTextDirective implements OnDestroy {
       // Leave one pixel for subpixel rounding at fractional zoom levels.
       const textSpace = available - fixedWidth - 1;
       if (textWidth > textSpace && textSpace > 0) {
-        row.style.fontSize = `${fontSize * textSpace / textWidth}px`;
+        const fitted = fontSize * textSpace / textWidth;
+        row.style.fontSize = `${Math.max(Math.min(fontSize, MIN_FONT_SIZE), fitted)}px`;
       }
     }
   }

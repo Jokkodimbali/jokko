@@ -262,7 +262,11 @@ export class PaymentsController {
       user.sub,
       query,
     );
-    return createApiResponse(result);
+    // Domain objects keep private fields: only their view leaves the API.
+    return createApiResponse({
+      payments: result.payments.map((payment) => payment.toView()),
+      total: result.total,
+    });
   }
 
   @Get('withdrawals')
@@ -283,7 +287,12 @@ export class PaymentsController {
   async getWithdrawalHistory(@CurrentUser() user: AuthUser) {
     const withdrawals =
       await this.paymentsFacade.getProfessionalWithdrawalsForUser(user);
-    return createApiResponse(withdrawals);
+    return createApiResponse(
+      withdrawals.map((withdrawal) => ({
+        ...withdrawal,
+        amount: withdrawal.amount.getValue(),
+      })),
+    );
   }
 
   @Get('wallet')

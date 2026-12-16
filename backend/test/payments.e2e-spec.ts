@@ -397,6 +397,17 @@ describe('Payments (e2e)', () => {
     expect(body.success).toBe(true);
     expect(body.data).toHaveProperty('payments');
     expect(body.data).toHaveProperty('total');
+    const { payments } = body.data as unknown as {
+      payments: Record<string, unknown>[];
+    };
+    expect(payments.length).toBeGreaterThan(0);
+    // The web app reads these names: a serialised domain object (_amount...)
+    // would show an empty history.
+    expect(typeof payments[0].id).toBe('string');
+    expect(typeof payments[0].amount).toBe('number');
+    expect(Object.keys(payments[0]).filter((k) => k.startsWith('_'))).toEqual(
+      [],
+    );
   });
 
   it('GET /api/v1/payments/history → 401 sans token', async () => {

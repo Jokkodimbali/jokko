@@ -423,7 +423,7 @@ export class AuthRepository implements AuthRepositoryPort {
     const subCategoryIds = this.uniqueIds(data.subCategoryIds);
 
     if (categoryIds.length === 0) {
-      throw appHttpException('VALIDATION_REQUEST_INVALID');
+      throw appHttpException('AUTH_CATEGORY_REQUIRED');
     }
 
     const categories = await tx.categorie.findMany({
@@ -444,7 +444,7 @@ export class AuthRepository implements AuthRepositoryPort {
     });
 
     if (categories.length !== categoryIds.length) {
-      throw appHttpException('VALIDATION_REQUEST_INVALID');
+      throw appHttpException('AUTH_CATEGORY_INVALID');
     }
 
     const allowedSpaces: TypeEspaceProfessionnel[] =
@@ -460,7 +460,7 @@ export class AuthRepository implements AuthRepositoryPort {
         (category) => !allowedSpaces.includes(category.typeEspace),
       )
     ) {
-      throw appHttpException('VALIDATION_REQUEST_INVALID');
+      throw appHttpException('AUTH_CATEGORY_INVALID');
     }
 
     const subCategoryToCategory = new Map<string, string>();

@@ -109,7 +109,7 @@
         </section>
 
         <section class="appointment-detail__upcoming-mission">
-          <h3>DETAILS MISSION</h3>
+          <h3>DÉTAILS MISSION</h3>
           <div class="appointment-detail__upcoming-service">
             <span>
               <lucide-icon name="briefcase-business" size="19" [strokeWidth]="2.4"></lucide-icon>
@@ -142,7 +142,7 @@
               ></lucide-icon>
             </span>
             <div>
-              <small>STATUT OPERATIONNEL</small>
+              <small>STATUT OPÉRATIONNEL</small>
               <strong>{{ operationalStatusTitle() }}</strong>
               <p>{{ operationalStatusDescription() }}</p>
             </div>
@@ -197,7 +197,7 @@
             (click)="downloadInvoice(appointment)"
           >
             <lucide-icon name="receipt" size="16" [strokeWidth]="2.4"></lucide-icon>
-            Telecharger le recu
+            Télécharger le recu
           </button>
           <button
             *ngIf="showCancel && canCancelAppointment() && !canClientRequestRefund()"
@@ -1118,7 +1118,7 @@
               (click)="downloadMedicalPrescription(appointment)"
             >
               <lucide-icon name="file-text" size="17" [strokeWidth]="2.5"></lucide-icon>
-              Ordonnance medicale
+              Ordonnance médicale
             </button>
           </div>
           <div [hidden]="isAppointmentCompleted()">
@@ -1170,7 +1170,7 @@
                       </button>
                     </li>
                     <li *ngIf="medicalActs().length === 0" class="is-empty">
-                      Aucun acte medical ajoute.
+                      Aucun acte médical ajoute.
                     </li>
                   </ul>
                 </section>
@@ -1327,8 +1327,8 @@
                     : isMaterialDelivery()
                       ? 'Télécharger la facture de livraison de matériel'
                       : isMedicalAppointment() && !isParcelTransportAppointment(appointment)
-                        ? "Telecharger l'ordonnance medicale"
-                        : 'Telecharger la facture PDF'
+                        ? "Télécharger l'ordonnance médicale"
+                        : 'Télécharger la facture PDF'
                 }}
               </button>
             </div>
@@ -1366,7 +1366,7 @@
               <p
                 *ngIf="!isTeleconsultation() && !isProviderOnTheWay() && !clientTravelsToProvider()"
               >
-                Arrivee prevue
+                Arrivée prevue
               </p>
               <h2>{{ appointment.timeLabel }}</h2>
               <strong *ngIf="!isTeleconsultation()">
@@ -1419,7 +1419,7 @@
               !hasActiveTrackingNavigation()
                 ? providerTravelsToClient()
                   ? 'Le prestataire peut activer le trajet le jour du rendez-vous.'
-                  : 'Le client se deplace vers le prestataire. La prestation peut commencer a son arrivee.'
+                  : 'Le client se deplace vers le prestataire. La prestation peut commencer a son arrivée.'
                 : hasTrackingCoordinates()
                   ? 'Le calcul de l’itinéraire est temporairement indisponible. La position GPS reste visible sur la carte.'
                   : isRouteActorViewer()
@@ -1707,7 +1707,7 @@
         >
           <span>
             <strong>Laisser un avis</strong>
-            <small>Evaluez votre experience</small>
+            <small>Évaluez votre expérience</small>
           </span>
           <i>
             <lucide-icon name="arrow-right" size="16" [strokeWidth]="2.6"></lucide-icon>
@@ -1783,7 +1783,7 @@
           </section>
 
           <section>
-            <span>Details mission</span>
+            <span>Détails mission</span>
             <strong>{{ appointment.serviceName }}</strong>
             <p>
               Forfait d'intervention :
@@ -1947,7 +1947,7 @@
               maxlength="500"
               [ngModel]="reviewComment()"
               (ngModelChange)="updateReviewComment($event)"
-              placeholder="Decrivez votre experience..."
+              placeholder="Décrivez votre expérience..."
               required
             ></textarea>
             <small>{{ reviewCommentLength() }}/500</small>
@@ -1977,7 +1977,7 @@
           <lucide-icon name="star" size="30" [strokeWidth]="2.4"></lucide-icon>
         </span>
         <h2>Merci pour votre avis !</h2>
-        <p>Votre retour aide d'autres clients a choisir en confiance.</p>
+        <p>Votre retour aide d'autres clients à choisir en confiance.</p>
         <button type="button" (click)="closeReviewSuccessModal()">Fermer</button>
       </article>
     </section>

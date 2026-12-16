@@ -14,7 +14,7 @@
   <article class="details-modal__card" [class.details-modal__card--address]="isAddressMode">
     <header *ngIf="!isCreatingCustomService">
       <div>
-        <small *ngIf="mode === 'service'">Selection</small>
+        <small *ngIf="mode === 'service'">Sélection</small>
         <small *ngIf="mode === 'schedule'">Calendrier</small>
         <small *ngIf="isAddressMode">Localisation</small>
         <h2 *ngIf="mode === 'service'">Motif de prestation</h2>
@@ -184,8 +184,8 @@
         </label>
       </div>
 
-      <section class="details-modal__map-panel" aria-label="Selectionner sur la carte">
-        <label>Selectionner sur la carte</label>
+      <section class="details-modal__map-panel" aria-label="Sélectionner sur la carte">
+        <label>Sélectionner sur la carte</label>
         <app-service-proposal-interactive-map
           [address]="address"
           [expanded]="isAddressMapExpanded"

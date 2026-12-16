@@ -45,7 +45,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
     return [
       {
         label: 'Confirme',
-        description: 'Reservation validee',
+        description: 'Réservation validee',
         icon: 'calendar-days',
       },
       {
@@ -68,14 +68,14 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
 
   providerTimelineSteps(_context: TrackingScenarioViewContext): TrackingScenarioStep[] {
     return [
-      { label: 'A venir', description: 'Mission planifiee', icon: 'briefcase-business' },
+      { label: 'À venir', description: 'Mission planifiee', icon: 'briefcase-business' },
       { label: 'Trajet', description: 'Navigation active', icon: 'send' },
       {
         label: this.workStepLabel(),
         description: this.workStepDescription(),
         icon: this.workStepIcon(),
       },
-      { label: 'Cloture', description: 'Mission terminee', icon: 'check' },
+      { label: 'Cloture', description: 'Mission terminée', icon: 'check' },
     ];
   }
 
@@ -105,7 +105,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
 
   providerOnTheWayActionLabel(context: TrackingScenarioViewContext): string {
     if (this.isClientTraveler()) {
-      return context.travelerArrived ? 'Commencer la prestation' : 'Client en deplacement';
+      return context.travelerArrived ? 'Commencer la prestation' : 'Client en déplacement';
     }
     return 'Je suis arrive sur place';
   }
@@ -132,7 +132,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   }
 
   protected onTheWayTitle(): string {
-    return this.isClientTraveler() ? 'Vous etes en deplacement' : 'En route vers vous';
+    return this.isClientTraveler() ? 'Vous etes en déplacement' : 'En route vers vous';
   }
 
   protected arrivedClientDescription(context: TrackingScenarioViewContext): string {
@@ -152,12 +152,12 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   }
 
   providerIdleEyebrow(): string {
-    return this.isClientTraveler() ? 'Arrivee client attendue' : 'Arrivee client souhaitee';
+    return this.isClientTraveler() ? 'Arrivée client attendue' : 'Arrivée client souhaitee';
   }
 
   providerIdleDescription(): string {
     return this.isClientTraveler()
-      ? 'En attente du client. Il doit partager sa position pour que vous puissiez voir son deplacement sur la carte et commencer la prestation.'
+      ? 'En attente du client. Il doit partager sa position pour que vous puissiez voir son déplacement sur la carte et commencer la prestation.'
       : 'Activez le trajet le jour du rendez-vous pour partager votre position au client.';
   }
 }

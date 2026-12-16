@@ -40,13 +40,13 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (orders) => this.orders.set(orders),
-        error: () => this.error.set('Impossible de charger les demandes de materiel.'),
+        error: () => this.error.set('Impossible de charger les demandes de matériel.'),
       });
   }
 
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
-      EN_ATTENTE_QUINCAILLERIE: 'A verifier',
+      EN_ATTENTE_QUINCAILLERIE: 'A vérifier',
       EN_ATTENTE_PAIEMENT: 'Disponible - paiement attendu',
       PARTIELLEMENT_DISPONIBLE: 'Partiellement disponible',
       INDISPONIBLE: 'Indisponible',

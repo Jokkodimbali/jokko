@@ -154,7 +154,7 @@ export class AdminArchivesPanelComponent {
       CREDIT_ESCROW: 'Escrow',
       DEBIT_RETRAIT: 'Retrait',
       CREDIT_PHARMACIE: 'Vente pharmacie',
-      CREDIT_QUINCAILLERIE: 'Vente materiel',
+      CREDIT_QUINCAILLERIE: 'Vente matériel',
       REMBOURSEMENT: 'Retrait restitue',
       COMMISSION: 'Commission',
       AJUSTEMENT: 'Ajustement',

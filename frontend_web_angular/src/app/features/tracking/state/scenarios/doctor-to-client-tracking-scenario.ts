@@ -24,15 +24,15 @@ export class DoctorToClientTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected idleClientTitle(): string {
-    return 'Consultation confirmee';
+    return 'Consultation confirmée';
   }
 
   protected idleClientDescription(): string {
-    return "Votre medecin se prepare. L'heure de rendez-vous a ete bloquee dans son agenda.";
+    return "Votre médecin se prepare. L'heure de rendez-vous a été bloquee dans son agenda.";
   }
 
   protected completedClientDescription(): string {
-    return "La consultation s'est deroulee avec succes.";
+    return "La consultation s'est déroulée avec succès.";
   }
 
   protected providerNameLabel(context: TrackingScenarioViewContext): string {

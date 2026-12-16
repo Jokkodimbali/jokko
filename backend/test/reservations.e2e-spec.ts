@@ -806,14 +806,14 @@ describe('ReservationsModule (e2e)', () => {
       .send({
         professionnelId: professionalProfileId,
         serviceId: fixedServiceId,
-        dateHeure: buildFutureIso(48),
+        dateHeure: buildFutureUtcSlot(45, 9),
         adresseClient: 'Dakar Ouakam',
         dureeMinutes: 60,
       })
       .expect(201);
     const created = createResponse.body as ReservationSuccessResponse;
     const reservation = created.data as ReservationView;
-    const newDateHeure = buildFutureIso(52);
+    const newDateHeure = buildFutureUtcSlot(45, 13);
 
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/reschedule`)

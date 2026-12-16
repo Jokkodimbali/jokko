@@ -1372,3 +1372,19 @@
 .app-search-bar--service .app-search-bar__location.app-search-bar__location--default span {
   font-size: 16px;
 }
+
+// Narrow phones: keep the whole location/filter label readable.
+@media (max-width: 420px) {
+  .app-search-bar--service .app-search-bar__main {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+
+  .app-search-bar--service .app-search-bar__location--default {
+    gap: 3px;
+    grid-template-columns: 15px minmax(0, 1fr) 12px;
+  }
+
+  .app-search-bar--service .app-search-bar__location--default span {
+    font-size: 12px;
+  }
+}

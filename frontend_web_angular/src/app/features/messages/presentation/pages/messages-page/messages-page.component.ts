@@ -469,7 +469,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       return 'Annulation...';
     }
 
-    return this.visibleProposalStep()?.reservationId ? 'Annuler la reservation' : "Annuler l'offre";
+    return this.visibleProposalStep()?.reservationId ? 'Annuler la réservation' : "Annuler l'offre";
   });
 
   ngOnInit(): void {
@@ -787,7 +787,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     if (conversation.lastMessage?.mediaUrl) {
       if (this.isAudioMedia(conversation.lastMessage.mediaUrl)) return 'Message vocal';
       if (this.isImageMedia(conversation.lastMessage.mediaUrl)) return 'Image';
-      return 'Piece jointe';
+      return 'Pièce jointe';
     }
 
     return 'Conversation ouverte';
@@ -807,11 +807,11 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   protected mediaFileName(url: string | null | undefined): string {
     if (!url) {
-      return 'Piece jointe';
+      return 'Pièce jointe';
     }
 
     const cleanUrl = url.split('?')[0].split('#')[0];
-    return decodeURIComponent(cleanUrl.split('/').pop() || 'Piece jointe');
+    return decodeURIComponent(cleanUrl.split('/').pop() || 'Pièce jointe');
   }
 
   protected mediaTypeLabelFromUrl(url: string | null | undefined): string {
@@ -840,7 +840,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       return this.selectedAttachmentName() || 'Image prete a envoyer';
     }
 
-    return this.selectedAttachmentName() || 'Piece jointe prete a envoyer';
+    return this.selectedAttachmentName() || 'Pièce jointe prete a envoyer';
   }
 
   protected openMedia(mediaUrl: string): void {
@@ -868,7 +868,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         }
       },
       error: () => {
-        this.feedback.error('Impossible de telecharger cette piece jointe pour le moment.');
+        this.feedback.error('Impossible de télécharger cette pièce jointe pour le moment.');
       },
     });
   }
@@ -940,7 +940,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       this.feedback.error(
         kind === 'image'
           ? "L'image ne doit pas depasser 8 Mo."
-          : 'La piece jointe ne doit pas depasser 12 Mo.',
+          : 'La pièce jointe ne doit pas depasser 12 Mo.',
       );
       return;
     }
@@ -1244,19 +1244,19 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     switch (name) {
       case 'NotAllowedError':
       case 'SecurityError':
-        return "Le navigateur bloque le micro pour ce site. Verifiez l'autorisation du site dans la barre d'adresse.";
+        return "Le navigateur bloque le micro pour ce site. Vérifiez l'autorisation du site dans la barre d'adresse.";
       case 'NotFoundError':
       case 'DevicesNotFoundError':
         return 'Aucun micro detecte sur cet appareil.';
       case 'NotReadableError':
       case 'TrackStartError':
-        return 'Le micro est autorise, mais il est deja utilise ou bloque par Windows.';
+        return 'Le micro est autorise, mais il est déjà utilise ou bloque par Windows.';
       case 'AbortError':
         return "Le micro n'a pas pu demarrer. Fermez les autres applications audio puis reessayez.";
       case 'NotSupportedError':
         return "Ce navigateur ne supporte pas le format d'enregistrement vocal.";
       default:
-        return "Impossible de demarrer l'enregistrement vocal. Verifiez le micro puis reessayez.";
+        return "Impossible de demarrer l'enregistrement vocal. Vérifiez le micro puis reessayez.";
     }
   }
 
@@ -1407,7 +1407,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.errorMessage.set(
-            getHttpErrorMessage(error, 'Impossible de creer la reservation avant paiement.'),
+            getHttpErrorMessage(error, 'Impossible de créer la réservation avant paiement.'),
           );
           this.isPreparingPayment.set(false);
         },
@@ -1427,7 +1427,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         .cancelAppointment(proposal.reservationId, 'Annulation demandee depuis la messagerie.')
         .subscribe({
           next: () => {
-            this.feedback.success('Reservation annulee.');
+            this.feedback.success('Réservation annulée.');
             this.appointmentPreview.set(null);
             this.pendingProposal.update((current) =>
               current?.negotiationId === proposal.negotiationId
@@ -1440,7 +1440,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
           },
           error: (error) => {
             this.errorMessage.set(
-              getHttpErrorMessage(error, "Impossible d'annuler cette reservation."),
+              getHttpErrorMessage(error, "Impossible d'annuler cette réservation."),
             );
             this.isCancellingAcceptedProposal.set(false);
           },
@@ -1472,7 +1472,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
                 }
               : current,
           );
-          this.feedback.success('Offre annulee.');
+          this.feedback.success('Offre annulée.');
           this.isCancellingAcceptedProposal.set(false);
           this.loadPriceProposals();
           this.refreshConversationsSilently();
@@ -1545,7 +1545,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     this.errorMessage.set(null);
 
     this.proposalService
-      .rejectPriceProposal(negotiationId, 'Negociation annulee par le prestataire.')
+      .rejectPriceProposal(negotiationId, 'Négociation annulée par le prestataire.')
       .subscribe({
         next: (updatedProposal) => {
           this.upsertProposal(updatedProposal);
@@ -1561,7 +1561,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
           );
           this.isUpdatingProposal.set(false);
           this.isCounterOfferOpen.set(false);
-          this.feedback.success('Negociation annulee.');
+          this.feedback.success('Négociation annulée.');
         },
         error: () => {
           const message = 'Impossible de refuser cette proposition.';
@@ -1742,7 +1742,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.loadAppointmentPreview(reservationId);
       },
       error: () => {
-        const message = "Impossible d'ouvrir la discussion liee a cette reservation.";
+        const message = "Impossible d'ouvrir la discussion liee a cette réservation.";
         this.errorMessage.set(message);
         this.feedback.error(message);
         this.isLoadingConversations.set(false);
@@ -1806,7 +1806,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.loadMessages(conversation.id);
       },
       error: () => {
-        const message = "Impossible d'ouvrir la discussion liee a cette negociation.";
+        const message = "Impossible d'ouvrir la discussion liee a cette négociation.";
         this.errorMessage.set(message);
         this.feedback.error(message);
         this.isLoadingConversations.set(false);
@@ -2575,7 +2575,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
     if (amount === Math.round(proposal.amount)) {
       this.errorMessage.set(
-        'La contre-proposition doit etre differente du prix propose par le client.',
+        'La contre-proposition doit être differente du prix propose par le client.',
       );
       return false;
     }
@@ -2616,22 +2616,22 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     proposal: PendingProposal,
   ): ReservationPaymentDraft | null {
     if (this.currentUser()?.role !== 'CLIENT') {
-      this.errorMessage.set('Seul le client peut preparer le paiement de cette reservation.');
+      this.errorMessage.set('Seul le client peut preparer le paiement de cette réservation.');
       return null;
     }
 
     if (proposal.status !== 'ACCEPTEE') {
-      this.errorMessage.set('Le paiement est disponible seulement apres acceptation du prix.');
+      this.errorMessage.set('Le paiement est disponible seulement après acceptation du prix.');
       return null;
     }
 
     if (!proposal.negotiationId) {
-      this.errorMessage.set('Impossible de creer la reservation: proposition introuvable.');
+      this.errorMessage.set('Impossible de créer la réservation: proposition introuvable.');
       return null;
     }
 
     if (!Number.isFinite(proposal.amount) || proposal.amount <= 0) {
-      this.errorMessage.set('Impossible de creer la reservation: montant invalide.');
+      this.errorMessage.set('Impossible de créer la réservation: montant invalide.');
       return null;
     }
 
@@ -2639,26 +2639,26 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     const appointmentDate = draft.appointmentDate;
     const scheduledAt = appointmentDate ? new Date(appointmentDate) : null;
     if (!appointmentDate || !scheduledAt || Number.isNaN(scheduledAt.getTime())) {
-      this.errorMessage.set('Impossible de creer la reservation: date du rendez-vous manquante.');
+      this.errorMessage.set('Impossible de créer la réservation: date du rendez-vous manquante.');
       return null;
     }
 
     if (scheduledAt.getTime() <= Date.now()) {
       this.errorMessage.set(
-        'Impossible de creer la reservation: la date du rendez-vous est deja passee.',
+        'Impossible de créer la réservation: la date du rendez-vous est déjà passee.',
       );
       return null;
     }
 
     const address = draft.address?.trim().replace(/\s+/g, ' ') ?? '';
     if (address.length < 5 || address.length > 180) {
-      this.errorMessage.set('Impossible de creer la reservation: adresse du rendez-vous invalide.');
+      this.errorMessage.set('Impossible de créer la réservation: adresse du rendez-vous invalide.');
       return null;
     }
 
     const durationMinutes = Math.trunc(Number(draft.durationMinutes));
     if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 1440) {
-      this.errorMessage.set('Impossible de creer la reservation: duree du rendez-vous invalide.');
+      this.errorMessage.set('Impossible de créer la réservation: durée du rendez-vous invalide.');
       return null;
     }
 

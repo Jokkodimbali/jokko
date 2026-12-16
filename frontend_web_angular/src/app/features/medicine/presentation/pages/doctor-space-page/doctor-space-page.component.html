@@ -53,6 +53,66 @@
       {{ errorMessage() }}
     </p>
 
+    <section
+      *ngIf="!isLoading() && !errorMessage() && activeSection() !== 'agenda' && hasProfessionalProfile() && professionalProfile()?.statutKyc !== 'VERIFIE'"
+      class="doctor-space__kyc"
+      aria-label="Vérification de votre identité"
+    >
+      <p *ngIf="professionalProfile()?.statutKyc === 'EN_ATTENTE'; else kycSubmission" class="doctor-space__state" role="status">
+        Votre pièce d'identité est en cours de vérification.
+      </p>
+      <ng-template #kycSubmission>
+        <form class="doctor-space__profile-panel" (ngSubmit)="submitProfessionalKyc()">
+          <header>
+            <span><lucide-icon name="shield-check" size="18"></lucide-icon></span>
+            <div>
+              <h3>Vérification de votre identité</h3>
+              <p>Obligatoire avant de publier vos services.</p>
+            </div>
+          </header>
+          <p *ngIf="professionalProfile()?.statutKyc === 'REJETE'" class="doctor-space__state doctor-space__state--error" role="alert">
+            Dossier rejeté : {{ professionalProfile()?.raisonRejetKyc || 'veuillez renvoyer un document lisible.' }}
+          </p>
+        <label class="doctor-space__upload-field">
+          <span>Pièce d'identité (recto)</span>
+          <div class="doctor-space__upload-box" [class.doctor-space__upload-box--ready]="kycFrontPreview()">
+            <ng-container *ngIf="kycFrontPreview() as preview; else kycFrontPlaceholder">
+              <img *ngIf="preview.isImage; else kycFrontDocument" [src]="preview.url" [alt]="preview.name" />
+              <ng-template #kycFrontDocument><lucide-icon name="file-text" size="24"></lucide-icon></ng-template>
+              <strong>{{ preview.name }}</strong>
+            </ng-container>
+            <ng-template #kycFrontPlaceholder>
+              <lucide-icon name="upload-cloud" size="24"></lucide-icon>
+              <strong>{{ uploadingProfessionalAsset() === 'kyc-front' ? 'Envoi en cours...' : 'Ajouter le recto' }}</strong>
+              <small>Image ou PDF</small>
+            </ng-template>
+            <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" [disabled]="uploadingProfessionalAsset() !== null" (change)="selectProfessionalAsset($event, 'kyc-front')" />
+          </div>
+        </label>
+        <label class="doctor-space__upload-field">
+          <span>Pièce d'identité (verso)</span>
+          <div class="doctor-space__upload-box" [class.doctor-space__upload-box--ready]="kycBackPreview()">
+            <ng-container *ngIf="kycBackPreview() as preview; else kycBackPlaceholder">
+              <img *ngIf="preview.isImage; else kycBackDocument" [src]="preview.url" [alt]="preview.name" />
+              <ng-template #kycBackDocument><lucide-icon name="file-text" size="24"></lucide-icon></ng-template>
+              <strong>{{ preview.name }}</strong>
+            </ng-container>
+            <ng-template #kycBackPlaceholder>
+              <lucide-icon name="upload-cloud" size="24"></lucide-icon>
+              <strong>{{ uploadingProfessionalAsset() === 'kyc-back' ? 'Envoi en cours...' : 'Ajouter le verso' }}</strong>
+              <small>Optionnel selon le document</small>
+            </ng-template>
+            <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" [disabled]="uploadingProfessionalAsset() !== null" (change)="selectProfessionalAsset($event, 'kyc-back')" />
+          </div>
+        </label>
+          <button type="submit" [disabled]="isKycSubmitting() || !kycFrontPreview()">
+            <lucide-icon name="send" size="17"></lucide-icon>
+            {{ isKycSubmitting() ? 'Envoi...' : 'Envoyer pour vérification' }}
+          </button>
+        </form>
+      </ng-template>
+    </section>
+
     <div
       *ngIf="!isLoading() && !errorMessage() && activeSection() === 'consultation'"
       class="doctor-space__management-tabs"
@@ -116,7 +176,7 @@
       aria-labelledby="doctor-space-availability-tab"
     >
 
-      <section class="doctor-space__cards" aria-label="Parametres rapides">
+      <section class="doctor-space__cards" aria-label="Paramètres rapides">
         <article class="doctor-space__blocked-card">
           <header>
             <lucide-icon name="calendar-days" size="22" [strokeWidth]="2.1"></lucide-icon>
@@ -129,7 +189,7 @@
               <button type="button" (click)="previousYear()" aria-label="Annee precedente">
                 &lsaquo;&lsaquo;
               </button>
-              <button type="button" (click)="previousMonth()" aria-label="Mois precedent">
+              <button type="button" (click)="previousMonth()" aria-label="Mois précédent">
                 &lsaquo;
               </button>
               <strong>{{ monthLabel() }}</strong>
@@ -261,7 +321,7 @@
 
           <div class="doctor-space__appointment-rule">
             <strong>{{ appointmentStepMinutes() }} min</strong>
-            <span>par creneau complet</span>
+            <span>par créneau complet</span>
             <small
               >{{ appointmentDuration() }} min de rendez-vous + {{ appointmentPause() }} min de
               pause</small
@@ -431,7 +491,7 @@
           <div
             class="doctor-space__travel-options"
             role="radiogroup"
-            aria-label="Mode de deplacement"
+            aria-label="Mode de déplacement"
           >
             <button
               *ngFor="let option of visibleTravelModeOptions()"
@@ -1247,13 +1307,13 @@
               type="button"
               class="doctor-space__agenda-detail-close"
               (click)="closeAgendaReservation()"
-              aria-label="Fermer le detail de la reservation"
+              aria-label="Fermer le détail de la réservation"
             >
               <lucide-icon name="x" size="22" [strokeWidth]="2.3"></lucide-icon>
             </button>
 
             <p *ngIf="isAgendaReservationLoading() && !selectedAgendaReservation()" class="doctor-space__agenda-detail-state">
-              Chargement du detail de la reservation...
+              Chargement du détail de la réservation...
             </p>
 
             <p
@@ -1284,8 +1344,8 @@
               </div>
 
               <div *ngIf="reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'; else agendaRegularLocation" class="doctor-space__agenda-parcel-route">
-                <div><span class="doctor-space__agenda-route-point">A</span><div><small>Retrait</small><strong>{{ agendaParcelNoteValue(reservation, 'Depart colis') || 'Adresse de retrait à consulter sur le RDV' }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')">Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span></div></div>
-                <div><span class="doctor-space__agenda-route-point doctor-space__agenda-route-point--end">B</span><div><small>Dépôt</small><strong>{{ agendaParcelNoteValue(reservation, 'Arrivee destinataire') || reservationLocationLabel(reservation) }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Destinataire')">Destinataire : {{ agendaParcelNoteValue(reservation, 'Destinataire') }}</span></div></div>
+                <div><span class="doctor-space__agenda-route-point">A</span><div><small>Retrait</small><strong>{{ agendaParcelNoteValue(reservation, 'Départ colis') || 'Adresse de retrait à consulter sur le RDV' }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')">Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span></div></div>
+                <div><span class="doctor-space__agenda-route-point doctor-space__agenda-route-point--end">B</span><div><small>Dépôt</small><strong>{{ agendaParcelNoteValue(reservation, 'Arrivée destinataire') || reservationLocationLabel(reservation) }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Destinataire')">Destinataire : {{ agendaParcelNoteValue(reservation, 'Destinataire') }}</span></div></div>
                 <p *ngIf="agendaParcelSummary(reservation)">Colis : {{ agendaParcelSummary(reservation) }}</p>
               </div>
               <ng-template #agendaRegularLocation>
@@ -1409,7 +1469,7 @@
             [class.is-active]="negotiationFilter() === 'WAITING_CLIENT'"
             (click)="selectNegotiationFilter('WAITING_CLIENT')"
           >
-            <span>En negociation</span>
+            <span>En négociation</span>
             <strong>{{ negotiationWaitingClientCount() }}</strong>
           </button>
           <button
@@ -1417,7 +1477,7 @@
             [class.is-active]="negotiationFilter() === 'CONFIRMED'"
             (click)="selectNegotiationFilter('CONFIRMED')"
           >
-            <span>Confirmees</span>
+            <span>Confirmées</span>
             <strong>{{ negotiationConfirmedCount() }}</strong>
           </button>
           <button
@@ -1425,7 +1485,7 @@
             [class.is-active]="negotiationFilter() === 'CLOSED'"
             (click)="selectNegotiationFilter('CLOSED')"
           >
-            <span>Cloturees</span>
+            <span>Clôturées</span>
             <strong>{{ negotiationClosedCount() }}</strong>
           </button>
         </nav>
@@ -1531,7 +1591,7 @@
                 (click)="openNegotiation(negotiation)"
               >
                 {{
-                  negotiation.statut === 'EN_ATTENTE_PRESTATAIRE' ? 'Negocier' : 'Voir le detail'
+                  negotiation.statut === 'EN_ATTENTE_PRESTATAIRE' ? 'Negocier' : 'Voir le détail'
                 }}
               </button>
             </div>
@@ -1634,7 +1694,7 @@
                 class="doctor-space__negotiation-more"
                 (click)="openNegotiationReservation(reservation)"
               >
-                Voir le detail
+                Voir le détail
               </button>
             </div>
           </div>

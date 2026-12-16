@@ -151,7 +151,7 @@ export class InlineFormValidationService implements OnDestroy {
     }
     if (validity.patternMismatch) return 'Le format saisi n’est pas valide.';
     if (validity.stepMismatch || validity.badInput) return 'Saisissez une valeur valide.';
-    return 'Verifiez cette information avant de continuer.';
+    return 'Vérifiez cette information avant de continuer.';
   }
 
   private appendId(currentValue: string | null, id: string): string {

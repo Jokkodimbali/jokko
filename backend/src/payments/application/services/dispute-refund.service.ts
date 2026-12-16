@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   EscrowStatus,
   StatutPaiement,
+  StatutReservation,
   TypeTransactionPortefeuille,
 } from '@prisma/client';
 import { OnEvent } from '@nestjs/event-emitter';
@@ -57,7 +58,13 @@ export class DisputeRefundService {
   }): Promise<void> {
     const payment = await this.prisma.paiement.findUnique({
       where: { id: input.paymentId },
-      select: { id: true, montant: true, statut: true, reservationId: true },
+      select: {
+        id: true,
+        montant: true,
+        statut: true,
+        reservationId: true,
+        reservation: { select: { statut: true } },
+      },
     });
     if (!payment) {
       throw appHttpException('PAYMENTS_REFUND_PAYMENT_MISSING');
@@ -69,6 +76,12 @@ export class DisputeRefundService {
       throw appHttpException('PAYMENTS_CANCELLATION_REFUND_NOT_AVAILABLE');
     }
 
+    // An open dispute decides who gets the money: refunding around it would
+    // leave the dispute impossible to close.
+    if (payment.reservation.statut === StatutReservation.LITIGE) {
+      throw appHttpException('PAYMENTS_REFUND_REQUIRES_DISPUTE_RESOLUTION');
+    }
+
     await this.processRefund({
       paymentId: payment.id,
       amount: Number(payment.montant),
@@ -77,6 +90,25 @@ export class DisputeRefundService {
       reservationId: payment.reservationId,
       markPaymentRefunded: true,
     });
+
+    // The client got the money back: the service must no longer be performed.
+    await this.prisma.reservation.updateMany({
+      where: {
+        id: payment.reservationId,
+        statut: {
+          in: [
+            StatutReservation.CONFIRMEE,
+            StatutReservation.PAYEE_SEQUESTRE,
+            StatutReservation.EN_COURS,
+          ],
+        },
+      },
+      data: {
+        statut: StatutReservation.ANNULEE,
+        raisonAnnulation: input.reason,
+      },
+    });
+    await this.deliveries.switchToPickup(payment.reservationId);
   }
 
   async refundForDispute(input: {
@@ -399,7 +431,7 @@ export class DisputeRefundService {
       where: {
         id: paymentId,
         statut: StatutPaiement.SUCCES,
-        escrowStatus: EscrowStatus.LOCKED,
+        escrowStatus: { in: [EscrowStatus.LOCKED, EscrowStatus.DISPUTED] },
       },
       data: {
         statut: StatutPaiement.REMBOURSE,

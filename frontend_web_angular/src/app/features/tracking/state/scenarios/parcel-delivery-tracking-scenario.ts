@@ -31,22 +31,22 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
 
   override clientTrackingDescription(context: TrackingScenarioViewContext): string {
     if (context.appointmentCompleted) {
-      return 'Votre colis a ete livre avec succes au destinataire.';
+      return 'Votre colis a été livre avec succès au destinataire.';
     }
     if (context.parcelAwaitingDropoffScan) {
-      return 'Le livreur est sur place chez le destinataire. Le QR depot doit etre scanne pour valider la livraison.';
+      return 'Le livreur est sur place chez le destinataire. Le QR depot doit être scanne pour valider la livraison.';
     }
     if (context.travelerArrived) {
-      return 'Le livreur est sur place. La prochaine validation peut etre effectuee.';
+      return 'Le livreur est sur place. La prochaine validation peut être effectuee.';
     }
     if (context.parcelDropoffNavigationActive) {
-      return 'Le livreur transporte le colis vers le destinataire. Le QR depot sera demande a son arrivee.';
+      return 'Le livreur transporte le colis vers le destinataire. Le QR depot sera demande a son arrivée.';
     }
     if (context.parcelPickupValidated) {
       return 'Le retrait est confirme. Le livreur peut maintenant rejoindre le destinataire.';
     }
     if (context.parcelAwaitingPickupScan) {
-      return "Le livreur est sur place chez l'expediteur. Le QR retrait doit etre scanne pour confirmer la prise en charge.";
+      return "Le livreur est sur place chez l'expediteur. Le QR retrait doit être scanne pour confirmer la prise en charge.";
     }
     if (context.providerOnTheWay) {
       return "Le livreur rejoint l'expediteur. Preparez le QR retrait pour confirmer la prise en charge.";
@@ -63,7 +63,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   override providerIdleEyebrow(): string {
-    return 'Arrivee client souhaitee';
+    return 'Arrivée client souhaitee';
   }
 
   override providerIdleDescription(): string {
@@ -105,7 +105,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected completedClientDescription(): string {
-    return 'Votre colis a ete livre avec succes au destinataire.';
+    return 'Votre colis a été livre avec succès au destinataire.';
   }
 
   protected providerNameLabel(): string {
@@ -119,7 +119,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
     return [
       {
         label: 'Planifie',
-        description: providerMode ? 'Livraison confirmee' : 'Le transport du colis est programme',
+        description: providerMode ? 'Livraison confirmée' : 'Le transport du colis est programme',
         icon: 'calendar-days',
       },
       {

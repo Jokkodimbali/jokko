@@ -193,7 +193,7 @@ export class AdminDisputesPanelComponent implements OnChanges {
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
       OUVERT: 'Nouveau',
-      EN_REVUE: 'En mediation',
+      EN_REVUE: 'En médiation',
       RESOLU: 'Resolu',
       REJETE: 'Rejete',
     };
@@ -234,7 +234,7 @@ export class AdminDisputesPanelComponent implements OnChanges {
     const conversationItems = dispute.reservation.messages.map((message) => ({
       id: message.id,
       author: this.messageAuthor(dispute, message),
-      content: message.contenu || 'Piece jointe envoyee.',
+      content: message.contenu || 'Pièce jointe envoyee.',
       mediaUrl: message.urlMedia,
       tone: this.messageTone(dispute, message),
       createdAt: message.creeLe,

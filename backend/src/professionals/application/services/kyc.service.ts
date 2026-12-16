@@ -114,7 +114,10 @@ export class KycService extends ProfessionalAppService {
       type: NOTIFICATION_TYPES.KYC_APPROUVEE,
       title: 'Profil professionnel validé',
       body: 'Votre profil professionnel a été approuvé. Vous pouvez désormais proposer vos services.',
-      data: { professionalId: result.profile.id, route: '/settings' },
+      data: {
+        professionalId: result.profile.id,
+        route: this.professionalSpaceRoute(result.profile),
+      },
     });
     return result.profile;
   }
@@ -146,8 +149,19 @@ export class KycService extends ProfessionalAppService {
       type: NOTIFICATION_TYPES.KYC_REJETEE,
       title: 'Profil professionnel à corriger',
       body: `Votre vérification a été refusée. Motif : ${reason}`,
-      data: { professionalId: result.profile.id, reason, route: '/settings' },
+      data: {
+        professionalId: result.profile.id,
+        reason,
+        route: this.professionalSpaceRoute(result.profile),
+      },
     });
     return result.profile;
+  }
+
+  /** The identity form and the services live there, not in the settings. */
+  private professionalSpaceRoute(profile: { utilisateur: { role?: string } }) {
+    return profile.utilisateur.role === 'MEDECIN'
+      ? '/medecine/espace'
+      : '/prestataire/espace';
   }
 }

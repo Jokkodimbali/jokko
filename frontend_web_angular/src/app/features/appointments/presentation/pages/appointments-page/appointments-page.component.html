@@ -1,6 +1,6 @@
 <main class="appointments-page">
   <section class="appointments-page__shell">
-    <aside class="appointments-page__sidebar" aria-label="Calendrier des reservations">
+    <aside class="appointments-page__sidebar" aria-label="Calendrier des réservations">
       <section class="mini-calendar">
         <div class="mini-calendar__head">
           <strong>{{ monthLabel() }}</strong>
@@ -52,7 +52,7 @@
 
     <section class="appointments-page__workspace">
       <div class="appointments-toolbar">
-        <div class="appointments-tabs" role="tablist" aria-label="Reservations">
+        <div class="appointments-tabs" role="tablist" aria-label="Réservations">
           <button
             type="button"
             [class.appointments-tabs__button--active]="activeTab() === 'active'"
@@ -125,10 +125,10 @@
         {{ cancellationMessage() }}
       </p>
 
-      <section class="appointments-list" aria-label="Liste des reservations">
-        <p *ngIf="isLoading()" class="appointments-state">Chargement de vos reservations...</p>
+      <section class="appointments-list" aria-label="Liste des réservations">
+        <p *ngIf="isLoading()" class="appointments-state">Chargement de vos réservations...</p>
         <p *ngIf="!isLoading() && !currentUser()" class="appointments-state">
-          Connectez-vous pour retrouver vos reservations.
+          Connectez-vous pour retrouver vos réservations.
         </p>
         <p
           *ngIf="!isLoading() && currentUser() && loadErrorMessage()"
@@ -147,12 +147,12 @@
         >
           {{
             selectedCalendarDateLabel()
-              ? 'Aucune reservation ne correspond aux filtres actifs pour le ' +
+              ? 'Aucune réservation ne correspond aux filtres actifs pour le ' +
                 selectedCalendarDateLabel() +
                 '.'
               : activeTab() === 'done'
-                ? 'Aucune reservation terminee, annulee ou en litige.'
-                : 'Aucune reservation ou negociation ne correspond a ces criteres.'
+                ? 'Aucune réservation terminée, annulée ou en litige.'
+                : 'Aucune réservation ou négociation ne correspond a ces criteres.'
           }}
         </p>
 

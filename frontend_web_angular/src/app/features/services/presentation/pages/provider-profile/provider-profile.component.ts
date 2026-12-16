@@ -255,7 +255,7 @@ export class ProviderProfileComponent implements OnInit {
   protected readonly serviceBookingText = computed(() =>
     this.isFixedPriceService()
       ? 'Prenez rendez-vous avec ce prestataire en selectionnant la date, l heure et le motif de prestation qui vous conviennent.'
-      : 'Le montant final depend du motif choisi et des details de votre demande. Envoyez votre proposition au prestataire pour confirmer le prix.',
+      : 'Le montant final depend du motif choisi et des détails de votre demande. Envoyez votre proposition au prestataire pour confirmer le prix.',
   );
   protected readonly experienceLabel = computed(() => {
     const createdAt = this.detail()?.profile.creeLe;
@@ -370,12 +370,12 @@ export class ProviderProfileComponent implements OnInit {
     return (
       this.presence.professionalProfile(profile?.utilisateurId, profile?.id)?.address ||
       profile?.ville ||
-      'Localisation non renseignee'
+      'Localisation non renseignée'
     );
   }
 
   protected formatPhone(): string {
-    return this.detail()?.profile.utilisateur.numeroTelephone || 'Telephone non renseigne';
+    return this.detail()?.profile.utilisateur.numeroTelephone || 'Téléphone non renseigné';
   }
 
   protected formatReviewDate(value: string): string {

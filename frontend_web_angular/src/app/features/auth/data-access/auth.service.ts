@@ -400,8 +400,10 @@ export class AuthService {
 
   listPaymentHistory(): Observable<PaymentHistoryView[]> {
     return this.http
-      .get<ApiResponse<PaymentHistoryView[]>>(`${this.paymentsApiUrl}/history`)
-      .pipe(map(unwrapApiResponse));
+      .get<
+        ApiResponse<{ payments: PaymentHistoryView[]; total: number }>
+      >(`${this.paymentsApiUrl}/history`)
+      .pipe(map((response) => unwrapApiResponse(response).payments));
   }
 
   listWithdrawalRequests(): Observable<WithdrawalRequestView[]> {
@@ -419,20 +421,20 @@ export class AuthService {
   releasePaymentEscrow(paymentId: string): Observable<PaymentHistoryView> {
     return this.http
       .patch<
-        ApiResponse<PaymentHistoryView>
+        ApiResponse<{ payment: PaymentHistoryView }>
       >(`${this.paymentsApiUrl}/${paymentId}/escrow/release`, {})
-      .pipe(map(unwrapApiResponse));
+      .pipe(map((response) => unwrapApiResponse(response).payment));
   }
 
   disputePaymentEscrow(paymentId: string, reason?: string): Observable<PaymentHistoryView> {
     return this.http
-      .patch<ApiResponse<PaymentHistoryView>>(
+      .patch<ApiResponse<{ payment: PaymentHistoryView }>>(
         `${this.paymentsApiUrl}/${paymentId}/escrow/dispute`,
         {
           reason,
         },
       )
-      .pipe(map(unwrapApiResponse));
+      .pipe(map((response) => unwrapApiResponse(response).payment));
   }
 
   getPaymentEscrowStatus(paymentId: string): Observable<PaymentEscrowStatusView> {

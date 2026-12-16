@@ -165,11 +165,11 @@ export class DisputesPageComponent implements OnInit {
       .pipe(finalize(() => this.isUploading.set(false)))
       .subscribe({
         next: () => {
-          this.feedback.success('Piece ajoutee au dossier.');
+          this.feedback.success('Pièce ajoutee au dossier.');
           this.loadDispute(reservationId, false);
         },
         error: (error) => {
-          const message = getHttpErrorMessage(error, 'Impossible d ajouter cette piece.');
+          const message = getHttpErrorMessage(error, 'Impossible d ajouter cette pièce.');
           this.errorMessage.set(message);
           this.feedback.error(message);
         },
@@ -199,7 +199,7 @@ export class DisputesPageComponent implements OnInit {
       .pipe(finalize(() => this.deletingEvidenceId.set(null)))
       .subscribe({
         next: () => {
-          this.feedback.success('Preuve supprimee avec succes.');
+          this.feedback.success('Preuve supprimee avec succès.');
           this.loadDispute(reservationId, false);
         },
         error: (error) => {
@@ -241,7 +241,7 @@ export class DisputesPageComponent implements OnInit {
   }
 
   protected paymentLabel(dispute: ReservationDisputeView): string {
-    if (!dispute.payment) return 'Non sequestre';
+    if (!dispute.payment) return 'Non séquestre';
     const labels: Record<string, string> = {
       LOCKED: 'Sequestre',
       DISPUTED: 'Sequestre',
@@ -300,7 +300,7 @@ export class DisputesPageComponent implements OnInit {
       .pipe(
         catchError((error) => {
           this.errorMessage.set(
-            getHttpErrorMessage(error, 'Impossible de charger vos reservations.'),
+            getHttpErrorMessage(error, 'Impossible de charger vos réservations.'),
           );
           return of([]);
         }),
@@ -338,7 +338,7 @@ export class DisputesPageComponent implements OnInit {
     if (!selected) {
       this.selectedReservationId.set(null);
       this.selectedDispute.set(null);
-      if (requestedId) this.errorMessage.set('La reservation de ce litige est introuvable.');
+      if (requestedId) this.errorMessage.set('La réservation de ce litige est introuvable.');
       return;
     }
     this.selectedReservationId.set(selected.id);
@@ -362,7 +362,7 @@ export class DisputesPageComponent implements OnInit {
 
   private validateEvidenceFiles(files: File[]): string | null {
     if (files.length > DISPUTE_EVIDENCE_MAX_FILES) {
-      return 'Ajoutez 4 pieces maximum a la fois.';
+      return 'Ajoutez 4 pièces maximum a la fois.';
     }
 
     if (files.some((file) => !DISPUTE_EVIDENCE_ACCEPTED_TYPES.has(file.type))) {
@@ -370,7 +370,7 @@ export class DisputesPageComponent implements OnInit {
     }
 
     if (files.some((file) => file.size > DISPUTE_EVIDENCE_MAX_SIZE_BYTES)) {
-      return 'Chaque piece jointe doit faire 10 Mo maximum.';
+      return 'Chaque pièce jointe doit faire 10 Mo maximum.';
     }
 
     return null;

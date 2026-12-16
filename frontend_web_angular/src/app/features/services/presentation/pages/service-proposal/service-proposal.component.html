@@ -18,7 +18,7 @@
   <ng-template #closedNegotiationCard let-closed>
     <section
       class="service-proposal__panel service-proposal__closed"
-      aria-label="Negociation cloturee"
+      aria-label="Négociation cloturee"
     >
       <div class="service-proposal__closed-hero">
         <span class="service-proposal__closed-icon">
@@ -183,7 +183,7 @@
 
               <section
                 class="service-proposal__pending service-proposal__pending--provider-wait"
-                aria-label="Negociation en cours"
+                aria-label="Négociation en cours"
               >
                 <div class="service-proposal__waiting-copy">
                   <h1>N&eacute;gociation en cours...</h1>
@@ -233,13 +233,13 @@
             <ng-container *ngIf="isProviderWaitingForReservation(); else providerActionPanel">
               <section
                 class="service-proposal__panel service-proposal__provider-wait-shell"
-                aria-label="Reservation en finalisation"
+                aria-label="Réservation en finalisation"
               >
                 <ng-container *ngTemplateOutlet="proposalDetailsAccordion"></ng-container>
 
                 <section
                   class="service-proposal__pending service-proposal__pending--provider-wait"
-                  aria-label="Reservation en finalisation"
+                  aria-label="Réservation en finalisation"
                 >
                   <div class="service-proposal__waiting-copy">
                     <h1>Prix accept&eacute;</h1>
@@ -408,7 +408,7 @@
           </ng-template>
 
           <aside class="service-proposal__side-stack">
-            <section class="service-proposal__summary" aria-label="Recapitulatif de la proposition">
+            <section class="service-proposal__summary" aria-label="Récapitulatif de la proposition">
               <div class="service-proposal__provider">
                 <span class="service-proposal__avatar-wrap">
                   <img
@@ -518,7 +518,7 @@
             >
               <header class="service-proposal__hero">
                 <div>
-                  <h1>Reservation finale</h1>
+                  <h1>Réservation finale</h1>
                   <p>
                     avec <strong>{{ displayName() }}</strong>
                     <span class="service-proposal__online-badge">
@@ -556,7 +556,7 @@
                   <ng-container *ngIf="isParcelDeliveryService(); else standardBookingDetails">
                     <section
                       class="service-proposal__booking-details service-proposal__parcel-booking"
-                      aria-label="Details de la livraison"
+                      aria-label="Détails de la livraison"
                     >
                       <button
                         type="button"
@@ -731,18 +731,18 @@
                             <lucide-icon name="map-pin" size="16" [strokeWidth]="2.2"></lucide-icon>
                           </span>
                           <span class="service-proposal__field-copy">
-                            <small>Depart</small>
+                            <small>Départ</small>
                             <strong
                               [class.service-proposal__field-placeholder]="!parcelPickupAddress()"
                             >
                               {{
                                 parcelPickupAddress() ||
-                                  "Choisir l'adresse de depart et l'expediteur"
+                                  "Choisir l'adresse de départ et l'expediteur"
                               }}
                             </strong>
                             <em *ngIf="parcelPickupContact().name || parcelPickupContact().phone">
                               {{ parcelPickupContact().name || 'Expediteur' }} -
-                              {{ parcelPickupContact().phone || 'Telephone manquant' }}
+                              {{ parcelPickupContact().phone || 'Téléphone manquant' }}
                             </em>
                           </span>
                           <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -759,18 +759,18 @@
                             <lucide-icon name="map-pin" size="16" [strokeWidth]="2.2"></lucide-icon>
                           </span>
                           <span class="service-proposal__field-copy">
-                            <small>Arrivee</small>
+                            <small>Arrivée</small>
                             <strong
                               [class.service-proposal__field-placeholder]="!parcelDropoffAddress()"
                             >
                               {{
                                 parcelDropoffAddress() ||
-                                  "Choisir l'adresse d'arrivee et le destinataire"
+                                  "Choisir l'adresse d'arrivée et le destinataire"
                               }}
                             </strong>
                             <em *ngIf="parcelDropoffContact().name || parcelDropoffContact().phone">
                               {{ parcelDropoffContact().name || 'Destinataire' }} -
-                              {{ parcelDropoffContact().phone || 'Telephone manquant' }}
+                              {{ parcelDropoffContact().phone || 'Téléphone manquant' }}
                             </em>
                           </span>
                           <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -809,7 +809,7 @@
                   <ng-template #standardBookingDetails>
                     <section
                       class="service-proposal__booking-details"
-                      aria-label="Details du rendez-vous"
+                      aria-label="Détails du rendez-vous"
                     >
                       <button
                         type="button"
@@ -1034,7 +1034,7 @@
               >
                 <header class="service-proposal__hero">
                   <div>
-                    <h1>Reservation finale</h1>
+                    <h1>Réservation finale</h1>
                     <p>
                       avec <strong>{{ displayName() }}</strong>
                       <span class="service-proposal__online-badge">
@@ -1061,7 +1061,7 @@
 
                     <section
                       class="service-proposal__pending service-proposal__pending--inside"
-                      aria-label="Negociation en cours"
+                      aria-label="Négociation en cours"
                     >
                       <div class="service-proposal__waiting-copy">
                         <h1>N&eacute;gociation en cours...</h1>
@@ -1216,7 +1216,7 @@
                             isRespondingToCounterOffer()
                               ? 'Traitement...'
                               : !isMaterialQuoteStateReady()
-                                ? 'Verification du devis...'
+                                ? 'Vérification du devis...'
                                 : counterActionLabel()
                           }}
                         </button>
@@ -1238,7 +1238,7 @@
             </ng-template>
 
             <aside class="service-proposal__side-stack">
-              <section class="service-proposal__summary" aria-label="Recapitulatif du rendez-vous">
+              <section class="service-proposal__summary" aria-label="Récapitulatif du rendez-vous">
                 <div class="service-proposal__provider service-proposal__provider--booking-summary">
                   <span class="service-proposal__avatar-wrap">
                     <img
@@ -1323,7 +1323,7 @@
                     <lucide-icon name="map-pin" size="17" [strokeWidth]="2.2"></lucide-icon>
                   </span>
                   <p>
-                    <small>Depart colis</small>
+                    <small>Départ colis</small>
                     <strong>{{ parcelPickupAddress() || '(VIDE)' }}</strong>
                   </p>
                 </div>
@@ -1391,7 +1391,7 @@
   </ng-container>
 
   <ng-template #proposalDetailsAccordion>
-    <section class="service-proposal__booking-accordion" aria-label="Details de la prestation">
+    <section class="service-proposal__booking-accordion" aria-label="Détails de la prestation">
       <button
         type="button"
         class="service-proposal__booking-accordion-head"
@@ -1401,7 +1401,7 @@
           <lucide-icon name="briefcase-business" size="22" [strokeWidth]="2.4"></lucide-icon>
         </span>
         <span>
-          <strong>Details de la prestation</strong>
+          <strong>Détails de la prestation</strong>
           <small>{{ categoryLabel() }}</small>
         </span>
         <lucide-icon
@@ -1456,7 +1456,7 @@
       *ngIf="isProviderProposalMode && canShowMaterialQuotePanel()"
       class="service-proposal__materials-card"
       [class.service-proposal__materials-card--provider]="isProviderProposalMode"
-      aria-label="Materiel que le prestataire doit acheter"
+      aria-label="Matériel que le prestataire doit acheter"
     >
       <header class="service-proposal__materials-head">
         <div class="service-proposal__materials-title">
@@ -1474,7 +1474,7 @@
         type="button"
         class="service-proposal__materials-toggle"
         [attr.aria-expanded]="materialQuoteExpanded()"
-        aria-label="Afficher ou masquer la liste du materiel"
+        aria-label="Afficher ou masquer la liste du matériel"
         (click)="toggleMaterialQuote()"
       >
         <span>Voir la liste ({{ materialQuoteCountLabel() }})</span>
@@ -1502,7 +1502,7 @@
         />
 
         <div *ngIf="isMaterialQuotesLoading()" class="service-proposal__materials-empty">
-          <strong>Verification du devis materiel...</strong>
+          <strong>Vérification du devis matériel...</strong>
           <p>Nous synchronisons les articles ajoutes par le prestataire.</p>
         </div>
 
@@ -1531,7 +1531,7 @@
                   <button
                     type="button"
                     class="service-proposal__materials-approve"
-                    aria-label="Valider ce materiel"
+                    aria-label="Valider ce matériel"
                     (click)="validateMaterialQuoteEntry(entry.id)"
                   >
                     <lucide-icon name="check" size="13" [strokeWidth]="3"></lucide-icon>
@@ -1539,7 +1539,7 @@
                   <button
                     type="button"
                     class="service-proposal__materials-reject"
-                    aria-label="Refuser ce materiel"
+                    aria-label="Refuser ce matériel"
                     (click)="removeMaterialQuoteEntry(entry.id)"
                   >
                     <lucide-icon name="x" size="12" [strokeWidth]="3"></lucide-icon>
@@ -1565,7 +1565,7 @@
             *ngIf="canShowMaterialQuoteDecision(entry)"
             type="button"
             class="service-proposal__materials-delete"
-            aria-label="Supprimer ce materiel"
+            aria-label="Supprimer ce matériel"
             (click)="removeMaterialQuoteEntry(entry.id)"
           >
             <lucide-icon name="trash-2" size="14" [strokeWidth]="2.3"></lucide-icon>
@@ -1643,7 +1643,7 @@
 
       <header class="service-proposal__confirmed-heading">
         <h1>Rendez-vous confirme !</h1>
-        <p>Votre reservation a ete enregistree. Le prestataire se prepare pour votre service.</p>
+        <p>Votre réservation a été enregistrée. Le prestataire se prepare pour votre service.</p>
       </header>
 
       <section
@@ -1659,7 +1659,7 @@
             <strong>{{ confirmedReservationServiceLabel() }}</strong>
           </div>
           <div>
-            <small>Total paye</small>
+            <small>Total payé</small>
             <strong>{{ confirmedReservationAmountLabel() }} FCFA</strong>
           </div>
         </header>
@@ -1725,7 +1725,7 @@
         Me faire livrer ce matériel
       </button>
 
-      <p class="service-proposal__confirmed-note">Un recapitulatif a ete envoye par SMS et email</p>
+      <p class="service-proposal__confirmed-note">Un récapitulatif a été envoye par SMS et email</p>
     </article>
   </ng-template>
 </main>

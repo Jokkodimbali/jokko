@@ -5,15 +5,15 @@
         <lucide-icon name="map-pinned" size="18" [strokeWidth]="2.4"></lucide-icon>
         Couverture territoriale
       </span>
-      <h1>Carte operationnelle du Senegal</h1>
+      <h1>Carte operationnelle du Sénégal</h1>
       <p>
-        Visualisez la repartition des prestataires, des clients, des reservations et du chiffre
-        d'affaires par region. Chaque indicateur est calcule depuis les donnees enregistrees.
+        Visualisez la repartition des prestataires, des clients, des réservations et du chiffre
+        d'affaires par région. Chaque indicateur est calcule depuis les données enregistrées.
       </p>
     </div>
     <aside>
-      <small>Region la plus active</small>
-      <strong>{{ data.coverage.strongestRegion || 'Aucune region' }}</strong>
+      <small>Région la plus active</small>
+      <strong>{{ data.coverage.strongestRegion || 'Aucune région' }}</strong>
       <em
         >{{ formatNumber(data.totals.providers) }} prestataires et
         {{ formatNumber(data.totals.clients) }} clients</em
@@ -23,7 +23,7 @@
 
   <div class="admin-regions-kpis">
     <article>
-      <span>Regions suivies</span>
+      <span>Régions suivies</span>
       <strong>{{ formatNumber(data.totals.regions) }}</strong>
       <small>{{ data.coverage.regionsWithRevenue }} avec revenus confirmes</small>
     </article>
@@ -38,7 +38,7 @@
       <small>Comptes clients repartis par adresse</small>
     </article>
     <article>
-      <span>Chiffre d'affaires</span>
+      <span>Chiffre d’affaires</span>
       <strong>{{ formatMoney(data.totals.grossRevenue) }}</strong>
       <small>{{ formatMoney(data.totals.netRevenue) }} reverses</small>
     </article>
@@ -48,10 +48,10 @@
     <article class="admin-regions-map-card">
       <header>
         <div>
-          <h2>Carte du Senegal</h2>
-          <p>Cliquez sur une region pour lire ses statistiques en detail.</p>
+          <h2>Carte du Sénégal</h2>
+          <p>Cliquez sur une région pour lire ses statistiques en détail.</p>
         </div>
-        <span>Donnees actuelles</span>
+        <span>Données actuelles</span>
       </header>
 
       <div class="admin-senegal-map-shell" *ngIf="data.regions.length > 0; else noRegions">
@@ -59,7 +59,7 @@
           <div class="admin-senegal-map-legend">
             <span
               ><i class="admin-senegal-map-legend__dot admin-senegal-map-legend__dot--empty"></i
-              >Aucune activite</span
+              >Aucune activité</span
             >
             <span
               ><i class="admin-senegal-map-legend__dot admin-senegal-map-legend__dot--low"></i
@@ -79,7 +79,7 @@
             class="admin-senegal-map"
             viewBox="0 0 760 590"
             role="img"
-            aria-label="Repartition regionale du Senegal"
+            aria-label="Repartition regionale du Sénégal"
           >
             <g *ngFor="let mapRegion of mapRegions">
               <polygon
@@ -114,9 +114,9 @@
         </div>
 
         <aside class="admin-regions-focus" *ngIf="selectedRegion(data) as selected">
-          <span>Region selectionnee</span>
+          <span>Région selectionnee</span>
           <h3>{{ selected.name }}</h3>
-          <p>{{ regionShare(selected, data) }}% de l'activite territoriale suivie</p>
+          <p>{{ regionShare(selected, data) }}% de l'activité territoriale suivie</p>
           <div>
             <strong>{{ formatNumber(selected.providers) }}</strong>
             <small>Prestataires</small>
@@ -127,11 +127,11 @@
           </div>
           <div>
             <strong>{{ formatMoney(selected.grossRevenue) }}</strong>
-            <small>Chiffre d'affaires</small>
+            <small>Chiffre d’affaires</small>
           </div>
           <div>
             <strong>{{ formatNumber(selected.reservations) }}</strong>
-            <small>Reservations</small>
+            <small>Réservations</small>
           </div>
         </aside>
       </div>
@@ -144,7 +144,7 @@
         <strong>{{ data.coverage.verifiedCoverageRate }}%</strong>
       </div>
       <div>
-        <span>Regions avec litiges</span>
+        <span>Régions avec litiges</span>
         <strong>{{ formatNumber(data.coverage.regionsWithDisputes) }}</strong>
       </div>
       <div>
@@ -152,7 +152,7 @@
         <strong>{{ formatNumber(data.totals.availableServices) }}</strong>
       </div>
       <div>
-        <span>Reservations terminees</span>
+        <span>Réservations terminées</span>
         <strong>{{ formatNumber(data.totals.completedReservations) }}</strong>
       </div>
     </aside>
@@ -161,21 +161,21 @@
   <article class="admin-regions-table-card">
     <header>
       <div>
-        <h2>Detail par region</h2>
+        <h2>Détail par région</h2>
         <p>
-          Les lignes croisent les profils, clients, reservations, paiements et litiges presents dans
+          Les lignes croisent les profils, clients, réservations, paiements et litiges presents dans
           la base.
         </p>
       </div>
-      <span>{{ formatNumber(data.regions.length) }} regions</span>
+      <span>{{ formatNumber(data.regions.length) }} régions</span>
     </header>
 
     <div class="admin-regions-table" *ngIf="data.regions.length > 0; else noRegions">
       <div class="admin-regions-row admin-regions-row--head">
-        <span>Region</span>
+        <span>Région</span>
         <span>Prestataires</span>
         <span>Clients</span>
-        <span>Activite</span>
+        <span>Activité</span>
         <span>Revenus</span>
         <span>Qualite</span>
       </div>
@@ -187,7 +187,7 @@
             {{
               region.topCategories.length
                 ? region.topCategories[0].label
-                : 'Aucune categorie renseignee'
+                : 'Aucune catégorie renseignée'
             }}
           </small>
         </div>
@@ -215,7 +215,7 @@
         </div>
         <div>
           <strong>{{ region.averageRating | number: '1.1-1' }}/5</strong>
-          <small>{{ region.completionRate }}% terminees</small>
+          <small>{{ region.completionRate }}% terminées</small>
         </div>
       </div>
     </div>
@@ -229,7 +229,7 @@
       size="38"
       [strokeWidth]="2.2"
     ></lucide-icon>
-    <h1>{{ isLoading ? 'Chargement des regions' : 'Aucune donnee regionale disponible' }}</h1>
+    <h1>{{ isLoading ? 'Chargement des régions' : 'Aucune donnee regionale disponible' }}</h1>
     <p>
       {{
         isLoading
@@ -243,6 +243,6 @@
 <ng-template #noRegions>
   <div class="admin-regions-empty">
     <lucide-icon name="map" size="26" [strokeWidth]="2.2"></lucide-icon>
-    <span>Aucune region exploitable pour le moment.</span>
+    <span>Aucune région exploitable pour le moment.</span>
   </div>
 </ng-template>

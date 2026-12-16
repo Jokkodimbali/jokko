@@ -63,6 +63,7 @@ const PROFESSIONAL_SELECT = {
       adresse: true,
       urlAvatar: true,
       estActif: true,
+      role: true,
     },
   },
 } as const;

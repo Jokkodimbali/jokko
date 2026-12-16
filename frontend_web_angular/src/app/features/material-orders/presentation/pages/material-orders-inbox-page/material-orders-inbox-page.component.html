@@ -2,14 +2,14 @@
   <section class="material-inbox">
     <header>
       <span>Espace quincaillerie</span>
-      <h1>Demandes de materiel</h1>
-      <p>Verifiez les articles demandes avant le debut des prestations.</p>
+      <h1>Demandes de matériel</h1>
+      <p>Vérifiez les articles demandes avant le debut des prestations.</p>
     </header>
 
     <p *ngIf="loading()" class="material-inbox__state">Chargement...</p>
     <p *ngIf="error()" class="material-inbox__error" role="alert">{{ error() }}</p>
     <p *ngIf="!loading() && orders().length === 0" class="material-inbox__state">
-      Aucune demande de materiel pour le moment.
+      Aucune demande de matériel pour le moment.
     </p>
 
     <section class="material-inbox__grid">

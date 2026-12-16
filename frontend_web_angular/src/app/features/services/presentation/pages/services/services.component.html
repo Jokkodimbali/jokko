@@ -67,7 +67,7 @@
         "
         (click)="selectCategory(null)"
       >
-        Toutes categories
+        Toutes catégories
       </button>
       <div
         *ngFor="let category of filterCategories()"
@@ -108,7 +108,7 @@
             [class.service-filters__dropdown-item--active]="activeCategoryId() === category.id && activeSubCategoryId() === null"
             (click)="selectCategory(category.id)"
           >
-            Toute la categorie
+            Toute la catégorie
           </button>
           <button
             *ngFor="let subCategory of category.subCategories"
@@ -214,7 +214,7 @@
         <h3>Aucun service trouve</h3>
         <p>
           Il semble que nous n'ayons pas encore de prestataires actifs dans votre secteur ou pour
-          ces categories.
+          ces catégories.
         </p>
         <button type="button" (click)="ngOnInit()" class="retry-button">
           <svg viewBox="0 0 24 24" aria-hidden="true">

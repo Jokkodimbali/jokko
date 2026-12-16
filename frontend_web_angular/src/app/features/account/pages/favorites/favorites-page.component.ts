@@ -301,7 +301,7 @@ export class FavoritesPageComponent {
         : visibleLabels.join(' / ');
     }
 
-    return favorite.subtitle || favorite.service?.name || 'Sous categorie non renseignee';
+    return favorite.subtitle || favorite.service?.name || 'Sous catégorie non renseignée';
   }
 
   private isMedicalFavorite(favorite: FavoriteItem): boolean {

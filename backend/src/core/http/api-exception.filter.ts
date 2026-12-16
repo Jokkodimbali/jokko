@@ -103,6 +103,17 @@ export class ApiExceptionFilter implements ExceptionFilter {
         errorCode = mapped.code;
         message = mapped.message;
       }
+      // A refused request is not a server failure, whatever raised it.
+      if (!res?.errorCode && !frameworkKey && Number(statusCode) < 500) {
+        errorCode = appMessage('VALIDATION_REQUEST_INVALID').code;
+      }
+      // Nest's parameter pipes (UUID, number...) answer in English.
+      if (
+        typeof message === 'string' &&
+        message.startsWith('Validation failed')
+      ) {
+        message = appMessage('VALIDATION_REQUEST_INVALID').message;
+      }
       if (process.env.NODE_ENV !== 'production' && res?.details !== undefined) {
         response.locals = {
           ...response.locals,

@@ -33,9 +33,9 @@ export class AppointmentDetailFormatService {
   }
 
   formatLongDateTime(value: string | null | undefined): string {
-    if (!value) return 'date non renseignee';
+    if (!value) return 'date non renseignée';
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'date non renseignee';
+    if (Number.isNaN(date.getTime())) return 'date non renseignée';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
@@ -89,7 +89,7 @@ export class AppointmentDetailFormatService {
     }
 
     if (message.includes('outside Senegal')) {
-      return 'La position detectee est hors du Senegal. Verifiez le GPS avant de demarrer le trajet.';
+      return 'La position detectee est hors du Sénégal. Vérifiez le GPS avant de demarrer le trajet.';
     }
 
     if (message.includes('Invalid geolocation coordinates')) {

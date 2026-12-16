@@ -360,7 +360,7 @@
       </ng-template>
 
       <ng-template #medicalLoading>
-        <section class="admin-validation-empty">Chargement des diplomes medecins...</section>
+        <section class="admin-validation-empty">Chargement des diplômes médecins...</section>
       </ng-template>
 
       <ng-template #overviewContent>
@@ -389,8 +389,8 @@
         <p>
           {{
             isLoading()
-              ? 'Actualisation des donnees de la console.'
-              : 'Impossible de charger les donnees admin pour le moment.'
+              ? 'Actualisation des données de la console.'
+              : 'Impossible de charger les données admin pour le moment.'
           }}
         </p>
         <button *ngIf="!isLoading()" type="button" (click)="loadAdminDashboard()">Reessayer</button>

@@ -11,7 +11,7 @@
 
   <header class="hardware-selection__heading">
     <span>Avant le debut de la prestation</span>
-    <h1>Trouvez le materiel necessaire</h1>
+    <h1>Trouvez le matériel necessaire</h1>
     <p>Choisissez une quincaillerie proche. Elle verifiera chaque article et indiquera son prix.</p>
   </header>
 
@@ -21,7 +21,7 @@
     <section class="hardware-selection__panel" aria-label="Quincailleries disponibles">
       <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours...</p>
       <p *ngIf="!loading() && stores().length === 0" class="hardware-selection__state">
-        Aucune quincaillerie verifiee a proximite.
+        Aucune quincaillerie verifiee a proximité.
       </p>
 
       <button
@@ -47,7 +47,7 @@
         [disabled]="!selected() || sending()"
         (click)="send()"
       >
-        {{ sending() ? 'Envoi en cours...' : 'Demander la disponibilite' }}
+        {{ sending() ? 'Envoi en cours...' : 'Demander la disponibilité' }}
         <lucide-icon name="arrow-right" size="17"></lucide-icon>
       </button>
     </section>

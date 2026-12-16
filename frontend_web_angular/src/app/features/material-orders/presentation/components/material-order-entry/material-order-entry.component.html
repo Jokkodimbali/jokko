@@ -2,12 +2,12 @@
   *ngIf="eligibility() as state"
   class="material-entry"
   [hidden]="!state.eligible && !state.existingOrder"
-  aria-label="Approvisionnement du materiel"
+  aria-label="Approvisionnement du matériel"
 >
   <header>
     <span><lucide-icon name="package-search" size="20"></lucide-icon></span>
     <div>
-      <h3>Materiel de la prestation</h3>
+      <h3>Matériel de la prestation</h3>
       <p>
         {{ state.materialCount }} article(s) indiqué(s) par votre prestataire pour le rendez-vous.
       </p>

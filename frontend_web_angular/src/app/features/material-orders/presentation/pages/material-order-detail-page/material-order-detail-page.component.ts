@@ -97,7 +97,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
   ngOnInit(): void {
     const orderId = this.route.snapshot.paramMap.get('id');
     if (!orderId) {
-      this.error.set('Commande materiel introuvable.');
+      this.error.set('Commande matériel introuvable.');
       this.loading.set(false);
       return;
     }
@@ -158,7 +158,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
           });
         }
       },
-      error: () => this.error.set('Impossible de charger cette commande materiel.'),
+      error: () => this.error.set('Impossible de charger cette commande matériel.'),
     });
   }
 
@@ -213,7 +213,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
       .subscribe({
         next: (order) => this.hydrate(order),
         error: (error: { error?: { message?: string } }) =>
-          this.error.set(error.error?.message ?? 'Impossible de valider la disponibilite.'),
+          this.error.set(error.error?.message ?? 'Impossible de valider la disponibilité.'),
       });
   }
 
@@ -244,14 +244,14 @@ export class MaterialOrderDetailPageComponent implements OnInit {
 
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
-      EN_ATTENTE_QUINCAILLERIE: 'Verification en attente',
-      EN_ATTENTE_PAIEMENT: 'Tout le materiel est disponible',
-      PARTIELLEMENT_DISPONIBLE: 'Materiel partiellement disponible',
-      INDISPONIBLE: 'Materiel indisponible',
+      EN_ATTENTE_QUINCAILLERIE: 'Vérification en attente',
+      EN_ATTENTE_PAIEMENT: 'Tout le matériel est disponible',
+      PARTIELLEMENT_DISPONIBLE: 'Matériel partiellement disponible',
+      INDISPONIBLE: 'Matériel indisponible',
       PAYEE_QUINCAILLERIE: 'Commande payee',
       EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
       TRANSPORTEUR_ASSIGNE: 'Livreur assigne',
-      LIVREE: 'Materiel livre',
+      LIVREE: 'Matériel livre',
     };
     return labels[status] ?? status;
   }

@@ -655,7 +655,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
   }
 
   private coordinateAreaLabel(_lat: number, _lng: number): string {
-    return 'Zone selectionnee sur la carte, Dakar, Senegal';
+    return 'Zone selectionnee sur la carte, Dakar, Sénégal';
   }
 
   private markerAddressLabel(value: string): string {

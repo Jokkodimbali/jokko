@@ -99,7 +99,7 @@
         >
         <nav aria-label="Pagination des archives">
           <button type="button" [disabled]="page(data) <= 1" (click)="previousPage(data)">
-            Precedent
+            Précédent
           </button>
           <b>Page {{ page(data) }} / {{ pageCount(data) }}</b>
           <button type="button" [disabled]="page(data) >= pageCount(data)" (click)="nextPage(data)">

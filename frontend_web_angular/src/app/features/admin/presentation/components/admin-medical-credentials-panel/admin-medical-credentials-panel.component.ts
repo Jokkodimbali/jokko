@@ -42,7 +42,7 @@ export class AdminMedicalCredentialsPanelComponent implements OnChanges {
   protected rejectSelected(): void {
     const profile = this.selectedProfile();
     if (!profile) return;
-    const reason = window.prompt('Motif de suspension du dossier medecin');
+    const reason = window.prompt('Motif de suspension du dossier médecin (10 caractères minimum)');
     if (!reason?.trim()) return;
     this.reject.emit({ profileId: profile.id, reason: reason.trim() });
   }

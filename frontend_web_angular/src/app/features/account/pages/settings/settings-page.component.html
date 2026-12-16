@@ -43,14 +43,14 @@
       </div>
     </section>
 
-    <section class="settings-page__switcher" aria-label="Sections des parametres">
+    <section class="settings-page__switcher" aria-label="Sections des paramètres">
       <button
         type="button"
         [class.settings-page__switcher-button--active]="activeSection() === 'health'"
         (click)="selectSection('health')"
       >
         <lucide-icon name="heart-pulse" size="18" [strokeWidth]="2.4"></lucide-icon>
-        {{ isProfessionalSettings() ? 'Profil professionnel' : 'Dossier medical' }}
+        {{ isProfessionalSettings() ? 'Profil professionnel' : 'Dossier médical' }}
       </button>
       <button
         type="button"
@@ -58,7 +58,7 @@
         (click)="selectSection('account')"
       >
         <lucide-icon name="shield-check" size="18" [strokeWidth]="2.4"></lucide-icon>
-        Compte et securite
+        Compte et sécurité
       </button>
     </section>
 
@@ -143,7 +143,7 @@
                 *ngIf="document.url"
                 [href]="document.url"
                 download
-                aria-label="Telecharger le document"
+                aria-label="Télécharger le document"
                 ><lucide-icon name="download" size="15" [strokeWidth]="2.3"></lucide-icon
               ></a>
               <button
@@ -217,7 +217,7 @@
             <button type="submit" [disabled]="isSavingProfessionalExpertise()">Ajouter</button>
           </form>
           <p *ngIf="professionalExpertises().length === 0" class="settings-page__empty-line">
-            Aucune expertise renseignee. Ajoutez vos competences directement ici.
+            Aucune expertise renseignée. Ajoutez vos compétences directement ici.
           </p>
         </section>
       </article>
@@ -229,7 +229,7 @@
     >
       <article class="settings-page__card settings-page__medical">
         <header>
-          <h2>Fiche medicale</h2>
+          <h2>Fiche médicale</h2>
           <button type="button" class="settings-page__chip" (click)="openMedicalProfileModal()">
             Modifier
           </button>
@@ -259,7 +259,7 @@
           <ng-template #noMedicalAlerts>
             <span class="settings-page__alert settings-page__alert--empty">
               <lucide-icon name="triangle-alert" size="14" [strokeWidth]="2.5"></lucide-icon>
-              Aucune alerte medicale renseignee
+              Aucune alerte médicale renseignée
             </span>
           </ng-template>
         </div>
@@ -284,8 +284,8 @@
             <div>
               <strong>{{ treatment.name }}</strong>
               <span
-                >{{ treatment.dosage || 'Dosage non renseigne' }} -
-                {{ treatment.frequency || 'Frequence non renseignee' }}</span
+                >{{ treatment.dosage || 'Dosage non renseigné' }} -
+                {{ treatment.frequency || 'Frequence non renseignée' }}</span
               >
               <small *ngIf="treatment.startedAt"
                 >Depuis le {{ treatment.startedAt | date: 'd MMM yyyy' }}</small
@@ -299,7 +299,7 @@
         </div>
         <ng-template #noTreatments>
           <p class="settings-page__empty-line">
-            Aucun traitement en cours n'est renseigne dans votre dossier.
+            Aucun traitement en cours n'est renseigné dans votre dossier.
           </p>
         </ng-template>
         <button type="button" class="settings-page__dashed-action" (click)="openTreatmentModal()">
@@ -328,7 +328,7 @@
         <header>
           <span class="settings-page__section-title settings-page__section-title--blue">
             <i><lucide-icon name="stethoscope" size="15" [strokeWidth]="2.6"></lucide-icon></i>
-            Derniers actes medicaux
+            Derniers actes médicaux
           </span>
         </header>
 
@@ -375,31 +375,31 @@
 
         <div class="settings-page__identity-grid" *ngIf="!isEditingProfile(); else editProfile">
           <div>
-            <span>Prenom & nom</span>
-            <strong>{{ profile.nom || 'Non renseigne' }}</strong>
+            <span>Prénom & nom</span>
+            <strong>{{ profile.nom || 'Non renseigné' }}</strong>
           </div>
           <div>
             <span>Date de naissance</span>
-            <strong>Non renseignee</strong>
+            <strong>Non renseignée</strong>
           </div>
           <div>
             <span>Adresse email</span>
-            <strong>{{ profile.email || 'Non renseignee' }}</strong>
+            <strong>{{ profile.email || 'Non renseignée' }}</strong>
           </div>
           <div>
-            <span>Numero de telephone</span>
-            <strong>{{ displayPhoneNumber() || 'Non renseigne' }}</strong>
+            <span>Numéro de téléphone</span>
+            <strong>{{ displayPhoneNumber() || 'Non renseigné' }}</strong>
           </div>
           <div>
             <span>Adresse</span>
-            <strong>{{ profile.adresse || 'Non renseignee' }}</strong>
+            <strong>{{ profile.adresse || 'Non renseignée' }}</strong>
           </div>
         </div>
 
         <ng-template #editProfile>
           <form class="settings-page__form settings-page__profile-form" (ngSubmit)="saveProfile()">
             <label>
-              <span>Prenom</span>
+              <span>Prénom</span>
               <input type="text" name="firstName" [(ngModel)]="profileForm.firstName" required />
             </label>
             <label>
@@ -411,7 +411,7 @@
               <input type="email" name="email" [(ngModel)]="profileForm.email" />
             </label>
             <label>
-              <span>Numero de telephone</span>
+              <span>Numéro de téléphone</span>
               <span class="settings-page__phone-input">
                 <b>+221</b>
                 <input
@@ -450,11 +450,11 @@
 
         <section class="settings-page__password-block">
           <header>
-            <h3>{{ hasLocalPassword() ? 'Modifier le mot de passe' : 'Creer un mot de passe' }}</h3>
+            <h3>{{ hasLocalPassword() ? 'Modifier le mot de passe' : 'Créer un mot de passe' }}</h3>
           </header>
           <p *ngIf="!hasLocalPassword()" class="settings-page__empty-line">
-            Votre compte a ete cree avec Google. Definissez un mot de passe local pour vous
-            connecter aussi par email ou telephone.
+            Votre compte a été cree avec Google. Definissez un mot de passe local pour vous
+            connecter aussi par email ou téléphone.
           </p>
           <form class="settings-page__password" (ngSubmit)="savePassword()">
             <input
@@ -471,7 +471,7 @@
               placeholder="Nouveau mot de passe"
             />
             <button type="submit" [disabled]="isSavingPassword()">
-              {{ hasLocalPassword() ? 'Enregistrer' : 'Creer mon mot de passe' }}
+              {{ hasLocalPassword() ? 'Enregistrer' : 'Créer mon mot de passe' }}
             </button>
           </form>
         </section>
@@ -526,9 +526,9 @@
               class="settings-page__payment-edit"
               (click)="selectAccountPayment('WAVE')"
             >
-              Changer numero
+              Changer numéro
             </button>
-            <span>Numero lie :</span>
+            <span>Numéro lie :</span>
             <strong>{{ visibleWaveLabel() }}</strong>
           </article>
         </div>
@@ -536,14 +536,14 @@
 
       <article class="settings-page__card settings-page__security">
         <header>
-          <h2>Securite et session</h2>
+          <h2>Sécurité et session</h2>
           <span>Zone de Vigilance</span>
         </header>
         <div class="settings-page__security-grid">
           <section>
-            <h3>Gestion d'acces</h3>
+            <h3>Gestion d'accès</h3>
             <strong>Session Active</strong>
-            <p>Deconnectez-vous en toute securite pour proteger vos informations privees.</p>
+            <p>Deconnectez-vous en toute sécurité pour proteger vos informations privees.</p>
             <button type="button" (click)="logout()">
               <lucide-icon name="log-out" size="18" [strokeWidth]="2.5"></lucide-icon>
               Deconnexion de la session
@@ -577,7 +577,7 @@
       <div class="settings-page__modal-card">
         <header>
           <h2>
-            {{ selectedPaymentType() === 'CARD' ? 'Modifier la carte' : 'Modifier le numero Wave' }}
+            {{ selectedPaymentType() === 'CARD' ? 'Modifier la carte' : 'Modifier le numéro Wave' }}
           </h2>
           <button type="button" aria-label="Fermer" (click)="closePaymentModal()">
             <lucide-icon name="x" size="20" [strokeWidth]="2.6"></lucide-icon>
@@ -587,7 +587,7 @@
         <form class="settings-page__payment-form" (ngSubmit)="saveSelectedPaymentMethod()">
           <ng-container *ngIf="selectedPaymentType() === 'CARD'; else waveFormTpl">
             <label class="settings-page__form-wide">
-              <span>Numero de carte</span>
+              <span>Numéro de carte</span>
               <input
                 type="text"
                 name="cardNumber"
@@ -637,7 +637,7 @@
           </ng-container>
           <ng-template #waveFormTpl>
             <label class="settings-page__form-wide">
-              <span>Numero Wave</span>
+              <span>Numéro Wave</span>
               <input
                 type="tel"
                 name="wavePhoneNumber"
@@ -671,11 +671,11 @@
       class="settings-page__modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Modifier la fiche medicale"
+      aria-label="Modifier la fiche médicale"
     >
       <div class="settings-page__modal-card settings-page__modal-card--wide">
         <header>
-          <h2>Modifier la fiche medicale</h2>
+          <h2>Modifier la fiche médicale</h2>
           <button type="button" aria-label="Fermer" (click)="closeMedicalProfileModal()">
             <lucide-icon name="x" size="20" [strokeWidth]="2.6"></lucide-icon>
           </button>
@@ -723,7 +723,7 @@
             />
           </label>
           <label>
-            <span>Medecin referent</span>
+            <span>Médecin referent</span>
             <input
               type="text"
               name="referenceDoctorName"
@@ -757,7 +757,7 @@
             ></textarea>
           </label>
           <button type="submit" [disabled]="isSavingMedicalProfile()">
-            Enregistrer la fiche medicale
+            Enregistrer la fiche médicale
           </button>
         </form>
       </div>
@@ -820,7 +820,7 @@
             <textarea
               name="treatmentNotes"
               [(ngModel)]="treatmentForm.notes"
-              placeholder="Consignes, horaire, remarque du medecin..."
+              placeholder="Consignes, horaire, remarque du médecin..."
             ></textarea>
           </label>
           <button type="submit" [disabled]="isSavingTreatment()">
@@ -867,7 +867,7 @@
   <ng-template #loginRequired>
     <section class="settings-page__login">
       <h1>Connexion requise</h1>
-      <p>Connectez-vous pour consulter et modifier vos parametres.</p>
+      <p>Connectez-vous pour consulter et modifier vos paramètres.</p>
       <a routerLink="/auth/login">Se connecter</a>
     </section>
   </ng-template>

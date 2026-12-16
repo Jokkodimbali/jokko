@@ -281,6 +281,18 @@ describe('ProfessionalsModule (e2e)', () => {
     expect(body.errorCode).toBe('PROFESSIONALS_KYC_NOT_VERIFIED');
   });
 
+  it('PATCH /api/v1/admin/medical-credentials/:id/reject should return 400 without a valid reason', async () => {
+    const url = `/api/v1/admin/medical-credentials/${professionalProfileId}/reject`;
+    for (const body of [undefined, {}, { reason: 'court' }, { reason: 42 }]) {
+      const response = await request(app.getHttpServer())
+        .patch(url)
+        .set('Authorization', `Bearer ${adminAccessToken}`)
+        .send(body)
+        .expect(400);
+      expect((response.body as ApiResponse).success).toBe(false);
+    }
+  });
+
   it('PATCH /api/v1/admin/kyc/:id/reject then approve', async () => {
     const rejectResponse = await request(app.getHttpServer())
       .patch(`/api/v1/admin/kyc/${professionalProfileId}/reject`)

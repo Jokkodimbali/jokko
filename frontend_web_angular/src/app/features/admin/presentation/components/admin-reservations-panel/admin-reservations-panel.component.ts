@@ -39,7 +39,7 @@ export class AdminReservationsPanelComponent implements OnInit {
 
   protected load(): void {
     if (!!this.startDate !== !!this.endDate) {
-      const message = 'Selectionnez une date de debut et une date de fin pour filtrer la periode.';
+      const message = 'Sélectionnez une date de debut et une date de fin pour filtrer la période.';
       this.error.set(message);
       this.feedback.info(message);
       return;
@@ -61,7 +61,7 @@ export class AdminReservationsPanelComponent implements OnInit {
     })
       .pipe(
         catchError(() => {
-          const message = 'Les reservations ne peuvent pas etre chargees pour le moment.';
+          const message = 'Les réservations ne peuvent pas être chargees pour le moment.';
           this.error.set(message);
           this.feedback.error(message);
           return of(null);
@@ -82,7 +82,7 @@ export class AdminReservationsPanelComponent implements OnInit {
       .get(reservationId)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible de charger le detail de cette reservation.');
+          this.feedback.error('Impossible de charger le détail de cette réservation.');
           return of(null);
         }),
       )

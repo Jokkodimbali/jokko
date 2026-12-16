@@ -251,7 +251,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     countLabel: string;
   }> = [
     { value: 'ALL', label: 'Tous', countLabel: 'profils disponibles' },
-    { value: 'MEDECIN', label: 'Medecins', countLabel: 'medecins disponibles' },
+    { value: 'MEDECIN', label: 'Medecins', countLabel: 'médecins disponibles' },
     { value: 'PRESTATAIRE', label: 'Prestataires', countLabel: 'prestataires disponibles' },
   ];
   protected readonly travelModeFilters = [
@@ -328,7 +328,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       return 'Prestataires';
     }
 
-    return 'Toutes categories';
+    return 'Toutes catégories';
   });
   protected readonly activeSubCategory = computed(() => {
     const subCategoryId = this.activeSubCategoryId();
@@ -567,7 +567,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       provider.id === event.professionalId || provider.userId === event.userId
         ? {
             ...provider,
-            location: event.address || 'Adresse non renseignee',
+            location: event.address || 'Adresse non renseignée',
             latitude: event.latitude,
             longitude: event.longitude,
           }
@@ -1299,7 +1299,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   providerProfessionLabel(provider: Professional): string {
-    return provider.professionName || provider.speciality || 'Profession non renseignee';
+    return provider.professionName || provider.speciality || 'Profession non renseignée';
   }
 
   providerSubCategoryLabel(provider: Professional): string {
@@ -1311,7 +1311,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
     return labels.length > 0
       ? labels.join(' • ')
-      : provider.professionName || provider.speciality || 'Sous categorie non renseignee';
+      : provider.professionName || provider.speciality || 'Sous catégorie non renseignée';
   }
 
   providerCardCategoryLabel(provider: Professional): string {
@@ -1325,7 +1325,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       return (
         provider.professionName ||
         provider.speciality ||
-        'Sous categorie non renseignee'
+        'Sous catégorie non renseignée'
       ).toUpperCase();
     }
 
@@ -1361,7 +1361,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         : visibleLabels.join(' / ');
     }
 
-    return provider.professionName || provider.speciality || 'Sous categorie non renseignee';
+    return provider.professionName || provider.speciality || 'Sous catégorie non renseignée';
   }
 
   providerMovementTitle(provider: Professional): string {
@@ -1481,12 +1481,12 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   private humanLocationLabel(value: string | null | undefined): string {
     const label = value?.trim();
     if (!label) {
-      return 'Localisation non renseignee';
+      return 'Localisation non renseignée';
     }
 
     const [mainLocation, ...details] = label.split(' - ');
     const readableLocation = this.looksLikeCoordinates(mainLocation)
-      ? 'Dakar, Senegal'
+      ? 'Dakar, Sénégal'
       : mainLocation;
 
     return [readableLocation, ...details].join(' - ');
@@ -1663,7 +1663,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   openNegotiation(provider: Professional): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour negocier avec ce prestataire.');
+      this.feedback.info('Connectez-vous d abord pour négocier avec ce prestataire.');
     }
 
     this.router.navigate(['/services', provider.id, 'proposition'], {

@@ -553,9 +553,8 @@ export class MaterialQuoteService {
   }): Buffer {
     const pageWidth = 595;
     const margin = 42;
-    const tableTop = 430;
     const rowHeight = 30;
-    const visibleQuotes = params.quotes.slice(0, 10);
+    const pages = this.paginateQuotes(params.quotes);
     const providerName =
       params.negotiation.professionnel.nomEntreprise ||
       params.negotiation.professionnel.utilisateur.nom;
@@ -569,7 +568,7 @@ export class MaterialQuoteService {
       params.negotiation.reservationId ||
       'Reservation en cours de finalisation';
 
-    const ops: string[] = [
+    const firstPageHeader: string[] = [
       '1 1 1 rg 0 0 595 842 re f',
       '0.12 0.38 0.18 rg 0 760 595 82 re f',
       '1 1 1 rg',
@@ -615,116 +614,130 @@ export class MaterialQuoteService {
         'F1',
       ),
       this.pdfText(this.truncatePdfText(reservationRef, 38), 315, 590, 9, 'F1'),
-
-      '0.12 0.38 0.18 rg',
-      this.pdfText('DETAIL DES ARTICLES VALIDES', margin, 526, 13, 'F2'),
-      '0.05 0.07 0.10 rg 42 480 511 32 re f',
+    ];
+    const tableHeader = (barY: number): string[] => [
+      `0.05 0.07 0.10 rg 42 ${barY} 511 32 re f`,
       '1 1 1 rg',
-      this.pdfText('Designation', 58, 492, 10, 'F2'),
-      this.pdfTextRight('Prix unitaire', 382, 492, 10, 'F2'),
-      this.pdfTextRight('Qte', 430, 492, 10, 'F2'),
-      this.pdfTextRight('Total', 535, 492, 10, 'F2'),
+      this.pdfText('Designation', 58, barY + 12, 10, 'F2'),
+      this.pdfTextRight('Prix unitaire', 382, barY + 12, 10, 'F2'),
+      this.pdfTextRight('Qte', 430, barY + 12, 10, 'F2'),
+      this.pdfTextRight('Total', 535, barY + 12, 10, 'F2'),
     ];
 
-    visibleQuotes.forEach((quote, index) => {
-      const y = tableTop - index * rowHeight;
-      const amount = Number(quote.prixUnitaire) * quote.quantite;
-      ops.push(index % 2 === 0 ? '1 1 1 rg' : '0.985 0.99 0.985 rg');
-      ops.push(`42 ${y} 511 ${rowHeight} re f`);
-      ops.push('0.88 0.90 0.88 rg 42 ' + y + ' 511 0.5 re f');
-      ops.push('0.05 0.07 0.10 rg');
-      ops.push(
-        this.pdfText(
-          this.truncatePdfText(quote.designation, 34),
-          58,
-          y + 11,
-          10,
-          'F1',
-        ),
-      );
-      ops.push(
-        this.pdfTextRight(
-          `${this.formatPdfAmount(Number(quote.prixUnitaire))} FCFA`,
-          382,
-          y + 11,
-          10,
-          'F1',
-        ),
-      );
-      ops.push(
-        this.pdfTextRight(String(quote.quantite), 430, y + 11, 10, 'F1'),
-      );
-      ops.push(
-        this.pdfTextRight(
-          `${this.formatPdfAmount(amount)} FCFA`,
-          535,
-          y + 11,
-          10,
-          'F1',
-        ),
-      );
-    });
+    const streams = pages.map((quotes, pageIndex) => {
+      const isFirst = pageIndex === 0;
+      const isLast = pageIndex === pages.length - 1;
+      const tableTop = isFirst ? 450 : 760;
+      const ops = isFirst
+        ? [
+            ...firstPageHeader,
+            '0.12 0.38 0.18 rg',
+            this.pdfText('DETAIL DES ARTICLES VALIDES', margin, 526, 13, 'F2'),
+            ...tableHeader(480),
+          ]
+        : ['1 1 1 rg 0 0 595 842 re f', ...tableHeader(790)];
 
-    const totalBoxY = tableTop - visibleQuotes.length * rowHeight - 58;
-    if (params.quotes.length > visibleQuotes.length) {
+      quotes.forEach((quote, index) => {
+        const y = tableTop - index * rowHeight;
+        const amount = Number(quote.prixUnitaire) * quote.quantite;
+        ops.push(index % 2 === 0 ? '1 1 1 rg' : '0.985 0.99 0.985 rg');
+        ops.push(`42 ${y} 511 ${rowHeight} re f`);
+        ops.push('0.88 0.90 0.88 rg 42 ' + y + ' 511 0.5 re f');
+        ops.push('0.05 0.07 0.10 rg');
+        ops.push(
+          this.pdfText(
+            this.truncatePdfText(quote.designation, 34),
+            58,
+            y + 11,
+            10,
+            'F1',
+          ),
+        );
+        ops.push(
+          this.pdfTextRight(
+            `${this.formatPdfAmount(Number(quote.prixUnitaire))} FCFA`,
+            382,
+            y + 11,
+            10,
+            'F1',
+          ),
+        );
+        ops.push(
+          this.pdfTextRight(String(quote.quantite), 430, y + 11, 10, 'F1'),
+        );
+        ops.push(
+          this.pdfTextRight(
+            `${this.formatPdfAmount(amount)} FCFA`,
+            535,
+            y + 11,
+            10,
+            'F1',
+          ),
+        );
+      });
+
+      if (isLast) {
+        const totalBoxY = tableTop - quotes.length * rowHeight - 58;
+        ops.push('0.93 0.98 0.93 rg');
+        ops.push(`315 ${totalBoxY} 238 54 re f`);
+        ops.push('0.12 0.38 0.18 rg');
+        ops.push(`315 ${totalBoxY + 50} 238 4 re f`);
+        ops.push('0.05 0.07 0.10 rg');
+        ops.push(this.pdfText('TOTAL MATERIEL', 335, totalBoxY + 25, 11, 'F2'));
+        ops.push(
+          this.pdfTextRight(
+            `${this.formatPdfAmount(params.total)} FCFA`,
+            535,
+            totalBoxY + 25,
+            15,
+            'F2',
+          ),
+        );
+        ops.push('0.96 0.97 0.96 rg 42 118 511 52 re f');
+        ops.push('0.05 0.07 0.10 rg');
+        ops.push(this.pdfText('Validation client', 58, 148, 10, 'F2'));
+        ops.push(
+          this.pdfText(
+            'Les articles ci-dessus ont ete valides avant la finalisation de la reservation.',
+            58,
+            132,
+            9,
+            'F1',
+          ),
+        );
+      }
       ops.push('0.42 0.45 0.50 rg');
       ops.push(
         this.pdfText(
-          `${params.quotes.length - visibleQuotes.length} article(s) supplementaire(s) non affiche(s) sur cette page.`,
+          'Document genere automatiquement par Jokko Dimbali.',
           margin,
-          totalBoxY + 44,
+          76,
           9,
           'F1',
         ),
       );
-    }
-    ops.push('0.93 0.98 0.93 rg');
-    ops.push(`315 ${totalBoxY} 238 54 re f`);
-    ops.push('0.12 0.38 0.18 rg');
-    ops.push(`315 ${totalBoxY + 50} 238 4 re f`);
-    ops.push('0.05 0.07 0.10 rg');
-    ops.push(this.pdfText('TOTAL MATERIEL', 335, totalBoxY + 25, 11, 'F2'));
-    ops.push(
-      this.pdfTextRight(
-        `${this.formatPdfAmount(params.total)} FCFA`,
-        535,
-        totalBoxY + 25,
-        15,
-        'F2',
-      ),
-    );
-    ops.push('0.96 0.97 0.96 rg 42 118 511 52 re f');
-    ops.push('0.05 0.07 0.10 rg');
-    ops.push(this.pdfText('Validation client', 58, 148, 10, 'F2'));
-    ops.push(
-      this.pdfText(
-        'Les articles ci-dessus ont ete valides avant la finalisation de la reservation.',
-        58,
-        132,
-        9,
-        'F1',
-      ),
-    );
-    ops.push('0.42 0.45 0.50 rg');
-    ops.push(
-      this.pdfText(
-        'Document genere automatiquement par Jokko Dimbali.',
-        margin,
-        76,
-        9,
-        'F1',
-      ),
-    );
-    ops.push(this.pdfTextRight(invoiceRef, 553, 76, 9, 'F1'));
+      ops.push(
+        this.pdfTextRight(
+          `${invoiceRef} - page ${pageIndex + 1}/${pages.length}`,
+          553,
+          76,
+          9,
+          'F1',
+        ),
+      );
+      return ops.join('\n');
+    });
 
-    const stream = ops.join('\n');
+    // 1 catalog, 2 page tree, 3 and 4 fonts, then a page and its content each.
     const objects = [
       '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-      `3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} 842] /Resources << /Font << /F1 4 0 R /F2 6 0 R >> >> /Contents 5 0 R >> endobj`,
-      '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-      `5 0 obj << /Length ${Buffer.byteLength(stream)} >> stream\n${stream}\nendstream endobj`,
-      '6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
+      `2 0 obj << /Type /Pages /Kids [${streams.map((_, index) => `${5 + index * 2} 0 R`).join(' ')}] /Count ${streams.length} >> endobj`,
+      '3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+      '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
+      ...streams.flatMap((stream, index) => [
+        `${5 + index * 2} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + index * 2} 0 R >> endobj`,
+        `${6 + index * 2} 0 obj << /Length ${Buffer.byteLength(stream)} >> stream\n${stream}\nendstream endobj`,
+      ]),
     ];
     let body = '%PDF-1.4\n';
     const offsets = [0];
@@ -740,6 +753,25 @@ export class MaterialQuoteService {
       .join('');
     body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
     return Buffer.from(body);
+  }
+
+  /**
+   * Splits the articles so that none is left out and the total block never
+   * overlaps the footer: it only goes on the last page, which holds fewer rows.
+   */
+  private paginateQuotes(
+    quotes: MaterialQuoteRecord[],
+  ): MaterialQuoteRecord[][] {
+    const pages: MaterialQuoteRecord[][] = [];
+    let remaining = quotes;
+    while (remaining.length > (pages.length === 0 ? 6 : 17)) {
+      const capacity = pages.length === 0 ? 12 : 22;
+      const take = Math.min(capacity, remaining.length - 1);
+      pages.push(remaining.slice(0, take));
+      remaining = remaining.slice(take);
+    }
+    pages.push(remaining);
+    return pages;
   }
 
   private pdfText(

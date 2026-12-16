@@ -45,15 +45,15 @@ export class AdminNotificationsPanelComponent {
       })
       .pipe(
         catchError(() => {
-          this.error.set('La notification n a pas pu etre envoyee.');
-          this.feedback.error('La notification n a pas pu etre envoyee.');
+          this.error.set('La notification n a pas pu être envoyee.');
+          this.feedback.error('La notification n a pas pu être envoyee.');
           return of(null);
         }),
       )
       .subscribe((result) => {
         if (result) {
           this.result.set(result);
-          this.feedback.success('Notification envoyee avec succes.');
+          this.feedback.success('Notification envoyee avec succès.');
           this.title = '';
           this.body = '';
           this.contextJson = '';
@@ -70,8 +70,8 @@ export class AdminNotificationsPanelComponent {
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) throw new Error();
       return parsed as Record<string, unknown>;
     } catch {
-      this.error.set('Les donnees optionnelles doivent etre un objet JSON valide.');
-      this.feedback.error('Les donnees optionnelles doivent etre un objet JSON valide.');
+      this.error.set('Les données optionnelles doivent être un objet JSON valide.');
+      this.feedback.error('Les données optionnelles doivent être un objet JSON valide.');
       this.confirmOpen = false;
       return null;
     }

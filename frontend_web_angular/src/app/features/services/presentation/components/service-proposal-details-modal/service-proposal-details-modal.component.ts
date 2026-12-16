@@ -82,8 +82,8 @@ export class ServiceProposalDetailsModalComponent {
 
   protected get contactNameLabel(): string {
     return this.mode === 'parcelPickup'
-      ? "Nom & prenom de l'expediteur"
-      : 'Nom & prenom du destinataire';
+      ? "Nom & prénom de l'expediteur"
+      : 'Nom & prénom du destinataire';
   }
 
   protected get contactPhoneLabel(): string {

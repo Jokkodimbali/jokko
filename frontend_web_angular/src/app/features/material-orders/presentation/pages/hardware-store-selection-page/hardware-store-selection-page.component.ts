@@ -123,7 +123,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
         error: (error: { error?: { message?: string } }) =>
           this.error.set(
             error.error?.message ??
-              "Impossible d'envoyer la liste de materiel a cette quincaillerie.",
+              "Impossible d'envoyer la liste de matériel a cette quincaillerie.",
           ),
       });
   }

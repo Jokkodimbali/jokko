@@ -8,7 +8,7 @@ export const MEDICINE_UI_MESSAGES = {
   nextAvailability: 'Prochaines dispos',
   scrollHint: 'Glissez vers le bas',
   locationTitle: 'Localisation',
-  locationValue: 'Position selon les medecins disponibles',
+  locationValue: 'Position selon les médecins disponibles',
   noAvailability: 'Aucune disponibilité publiée',
   modes: {
     remote: 'Téléconsult',

@@ -120,7 +120,7 @@
 
       <dl class="parcel-qr__details" *ngIf="canRevealParcelDetails()">
         <div>
-          <dt>Numero de colis</dt>
+          <dt>Numéro de colis</dt>
           <dd>{{ canRevealParcelCodes() ? parcelNumber() : 'Masque' }}</dd>
         </div>
         <div>
@@ -145,7 +145,7 @@
         (click)="downloadQrPdf()"
       >
         <lucide-icon name="arrow-down" size="17" [strokeWidth]="2.5"></lucide-icon>
-        Telecharger le QR code en PDF
+        Télécharger le QR code en PDF
       </button>
 
       <section

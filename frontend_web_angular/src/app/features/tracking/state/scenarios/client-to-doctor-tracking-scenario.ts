@@ -28,11 +28,11 @@ export class ClientToDoctorTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected idleClientDescription(): string {
-    return 'Vous devez partager votre position pour que le medecin puisse voir votre deplacement et preparer la consultation a votre arrivee.';
+    return 'Vous devez partager votre position pour que le médecin puisse voir votre déplacement et preparer la consultation a votre arrivée.';
   }
 
   protected completedClientDescription(): string {
-    return "La consultation s'est deroulee avec succes.";
+    return "La consultation s'est déroulée avec succès.";
   }
 
   protected providerNameLabel(context: TrackingScenarioViewContext): string {

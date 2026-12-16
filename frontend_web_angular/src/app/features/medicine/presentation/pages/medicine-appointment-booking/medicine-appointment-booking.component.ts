@@ -175,7 +175,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected readonly doctorName = computed(() => {
     const detail = this.detail();
     return (
-      detail?.profile.nomEntreprise || detail?.profile.utilisateur.nom || 'Medecin non renseigne'
+      detail?.profile.nomEntreprise || detail?.profile.utilisateur.nom || 'Médecin non renseigné'
     );
   });
   protected readonly doctorAvatarUrl = computed(
@@ -225,7 +225,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     );
   });
   protected readonly doctorInterventionAddressLabel = computed(
-    () => this.doctorInterventionAddress() || 'Adresse du cabinet non renseignee',
+    () => this.doctorInterventionAddress() || 'Adresse du cabinet non renseignée',
   );
   protected readonly appointmentAddressLabel = computed(() =>
     this.patientTravelsToDoctor() ? 'Adresse du cabinet' : 'Adresse du rendez-vous',
@@ -233,10 +233,10 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected readonly appointmentAddressBadge = computed(() =>
     this.patientTravelsToDoctor() ? 'Cabinet' : 'Domicile',
   );
-  protected readonly userName = computed(() => this.user()?.nom?.trim() || 'Nom non renseigne');
+  protected readonly userName = computed(() => this.user()?.nom?.trim() || 'Nom non renseigné');
   protected readonly userPhoneNumber = computed(() => this.user()?.numeroTelephone?.trim() || '');
   protected readonly userPhone = computed(
-    () => this.userPhoneNumber() || 'Telephone non renseigne',
+    () => this.userPhoneNumber() || 'Téléphone non renseigné',
   );
   protected readonly userAddress = computed(() => this.user()?.adresse?.trim() || '');
   protected readonly appointmentPhoneValue = computed(
@@ -244,12 +244,12 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   );
   protected readonly patientSummaryPhone = computed(() => {
     if (this.appointmentFor() === 'ME') {
-      return normalizeSenegalPhoneNumber(this.appointmentPhoneValue()) || 'Telephone a renseigner';
+      return normalizeSenegalPhoneNumber(this.appointmentPhoneValue()) || 'Téléphone a renseigner';
     }
 
     return (
       normalizeSenegalPhoneNumber(this.relativePatient().phoneNumber || this.userPhoneNumber()) ||
-      'Telephone a renseigner'
+      'Téléphone a renseigner'
     );
   });
   protected readonly locationSummary = computed(() => {
@@ -263,12 +263,12 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   });
   protected readonly selectedSlotLabel = computed(() => {
     const dateHeure = this.selectedDateTime();
-    if (!dateHeure) return 'Aucun creneau choisi';
+    if (!dateHeure) return 'Aucun créneau choisi';
 
     const slot = this.selectedDateSlots().find((item) => item.dateHeure === dateHeure);
     if (slot) return `${this.selectedDateLabel()} a ${slot.label}`;
 
-    return 'Creneau selectionne';
+    return 'Créneau sélectionné';
   });
   protected readonly minAppointmentDay = computed(() => this.toIsoDate(new Date()));
   protected readonly availabilityLabel = computed(() => {
@@ -277,22 +277,22 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     }
 
     if (this.isLoadingSlots()) {
-      return 'Chargement des heures du medecin...';
+      return 'Chargement des heures du médecin...';
     }
 
     if (this.selectedDateSlots().length === 0) {
-      return 'Aucun creneau disponible pour cette date.';
+      return 'Aucun créneau disponible pour cette date.';
     }
 
     if (!this.selectedDateTime()) {
-      return 'Selectionnez une heure disponible.';
+      return 'Sélectionnez une heure disponible.';
     }
 
     return `Creneau choisi : ${this.selectedSlotLabel()}`;
   });
   protected readonly selectedDateLabel = computed(() => {
     const selected = this.calendarDays().find((day) => day.isoDate === this.selectedDateIso());
-    if (!selected) return 'Date a choisir';
+    if (!selected) return 'Date à choisir';
     return this.formatFullDate(selected.date);
   });
   protected readonly selectedDateShortLabel = computed(() => {
@@ -384,7 +384,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected openDetailsModal(modal: ProposalDetailsModal): void {
     if (modal === 'address' && this.patientTravelsToDoctor()) {
-      this.feedback.info('Cette adresse est celle renseignee par le medecin dans ses parametres.');
+      this.feedback.info('Cette adresse est celle renseignée par le médecin dans ses paramètres.');
       return;
     }
 
@@ -456,7 +456,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
     const scheduledAt = new Date(slot.dateHeure);
     if (scheduledAt.getTime() <= Date.now()) {
-      this.feedback.info('Ce creneau est deja depasse.');
+      this.feedback.info('Ce créneau est déjà depasse.');
       return;
     }
 
@@ -471,7 +471,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected updateAppointmentAddress(value: string): void {
     if (this.patientTravelsToDoctor()) {
-      this.feedback.info('Le lieu du rendez-vous est fixe par le cabinet du medecin.');
+      this.feedback.info('Le lieu du rendez-vous est fixe par le cabinet du médecin.');
       return;
     }
 
@@ -493,7 +493,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected resolveAppointmentAddressFromMap(selection: ServiceProposalMapAddressSelection): void {
     if (this.patientTravelsToDoctor()) {
-      this.feedback.info('Le lieu du rendez-vous est fixe par le cabinet du medecin.');
+      this.feedback.info('Le lieu du rendez-vous est fixe par le cabinet du médecin.');
       return;
     }
 
@@ -549,13 +549,13 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected useCurrentLocationForAppointment(): void {
     if (this.patientTravelsToDoctor()) {
       this.feedback.info(
-        'La geolocalisation nest pas necessaire: le rendez-vous se fait au cabinet du medecin.',
+        'La geolocalisation n’est pas necessaire: le rendez-vous se fait au cabinet du médecin.',
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      this.feedback.info('La geolocalisation nest pas disponible sur cet appareil.');
+      this.feedback.info('La geolocalisation n’est pas disponible sur cet appareil.');
       return;
     }
 
@@ -618,7 +618,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
           return;
         }
         this.feedback.error(
-          'Impossible de recuperer votre position. Verifiez que le GPS est active.',
+          'Impossible de recuperer votre position. Vérifiez que le GPS est active.',
         );
       },
       {
@@ -644,7 +644,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     const service = this.selectedService();
     const dateHeure = this.selectedDateTime();
     if (!detail || !service || !dateHeure) {
-      this.feedback.info('Selectionnez un motif et un creneau disponible.');
+      this.feedback.info('Sélectionnez un motif et un créneau disponible.');
       return;
     }
 
@@ -672,7 +672,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (reservation) => {
           const created = reservation as { id?: string };
-          this.feedback.success('Rendez-vous cree avec succes.');
+          this.feedback.success('Rendez-vous cree avec succès.');
           if (created.id) {
             this.ensureReservationConversation(created.id);
             this.router.navigate(['/medecine', 'reservations', created.id, 'resume-paiement'], {
@@ -695,7 +695,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       ) {
         const message = getHttpErrorMessage(
           error,
-          'Ce creneau vient detre reserve par un autre client. Choisissez un autre horaire.',
+          'Ce créneau vient detre reserve par un autre client. Choisissez un autre horaire.',
         );
         this.feedback.info(message);
         this.fieldErrors.update((errors) => ({ ...errors, schedule: message }));
@@ -710,7 +710,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected messageDoctor(): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour ecrire au medecin.');
+      this.feedback.info('Connectez-vous d abord pour écrire au médecin.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -719,7 +719,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
     const detail = this.detail();
     if (!detail?.profile.id) {
-      this.feedback.error('Impossible d ouvrir la discussion avec ce medecin.');
+      this.feedback.error('Impossible d ouvrir la discussion avec ce médecin.');
       return;
     }
 
@@ -728,7 +728,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         professionalId: detail.profile.id,
         professionalUserId: detail.profile.utilisateur.id,
         providerName: this.doctorName(),
-        serviceName: this.selectedService()?.nom || 'Consultation medicale',
+        serviceName: this.selectedService()?.nom || 'Consultation médicale',
       },
     });
   }
@@ -781,7 +781,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected selectedServiceSummary(): string {
     const service = this.selectedService();
-    if (!service) return 'Selectionnez un motif de consultation...';
+    if (!service) return 'Sélectionnez un motif de consultation...';
     return `${service.nom} - ${this.serviceDurationMinutes(service)} min`;
   }
 
@@ -810,7 +810,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     } else if (!this.selectedDateTime()) {
       errors.schedule = 'Choisissez une date et une heure disponibles avant de continuer.';
     } else if (new Date(this.selectedDateTime() || '').getTime() <= Date.now()) {
-      errors.schedule = 'Choisissez un creneau futur pour ce rendez-vous.';
+      errors.schedule = 'Choisissez un créneau futur pour ce rendez-vous.';
     }
 
     if (this.appointmentFor() === 'ME') {
@@ -825,7 +825,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       }
 
       if (this.consultationType() !== 'TELECONSULTATION' && this.patientTravelsToDoctor() && address.length < 5) {
-        errors.selfAddress = 'Adresse du cabinet non renseignee par ce medecin.';
+        errors.selfAddress = 'Adresse du cabinet non renseignée par ce médecin.';
       }
 
       return errors;
@@ -842,7 +842,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   private loadPage(): void {
     const profileId = this.route.snapshot.paramMap.get('id');
     if (!profileId) {
-      this.errorMessage.set('Medecin introuvable.');
+      this.errorMessage.set('Médecin introuvable.');
       this.isLoading.set(false);
       return;
     }
@@ -874,7 +874,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
           this.loadAvailabilityForSelectedDate();
         },
         error: (error) =>
-          this.errorMessage.set(getHttpErrorMessage(error, 'Impossible de charger ce medecin.')),
+          this.errorMessage.set(getHttpErrorMessage(error, 'Impossible de charger ce médecin.')),
       });
   }
 
@@ -939,7 +939,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         next: (result) => this.selectedDateSlots.set(result.slots ?? []),
         error: () => {
           this.selectedDateSlots.set([]);
-          this.feedback.error('Impossible de charger les creneaux de cette date.');
+          this.feedback.error('Impossible de charger les créneaux de cette date.');
         },
       });
   }
@@ -996,10 +996,10 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         adresseClient: address,
         notes: this.limitNotes(
           [
-            'Rendez-vous medical pris depuis l espace medecine.',
+            'Rendez-vous médical pris depuis l espace medecine.',
             `Patient: ${this.userName()}.`,
             phoneNumber ? `Telephone: ${phoneNumber}.` : '',
-            this.patientTravelsToDoctor() ? 'Lieu: cabinet du medecin.' : this.formatLocationNote(),
+            this.patientTravelsToDoctor() ? 'Lieu: cabinet du médecin.' : this.formatLocationNote(),
           ]
             .filter(Boolean)
             .join(' '),
@@ -1022,7 +1022,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       : patient.address;
 
     if (this.consultationType() !== 'TELECONSULTATION' && address.length < 5) {
-      this.fieldErrors.set({ address: 'Adresse du cabinet non renseignee par ce medecin.' });
+      this.fieldErrors.set({ address: 'Adresse du cabinet non renseignée par ce médecin.' });
       return null;
     }
 
@@ -1030,11 +1030,11 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       adresseClient: address,
       notes: this.limitNotes(
         [
-          'Rendez-vous medical pris pour un proche depuis l espace medecine.',
+          'Rendez-vous médical pris pour un proche depuis l espace medecine.',
           `Patient: ${patient.fullName}.`,
           `Lien: ${patient.relationship}.`,
           patient.phoneNumber ? `Telephone: ${patient.phoneNumber}.` : '',
-          this.patientTravelsToDoctor() ? 'Lieu: cabinet du medecin.' : this.formatLocationNote(),
+          this.patientTravelsToDoctor() ? 'Lieu: cabinet du médecin.' : this.formatLocationNote(),
           patient.notes ? `Notes patient: ${patient.notes}.` : '',
         ]
           .filter(Boolean)
@@ -1063,7 +1063,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     }
 
     if (patient.relationship.length < 2) {
-      errors.relationship = 'Precisez le lien avec le patient.';
+      errors.relationship = 'Précisez le lien avec le patient.';
     }
 
     if (this.consultationType() !== 'TELECONSULTATION' && this.doctorTravelsToPatient() && patient.address.length < 5) {
@@ -1071,7 +1071,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     }
 
     if (patient.notes.length > 500) {
-      errors.notes = 'Les notes patient ne doivent pas depasser 500 caracteres.';
+      errors.notes = 'Les notes patient ne doivent pas depasser 500 caractères.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -1140,7 +1140,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const fallbackLabel = 'Position precise selectionnee, Dakar, Senegal';
+    const fallbackLabel = 'Position precise selectionnee, Dakar, Sénégal';
     const label = this.humanMapAddressLabel(
       await this.resolveAddressLabelFromCoordinates(latitude, longitude, fallbackLabel),
     );

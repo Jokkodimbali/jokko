@@ -74,7 +74,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
           getHttpErrorMessage(error, 'Vous n avez pas les droits necessaires pour cette action.'),
         );
       } else if (error?.status === 0) {
-        feedback.error('Connexion au serveur impossible. Verifiez votre reseau puis reessayez.');
+        feedback.error('Connexion au serveur impossible. Vérifiez votre reseau puis reessayez.');
       } else if (error?.status >= 500) {
         feedback.error(getHttpErrorMessage(error, 'Le serveur est momentanement indisponible.'));
       }

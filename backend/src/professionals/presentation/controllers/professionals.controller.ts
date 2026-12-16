@@ -37,6 +37,7 @@ import {
   appMessage,
 } from '../../../core/http/app-http.exception';
 import { CloudinaryMediaService } from '../../../shared/media/cloudinary-media.service';
+import { matchesDeclaredFileType } from '../../../shared/media/file-signature';
 import { CreateProfessionalProfileDto } from '../dto/create-professional-profile.dto';
 import { SubmitKycDto } from '../dto/submit-kyc.dto';
 import { UpdateProfessionalProfileDto } from '../dto/update-professional-profile.dto';
@@ -390,9 +391,16 @@ export class ProfessionalsController {
     summary: 'Uploader un fichier professionnel pour KYC ou portfolio',
   })
   async uploadMyProfessionalAsset(
+    @CurrentUser() user: AuthUser,
     @UploadedFile() file: UploadedProfessionalAssetFile | undefined,
   ) {
-    if (!file) {
+    // These files are KYC documents, diplomas and portfolio pictures: only
+    // professionals have a use for them.
+    if (user.role !== 'PRESTATAIRE' && user.role !== 'MEDECIN') {
+      throw appHttpException('PROFESSIONALS_FORBIDDEN_ROLE');
+    }
+    // The declared Content-Type is only a claim; check the real bytes.
+    if (!file || !matchesDeclaredFileType(file.buffer, file.mimetype)) {
       throw appHttpException('VALIDATION_REQUEST_INVALID');
     }
 

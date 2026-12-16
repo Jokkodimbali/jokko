@@ -45,7 +45,9 @@ describe('prescription template snapshot', () => {
     };
     const prisma = { $transaction: jest.fn((callback) => callback(tx)) };
     return {
-      repository: new ReservationsRepository(prisma as unknown as PrismaService),
+      repository: new ReservationsRepository(
+        prisma as unknown as PrismaService,
+      ),
       tx,
     };
   }
@@ -53,11 +55,13 @@ describe('prescription template snapshot', () => {
   it('captures the doctor model with the first prescription', async () => {
     const { repository, tx } = setup(null);
     await repository.update(reservation as never);
-    expect(tx.reservation.update).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({
-        modeleOrdonnanceSnapshot: { structure: 'Cabinet A' },
+    expect(tx.reservation.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          modeleOrdonnanceSnapshot: { structure: 'Cabinet A' },
+        }),
       }),
-    }));
+    );
   });
 
   it('never replaces an existing model snapshot', async () => {

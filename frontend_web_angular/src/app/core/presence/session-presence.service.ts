@@ -22,10 +22,13 @@ export class SessionPresenceService {
   private readonly statuses = signal<Record<string, boolean>>({});
   private readonly profiles = signal<Record<string, RealtimeProfessionalProfile>>({});
 
+  private publicSocketSignedIn = false;
+
   constructor() {
     this.connectToPublicPresence();
     effect(() => {
       const user = this.authSession.currentUser();
+      this.refreshPublicPresence(Boolean(user));
       if (!user) {
         this.disconnect();
         return;
@@ -90,9 +93,19 @@ export class SessionPresenceService {
     this.socket = null;
   }
 
+  /** Reconnect so the server sees (or forgets) the member's access token. */
+  private refreshPublicPresence(signedIn: boolean): void {
+    if (this.publicSocketSignedIn === signedIn) return;
+    this.publicSocketSignedIn = signedIn;
+    this.publicSocket?.disconnect().connect();
+  }
+
   private connectToPublicPresence(): void {
     if (!isPlatformBrowser(this.platformId) || this.publicSocket) return;
     this.publicSocket = io(this.publicSocketUrl(), {
+      // Anonymous visitors only receive professionals' presence. Signed-in
+      // members also receive the presence of the people they talk to.
+      auth: (send) => send({ token: this.authSession.getAccessToken() ?? undefined }),
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionDelay: 1000,

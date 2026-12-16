@@ -2,6 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { AuthUser } from './auth-user.type';
+import { AccountStatusService } from './account-status.service';
 import { appHttpException } from '../../core/http/app-http.exception';
 
 @Injectable()
@@ -9,6 +10,7 @@ export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly accountStatus: AccountStatusService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -21,15 +23,23 @@ export class JwtAuthGuard implements CanActivate {
       throw appHttpException('AUTH_TOKEN_MISSING');
     }
 
+    let payload: AuthUser;
     try {
-      const payload = await this.jwtService.verifyAsync<AuthUser>(token, {
+      payload = await this.jwtService.verifyAsync<AuthUser>(token, {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
       });
-      request.user = payload;
-      return true;
     } catch {
       throw appHttpException('AUTH_TOKEN_INVALID');
     }
+
+    // A valid signature is not enough: the account may have been blocked or
+    // anonymized since the token was issued.
+    if (!(await this.accountStatus.isActive(payload.sub))) {
+      throw appHttpException('AUTH_ACCOUNT_INACTIVE');
+    }
+
+    request.user = payload;
+    return true;
   }
 
   private extractToken(

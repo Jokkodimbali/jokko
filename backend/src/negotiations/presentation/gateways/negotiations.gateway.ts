@@ -21,6 +21,7 @@ import {
   PROFESSIONALS_REPOSITORY_PORT,
   type ProfessionalsRepositoryPort,
 } from '../../../professionals/application/ports/professionals-repository.port';
+import { AccountStatusService } from '../../../auth/security/account-status.service';
 
 type AuthenticatedSocket = Socket & {
   data: {
@@ -53,6 +54,7 @@ export class NegotiationsGateway implements OnGatewayConnection {
     private readonly negotiationsRepository: NegotiationsRepositoryPort,
     @Inject(PROFESSIONALS_REPOSITORY_PORT)
     private readonly professionalsRepository: ProfessionalsRepositoryPort,
+    private readonly accountStatus: AccountStatusService,
   ) {}
 
   async handleConnection(client: AuthenticatedSocket): Promise<void> {
@@ -66,6 +68,11 @@ export class NegotiationsGateway implements OnGatewayConnection {
       const user = await this.jwtService.verifyAsync<AuthUser>(token, {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
       });
+      // A valid token is not enough: the account may have been blocked since.
+      if (!(await this.accountStatus.isActive(user.sub))) {
+        client.disconnect();
+        return;
+      }
       this.setSocketUser(client, user);
       await client.join(this.buildUserRoom(user.sub));
     } catch {
@@ -154,6 +161,16 @@ export class NegotiationsGateway implements OnGatewayConnection {
     }
 
     return null;
+  }
+
+  @OnEvent('catalog.account-status.changed')
+  handleAccountStatusChanged(payload: {
+    userId: string;
+    active: boolean;
+  }): void {
+    if (payload.active) return;
+    // A blocked or anonymized account loses its live connections right away.
+    this.server.in(this.buildUserRoom(payload.userId)).disconnectSockets(true);
   }
 
   private buildUserRoom(userId: string): string {

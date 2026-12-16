@@ -256,6 +256,30 @@ export class MaterialQuoteService {
     ) {
       throw appHttpException('NEGOTIATIONS_UNAUTHORIZED');
     }
+    if (
+      negotiation.statut !== 'ACCEPTEE' &&
+      negotiation.statut !== 'CONVERTIE_EN_RESERVATION'
+    ) {
+      throw appHttpException('NEGOTIATIONS_ACCEPTED_REQUIRED');
+    }
+
+    // The quotes, the PDF link and the chat message are all attached to this
+    // reservation, so it must exist and belong to the very same client and
+    // professional as the negotiation. Otherwise a participant could write
+    // into a stranger's conversation by guessing a reservation id.
+    const reservation = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      select: { clientId: true, professionnelId: true },
+    });
+    if (!reservation) {
+      throw appHttpException('RESERVATIONS_NOT_FOUND');
+    }
+    if (
+      reservation.clientId !== negotiation.clientId ||
+      reservation.professionnelId !== negotiation.professionnelId
+    ) {
+      throw appHttpException('NEGOTIATIONS_UNAUTHORIZED');
+    }
 
     await this.prisma.devisMaterielNegotiation.updateMany({
       where: { negotiationId, statut: StatutDevisMateriel.EN_ATTENTE },
@@ -275,6 +299,15 @@ export class MaterialQuoteService {
     }
 
     const pdfUrl = `/api/v1/negotiations/${negotiationId}/material-quotes.pdf`;
+
+    // Finalizing twice must not post the same message and notifications again.
+    const alreadyFinalized = validQuotes.every(
+      (quote) => quote.reservationId === reservationId && quote.pdfUrl,
+    );
+    if (alreadyFinalized) {
+      return { ready: true, quoteCount: validQuotes.length, pdfUrl };
+    }
+
     const total = validQuotes.reduce(
       (sum, quote) => sum + Number(quote.prixUnitaire) * quote.quantite,
       0,

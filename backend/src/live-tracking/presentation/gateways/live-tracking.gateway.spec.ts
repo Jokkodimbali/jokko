@@ -15,13 +15,19 @@ describe('LiveTrackingGateway route synchronization', () => {
       {} as never,
       { getReservationTracking } as never,
       {} as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
     );
     const client = { id: 'socket-1', join, emit } as never;
-    (gateway as unknown).socketUsers.set('socket-1', { sub: 'client-1' });
+    // Seeds the private socket registry the way a real connection would.
+    const { socketUsers } = gateway as unknown as {
+      socketUsers: Map<string, { sub: string }>;
+    };
+    socketUsers.set('socket-1', { sub: 'client-1' });
 
-    const response = await gateway.handleSubscribe(client, {
-      reservationId: 'reservation-1',
-    });
+    // A successful subscription answers through events, never with an ack.
+    await expect(
+      gateway.handleSubscribe(client, { reservationId: 'reservation-1' }),
+    ).resolves.toBeUndefined();
 
     expect(getReservationTracking).toHaveBeenCalledWith(
       expect.objectContaining({ sub: 'client-1' }),
@@ -30,8 +36,11 @@ describe('LiveTrackingGateway route synchronization', () => {
     expect(join).toHaveBeenCalledWith('tracking:reservation:reservation-1');
     expect(emit).toHaveBeenCalledTimes(2);
     expect(emit).toHaveBeenNthCalledWith(1, 'tracking.snapshot', tracking);
-    expect(emit).toHaveBeenNthCalledWith(2, 'tracking.route.selected', selectedRoute);
-    expect(response).toBeUndefined();
+    expect(emit).toHaveBeenNthCalledWith(
+      2,
+      'tracking.route.selected',
+      selectedRoute,
+    );
   });
 
   it('broadcasts a selected route only after the actor selection is persisted', async () => {
@@ -43,10 +52,14 @@ describe('LiveTrackingGateway route synchronization', () => {
       {} as never,
       { selectRoute } as never,
       {} as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
     );
     gateway.server = { to } as never;
     const client = { id: 'socket-1' } as never;
-    (gateway as unknown).socketUsers.set('socket-1', { sub: 'actor-1' });
+    const { socketUsers } = gateway as unknown as {
+      socketUsers: Map<string, { sub: string }>;
+    };
+    socketUsers.set('socket-1', { sub: 'actor-1' });
     const selection = {
       reservationId: 'reservation-1',
       sessionStartedAt: '2026-09-28T10:00:00.000Z',
@@ -80,6 +93,7 @@ describe('LiveTrackingGateway route synchronization', () => {
       {} as never,
       {} as never,
       {} as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
     );
     gateway.server = { to } as never;
     const tracking = {
@@ -106,6 +120,7 @@ describe('LiveTrackingGateway route synchronization', () => {
       {} as never,
       {} as never,
       {} as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
     );
     gateway.server = { to } as never;
     const payload = {
@@ -144,6 +159,7 @@ describe('LiveTrackingGateway route synchronization', () => {
       {} as never,
       {} as never,
       {} as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
     );
     gateway.server = { to } as never;
     const position = {
@@ -159,7 +175,10 @@ describe('LiveTrackingGateway route synchronization', () => {
 
     expect(to).toHaveBeenNthCalledWith(1, 'tracking:reservation:reservation-1');
     expect(to).toHaveBeenNthCalledWith(2, 'user:client-1');
-    expect(to).toHaveBeenNthCalledWith(3, 'tracking:professional:professional-1');
+    expect(to).toHaveBeenNthCalledWith(
+      3,
+      'tracking:professional:professional-1',
+    );
     expect(emit).toHaveBeenCalledTimes(3);
     expect(emit).toHaveBeenCalledWith('tracking.location.updated', position);
   });
@@ -180,6 +199,7 @@ describe('LiveTrackingGateway route synchronization', () => {
         getReservationTracking: jest.fn().mockResolvedValue(tracking),
       } as never,
       {} as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
     );
     gateway.server = { to } as never;
 
@@ -208,5 +228,76 @@ describe('LiveTrackingGateway route synchronization', () => {
         tracking,
       }),
     );
+  });
+});
+
+describe('LiveTrackingGateway account status', () => {
+  const buildGateway = (isActive: jest.Mock) => {
+    const verifyAsync = jest.fn().mockResolvedValue({
+      sub: 'user-1',
+      role: 'CLIENT',
+      phoneNumber: '+221770000000',
+    });
+    const gateway = new LiveTrackingGateway(
+      { verifyAsync } as never,
+      { get: jest.fn().mockReturnValue('access-key') } as never,
+      { syncProfessionalConnection: jest.fn() } as never,
+      { emit: jest.fn() } as never,
+      { isActive } as never,
+    );
+    return gateway;
+  };
+  const buildClient = () =>
+    ({
+      id: 'socket-1',
+      handshake: { auth: { token: 'valid-token' }, headers: {} },
+      join: jest.fn().mockResolvedValue(undefined),
+      emit: jest.fn(),
+      disconnect: jest.fn(),
+    }) as never as {
+      join: jest.Mock;
+      disconnect: jest.Mock;
+    } & Parameters<LiveTrackingGateway['handleConnection']>[0];
+
+  it('refuses a connection whose token is valid but whose account is blocked', async () => {
+    const gateway = buildGateway(jest.fn().mockResolvedValue(false));
+    const client = buildClient();
+
+    await gateway.handleConnection(client);
+
+    expect(client.disconnect).toHaveBeenCalled();
+    expect(client.join).not.toHaveBeenCalled();
+  });
+
+  it('accepts a connection from an active account', async () => {
+    const gateway = buildGateway(jest.fn().mockResolvedValue(true));
+    const client = buildClient();
+
+    await gateway.handleConnection(client);
+
+    expect(client.disconnect).not.toHaveBeenCalled();
+    expect(client.join).toHaveBeenCalledWith('user:user-1');
+  });
+
+  it('drops the live connections of an account that has just been blocked', () => {
+    const disconnectSockets = jest.fn();
+    const inRoom = jest.fn().mockReturnValue({ disconnectSockets });
+    const gateway = buildGateway(jest.fn());
+    gateway.server = { in: inRoom } as never;
+
+    gateway.handleAccountStatusChanged({ userId: 'user-1', active: false });
+
+    expect(inRoom).toHaveBeenCalledWith('user:user-1');
+    expect(disconnectSockets).toHaveBeenCalledWith(true);
+  });
+
+  it('leaves the connections alone when an account is unblocked', () => {
+    const inRoom = jest.fn();
+    const gateway = buildGateway(jest.fn());
+    gateway.server = { in: inRoom } as never;
+
+    gateway.handleAccountStatusChanged({ userId: 'user-1', active: true });
+
+    expect(inRoom).not.toHaveBeenCalled();
   });
 });

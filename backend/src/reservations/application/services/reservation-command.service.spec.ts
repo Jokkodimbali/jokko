@@ -192,6 +192,7 @@ describe('ReservationCommandService', () => {
         } as never,
         realtimeEvents as never,
         reservationQueryService as never,
+        { get: jest.fn().mockReturnValue('mock') } as never,
       ),
       reservationsRepository,
       professionalsRepository,
@@ -733,10 +734,15 @@ describe('ReservationCommandService', () => {
             user.role === 'PRESTATAIRE' || user.role === 'MEDECIN',
         }),
       );
-      expect(reservationClientNotificationService.notifyReservationRefunded)
-        .toHaveBeenCalledWith(expect.objectContaining({
-          clientId: 'client-id', amount: 5000, method: 'WAVE',
-        }));
+      expect(
+        reservationClientNotificationService.notifyReservationRefunded,
+      ).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientId: 'client-id',
+          amount: 5000,
+          method: 'WAVE',
+        }),
+      );
     },
   );
 
@@ -758,12 +764,17 @@ describe('ReservationCommandService', () => {
 
   it('does not request a refund after the prestation has started', async () => {
     const { service, reservationsRepository, realtimeEvents } = buildService({
-      reservation: buildReservation({ statut: 'EN_COURS', prestationDemarreeLe: new Date() }),
+      reservation: buildReservation({
+        statut: 'EN_COURS',
+        prestationDemarreeLe: new Date(),
+      }),
     });
 
-    await expect(service.cancelReservation(clientUser, 'reservation-id', {
-      reason: 'Demande de remboursement',
-    })).rejects.toThrow();
+    await expect(
+      service.cancelReservation(clientUser, 'reservation-id', {
+        reason: 'Demande de remboursement',
+      }),
+    ).rejects.toThrow();
     expect(realtimeEvents.emitAsync).not.toHaveBeenCalledWith(
       'reservations.cancellation.refund.requested',
       expect.anything(),
@@ -773,12 +784,19 @@ describe('ReservationCommandService', () => {
 
   it('refunds an EN_COURS reservation when the prestation has not started', async () => {
     const { service, reservationsRepository, realtimeEvents } = buildService({
-      reservation: buildReservation({ statut: 'EN_COURS', prestationDemarreeLe: null }),
+      reservation: buildReservation({
+        statut: 'EN_COURS',
+        prestationDemarreeLe: null,
+      }),
     });
 
-    const result = await service.cancelReservation(clientUser, 'reservation-id', {
-      reason: 'Annulation avant début',
-    });
+    const result = await service.cancelReservation(
+      clientUser,
+      'reservation-id',
+      {
+        reason: 'Annulation avant début',
+      },
+    );
 
     expect(result.statut).toBe('ANNULEE');
     expect(realtimeEvents.emitAsync).toHaveBeenCalledWith(

@@ -367,7 +367,10 @@ export class DisputeCommandService {
     return hasPayment ? 'HAUTE' : 'MOYENNE';
   }
 
-  private calculateClientRefundAmount(grossAmount: number, percentage: number): number {
+  private calculateClientRefundAmount(
+    grossAmount: number,
+    percentage: number,
+  ): number {
     return Math.round(grossAmount * (percentage / 100) * 100) / 100;
   }
 

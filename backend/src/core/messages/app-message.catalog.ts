@@ -230,6 +230,28 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
       message: 'Compte anonymise avec succes.',
     },
+    USERS_ACCOUNT_DELETION_BLOCKED: {
+      code: 'USERS_ACCOUNT_DELETION_BLOCKED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Suppression impossible : une reservation est en cours, un solde reste a retirer ou un retrait est en attente.',
+    },
+    USERS_ACCOUNT_DELETION_ADMIN_FORBIDDEN: {
+      code: 'USERS_ACCOUNT_DELETION_ADMIN_FORBIDDEN',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
+      message:
+        "Un compte administrateur ne peut pas etre supprime depuis l'application.",
+    },
+    USERS_ADMIN_CANNOT_BLOCK_SELF: {
+      code: 'USERS_ADMIN_CANNOT_BLOCK_SELF',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
+      message: 'Vous ne pouvez pas bloquer votre propre compte.',
+    },
+    USERS_ADMIN_CANNOT_BLOCK_ADMIN: {
+      code: 'USERS_ADMIN_CANNOT_BLOCK_ADMIN',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
+      message: 'Un compte administrateur ne peut pas etre bloque.',
+    },
     USERS_ADMIN_FORBIDDEN_ROLE: {
       code: 'USERS_ADMIN_FORBIDDEN_ROLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
@@ -308,6 +330,28 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
       message:
         'Votre profil KYC doit etre verifie pour effectuer cette action.',
+    },
+    PROFESSIONALS_KYC_ALREADY_VERIFIED: {
+      code: 'PROFESSIONALS_KYC_ALREADY_VERIFIED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Votre profil est deja verifie : les pieces ne peuvent plus etre remplacees.',
+    },
+    PROFESSIONALS_KYC_INVALID_STATE: {
+      code: 'PROFESSIONALS_KYC_INVALID_STATE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Ce dossier KYC ne peut pas passer dans cet etat.',
+    },
+    PROFESSIONALS_KYC_DOCUMENTS_MISSING: {
+      code: 'PROFESSIONALS_KYC_DOCUMENTS_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'Aucune piece d identite n a ete soumise pour ce dossier.',
+    },
+    PROFESSIONALS_KYC_URL_NOT_ALLOWED: {
+      code: 'PROFESSIONALS_KYC_URL_NOT_ALLOWED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'La piece d identite doit etre televersee via la plateforme avant d etre soumise.',
     },
     PROFESSIONALS_CATEGORY_NOT_FOUND: {
       code: 'PROFESSIONALS_CATEGORY_NOT_FOUND',

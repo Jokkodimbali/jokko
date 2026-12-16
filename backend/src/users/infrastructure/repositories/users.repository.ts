@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, RoleUtilisateur } from '@prisma/client';
+import {
+  Prisma,
+  RoleUtilisateur,
+  StatutKyc,
+  StatutReservation,
+  StatutRetrait,
+} from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import type {
+  AccountDeletionBlockers,
   AdminUserHistoryView,
   AdminUserListItem,
   UserProfileUpdateInput,
@@ -10,6 +17,14 @@ import type {
   UserHistoryItem,
   UsersRepositoryPort,
 } from '../../application/ports/users-repository.port';
+
+/** Reservations that still involve money in escrow or work to be done. */
+const ACTIVE_RESERVATION_STATUSES: StatutReservation[] = [
+  StatutReservation.CONFIRMEE,
+  StatutReservation.PAYEE_SEQUESTRE,
+  StatutReservation.EN_COURS,
+  StatutReservation.LITIGE,
+];
 
 // ─── Prisma Select Constants (DRY) ───────────────────────────────────────────
 
@@ -234,10 +249,16 @@ export class UsersRepository implements UsersRepositoryPort {
     passwordHash: string,
   ): Promise<boolean> {
     try {
-      await this.prisma.utilisateur.update({
-        where: { id: userId },
-        data: { motDePasseHash: passwordHash },
-        select: { id: true },
+      await this.prisma.$transaction(async (tx) => {
+        await tx.utilisateur.update({
+          where: { id: userId },
+          data: { motDePasseHash: passwordHash },
+          select: { id: true },
+        });
+        await tx.sessionAuthentification.updateMany({
+          where: { utilisateurId: userId, revoqueLe: null },
+          data: { revoqueLe: new Date() },
+        });
       });
       return true;
     } catch (error) {
@@ -247,6 +268,43 @@ export class UsersRepository implements UsersRepositoryPort {
       if (handled) return false;
       throw error;
     }
+  }
+
+  async getAccountDeletionBlockers(
+    userId: string,
+  ): Promise<AccountDeletionBlockers> {
+    const profile = await this.prisma.profilProfessionnel.findUnique({
+      where: { utilisateurId: userId },
+      select: { id: true, soldePortefeuille: true },
+    });
+
+    const [activeReservations, pendingWithdrawals] = await Promise.all([
+      this.prisma.reservation.count({
+        where: {
+          statut: { in: ACTIVE_RESERVATION_STATUSES },
+          OR: [
+            { clientId: userId },
+            ...(profile ? [{ professionnelId: profile.id }] : []),
+          ],
+        },
+      }),
+      profile
+        ? this.prisma.demandeRetrait.count({
+            where: {
+              profilProfessionnelId: profile.id,
+              statut: {
+                in: [StatutRetrait.EN_ATTENTE, StatutRetrait.EN_COURS],
+              },
+            },
+          })
+        : Promise.resolve(0),
+    ]);
+
+    return {
+      activeReservations,
+      walletBalance: profile ? Number(profile.soldePortefeuille) : 0,
+      pendingWithdrawals,
+    };
   }
 
   async updateMeById(
@@ -321,11 +379,24 @@ export class UsersRepository implements UsersRepositoryPort {
           data: { revoqueLe: new Date() },
         });
 
+        // Anonymizing must not leave health data or identity documents
+        // attached to the (now anonymous) account. Treatments go with the
+        // medical record through the cascade.
+        await tx.ficheMedicaleClient.deleteMany({
+          where: { utilisateurId: userId },
+        });
+        await tx.jetonAppareil.deleteMany({ where: { utilisateurId: userId } });
+        await tx.profilProfessionnel.updateMany({
+          where: { utilisateurId: userId },
+          data: { urlPieceIdentiteRecto: null, urlPieceIdentiteVerso: null },
+        });
+
         const user = await tx.utilisateur.update({
           where: { id: userId },
           data: {
             numeroTelephone: replacementPhoneNumber,
             nom: 'Utilisateur supprime',
+            adresse: null,
             email: null,
             motDePasseHash: null,
             fournisseurOauth: null,
@@ -474,6 +545,20 @@ export class UsersRepository implements UsersRepositoryPort {
     return this.findMeById(userId);
   }
 
+  async isProfessionalPubliclyVisible(
+    professionalId: string,
+  ): Promise<boolean> {
+    const profile = await this.prisma.profilProfessionnel.findFirst({
+      where: {
+        id: professionalId,
+        statutKyc: StatutKyc.VERIFIE,
+        utilisateur: { estActif: true },
+      },
+      select: { id: true },
+    });
+    return profile !== null;
+  }
+
   async setUserActiveStatus(
     userId: string,
     isActive: boolean,
@@ -484,6 +569,9 @@ export class UsersRepository implements UsersRepositoryPort {
           await tx.sessionAuthentification.updateMany({
             where: { utilisateurId: userId, revoqueLe: null },
             data: { revoqueLe: new Date() },
+          });
+          await tx.jetonAppareil.deleteMany({
+            where: { utilisateurId: userId },
           });
         }
 

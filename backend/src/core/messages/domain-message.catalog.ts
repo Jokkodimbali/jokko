@@ -156,10 +156,20 @@ export const DOMAIN_MESSAGE_CATALOG = {
     "Cette cle d'idempotence a deja ete utilisee avec une requete differente.",
   PAYMENT_IDEMPOTENCY_IN_PROGRESS:
     'Une demande de paiement identique est deja en cours de traitement.',
+  PAYMENT_IN_PROGRESS:
+    'Un paiement est deja en cours pour cette reservation. Terminez-le ou patientez avant de reessayer.',
+  PAYMENT_CONCURRENT_UPDATE:
+    'Ce paiement vient d etre modifie par une autre operation. Reessayez.',
+  PAYMENT_AMOUNT_NOT_WHOLE_XOF:
+    'Le montant doit etre un nombre entier de FCFA.',
+  ESCROW_RELEASE_WINDOW_NOT_ELAPSED:
+    'Le delai de contestation du client n est pas encore ecoule. Les fonds seront liberes automatiquement.',
+  WITHDRAWAL_PROVIDER_NOT_CONFIGURED:
+    'Les retraits ne sont pas encore disponibles : aucun operateur de versement n est configure.',
   ESCROW_ALREADY_RELEASED: 'Les fonds sous sequestre ont deja ete liberes',
   ESCROW_ALREADY_DISPUTED: 'Ces fonds sont deja en litige',
   ESCROW_RELEASE_PROFESSIONAL_ONLY:
-    'Seul le prestataire proprietaire de la reservation ou un administrateur peut liberer les fonds.',
+    'Seul le client, le prestataire (apres le delai de contestation) ou un administrateur peut liberer les fonds.',
   ESCROW_RELEASE_REQUIRES_COMPLETED_RESERVATION:
     'Les fonds ne peuvent etre liberes qu apres une prestation terminee.',
   ESCROW_RELEASE_FORBIDDEN_DURING_DISPUTE:

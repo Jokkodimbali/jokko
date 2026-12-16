@@ -182,8 +182,20 @@ export class NotificationsService {
     return { updatedCount };
   }
 
-  async updateFcmToken(userId: string, fcmToken: string): Promise<void> {
-    await this.recipientRepository.updateFcmToken(userId, fcmToken.trim());
+  async registerDeviceToken(
+    userId: string,
+    fcmToken: string,
+    platform?: string,
+  ): Promise<void> {
+    await this.recipientRepository.registerDeviceToken(
+      userId,
+      fcmToken.trim(),
+      platform,
+    );
+  }
+
+  async removeDeviceToken(userId: string, fcmToken: string): Promise<void> {
+    await this.recipientRepository.removeDeviceToken(userId, fcmToken.trim());
   }
 
   async broadcastByAdmin(params: {

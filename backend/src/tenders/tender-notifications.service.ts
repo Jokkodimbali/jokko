@@ -20,7 +20,10 @@ export class TenderNotificationsService {
       );
     } catch (error) {
       // The persisted inbox remains authoritative; do not invite duplicate writes on a push failure.
-      this.logger.error(`Notification delivery failed for tender ${tenderId}`, error);
+      this.logger.error(
+        `Notification delivery failed for tender ${tenderId}`,
+        error,
+      );
     }
   }
 }

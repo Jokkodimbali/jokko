@@ -153,7 +153,9 @@ export class DisputesRepository implements DisputesRepositoryPort {
       include: DISPUTE_INCLUDE,
     });
 
-    return dispute ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0] : null;
+    return dispute
+      ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0]
+      : null;
   }
 
   async findByReservationId(
@@ -164,7 +166,9 @@ export class DisputesRepository implements DisputesRepositoryPort {
       include: DISPUTE_INCLUDE,
     });
 
-    return dispute ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0] : null;
+    return dispute
+      ? (await this.withSupportMessages([this.mapToAdminItem(dispute)]))[0]
+      : null;
   }
 
   async createOrGetOpenForReservation(input: {
@@ -299,8 +303,12 @@ export class DisputesRepository implements DisputesRepositoryPort {
     const messages = await this.prisma.message.findMany({
       where: { litigeId: { in: disputes.map((dispute) => dispute.id) } },
       select: {
-        id: true, litigeId: true, expediteurId: true, contenu: true,
-        urlMedia: true, creeLe: true,
+        id: true,
+        litigeId: true,
+        expediteurId: true,
+        contenu: true,
+        urlMedia: true,
+        creeLe: true,
         expediteur: { select: { id: true, nom: true, role: true } },
       },
       orderBy: { creeLe: 'asc' },

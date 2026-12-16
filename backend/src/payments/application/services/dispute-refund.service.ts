@@ -1,6 +1,7 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { EscrowStatus, StatutPaiement } from '@prisma/client';
 import { OnEvent } from '@nestjs/event-emitter';
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'node:crypto';
 import { PaymentMethod } from '../../domain/value-objects/payment-types.vo';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -16,7 +17,52 @@ export class DisputeRefundService {
     private readonly prisma: PrismaService,
     @Inject(PAYMENT_GATEWAY_PORT)
     private readonly paymentGateway: PaymentGateway,
+    private readonly config: ConfigService,
   ) {}
+
+  /**
+   * Simulated refunds are legitimate while the whole gateway is simulated
+   * (no real money was ever collected). Against a real provider they are
+   * refused: a refund that never reached the provider must not be recorded
+   * as done.
+   */
+  private allowSimulatedRefunds(): boolean {
+    const mode =
+      this.config.get<string>('PAYMENT_GATEWAY_MODE') ??
+      (this.config.get<string>('NODE_ENV') === 'production'
+        ? 'external'
+        : 'mock');
+    return mode === 'mock';
+  }
+
+  /** Admin-initiated refund of a captured payment still held in escrow. */
+  async refundForAdmin(input: {
+    paymentId: string;
+    reason: string;
+  }): Promise<void> {
+    const payment = await this.prisma.paiement.findUnique({
+      where: { id: input.paymentId },
+      select: { id: true, montant: true, statut: true, reservationId: true },
+    });
+    if (!payment) {
+      throw new ConflictException('PAYMENTS_REFUND_PAYMENT_MISSING');
+    }
+    if (
+      payment.statut !== StatutPaiement.SUCCES &&
+      payment.statut !== StatutPaiement.REMBOURSE
+    ) {
+      throw new ConflictException('PAYMENTS_CANCELLATION_REFUND_NOT_AVAILABLE');
+    }
+
+    await this.processRefund({
+      paymentId: payment.id,
+      amount: Number(payment.montant),
+      reason: input.reason,
+      idempotencyKey: `admin-refund:${payment.id}`,
+      reservationId: payment.reservationId,
+      markPaymentRefunded: true,
+    });
+  }
 
   async refundForDispute(input: {
     disputeId: string;
@@ -95,7 +141,7 @@ export class DisputeRefundService {
       where: refundKey,
     });
     if (existing?.statut === 'TERMINE') {
-      if (existing.estSimule) {
+      if (existing.estSimule && !this.allowSimulatedRefunds()) {
         throw new ConflictException('PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED');
       }
       if (input.markPaymentRefunded) {
@@ -124,6 +170,20 @@ export class DisputeRefundService {
     }
     if (!['LOCKED', 'DISPUTED'].includes(payment.escrowStatus)) {
       throw new ConflictException('PAYMENTS_REFUND_ESCROW_NOT_AVAILABLE');
+    }
+
+    // One payment can be refunded once, whatever the entry point (dispute,
+    // cancellation, admin): another refund already running or done blocks it.
+    const otherRefund = await this.prisma.remboursementPaiement.findFirst({
+      where: {
+        paiementId: input.paymentId,
+        statut: { in: ['EN_COURS', 'TERMINE'] },
+        ...(existing ? { id: { not: existing.id } } : {}),
+      },
+      select: { id: true },
+    });
+    if (otherRefund) {
+      throw new ConflictException('PAYMENTS_REFUND_ALREADY_EXISTS');
     }
 
     const refund = existing
@@ -168,14 +228,15 @@ export class DisputeRefundService {
       if (!response.success) {
         throw new Error(response.error || 'PAYMENTS_REFUND_PROVIDER_REJECTED');
       }
-      if (response.data?.['simulated'] === true) {
+      const simulated = response.data?.['simulated'] === true;
+      if (simulated && !this.allowSimulatedRefunds()) {
         throw new ConflictException('PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED');
       }
       await this.prisma.remboursementPaiement.update({
         where: { id: refund.id },
         data: {
           statut: 'TERMINE',
-          estSimule: false,
+          estSimule: simulated,
           referenceFournisseur: response.gatewayReference ?? null,
           termineLe: new Date(),
         },

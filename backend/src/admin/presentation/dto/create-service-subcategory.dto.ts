@@ -36,5 +36,4 @@ export class CreateServiceSubCategoryDto {
   @IsString()
   @MaxLength(500)
   description?: string | null;
-
 }

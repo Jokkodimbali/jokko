@@ -908,19 +908,22 @@ export class ReservationsRepository implements ReservationsRepositoryPort {
         noteGlobale: record.professionnel.noteGlobale.toNumber(),
       },
       conversation: record.conversation,
-      paiement: record.paiement ? {
-        methode: record.paiement.methode,
-        statut: record.paiement.statut,
-        remboursement: record.paiement.remboursements[0]
-          ? {
-              montant: record.paiement.remboursements[0].montant.toNumber(),
-              statut: record.paiement.remboursements[0].statut,
-              estSimule: record.paiement.remboursements[0].estSimule,
-              reference: record.paiement.remboursements[0].referenceFournisseur,
-              termineLe: record.paiement.remboursements[0].termineLe,
-            }
-          : null,
-      } : null,
+      paiement: record.paiement
+        ? {
+            methode: record.paiement.methode,
+            statut: record.paiement.statut,
+            remboursement: record.paiement.remboursements[0]
+              ? {
+                  montant: record.paiement.remboursements[0].montant.toNumber(),
+                  statut: record.paiement.remboursements[0].statut,
+                  estSimule: record.paiement.remboursements[0].estSimule,
+                  reference:
+                    record.paiement.remboursements[0].referenceFournisseur,
+                  termineLe: record.paiement.remboursements[0].termineLe,
+                }
+              : null,
+          }
+        : null,
     };
   }
 

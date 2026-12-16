@@ -90,6 +90,41 @@ export class PaymentDomainError extends ValidationError {
     );
   }
 
+  static paymentInProgress(): ConflictError {
+    return new ConflictError(
+      'PAYMENT_IN_PROGRESS',
+      domainMessage('PAYMENT_IN_PROGRESS'),
+    );
+  }
+
+  static concurrentUpdate(): ConflictError {
+    return new ConflictError(
+      'PAYMENT_CONCURRENT_UPDATE',
+      domainMessage('PAYMENT_CONCURRENT_UPDATE'),
+    );
+  }
+
+  static invalidAmountNotWholeXof(): PaymentDomainError {
+    return new PaymentDomainError(
+      'PAYMENT_AMOUNT_NOT_WHOLE_XOF',
+      domainMessage('PAYMENT_AMOUNT_NOT_WHOLE_XOF'),
+    );
+  }
+
+  static escrowReleaseWindowNotElapsed(): ConflictError {
+    return new ConflictError(
+      'ESCROW_RELEASE_WINDOW_NOT_ELAPSED',
+      domainMessage('ESCROW_RELEASE_WINDOW_NOT_ELAPSED'),
+    );
+  }
+
+  static withdrawalProviderNotConfigured(): ConflictError {
+    return new ConflictError(
+      'WITHDRAWAL_PROVIDER_NOT_CONFIGURED',
+      domainMessage('WITHDRAWAL_PROVIDER_NOT_CONFIGURED'),
+    );
+  }
+
   static idempotencyKeyRequired(): ValidationError {
     return new ValidationError(
       'PAYMENT_IDEMPOTENCY_KEY_REQUIRED',

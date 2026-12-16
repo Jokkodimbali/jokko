@@ -42,6 +42,7 @@ import { UpsertMyProfessionalExpertiseDto } from '../dto/upsert-my-professional-
 import { UpdateMyProfessionalAboutDto } from '../dto/update-my-professional-about.dto';
 import { MyHistoryQueryDto } from '../dto/my-history-query.dto';
 import { createApiResponse } from '../../../shared/dto/api-response.dto';
+import { StrictRateLimit } from '../../../core/http/strict-rate-limit';
 import { API_DOCS } from '../../../core/messages/api-docs.messages';
 import {
   ApiStandardErrorResponse,
@@ -148,6 +149,7 @@ export class UsersController {
   }
 
   @Patch('me/password')
+  @StrictRateLimit(5)
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Modifier mon mot de passe' })
   @ApiStandardSuccessResponse({

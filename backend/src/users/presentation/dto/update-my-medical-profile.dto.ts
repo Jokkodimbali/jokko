@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
   IsArray,
   IsInt,
   IsNumber,
@@ -23,9 +24,14 @@ function normalizeTextList(value: unknown): unknown {
   return value
     .filter((item): item is string => typeof item === 'string')
     .map((item) => item.trim())
-    .filter(Boolean)
-    .slice(0, 12);
+    .filter(Boolean);
 }
+
+/**
+ * Health data must never be cut silently: a patient who lists more entries
+ * gets a validation error instead of losing the last ones.
+ */
+export const MAX_MEDICAL_LIST_ITEMS = 30;
 
 export class UpdateMyMedicalProfileDto {
   @ApiPropertyOptional({ example: 'B+' })
@@ -74,6 +80,7 @@ export class UpdateMyMedicalProfileDto {
   @Transform(({ value }: { value: unknown }) => normalizeTextList(value))
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(MAX_MEDICAL_LIST_ITEMS)
   @IsString({ each: true })
   @MaxLength(120, { each: true })
   allergies?: string[];
@@ -82,6 +89,7 @@ export class UpdateMyMedicalProfileDto {
   @Transform(({ value }: { value: unknown }) => normalizeTextList(value))
   @IsOptional()
   @IsArray()
+  @ArrayMaxSize(MAX_MEDICAL_LIST_ITEMS)
   @IsString({ each: true })
   @MaxLength(120, { each: true })
   conditions?: string[];

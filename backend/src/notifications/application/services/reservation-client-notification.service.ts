@@ -352,9 +352,14 @@ export class ReservationClientNotificationService {
     method: string | null;
     reference: string | null;
   }): Promise<void> {
-    const method = input.method === 'ORANGE_MONEY' ? 'Orange Money'
-      : input.method === 'WAVE' ? 'Wave'
-      : input.method === 'CARTE' ? 'votre carte' : 'votre moyen de paiement';
+    const method =
+      input.method === 'ORANGE_MONEY'
+        ? 'Orange Money'
+        : input.method === 'WAVE'
+          ? 'Wave'
+          : input.method === 'CARTE'
+            ? 'votre carte'
+            : 'votre moyen de paiement';
     await this.notificationsService.createInAppNotification({
       userId: input.clientId,
       type: NOTIFICATION_TYPES.RESERVATION_ANNULEE,

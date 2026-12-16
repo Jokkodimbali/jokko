@@ -2,11 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { appHttpException } from '../../../core/http/app-http.exception';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
-import {
-  Category,
-  CategoryIconUrl,
-  CategoryName,
-} from '../../domain';
+import { Category, CategoryIconUrl, CategoryName } from '../../domain';
 import type {
   CreateCategoryCommand,
   UpdateCategoryCommand,

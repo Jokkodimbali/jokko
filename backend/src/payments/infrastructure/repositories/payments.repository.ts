@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  EscrowStatus as PrismaEscrowStatus,
-  MethodePaiement,
+import {
   Prisma,
-  StatutPaiement,
+  type EscrowStatus as PrismaEscrowStatus,
+  type MethodePaiement,
+  type StatutPaiement,
 } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { PaymentsRepository } from '../../application/ports/payments-repository.port';
+import { PaymentDomainError } from '../../domain/errors/payment.domain-error';
 import { Payment } from '../../domain/entities/payment.entity';
 import {
   EscrowStatus,
@@ -88,6 +89,13 @@ const toPrismaEscrowStatus = (status: EscrowStatus): PrismaEscrowStatus => {
   return status as PrismaEscrowStatus;
 };
 
+const MAX_PAGE_SIZE = 100;
+const DEFAULT_PAGE_SIZE = 20;
+
+/** Never let a client ask for an unbounded page. */
+const clampPageSize = (limit?: number): number =>
+  limit && limit > 0 ? Math.min(limit, MAX_PAGE_SIZE) : DEFAULT_PAGE_SIZE;
+
 const mapPaymentRecord = (record: PaymentRecord): Payment =>
   Payment.reconstitute({
     id: record.id,
@@ -107,6 +115,8 @@ const mapPaymentRecord = (record: PaymentRecord): Payment =>
     escrowReleasedAt: record.escrowReleasedAt || null,
     disputedAt: record.disputedAt || null,
     refundReason: record.raisonRemboursement || null,
+    escrowReleasableAt: record.escrowReleasableAt || null,
+    version: record.version,
     createdAt: record.creeLe,
     updatedAt: record.misAJourLe || record.creeLe,
   });
@@ -115,9 +125,14 @@ const mapPaymentRecord = (record: PaymentRecord): Payment =>
 export class PaymentsRepositoryImpl implements PaymentsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  /**
+   * Optimistic write: the row is only updated when nobody else changed it
+   * since it was loaded (`version`), so two concurrent webhooks or a webhook
+   * racing a manual verification cannot overwrite each other. A payment that
+   * does not exist yet is created.
+   */
   async save(payment: Payment): Promise<void> {
     const data = {
-      id: payment.id,
       reservationId: payment.bookingId,
       clientId: payment.clientId,
       professionalId: payment.professionalId,
@@ -133,13 +148,42 @@ export class PaymentsRepositoryImpl implements PaymentsRepository {
       escrowReleasedAt: payment.escrowReleasedAt,
       disputedAt: payment.disputedAt,
       raisonRemboursement: payment.refundReason,
+      escrowReleasableAt: payment.escrowReleasableAt,
     };
 
-    await this.prisma.paiement.upsert({
-      where: { id: payment.id },
-      update: data,
-      create: data,
+    const updated = await this.prisma.paiement.updateMany({
+      where: { id: payment.id, version: payment.version },
+      data: { ...data, version: { increment: 1 }, misAJourLe: new Date() },
     });
+
+    if (updated.count === 1) {
+      payment.markPersisted(payment.version + 1);
+      return;
+    }
+
+    const existing = await this.prisma.paiement.findUnique({
+      where: { id: payment.id },
+      select: { id: true },
+    });
+    if (existing) {
+      throw PaymentDomainError.concurrentUpdate();
+    }
+
+    try {
+      await this.prisma.paiement.create({
+        data: { id: payment.id, ...data, version: payment.version + 1 },
+      });
+      payment.markPersisted(payment.version + 1);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        // A payment already exists for this reservation (concurrent initiate).
+        throw PaymentDomainError.paymentInProgress();
+      }
+      throw error;
+    }
   }
 
   async findById(id: string): Promise<Payment | null> {
@@ -174,7 +218,7 @@ export class PaymentsRepositoryImpl implements PaymentsRepository {
     const records = await this.prisma.paiement.findMany({
       where: this.buildClientWhere(clientId, filters),
       orderBy: { creeLe: 'desc' },
-      take: filters?.limit || 20,
+      take: clampPageSize(filters?.limit),
       skip: filters?.offset || 0,
     });
 
@@ -188,7 +232,7 @@ export class PaymentsRepositoryImpl implements PaymentsRepository {
     const records = await this.prisma.paiement.findMany({
       where: this.buildProfessionalWhere(professionalId, filters),
       orderBy: { creeLe: 'desc' },
-      take: filters?.limit || 20,
+      take: clampPageSize(filters?.limit),
       skip: filters?.offset || 0,
     });
 
@@ -259,14 +303,89 @@ export class PaymentsRepositoryImpl implements PaymentsRepository {
     return records.map(mapPaymentRecord);
   }
 
-  async findExpiredPayments(): Promise<Payment[]> {
-    const thirtyMinutesAgo = new Date(Date.now() - 30 * 60 * 1000);
+  /**
+   * Captured payments whose contestation window is over and whose service is
+   * completed without dispute. Legacy rows without a window fall back to the
+   * last update time.
+   */
+  async findDueEscrowReleases(
+    now: Date,
+    fallbackWindowMs: number,
+    limit: number,
+  ): Promise<Payment[]> {
+    const records = await this.prisma.paiement.findMany({
+      where: {
+        statut: 'SUCCES',
+        escrowStatus: 'LOCKED',
+        reservation: { statut: 'TERMINEE' },
+        OR: [
+          { escrowReleasableAt: { lte: now } },
+          {
+            escrowReleasableAt: null,
+            misAJourLe: { lt: new Date(now.getTime() - fallbackWindowMs) },
+          },
+        ],
+      },
+      orderBy: { creeLe: 'asc' },
+      take: limit,
+    });
+
+    return records.map(mapPaymentRecord);
+  }
+
+  /** Captured payments whose reservation never reached PAYEE_SEQUESTRE. */
+  async findCapturedPaymentsWithUnpaidReservation(
+    limit: number,
+  ): Promise<Payment[]> {
+    const records = await this.prisma.paiement.findMany({
+      where: {
+        statut: 'SUCCES',
+        escrowStatus: 'LOCKED',
+        reservation: { statut: 'CONFIRMEE' },
+      },
+      orderBy: { creeLe: 'asc' },
+      take: limit,
+    });
+
+    return records.map(mapPaymentRecord);
+  }
+
+  /**
+   * Money captured for a reservation that was cancelled / no-show: it must be
+   * refunded. `olderThan` leaves the regular cancellation flow time to refund
+   * on its own first.
+   */
+  async findCapturedPaymentsOnClosedReservations(
+    olderThan: Date,
+    limit: number,
+  ): Promise<Payment[]> {
+    const records = await this.prisma.paiement.findMany({
+      where: {
+        statut: 'SUCCES',
+        escrowStatus: 'LOCKED',
+        misAJourLe: { lt: olderThan },
+        reservation: { statut: { in: ['ANNULEE', 'NO_SHOW'] } },
+      },
+      orderBy: { creeLe: 'asc' },
+      take: limit,
+    });
+
+    return records.map(mapPaymentRecord);
+  }
+
+  async findExpiredPayments(
+    maxAgeMs: number = 30 * 60 * 1000,
+    limit = 100,
+  ): Promise<Payment[]> {
+    const cutoff = new Date(Date.now() - maxAgeMs);
 
     const records = await this.prisma.paiement.findMany({
       where: {
         statut: 'EN_ATTENTE',
-        creeLe: { lt: thirtyMinutesAgo },
+        misAJourLe: { lt: cutoff },
       },
+      orderBy: { creeLe: 'asc' },
+      take: limit,
     });
 
     return records.map(mapPaymentRecord);

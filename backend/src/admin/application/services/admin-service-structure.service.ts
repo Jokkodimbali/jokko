@@ -103,7 +103,7 @@ export class AdminServiceStructureService {
       categories.map((category) => ({
         name: this.normalizeRequiredName(category.name),
         iconUrl: category.iconUrl?.trim() || null,
-          commissionRate: category.commissionRate ?? 10,
+        commissionRate: category.commissionRate ?? 10,
         priceType: category.priceType ?? 'NEGOCIABLE',
         professionalSpaceType: category.professionalSpaceType ?? 'PRESTATAIRE',
       })),
@@ -188,7 +188,7 @@ export class AdminServiceStructureService {
       subCategories.map((subCategory) => ({
         name: this.normalizeRequiredName(subCategory.name),
         description: subCategory.description?.trim() || null,
-        })),
+      })),
     );
 
     for (const item of normalizedItems) {
@@ -491,7 +491,8 @@ export class AdminServiceStructureService {
         description: assignment.sousCategorie.description,
         isActive: assignment.sousCategorie.estActive,
         professionalSpaceType: assignment.sousCategorie.typeEspace,
-        registeredUsers: assignment.sousCategorie._count?.specialitesProfessionnelles ?? 0,
+        registeredUsers:
+          assignment.sousCategorie._count?.specialitesProfessionnelles ?? 0,
       })),
       branches: [
         ...category.sousCategories.map((assignment) =>

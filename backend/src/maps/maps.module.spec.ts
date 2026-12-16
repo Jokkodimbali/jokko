@@ -12,7 +12,12 @@ describe('MapsModule dependency graph', () => {
         ConfigModule.forRoot({
           isGlobal: true,
           ignoreEnvFile: true,
-          load: [() => ({ MAP_PROVIDER: 'geoapify', JWT_ACCESS_SECRET: 'test-secret' })],
+          load: [
+            () => ({
+              MAP_PROVIDER: 'geoapify',
+              JWT_ACCESS_SECRET: 'test-secret',
+            }),
+          ],
         }),
         MapsModule,
       ],
@@ -22,7 +27,9 @@ describe('MapsModule dependency graph', () => {
       .compile();
 
     expect(module.get(MapsController)).toBeInstanceOf(MapsController);
-    expect(module.get(AutocompleteAddressesUseCase)).toBeInstanceOf(AutocompleteAddressesUseCase);
+    expect(module.get(AutocompleteAddressesUseCase)).toBeInstanceOf(
+      AutocompleteAddressesUseCase,
+    );
     await module.close();
   });
 });

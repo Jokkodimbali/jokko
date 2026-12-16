@@ -53,7 +53,10 @@ function applyCorsHeaders(
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    // Raw bytes are needed to verify payment webhook signatures.
+    rawBody: true,
+  });
   const configService = app.get(ConfigService);
   const configuredCorsOrigins = configService.get<string>('CORS_ORIGINS', '');
 

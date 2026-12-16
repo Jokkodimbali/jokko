@@ -9,11 +9,6 @@ import { PaymentMethod as DomainPaymentMethod } from '../../domain/value-objects
 
 @Injectable()
 export class MockPaymentGatewayAdapter implements PaymentGatewayAdapter {
-  private readonly pendingPayments: Map<
-    string,
-    { amount: number; status: string; metadata: Record<string, unknown> }
-  > = new Map();
-
   initiatePayment(params: {
     amount: number;
     currency: string;
@@ -33,12 +28,6 @@ export class MockPaymentGatewayAdapter implements PaymentGatewayAdapter {
       params.amount,
       gatewayReference,
     );
-    this.pendingPayments.set(gatewayReference, {
-      amount: params.amount,
-      status: 'PENDING' as const,
-      metadata: params.metadata || {},
-    });
-
     return Promise.resolve({
       success: true,
       gatewayReference,
@@ -47,24 +36,17 @@ export class MockPaymentGatewayAdapter implements PaymentGatewayAdapter {
     });
   }
 
+  /**
+   * Stateless and deterministic (survives restarts, identical across
+   * instances): the simulated provider always reports a captured payment, so
+   * tests never flake on a random outcome. The real outcome of a simulated
+   * payment is driven by the simulate endpoint / webhook, not by this call.
+   */
   verifyPayment(gatewayReference: string): Promise<PaymentGatewayResponse> {
-    const payment = this.pendingPayments.get(gatewayReference);
-    if (!payment) {
-      return Promise.resolve({
-        success: false,
-        error: 'Payment not found',
-      });
-    }
-
-    const status = Math.random() > 0.2 ? 'SUCCESS' : 'FAILED';
-
     return Promise.resolve({
       success: true,
       gatewayReference,
-      data: {
-        status,
-        amount: payment.amount,
-      },
+      data: { status: 'SUCCESS', simulated: true },
     });
   }
 

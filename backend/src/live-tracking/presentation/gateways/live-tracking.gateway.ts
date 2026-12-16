@@ -20,6 +20,7 @@ import type {
 } from '../../application/ports/live-tracking-repository.port';
 import type { TrackingLocationDto } from '../dto/tracking-location.dto';
 import { buildSocketCorsOptionsFromProcessEnv } from '../../../core/config/cors.config';
+import { AccountStatusService } from '../../../auth/security/account-status.service';
 
 type AuthenticatedSocket = Socket & {
   data: {
@@ -50,6 +51,7 @@ export class LiveTrackingGateway
     private readonly configService: ConfigService,
     private readonly liveTrackingFacade: LiveTrackingFacade,
     private readonly realtimeEvents: EventEmitter2,
+    private readonly accountStatus: AccountStatusService,
   ) {}
 
   async handleConnection(client: AuthenticatedSocket): Promise<void> {
@@ -63,6 +65,11 @@ export class LiveTrackingGateway
       const user = await this.jwtService.verifyAsync<AuthUser>(token, {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
       });
+      // A valid token is not enough: the account may have been blocked since.
+      if (!(await this.accountStatus.isActive(user.sub))) {
+        client.disconnect();
+        return;
+      }
       this.setSocketUser(client, user);
       await client.join(this.buildUserRoom(user.sub));
       const sockets = this.userSockets.get(user.sub) ?? new Set<string>();
@@ -423,6 +430,16 @@ export class LiveTrackingGateway
 
   private buildProfessionalRoom(professionalId: string): string {
     return `tracking:professional:${professionalId}`;
+  }
+
+  @OnEvent('catalog.account-status.changed')
+  handleAccountStatusChanged(payload: {
+    userId: string;
+    active: boolean;
+  }): void {
+    if (payload.active) return;
+    // A blocked or anonymized account loses its live connections right away.
+    this.server.in(this.buildUserRoom(payload.userId)).disconnectSockets(true);
   }
 
   private buildUserRoom(userId: string): string {

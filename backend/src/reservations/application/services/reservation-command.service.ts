@@ -1,4 +1,10 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   EscrowStatus,
   StatutDevisMateriel,
@@ -68,6 +74,7 @@ export class ReservationCommandService extends ReservationAppService {
     private readonly teleconsultationDocuments: TeleconsultationDocumentService,
     private readonly realtimeEvents: EventEmitter2,
     private readonly reservationQueryService: ReservationQueryService,
+    private readonly config: ConfigService,
   ) {
     super(reservationsRepository, professionalsRepository);
   }
@@ -294,13 +301,15 @@ export class ReservationCommandService extends ReservationAppService {
           },
         });
         if (refund?.statut === 'TERMINE' && !refund.estSimule) {
-          await this.reservationClientNotificationService.notifyReservationRefunded({
-            reservationId: updated.id,
-            clientId: updated.clientId,
-            amount: Number(refund.montant),
-            method: refund.paiement.methode,
-            reference: refund.referenceFournisseur,
-          });
+          await this.reservationClientNotificationService.notifyReservationRefunded(
+            {
+              reservationId: updated.id,
+              clientId: updated.clientId,
+              amount: Number(refund.montant),
+              method: refund.paiement.methode,
+              reference: refund.referenceFournisseur,
+            },
+          );
         }
       }
       if (requestUser.sub === updated.clientId) {
@@ -544,7 +553,7 @@ export class ReservationCommandService extends ReservationAppService {
       reservationId,
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
-    await this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    this.assertTeleconsultationCompletedBeforePrescription(reservation);
 
     try {
       const entity = ReservationEntity.reconstitute(reservation);
@@ -637,7 +646,7 @@ export class ReservationCommandService extends ReservationAppService {
       reservationId,
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
-    await this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    this.assertTeleconsultationCompletedBeforePrescription(reservation);
 
     const notes = this.mergeMedicalPrescriptionIntoNotes(
       reservation.notes,
@@ -734,9 +743,9 @@ export class ReservationCommandService extends ReservationAppService {
     };
   }
 
-  private async assertTeleconsultationCompletedBeforePrescription(
+  private assertTeleconsultationCompletedBeforePrescription(
     reservation: Reservation,
-  ): Promise<void> {
+  ): void {
     if (reservation.typeConsultation !== 'TELECONSULTATION') return;
 
     if (
@@ -850,6 +859,34 @@ export class ReservationCommandService extends ReservationAppService {
     }
   }
 
+  /**
+   * A client must never be able to declare their own reservation paid. With a
+   * real gateway only a captured payment (recorded by the provider's webhook
+   * or verified with the provider) unlocks this transition; the simulated
+   * gateway keeps the manual shortcut so the product can be exercised
+   * end-to-end without any payment provider.
+   */
+  private async assertPaymentAllowsMarkAsPaid(
+    reservationId: string,
+  ): Promise<void> {
+    const mode =
+      this.config.get<string>('PAYMENT_GATEWAY_MODE') ??
+      (this.config.get<string>('NODE_ENV') === 'production'
+        ? 'external'
+        : 'mock');
+    if (mode === 'mock') {
+      return;
+    }
+
+    const payment = await this.prisma.paiement.findUnique({
+      where: { reservationId },
+      select: { statut: true },
+    });
+    if (payment?.statut !== StatutPaiement.SUCCES) {
+      throw new ConflictException('RESERVATIONS_PAYMENT_NOT_CAPTURED');
+    }
+  }
+
   async markAsPaid(requestUser: AuthUser, reservationId: string) {
     this.assertClientRole(requestUser.role);
     const reservation = await this.getAccessibleReservationOrThrow(
@@ -859,6 +896,7 @@ export class ReservationCommandService extends ReservationAppService {
     if (reservation.clientId !== requestUser.sub) {
       throw appHttpException('RESERVATIONS_UNAUTHORIZED');
     }
+    await this.assertPaymentAllowsMarkAsPaid(reservationId);
 
     try {
       const entity = ReservationEntity.reconstitute(reservation);

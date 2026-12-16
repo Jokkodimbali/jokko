@@ -87,7 +87,6 @@ export class UsersMedicalProfileService {
     return profile ? this.toProfileView(profile) : this.emptyProfile();
   }
 
-
   async updateMyMedicalProfile(
     userId: string,
     dto: UpdateMyMedicalProfileInput,
@@ -105,20 +104,33 @@ export class UsersMedicalProfileService {
         allergies: dto.allergies ?? [],
         antecedents: dto.conditions ?? [],
       },
-      update: {
-        groupeSanguin: dto.bloodGroup ?? null,
-        rhesus: dto.rhesus ?? null,
-        poidsKg: this.decimalOrNull(dto.weightKg),
-        tailleCm: dto.heightCm ?? null,
-        medecinReferent: dto.referenceDoctorName ?? null,
-        profession: dto.profession ?? null,
-        allergies: dto.allergies ?? [],
-        antecedents: dto.conditions ?? [],
-      },
+      // A field that is absent from the request is kept as it is; only an
+      // explicit `null` (or an empty list) clears it. A partial update from a
+      // mobile screen must never wipe allergies the screen did not display.
+      update: this.toProfileUpdate(dto),
       include: this.profileInclude(),
     });
 
     return this.toProfileView(profile);
+  }
+
+  private toProfileUpdate(
+    dto: UpdateMyMedicalProfileInput,
+  ): Prisma.FicheMedicaleClientUpdateInput {
+    return {
+      ...(dto.bloodGroup !== undefined && { groupeSanguin: dto.bloodGroup }),
+      ...(dto.rhesus !== undefined && { rhesus: dto.rhesus }),
+      ...(dto.weightKg !== undefined && {
+        poidsKg: this.decimalOrNull(dto.weightKg),
+      }),
+      ...(dto.heightCm !== undefined && { tailleCm: dto.heightCm }),
+      ...(dto.referenceDoctorName !== undefined && {
+        medecinReferent: dto.referenceDoctorName,
+      }),
+      ...(dto.profession !== undefined && { profession: dto.profession }),
+      ...(dto.allergies !== undefined && { allergies: dto.allergies }),
+      ...(dto.conditions !== undefined && { antecedents: dto.conditions }),
+    };
   }
 
   async createTreatment(

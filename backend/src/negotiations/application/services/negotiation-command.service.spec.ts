@@ -86,6 +86,7 @@ describe('NegotiationCommandService notifications', () => {
     const prisma = {
       devisMaterielNegotiation: {
         findFirst: jest.fn().mockResolvedValue(null),
+        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
     };
     const service = new NegotiationCommandService(

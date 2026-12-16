@@ -130,14 +130,61 @@ export class CloudinaryMediaService {
     const config = this.readConfig();
     this.configureSdk(config);
     const parsed = this.parseDeliveryUrl(secureUrl, config.cloudName);
-    const result = await cloudinary.uploader.destroy(parsed.publicId, {
+    // The SDK types this response as `any`; only `result` is relied upon.
+    const result = (await cloudinary.uploader.destroy(parsed.publicId, {
       resource_type: parsed.resourceType,
       type: parsed.deliveryType,
       invalidate: true,
-    });
+    })) as { result: string };
 
     if (!['ok', 'not found'].includes(result.result)) {
       throw new Error(`CLOUDINARY_DELETE_FAILED: ${result.result}`);
+    }
+  }
+
+  /**
+   * True when `rawUrl` is an https delivery URL of our own Cloudinary account
+   * that lives under `folderPrefix`. It proves a file was uploaded through the
+   * platform rather than pointing at an arbitrary host.
+   *
+   * Without Cloudinary credentials (local development) the check is skipped,
+   * but it always fails closed in production.
+   */
+  isManagedAssetUrl(rawUrl: string, folderPrefix: string): boolean {
+    let config: CloudinaryConfig;
+    try {
+      config = this.readConfig();
+    } catch {
+      return this.readEnv('NODE_ENV') !== 'production';
+    }
+
+    try {
+      const url = new URL(rawUrl);
+      if (
+        url.protocol !== 'https:' ||
+        url.hostname !== 'res.cloudinary.com' ||
+        url.username ||
+        url.password
+      ) {
+        return false;
+      }
+
+      const parts = url.pathname
+        .split('/')
+        .filter(Boolean)
+        .map((part) => decodeURIComponent(part));
+      if (parts[0] !== config.cloudName) return false;
+
+      // <cloud>/<resource_type>/<delivery_type>/[s--signature--/][v123/]<folder>/...
+      let rest = parts.slice(3);
+      if (rest[0]?.startsWith('s--')) rest = rest.slice(1);
+      if (/^v\d+$/.test(rest[0] ?? '')) rest = rest.slice(1);
+
+      return rest
+        .join('/')
+        .startsWith(`${this.normalizeFolder(folderPrefix)}/`);
+    } catch {
+      return false;
     }
   }
 

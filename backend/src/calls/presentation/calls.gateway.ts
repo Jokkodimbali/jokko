@@ -73,6 +73,16 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     this.scheduleDisconnectCleanup(user.sub);
   }
 
+  @OnEvent('catalog.account-status.changed')
+  handleAccountStatusChanged(payload: {
+    userId: string;
+    active: boolean;
+  }): void {
+    if (payload.active) return;
+    // A blocked or anonymized account loses its live connections right away.
+    this.server.in(`user:${payload.userId}`).disconnectSockets(true);
+  }
+
   @SubscribeMessage('call.initiate')
   async initiate(
     @ConnectedSocket() client: CallSocket,

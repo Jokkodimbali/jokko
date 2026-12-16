@@ -1,5 +1,10 @@
 import { DisputeRefundService } from './dispute-refund.service';
 
+const configFor = (mode: 'mock' | 'external') =>
+  ({
+    get: (key: string) => (key === 'PAYMENT_GATEWAY_MODE' ? mode : undefined),
+  }) as never;
+
 describe('DisputeRefundService', () => {
   const input = {
     disputeId: 'dispute-1',
@@ -19,6 +24,7 @@ describe('DisputeRefundService', () => {
       },
       remboursementPaiement: {
         findUnique: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockResolvedValue({ id: 'refund-1' }),
         update: jest.fn().mockResolvedValue(undefined),
       },
@@ -29,7 +35,11 @@ describe('DisputeRefundService', () => {
         gatewayReference: 'refund-provider-1',
       }),
     };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
     await service.refundForDispute(input);
 
@@ -63,7 +73,11 @@ describe('DisputeRefundService', () => {
       },
     };
     const gateway = { processRefund: jest.fn() };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
     await service.refundForDispute(input);
 
@@ -91,6 +105,7 @@ describe('DisputeRefundService', () => {
       },
       remboursementPaiement: {
         findUnique: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockResolvedValue({ id: 'refund-1' }),
         update: jest.fn().mockResolvedValue(undefined),
       },
@@ -102,7 +117,11 @@ describe('DisputeRefundService', () => {
         data: { refunded: true },
       }),
     };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
     await service.refundForCancellation({
       reservationId: 'reservation-1',
@@ -139,26 +158,47 @@ describe('DisputeRefundService', () => {
   it('rejects a simulated refund without marking the payment refunded', async () => {
     const prisma = {
       paiement: {
-        findUnique: jest.fn().mockImplementation(({ where }: { where: { reservationId?: string } }) =>
-          Promise.resolve(where.reservationId
-            ? { id: 'payment-1', montant: 5000, statut: 'SUCCES' }
-            : { gatewayReference: 'gateway-1', escrowStatus: 'LOCKED' })),
+        findUnique: jest
+          .fn()
+          .mockImplementation(
+            ({ where }: { where: { reservationId?: string } }) =>
+              Promise.resolve(
+                where.reservationId
+                  ? { id: 'payment-1', montant: 5000, statut: 'SUCCES' }
+                  : { gatewayReference: 'gateway-1', escrowStatus: 'LOCKED' },
+              ),
+          ),
         updateMany: jest.fn(),
       },
       remboursementPaiement: {
         findUnique: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockResolvedValue({ id: 'refund-1' }),
         update: jest.fn().mockResolvedValue(undefined),
       },
     };
-    const gateway = { processRefund: jest.fn().mockResolvedValue({ success: true, data: { simulated: true } }) };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const gateway = {
+      processRefund: jest
+        .fn()
+        .mockResolvedValue({ success: true, data: { simulated: true } }),
+    };
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
-    await expect(service.refundForCancellation({ reservationId: 'reservation-1', reason: 'Annulation' }))
-      .rejects.toThrow('PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED');
+    await expect(
+      service.refundForCancellation({
+        reservationId: 'reservation-1',
+        reason: 'Annulation',
+      }),
+    ).rejects.toThrow('PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED');
     expect(prisma.paiement.updateMany).not.toHaveBeenCalled();
     expect(prisma.remboursementPaiement.update).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ statut: 'ECHEC' }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ statut: 'ECHEC' }),
+      }),
     );
   });
 
@@ -183,6 +223,7 @@ describe('DisputeRefundService', () => {
       },
       remboursementPaiement: {
         findUnique: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockResolvedValue({ id: 'refund-1' }),
         update: jest.fn().mockResolvedValue(undefined),
       },
@@ -190,7 +231,11 @@ describe('DisputeRefundService', () => {
     const gateway = {
       processRefund: jest.fn().mockResolvedValue({ success: false }),
     };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
     await expect(
       service.refundForCancellation({
@@ -211,7 +256,11 @@ describe('DisputeRefundService', () => {
       paiement: { findUnique: jest.fn().mockResolvedValue(null) },
     };
     const gateway = { processRefund: jest.fn() };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
     await expect(
       service.refundForCancellation({
@@ -232,7 +281,11 @@ describe('DisputeRefundService', () => {
       },
     };
     const gateway = { processRefund: jest.fn() };
-    const service = new DisputeRefundService(prisma as never, gateway);
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+    );
 
     await expect(
       service.refundForCancellation({
@@ -241,5 +294,122 @@ describe('DisputeRefundService', () => {
       }),
     ).rejects.toThrow('PAYMENTS_CANCELLATION_PAYMENT_PENDING');
     expect(gateway.processRefund).not.toHaveBeenCalled();
+  });
+
+  describe('simulated gateway', () => {
+    const buildPrisma = () => ({
+      paiement: {
+        findUnique: jest
+          .fn()
+          .mockImplementation(
+            ({ where }: { where: { reservationId?: string; id?: string } }) =>
+              Promise.resolve(
+                where.reservationId
+                  ? { id: 'payment-1', montant: 5000, statut: 'SUCCES' }
+                  : { gatewayReference: 'gateway-1', escrowStatus: 'LOCKED' },
+              ),
+          ),
+        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+      },
+      remboursementPaiement: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockResolvedValue({ id: 'refund-1' }),
+        update: jest.fn().mockResolvedValue(undefined),
+      },
+    });
+
+    it('accepts a simulated refund while the whole gateway is simulated', async () => {
+      const prisma = buildPrisma();
+      const gateway = {
+        processRefund: jest
+          .fn()
+          .mockResolvedValue({ success: true, data: { simulated: true } }),
+      };
+      const service = new DisputeRefundService(
+        prisma as never,
+        gateway as never,
+        configFor('mock'),
+      );
+
+      await service.refundForCancellation({
+        reservationId: 'reservation-1',
+        reason: 'Annulation',
+      });
+
+      expect(prisma.remboursementPaiement.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ statut: 'TERMINE', estSimule: true }),
+        }),
+      );
+      expect(prisma.paiement.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ statut: 'REMBOURSE' }),
+        }),
+      );
+    });
+
+    it('refuses a second refund of a payment already refunded by another path', async () => {
+      const prisma = buildPrisma();
+      prisma.remboursementPaiement.findFirst.mockResolvedValue({
+        id: 'other-refund',
+      });
+      const gateway = { processRefund: jest.fn() };
+      const service = new DisputeRefundService(
+        prisma as never,
+        gateway as never,
+        configFor('mock'),
+      );
+
+      await expect(
+        service.refundForCancellation({
+          reservationId: 'reservation-1',
+          reason: 'Annulation',
+        }),
+      ).rejects.toThrow('PAYMENTS_REFUND_ALREADY_EXISTS');
+      expect(gateway.processRefund).not.toHaveBeenCalled();
+    });
+
+    it('refunds a payment on behalf of an administrator through the provider', async () => {
+      const prisma = buildPrisma();
+      prisma.paiement.findUnique.mockImplementation(
+        ({ where }: { where: { id?: string } }) =>
+          Promise.resolve(
+            where.id
+              ? {
+                  id: 'payment-1',
+                  montant: 5000,
+                  statut: 'SUCCES',
+                  reservationId: 'reservation-1',
+                  gatewayReference: 'gateway-1',
+                  escrowStatus: 'LOCKED',
+                }
+              : null,
+          ),
+      );
+      const gateway = {
+        processRefund: jest
+          .fn()
+          .mockResolvedValue({ success: true, data: { refunded: true } }),
+      };
+      const service = new DisputeRefundService(
+        prisma as never,
+        gateway as never,
+        configFor('external'),
+      );
+
+      await service.refundForAdmin({
+        paymentId: 'payment-1',
+        reason: 'Geste commercial',
+      });
+
+      expect(gateway.processRefund).toHaveBeenCalledWith(
+        expect.objectContaining({
+          amount: 5000,
+          idempotencyKey: 'admin-refund:payment-1',
+        }),
+      );
+      expect(prisma.paiement.updateMany).toHaveBeenCalled();
+    });
   });
 });

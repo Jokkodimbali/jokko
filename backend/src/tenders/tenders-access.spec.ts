@@ -103,12 +103,14 @@ it('does not publish a request that cannot notify any nearby provider', async ()
   const notifications = { send: jest.fn() };
   const service = new TendersService(
     prisma as unknown as PrismaService,
-    { findRecipients: jest.fn().mockResolvedValue([]) } as unknown as TenderMatchingService,
+    {
+      findRecipients: jest.fn().mockResolvedValue([]),
+    } as unknown as TenderMatchingService,
     notifications as unknown as TenderNotificationsService,
   );
-  await expect(service.create(client, { ...input, categoryId: 'plomberie' })).rejects.toBeInstanceOf(
-    BadRequestException,
-  );
+  await expect(
+    service.create(client, { ...input, categoryId: 'plomberie' }),
+  ).rejects.toBeInstanceOf(BadRequestException);
   expect(prisma.tender.create).not.toHaveBeenCalled();
   expect(notifications.send).not.toHaveBeenCalled();
 });

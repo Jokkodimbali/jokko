@@ -6,23 +6,29 @@ export type PaymentInitiationCache = {
   gatewayReference: string;
 };
 
-export type PaymentIdempotencyRecord = {
-  key: string;
-  scope: string;
-  requestHash: string;
-  status: 'EN_COURS' | 'TERMINE' | 'ECHEC';
-  response: PaymentInitiationCache | null;
-  expiresAt: Date;
-};
+export type PaymentIdempotencyBeginResult =
+  /** The caller owns the key and may run the operation. */
+  | { outcome: 'acquired' }
+  /** The same request already completed: return its stored response. */
+  | { outcome: 'replay'; response: PaymentInitiationCache }
+  /** Another identical request is genuinely still running. */
+  | { outcome: 'in_progress' }
+  /** The key was used with a different request payload. */
+  | { outcome: 'conflict' };
 
 export interface PaymentIdempotencyPort {
-  findByKey(key: string): Promise<PaymentIdempotencyRecord | null>;
-  createInProgress(params: {
+  /**
+   * Atomically claims `key` (unique in the database). A key left behind by a
+   * failed attempt, an expired key or a crashed in-flight request (no progress
+   * for `staleAfterMs`) is taken over instead of locking the user out.
+   */
+  begin(params: {
     key: string;
     scope: string;
     requestHash: string;
     expiresAt: Date;
-  }): Promise<void>;
+    staleAfterMs: number;
+  }): Promise<PaymentIdempotencyBeginResult>;
   complete(key: string, response: PaymentInitiationCache): Promise<void>;
   fail(key: string): Promise<void>;
 }

@@ -481,6 +481,8 @@ export const API_DOCS = {
     markAsReadSummary: 'Marquer une notification comme lue',
     markAllAsReadSummary: 'Marquer toutes mes notifications comme lues',
     updateFcmTokenSummary: 'Enregistrer le token FCM du telephone',
+    removeFcmTokenSummary:
+      'Retirer le token FCM du telephone (a appeler avant la deconnexion)',
     notificationIdParam: 'Identifiant de la notification',
     readFilter: 'Filtrer les notifications lues ou non lues',
     limitDescription: 'Nombre de resultats (defaut: 20, max: 100)',

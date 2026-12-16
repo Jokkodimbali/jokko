@@ -141,14 +141,18 @@ export type SubmitKycInput = {
 
 export type SubmitKycResult =
   | { status: 'updated'; profile: ProfessionalProfileView }
+  | { status: 'already_verified' }
   | { status: 'profile_not_found' };
 
 export type ApproveKycResult =
   | { status: 'approved'; profile: ProfessionalProfileView }
+  | { status: 'documents_missing' }
+  | { status: 'invalid_state'; current: KycStatus }
   | { status: 'profile_not_found' };
 
 export type RejectKycResult =
   | { status: 'rejected'; profile: ProfessionalProfileView }
+  | { status: 'invalid_state'; current: KycStatus }
   | { status: 'profile_not_found' };
 
 export interface ProfessionalProfileRepositoryPort {

@@ -30,8 +30,14 @@ export type ReservationNotificationServiceContext = {
 
 export interface NotificationsRepositoryPort {
   listDeliveryOffers(userId: string): Promise<DeliveryOfferView[]>;
-  declineDeliveryOffer(userId: string, notificationId: string): Promise<boolean>;
-  resolveDeliveryOffers(orderKey: 'pharmacyOrderId' | 'materialOrderId', orderId: string): Promise<string[]>;
+  declineDeliveryOffer(
+    userId: string,
+    notificationId: string,
+  ): Promise<boolean>;
+  resolveDeliveryOffers(
+    orderKey: 'pharmacyOrderId' | 'materialOrderId',
+    orderId: string,
+  ): Promise<string[]>;
   resolveReservationNotificationServiceContext(
     reservationId: string,
   ): Promise<ReservationNotificationServiceContext | null>;

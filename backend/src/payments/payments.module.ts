@@ -16,6 +16,7 @@ import { SavedPaymentMethodsService } from './application/services/saved-payment
 import { PharmacyOrderPaymentService } from './application/services/pharmacy-order-payment.service';
 import { MaterialOrderPaymentService } from './application/services/material-order-payment.service';
 import { DisputeRefundService } from './application/services/dispute-refund.service';
+import { PaymentsMaintenanceService } from './application/jobs/payments-maintenance.service';
 import { PaymentsRepositoryImpl } from './infrastructure/repositories/payments.repository';
 import { WithdrawalsRepositoryImpl } from './infrastructure/repositories/withdrawals.repository';
 import { PaymentWorkflowRepository } from './infrastructure/repositories/payment-workflow.repository';
@@ -89,6 +90,7 @@ import { CategoriesModule } from '../categories/categories.module';
     PharmacyOrderPaymentService,
     MaterialOrderPaymentService,
     DisputeRefundService,
+    PaymentsMaintenanceService,
     MockPaymentGatewayAdapter,
     WavePaymentGatewayAdapter,
     OrangeMoneyPaymentGatewayAdapter,
@@ -120,8 +122,10 @@ import { CategoriesModule } from '../categories/categories.module';
           ? [mockAdapter]
           : [
               waveAdapter,
-              ...(configService.get<string>('ORANGE_MONEY_GATEWAY_CONTRACT') === 'compatible'
-                ? [orangeMoneyAdapter] : []),
+              ...(configService.get<string>('ORANGE_MONEY_GATEWAY_CONTRACT') ===
+              'compatible'
+                ? [orangeMoneyAdapter]
+                : []),
               cardAdapter,
             ];
       },

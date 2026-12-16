@@ -7,7 +7,8 @@ export class UpdateServiceSubCategoryDto {
     enum: TypeEspaceProfessionnel,
     nullable: true,
     required: false,
-    description: 'Type d espace specifique, ou null pour heriter de la categorie.',
+    description:
+      'Type d espace specifique, ou null pour heriter de la categorie.',
   })
   @IsOptional()
   @IsEnum(TypeEspaceProfessionnel)

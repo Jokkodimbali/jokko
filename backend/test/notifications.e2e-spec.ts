@@ -137,14 +137,29 @@ describe('NotificationsModule (e2e)', () => {
       .expect(200);
 
     const body = response.body as ApiResponse;
-    const user = await prisma.utilisateur.findUnique({
-      where: { id: userId },
-      select: { jetonFcm: true },
+    const stored = await prisma.jetonAppareil.findUnique({
+      where: { jeton: fcmToken },
+      select: { utilisateurId: true },
     });
 
     expect(body.success).toBe(true);
     expect(body.message).toBe('Token de notification mis a jour avec succes.');
-    expect(user?.jetonFcm).toBe(fcmToken);
+    expect(stored?.utilisateurId).toBe(userId);
+  });
+
+  it('DELETE /api/v1/notifications/device-token forgets the token', async () => {
+    const fcmToken = `fcm-token-${timestamp}`;
+
+    await request(app.getHttpServer())
+      .delete('/api/v1/notifications/device-token')
+      .set('Authorization', `Bearer ${accessToken}`)
+      .send({ fcmToken })
+      .expect(200);
+
+    const stored = await prisma.jetonAppareil.findUnique({
+      where: { jeton: fcmToken },
+    });
+    expect(stored).toBeNull();
   });
 
   it('PATCH /api/v1/notifications/:id/read marks notification as read', async () => {

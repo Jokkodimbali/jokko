@@ -236,10 +236,7 @@ describe('AuthService', () => {
     });
     jwtTokenService.getRefreshTokenExpiryDate.mockReturnValue(new Date());
 
-    const result = await service.loginWithApple(
-      'apple-id-token',
-      'Awa Ndiaye',
-    );
+    const result = await service.loginWithApple('apple-id-token', 'Awa Ndiaye');
 
     expect(authRepository.createAppleClient).toHaveBeenCalledWith({
       email: 'awa@privaterelay.appleid.com',

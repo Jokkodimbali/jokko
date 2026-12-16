@@ -213,20 +213,33 @@ suite('Tender API on isolated PostgreSQL/PostGIS', () => {
 
   it('lets an invited provider make another offer after a client rejection', async () => {
     const tender = (await api(0).post('', input).expect(201)).body.data;
-    const first = (await api(1).post(`/${tender.id}/respond`, {
-      revision: 1,
-      serviceId: services[0],
-      amount: 12000,
-    }).expect(201)).body.data.responses[0];
-    await api(0).post(`/${tender.id}/responses/${first.id}/reject`, { revision: 1 }).expect(201);
-    const second = (await api(1).post(`/${tender.id}/respond`, {
-      revision: 1,
-      serviceId: services[0],
-      amount: 11000,
-    }).expect(201)).body.data.responses[0];
+    const first = (
+      await api(1)
+        .post(`/${tender.id}/respond`, {
+          revision: 1,
+          serviceId: services[0],
+          amount: 12000,
+        })
+        .expect(201)
+    ).body.data.responses[0];
+    await api(0)
+      .post(`/${tender.id}/responses/${first.id}/reject`, { revision: 1 })
+      .expect(201);
+    const second = (
+      await api(1)
+        .post(`/${tender.id}/respond`, {
+          revision: 1,
+          serviceId: services[0],
+          amount: 11000,
+        })
+        .expect(201)
+    ).body.data.responses[0];
     expect(second.status).toBe('OFFERED');
     expect(second.amount).toBe(11000);
-    expect((await api(0).get(`/${tender.id}`).expect(200)).body.data.responses[0].amount).toBe(11000);
+    expect(
+      (await api(0).get(`/${tender.id}`).expect(200)).body.data.responses[0]
+        .amount,
+    ).toBe(11000);
   });
 
   it('selects exactly one concurrent offer and creates one accepted booking-compatible negotiation', async () => {

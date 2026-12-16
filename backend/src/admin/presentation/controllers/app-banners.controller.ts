@@ -22,7 +22,6 @@ import {
   IsArray,
   IsBoolean,
   IsOptional,
-  IsString,
   IsUrl,
   ValidateNested,
 } from 'class-validator';

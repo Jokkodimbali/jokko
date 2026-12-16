@@ -19,6 +19,4 @@ export class CategoryDomainError extends ValidationError {
       domainMessage('INVALID_CATEGORY_ICON_URL', { url }),
     );
   }
-
-
 }

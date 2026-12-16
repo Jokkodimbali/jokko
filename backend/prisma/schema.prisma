@@ -310,6 +310,7 @@ model Utilisateur {
   paiementsCommandesPharmacie PaiementCommandePharmacie[]  @relation("PharmacyOrderPaymentsClient")
   commandesMaterielClient     CommandeMateriel[]           @relation("MaterialOrdersClient")
   paiementsCommandesMateriel  PaiementCommandeMateriel[]   @relation("MaterialOrderPaymentsClient")
+  jetonsAppareil              JetonAppareil[]
 
   @@map("users")
 }
@@ -383,6 +384,22 @@ model SessionAuthentification {
   @@index([plateforme, creeLe])
   @@index([expireLe])
   @@map("auth_sessions")
+}
+
+/// One push token per physical device. The token is unique: registering it for
+/// another account (shared phone, new login) moves it instead of duplicating it.
+model JetonAppareil {
+  id            String   @id @default(uuid()) @db.Uuid
+  utilisateurId String   @map("user_id") @db.Uuid
+  jeton         String   @unique @map("token") @db.VarChar(500)
+  plateforme    String?  @map("platform") @db.VarChar(20)
+  creeLe        DateTime @default(now()) @map("created_at")
+  misAJourLe    DateTime @updatedAt @map("updated_at")
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id], onDelete: Cascade)
+
+  @@index([utilisateurId, misAJourLe])
+  @@map("device_tokens")
 }
 
 model VerificationOtp {
@@ -896,6 +913,12 @@ model Paiement {
   escrowReleasedAt     DateTime?       @map("escrow_released_at")
   disputedAt           DateTime?       @map("disputed_at")
   raisonRemboursement  String?         @map("refund_reason") @db.Text
+  /// Optimistic lock: every write checks and increments it so concurrent
+  /// webhooks / verifications cannot silently overwrite each other.
+  version              Int             @default(0)
+  /// Earliest moment the escrow may be released automatically once the
+  /// service is completed (contestation window for the client).
+  escrowReleasableAt   DateTime?       @map("escrow_releasable_at")
   creeLe               DateTime        @default(now()) @map("created_at")
   misAJourLe           DateTime        @updatedAt @map("updated_at")
 
@@ -912,6 +935,7 @@ model Paiement {
   @@index([referenceTransaction])
   @@index([referenceFournisseur])
   @@index([gatewayReference])
+  @@index([escrowReleasableAt])
   @@map("payments")
 }
 

@@ -222,7 +222,7 @@ describe('ReservationEntity', () => {
         vaccinsPrescriptionMedicale: [],
         traitementsPrescriptionMedicale: [],
         clientLatitude: null,
-        clientLongitude: null
+        clientLongitude: null,
       }),
     ).toThrow(/invalides/i);
   });

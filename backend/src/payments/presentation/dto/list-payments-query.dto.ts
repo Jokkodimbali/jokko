@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsOptional, IsUUID } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
 import { VALIDATION_MESSAGES } from '../../../core/http/app-messages';
 import {
   PaymentMethod,
@@ -66,6 +66,9 @@ export class ListPaymentsQueryDto {
     value === undefined ? value : Number(value),
   )
   @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(100)
   limit?: number;
 
   @ApiPropertyOptional({
@@ -77,5 +80,7 @@ export class ListPaymentsQueryDto {
     value === undefined ? value : Number(value),
   )
   @IsOptional()
+  @IsInt()
+  @Min(0)
   offset?: number;
 }

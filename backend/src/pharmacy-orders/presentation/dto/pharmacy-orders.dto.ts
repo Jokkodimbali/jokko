@@ -13,8 +13,8 @@ import {
   MaxLength,
   Max,
   Min,
+  ValidateNested,
 } from 'class-validator';
-import { ValidateNested } from 'class-validator';
 
 export class PharmacyOrderMedicineItemDto {
   @ApiProperty({ minimum: 0 })

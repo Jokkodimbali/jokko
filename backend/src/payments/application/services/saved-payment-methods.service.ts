@@ -64,8 +64,14 @@ export class SavedPaymentMethodsService {
     dto: SavePaymentMethodInput,
   ): Promise<SavedPaymentMethodView> {
     const normalized = this.normalizeCreate(dto);
+    // The first saved method becomes the default one, so the checkout always
+    // has a sensible pre-selection.
+    const existingCount = await this.prisma.moyenPaiementEnregistre.count({
+      where: { utilisateurId: userId },
+    });
     const row = await this.prisma.moyenPaiementEnregistre.create({
       data: {
+        estDefaut: existingCount === 0,
         utilisateurId: userId,
         type: normalized.type,
         libelle: normalized.label,
@@ -99,9 +105,24 @@ export class SavedPaymentMethodsService {
   }
 
   async remove(userId: string, methodId: string): Promise<void> {
-    await this.findOwned(userId, methodId);
-    await this.prisma.moyenPaiementEnregistre.delete({
-      where: { id: methodId },
+    const existing = await this.findOwned(userId, methodId);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.moyenPaiementEnregistre.delete({ where: { id: methodId } });
+      if (!existing.estDefaut) {
+        return;
+      }
+      // Removing the default hands the role to the most recent remaining one.
+      const next = await tx.moyenPaiementEnregistre.findFirst({
+        where: { utilisateurId: userId },
+        orderBy: { creeLe: 'desc' },
+        select: { id: true },
+      });
+      if (next) {
+        await tx.moyenPaiementEnregistre.update({
+          where: { id: next.id },
+          data: { estDefaut: true },
+        });
+      }
     });
   }
 

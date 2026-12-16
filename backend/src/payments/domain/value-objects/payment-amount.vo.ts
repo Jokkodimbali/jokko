@@ -23,6 +23,24 @@ export class PaymentAmount {
     return new PaymentAmount(roundedValue);
   }
 
+  /**
+   * XOF has no minor unit and providers such as Wave only accept whole
+   * amounts: reject anything that is not an integer instead of rounding it
+   * silently into a different charge.
+   */
+  static createWholeXof(raw: number | string): PaymentAmount {
+    const amount = PaymentAmount.create(raw);
+    if (!Number.isInteger(amount.value)) {
+      throw PaymentDomainError.invalidAmountNotWholeXof();
+    }
+    return amount;
+  }
+
+  /** Rounds to the nearest whole FCFA (used for commission shares). */
+  roundToWholeXof(): PaymentAmount {
+    return new PaymentAmount(Math.round(this.value));
+  }
+
   getValue(): number {
     return this.value;
   }

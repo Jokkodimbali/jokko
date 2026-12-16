@@ -70,6 +70,8 @@ export type CreateNegotiationInput = {
 
 export type UpdateNegotiationInput = {
   id: string;
+  /** Last modification seen when the decision was taken. */
+  misAJourLePrecedent: Date;
   statut: NegotiationStatus;
   montantCourant: number;
   montantAccepte: number | null;

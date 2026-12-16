@@ -225,7 +225,12 @@ export function validerEnv(env: Record<string, unknown>): EnvValide {
     throw new Error('LIVEKIT_URL doit commencer par ws:// ou wss://.');
   }
 
-  if (nodeEnv === 'production' && corsOrigins.trim().length === 0) {
+  // A wildcard would let any website call the API from a visitor's browser.
+  if (
+    nodeEnv === 'production' &&
+    (corsOrigins.trim().length === 0 ||
+      corsOrigins.split(',').some((origin) => origin.trim() === '*'))
+  ) {
     throw new Error(ENV_MESSAGES.PRODUCTION_CORS_ORIGINS_REQUIRED);
   }
 

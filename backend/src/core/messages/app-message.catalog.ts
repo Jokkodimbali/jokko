@@ -760,6 +760,87 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
       message: 'Litige introuvable.',
     },
+    PAYMENTS_REFUND_PAYMENT_MISSING: {
+      code: 'PAYMENTS_REFUND_PAYMENT_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Aucun paiement a rembourser.',
+    },
+    PAYMENTS_CANCELLATION_REFUND_NOT_AVAILABLE: {
+      code: 'PAYMENTS_CANCELLATION_REFUND_NOT_AVAILABLE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Ce paiement ne peut pas etre rembourse dans son etat actuel.',
+    },
+    PAYMENTS_CANCELLATION_PAYMENT_MISSING: {
+      code: 'PAYMENTS_CANCELLATION_PAYMENT_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le paiement attendu pour cette reservation est introuvable.',
+    },
+    PAYMENTS_CANCELLATION_PAYMENT_PENDING: {
+      code: 'PAYMENTS_CANCELLATION_PAYMENT_PENDING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Un paiement est en cours de traitement. Reessayez dans quelques minutes.',
+    },
+    PAYMENTS_CANCELLATION_REFUND_INVALID_AMOUNT: {
+      code: 'PAYMENTS_CANCELLATION_REFUND_INVALID_AMOUNT',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le montant a rembourser est invalide.',
+    },
+    PAYMENTS_CANCELLATION_REFUND_STATUS_NOT_UPDATED: {
+      code: 'PAYMENTS_CANCELLATION_REFUND_STATUS_NOT_UPDATED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le remboursement n a pas pu etre enregistre sur le paiement.',
+    },
+    PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED: {
+      code: 'PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Un remboursement reel aupres du prestataire de paiement est requis.',
+    },
+    PAYMENTS_REFUND_IN_PROGRESS: {
+      code: 'PAYMENTS_REFUND_IN_PROGRESS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Un remboursement est deja en cours pour ce paiement.',
+    },
+    PAYMENTS_REFUND_REFERENCE_MISSING: {
+      code: 'PAYMENTS_REFUND_REFERENCE_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'La reference du paiement d origine est introuvable.',
+    },
+    PAYMENTS_REFUND_ESCROW_NOT_AVAILABLE: {
+      code: 'PAYMENTS_REFUND_ESCROW_NOT_AVAILABLE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Les fonds de ce paiement ne sont plus disponibles pour un remboursement.',
+    },
+    PAYMENTS_REFUND_ALREADY_EXISTS: {
+      code: 'PAYMENTS_REFUND_ALREADY_EXISTS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Un remboursement existe deja pour ce paiement.',
+    },
+    PAYMENTS_REFUND_PROVIDER_REJECTED: {
+      code: 'PAYMENTS_REFUND_PROVIDER_REJECTED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Le fournisseur de paiement a refuse le remboursement.',
+    },
+    PAYMENTS_REFUND_WALLET_INSUFFICIENT: {
+      code: 'PAYMENTS_REFUND_WALLET_INSUFFICIENT',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Le portefeuille du prestataire ne couvre pas la part a recuperer (retrait deja effectue). Regularisez avec le prestataire avant de rembourser.',
+    },
+    NEGOTIATIONS_QUOTE_LOCKED: {
+      code: 'NEGOTIATIONS_QUOTE_LOCKED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Ce devis materiel ne peut plus etre modifie : la negociation est fermee ou le devis a deja ete envoye.',
+    },
+    NEGOTIATIONS_CONCURRENT_UPDATE: {
+      code: 'NEGOTIATIONS_CONCURRENT_UPDATE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'La negociation vient d etre modifiee par l autre partie. Actualisez la page.',
+    },
     DISPUTES_INVALID_STATUS: {
       code: 'DISPUTES_INVALID_STATUS',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,

@@ -259,6 +259,7 @@ export class ReservationCommandService extends ReservationAppService {
           paymentRequired:
             reservation.statut === 'PAYEE_SEQUESTRE' ||
             reservation.statut === 'EN_COURS',
+          cancelledByClient: requestUser.sub === reservation.clientId,
         },
       );
       if (refundResults.length !== 1) {

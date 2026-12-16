@@ -319,6 +319,71 @@ describe('NegotiationsModule (e2e)', () => {
     expect(body.data.montantAccepte).toBe(18500);
   });
 
+  it('refuses new material articles on a closed negotiation', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/negotiations')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({
+        serviceId: negotiableServiceId,
+        proposedAmount: 16000,
+        dateHeure: buildFutureIso(300),
+        adresseClient: 'Dakar Plateau',
+        dureeMinutes: 60,
+      })
+      .expect(201);
+    const id = (created.body as { data: { id: string } }).data.id;
+    await request(app.getHttpServer())
+      .patch(`/api/v1/negotiations/${id}/cancel`)
+      .set('Authorization', `Bearer ${clientToken}`)
+      .expect(200);
+
+    const response = await request(app.getHttpServer())
+      .post(`/api/v1/negotiations/${id}/material-quotes`)
+      .set('Authorization', `Bearer ${professionalToken}`)
+      .send({ designation: 'Tube PVC', unitPrice: 1500, quantity: 2 })
+      .expect(409);
+
+    expect(response.body).toMatchObject({ success: false });
+    await prisma.propositionNegotiation.deleteMany({
+      where: { negotiationId: id },
+    });
+    await prisma.negotiation.delete({ where: { id } });
+  });
+
+  it('keeps a single winner when two answers are sent at the same time', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/negotiations')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({
+        serviceId: negotiableServiceId,
+        proposedAmount: 16000,
+        dateHeure: buildFutureIso(200),
+        adresseClient: 'Dakar Plateau',
+        dureeMinutes: 60,
+      })
+      .expect(201);
+    const id = (created.body as { data: { id: string } }).data.id;
+    const counter = () =>
+      request(app.getHttpServer())
+        .patch(`/api/v1/negotiations/${id}/counter`)
+        .set('Authorization', `Bearer ${professionalToken}`)
+        .send({ proposedAmount: 19000 });
+    const accept = () =>
+      request(app.getHttpServer())
+        .patch(`/api/v1/negotiations/${id}/accept`)
+        .set('Authorization', `Bearer ${professionalToken}`);
+
+    const responses = await Promise.all([counter(), accept()]);
+    const statuses = responses.map((response) => response.status).sort();
+
+    expect(statuses.filter((status) => status === 200)).toHaveLength(1);
+    expect(statuses.filter((status) => status >= 500)).toHaveLength(0);
+    await prisma.propositionNegotiation.deleteMany({
+      where: { negotiationId: id },
+    });
+    await prisma.negotiation.delete({ where: { id } });
+  });
+
   it('POST /api/v1/negotiations allows a new proposal after a previous negotiation was accepted', async () => {
     const createResponse = await request(app.getHttpServer())
       .post('/api/v1/negotiations')

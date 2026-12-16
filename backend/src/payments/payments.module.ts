@@ -15,6 +15,7 @@ import { WalletQueryService } from './application/services/wallet-query.service'
 import { SavedPaymentMethodsService } from './application/services/saved-payment-methods.service';
 import { PharmacyOrderPaymentService } from './application/services/pharmacy-order-payment.service';
 import { MaterialOrderPaymentService } from './application/services/material-order-payment.service';
+import { DeliveryCancellationService } from './application/services/delivery-cancellation.service';
 import { DisputeRefundService } from './application/services/dispute-refund.service';
 import { PaymentsMaintenanceService } from './application/jobs/payments-maintenance.service';
 import { PaymentsRepositoryImpl } from './infrastructure/repositories/payments.repository';
@@ -89,6 +90,7 @@ import { CategoriesModule } from '../categories/categories.module';
     SavedPaymentMethodsService,
     PharmacyOrderPaymentService,
     MaterialOrderPaymentService,
+    DeliveryCancellationService,
     DisputeRefundService,
     PaymentsMaintenanceService,
     MockPaymentGatewayAdapter,

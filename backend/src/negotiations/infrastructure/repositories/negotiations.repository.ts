@@ -1,3 +1,4 @@
+import { appHttpException } from '../../../core/http/app-http.exception';
 import { Injectable } from '@nestjs/common';
 import { Prisma, RoleNegociateur, StatutNegotiation } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -213,8 +214,10 @@ export class NegotiationsRepository implements NegotiationsRepositoryPort {
 
   async update(input: UpdateNegotiationInput): Promise<NegotiationView> {
     const updated = await this.prisma.$transaction(async (tx) => {
-      await tx.negotiation.update({
-        where: { id: input.id },
+      // Written only if nobody answered in the meantime: an acceptance and a
+      // counter-offer sent together must not overwrite each other.
+      const written = await tx.negotiation.updateMany({
+        where: { id: input.id, misAJourLe: input.misAJourLePrecedent },
         data: {
           statut: this.toPrismaStatus(input.statut),
           montantCourant: input.montantCourant,
@@ -229,6 +232,9 @@ export class NegotiationsRepository implements NegotiationsRepositoryPort {
           misAJourLe: input.misAJourLe,
         },
       });
+      if (written.count !== 1) {
+        throw appHttpException('NEGOTIATIONS_CONCURRENT_UPDATE');
+      }
 
       if (input.newOffer) {
         await tx.propositionNegotiation.create({

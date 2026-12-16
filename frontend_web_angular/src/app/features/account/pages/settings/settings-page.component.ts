@@ -1324,14 +1324,15 @@ export class SettingsPageComponent implements OnInit {
       .pipe(finalize(() => this.isSavingPassword.set(false)))
       .subscribe({
         next: () => {
-          this.passwordForm.currentPassword = '';
-          this.passwordForm.newPassword = '';
-          this.profile.update((profile) => (profile ? { ...profile, hasPassword: true } : profile));
+          // The server closes every session on a password change, including
+          // this one: say so now instead of failing a few minutes later.
+          this.authSession.clear();
           this.feedback.success(
             hadLocalPassword
-              ? 'Mot de passe mis a jour avec succes.'
-              : 'Mot de passe local cree avec succes.',
+              ? 'Mot de passe mis a jour. Reconnectez-vous avec le nouveau.'
+              : 'Mot de passe cree. Reconnectez-vous pour continuer.',
           );
+          this.router.navigate(['/auth/login']);
         },
         error: (error) => {
           this.errorMessage.set(

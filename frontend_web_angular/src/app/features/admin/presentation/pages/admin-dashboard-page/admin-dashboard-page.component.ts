@@ -793,9 +793,12 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
 
     request
       .pipe(
-        catchError(() => {
+        catchError((error: { error?: { message?: string } }) => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible de traiter ce litige pour le moment.');
+          // The server says why (refund refused, wallet already withdrawn...).
+          this.feedback.error(
+            error.error?.message ?? 'Impossible de traiter ce litige pour le moment.',
+          );
           return of(null);
         }),
       )

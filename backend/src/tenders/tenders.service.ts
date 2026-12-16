@@ -23,7 +23,8 @@ const include = {
   category: { select: { nom: true } },
   subCategory: { select: { nom: true } },
   responses: {
-    orderBy: { offeredAt: 'desc' as const },
+    // Offers first: PostgreSQL would otherwise list the unanswered ones on top.
+    orderBy: { offeredAt: { sort: 'desc' as const, nulls: 'last' as const } },
     include: {
       professional: {
         select: {

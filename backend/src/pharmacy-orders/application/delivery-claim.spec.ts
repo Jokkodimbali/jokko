@@ -28,6 +28,11 @@ describe('pharmacy delivery claim', () => {
       },
       reservation: { create: jest.fn() },
       paiement: { create: jest.fn() },
+      paiementCommandePharmacie: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ referenceFournisseur: 'gateway-order' }),
+      },
     };
     const prisma = {
       commandePharmacie: {
@@ -75,6 +80,12 @@ describe('pharmacy delivery claim', () => {
       results.filter((result) => result.status === 'rejected'),
     ).toHaveLength(1);
     expect(tx.reservation.create).toHaveBeenCalledTimes(1);
+    // The courier payment keeps the original transaction, to stay refundable.
+    expect(tx.paiement.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ gatewayReference: 'gateway-order' }),
+      }),
+    );
     expect(notifications.resolveDeliveryOffers).toHaveBeenCalledTimes(1);
     expect(notifications.resolveDeliveryOffers).toHaveBeenCalledWith(
       'pharmacyOrderId',

@@ -470,4 +470,215 @@ describe('DisputesModule (e2e)', () => {
     });
     expect(walletTransaction).not.toBeNull();
   });
+
+  // The escrow is released as soon as the service ends, so most disputes are
+  // opened when the professional has already been paid.
+  async function createReleasedThenDisputed(suffix: number): Promise<{
+    paymentId: string;
+    disputeId: string;
+    netAmount: number;
+    balanceAfterRelease: number;
+  }> {
+    const { reservationId, paymentId } = await createPaidReservation(suffix);
+    await prisma.reservation.update({
+      where: { id: reservationId },
+      data: { statut: 'TERMINEE', prestationDemarreeLe: new Date() },
+    });
+    await request(app.getHttpServer())
+      .patch(`/api/v1/payments/${paymentId}/escrow/release`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    const balanceAfterRelease = await walletBalance();
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/reservations/${reservationId}/dispute`)
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({ reason: 'Le travail realise ne correspond pas a la demande.' })
+      .expect(200);
+
+    const dispute = await prisma.litige.findUniqueOrThrow({
+      where: { reservationId },
+      select: { id: true },
+    });
+    disputeIds.push(dispute.id);
+    const payment = await prisma.paiement.findUniqueOrThrow({
+      where: { id: paymentId },
+      select: { montantNet: true },
+    });
+
+    return {
+      paymentId,
+      disputeId: dispute.id,
+      netAmount: Number(payment.montantNet),
+      balanceAfterRelease,
+    };
+  }
+
+  async function walletBalance(): Promise<number> {
+    const profile = await prisma.profilProfessionnel.findUniqueOrThrow({
+      where: { id: professionalProfileId },
+      select: { soldePortefeuille: true },
+    });
+    return Number(profile.soldePortefeuille);
+  }
+
+  function resolveDispute(
+    disputeId: string,
+    body: { decision: string; clientRefundPercentage?: number },
+  ) {
+    return request(app.getHttpServer())
+      .patch(`/api/v1/admin/disputes/${disputeId}/resolve`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ...body, notes: 'Decision apres examen du dossier.' });
+  }
+
+  it('does not pay the professional twice when a dispute on released funds is rejected', async () => {
+    const context = await createReleasedThenDisputed(3);
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/admin/disputes/${context.disputeId}/reject`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ notes: 'Aucun element ne confirme la reclamation.' })
+      .expect(200);
+
+    expect(await walletBalance()).toBe(context.balanceAfterRelease);
+  });
+
+  it('does not pay the professional twice when released funds are confirmed to him', async () => {
+    const context = await createReleasedThenDisputed(4);
+
+    await resolveDispute(context.disputeId, {
+      decision: 'CREDITER_PRESTATAIRE',
+    }).expect(200);
+
+    expect(await walletBalance()).toBe(context.balanceAfterRelease);
+  });
+
+  it('refunds the client after release and takes the share back from the wallet', async () => {
+    const context = await createReleasedThenDisputed(5);
+
+    await resolveDispute(context.disputeId, {
+      decision: 'REMBOURSER_CLIENT',
+    }).expect(200);
+
+    expect(await walletBalance()).toBe(
+      context.balanceAfterRelease - context.netAmount,
+    );
+    const payment = await prisma.paiement.findUniqueOrThrow({
+      where: { id: context.paymentId },
+      select: { statut: true, escrowStatus: true },
+    });
+    expect(payment).toEqual({ statut: 'REMBOURSE', escrowStatus: 'REFUNDED' });
+    const movement = await prisma.transactionPortefeuille.findFirstOrThrow({
+      where: { paiementId: context.paymentId, type: 'AJUSTEMENT' },
+    });
+    expect(Number(movement.montant)).toBe(-context.netAmount);
+  });
+
+  async function proWallet(): Promise<{
+    totalCollected: number;
+    transactions: Array<{ title: string; direction: string }>;
+  }> {
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ phoneNumber: proPhone, password: proPassword })
+      .expect(200);
+    const response = await request(app.getHttpServer())
+      .get('/api/v1/payments/wallet')
+      .set('Authorization', `Bearer ${login.body.data.accessToken}`)
+      .expect(200);
+    return response.body.data;
+  }
+
+  it('takes back only the refunded share for a partial refund', async () => {
+    const context = await createReleasedThenDisputed(6);
+    const collectedBefore = (await proWallet()).totalCollected;
+
+    await resolveDispute(context.disputeId, {
+      decision: 'PARTAGER',
+      clientRefundPercentage: 50,
+    }).expect(200);
+
+    expect(await walletBalance()).toBe(
+      context.balanceAfterRelease - context.netAmount / 2,
+    );
+    const wallet = await proWallet();
+    expect(wallet.totalCollected).toBe(collectedBefore - context.netAmount / 2);
+    expect(wallet.transactions[0]).toMatchObject({ direction: 'OUT' });
+    expect(wallet.transactions[0].title).toContain('Ajustement apres litige');
+  });
+
+  it('refuses the refund when the professional already withdrew the money', async () => {
+    const context = await createReleasedThenDisputed(7);
+    await prisma.profilProfessionnel.update({
+      where: { id: professionalProfileId },
+      data: { soldePortefeuille: 0 },
+    });
+
+    await resolveDispute(context.disputeId, {
+      decision: 'REMBOURSER_CLIENT',
+    }).expect(409);
+
+    expect(await walletBalance()).toBe(0);
+    const dispute = await prisma.litige.findUniqueOrThrow({
+      where: { id: context.disputeId },
+      select: { statut: true },
+    });
+    expect(dispute.statut).toBe('OUVERT');
+    expect(
+      await prisma.remboursementPaiement.count({
+        where: { paiementId: context.paymentId },
+      }),
+    ).toBe(0);
+  });
+
+  it('never credits the professional for a payment that was not collected', async () => {
+    const reservationResponse = await request(app.getHttpServer())
+      .post('/api/v1/reservations')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({
+        professionnelId: professionalProfileId,
+        serviceId,
+        dateHeure: new Date(Date.now() + 90 * 60 * 60 * 1000).toISOString(),
+        adresseClient: 'Ouakam, Dakar',
+        dureeMinutes: 60,
+      })
+      .expect(201);
+    const reservationId =
+      (reservationResponse.body as ApiResponse<ReservationData>).data?.id ?? '';
+    reservationIds.push(reservationId);
+    const initiation = await request(app.getHttpServer())
+      .post('/api/v1/payments/initiate')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .set('Idempotency-Key', `dispute-${reservationId}-unpaid`)
+      .send({ bookingId: reservationId, method: 'WAVE' })
+      .expect(201);
+    paymentIds.push(
+      (initiation.body as ApiResponse<PaymentInitiationData>).data?.payment
+        .id ?? '',
+    );
+    await prisma.reservation.update({
+      where: { id: reservationId },
+      data: { statut: 'TERMINEE', prestationDemarreeLe: new Date() },
+    });
+    await request(app.getHttpServer())
+      .patch(`/api/v1/reservations/${reservationId}/dispute`)
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({ reason: 'Contestation sur une prestation non reglee.' })
+      .expect(200);
+    const dispute = await prisma.litige.findUniqueOrThrow({
+      where: { reservationId },
+      select: { id: true },
+    });
+    disputeIds.push(dispute.id);
+    const before = await walletBalance();
+
+    await request(app.getHttpServer())
+      .patch(`/api/v1/admin/disputes/${dispute.id}/reject`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ notes: 'Rien ne justifie cette contestation.' })
+      .expect(200);
+
+    expect(await walletBalance()).toBe(before);
+  });
 });

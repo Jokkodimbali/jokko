@@ -153,7 +153,9 @@ export class AdminArchivesPanelComponent {
       CARTE: 'Carte Visa',
       CREDIT_ESCROW: 'Escrow',
       DEBIT_RETRAIT: 'Retrait',
-      REMBOURSEMENT: 'Remboursement',
+      CREDIT_PHARMACIE: 'Vente pharmacie',
+      CREDIT_QUINCAILLERIE: 'Vente materiel',
+      REMBOURSEMENT: 'Retrait restitue',
       COMMISSION: 'Commission',
       AJUSTEMENT: 'Ajustement',
     };

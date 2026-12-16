@@ -5,6 +5,11 @@ const configFor = (mode: 'mock' | 'external') =>
     get: (key: string) => (key === 'PAYMENT_GATEWAY_MODE' ? mode : undefined),
   }) as never;
 
+const deliveries = {
+  reopenAfterCourierCancellation: jest.fn().mockResolvedValue(false),
+  switchToPickup: jest.fn().mockResolvedValue(undefined),
+};
+
 describe('DisputeRefundService', () => {
   const input = {
     disputeId: 'dispute-1',
@@ -39,6 +44,7 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await service.refundForDispute(input);
@@ -77,6 +83,7 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await service.refundForDispute(input);
@@ -121,6 +128,7 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await service.refundForCancellation({
@@ -186,6 +194,7 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await expect(
@@ -193,7 +202,9 @@ describe('DisputeRefundService', () => {
         reservationId: 'reservation-1',
         reason: 'Annulation',
       }),
-    ).rejects.toThrow('PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED');
+    ).rejects.toMatchObject({
+      response: { errorCode: 'PAYMENTS_REAL_REFUND_PROVIDER_REQUIRED' },
+    });
     expect(prisma.paiement.updateMany).not.toHaveBeenCalled();
     expect(prisma.remboursementPaiement.update).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -235,6 +246,7 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await expect(
@@ -260,6 +272,7 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await expect(
@@ -268,7 +281,9 @@ describe('DisputeRefundService', () => {
         reason: 'Annulation',
         paymentRequired: true,
       }),
-    ).rejects.toThrow('PAYMENTS_CANCELLATION_PAYMENT_MISSING');
+    ).rejects.toMatchObject({
+      response: { errorCode: 'PAYMENTS_CANCELLATION_PAYMENT_MISSING' },
+    });
     expect(gateway.processRefund).not.toHaveBeenCalled();
   });
 
@@ -285,14 +300,44 @@ describe('DisputeRefundService', () => {
       prisma as never,
       gateway as never,
       configFor('external'),
+      deliveries as never,
     );
 
     await expect(
       service.refundForCancellation({
+        paymentRequired: true,
         reservationId: 'reservation-1',
         reason: 'Annulation',
       }),
-    ).rejects.toThrow('PAYMENTS_CANCELLATION_PAYMENT_PENDING');
+    ).rejects.toMatchObject({
+      response: { errorCode: 'PAYMENTS_CANCELLATION_PAYMENT_PENDING' },
+    });
+    expect(gateway.processRefund).not.toHaveBeenCalled();
+  });
+
+  it('lets a never-paid reservation be cancelled while a payment is pending', async () => {
+    const prisma = {
+      paiement: {
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ id: 'payment-1', statut: 'EN_ATTENTE' }),
+      },
+    };
+    const gateway = { processRefund: jest.fn() };
+    const service = new DisputeRefundService(
+      prisma as never,
+      gateway as never,
+      configFor('external'),
+      deliveries as never,
+    );
+
+    await expect(
+      service.refundForCancellation({
+        paymentRequired: false,
+        reservationId: 'reservation-1',
+        reason: 'Annulation',
+      }),
+    ).resolves.toBeUndefined();
     expect(gateway.processRefund).not.toHaveBeenCalled();
   });
 
@@ -330,6 +375,7 @@ describe('DisputeRefundService', () => {
         prisma as never,
         gateway as never,
         configFor('mock'),
+        deliveries as never,
       );
 
       await service.refundForCancellation({
@@ -359,6 +405,7 @@ describe('DisputeRefundService', () => {
         prisma as never,
         gateway as never,
         configFor('mock'),
+        deliveries as never,
       );
 
       await expect(
@@ -366,7 +413,9 @@ describe('DisputeRefundService', () => {
           reservationId: 'reservation-1',
           reason: 'Annulation',
         }),
-      ).rejects.toThrow('PAYMENTS_REFUND_ALREADY_EXISTS');
+      ).rejects.toMatchObject({
+        response: { errorCode: 'PAYMENTS_REFUND_ALREADY_EXISTS' },
+      });
       expect(gateway.processRefund).not.toHaveBeenCalled();
     });
 
@@ -396,6 +445,7 @@ describe('DisputeRefundService', () => {
         prisma as never,
         gateway as never,
         configFor('external'),
+        deliveries as never,
       );
 
       await service.refundForAdmin({

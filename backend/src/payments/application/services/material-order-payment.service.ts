@@ -310,7 +310,7 @@ export class MaterialOrderPaymentService {
     return this.toView(completed);
   }
 
-  private async notifyNearbyCouriers(orderId: string): Promise<void> {
+  async notifyNearbyCouriers(orderId: string): Promise<void> {
     const couriers = await this.prisma.$queryRaw<
       Array<{ userId: string; distanceKm: number }>
     >(Prisma.sql`

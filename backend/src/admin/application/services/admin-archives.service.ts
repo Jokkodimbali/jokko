@@ -384,11 +384,12 @@ export class AdminArchivesService {
     type: TypeTransactionPortefeuille,
     amount: number,
   ) {
+    // Debits are always negative; other movements keep the sign recorded in the
+    // ledger (a returned withdrawal is a credit, a dispute recovery a debit).
     return type === TypeTransactionPortefeuille.DEBIT_RETRAIT ||
-      type === TypeTransactionPortefeuille.REMBOURSEMENT ||
       type === TypeTransactionPortefeuille.COMMISSION
       ? -Math.abs(amount)
-      : Math.abs(amount);
+      : amount;
   }
 
   private professionalName(professional: {

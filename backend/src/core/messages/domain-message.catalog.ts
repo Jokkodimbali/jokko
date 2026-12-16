@@ -100,6 +100,10 @@ export const DOMAIN_MESSAGE_CATALOG = {
     'Les notes de rejet du litige sont invalides.',
   DISPUTE_INVALID_REFUND_PERCENTAGE:
     'Le pourcentage de remboursement du litige est invalide.',
+  DISPUTE_WALLET_RECOVERY_DESCRIPTION:
+    'Remboursement client apres litige Jokko',
+  DISPUTE_WALLET_RECOVERY_CANCELLED_DESCRIPTION:
+    'Remboursement non abouti : montant restitue',
   DISPUTE_WALLET_TRANSACTION_DESCRIPTION: 'Resolution de litige Jokko',
   LIVE_TRACKING_INVALID_ON_THE_WAY_STATUS:
     'La reservation doit etre payee et en attente de demarrage pour activer le suivi en route.',

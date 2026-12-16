@@ -44,6 +44,27 @@ const FRAMEWORK_ERRORS: Partial<
 };
 
 function findDatabaseError(exception: unknown) {
+  // Raised by the database trigger that forbids double booking; it can surface
+  // from any path creating a booking, including courier assignment.
+  if (
+    exception instanceof Error &&
+    exception.message.includes('overlapping active bookings')
+  ) {
+    return {
+      status: HttpStatus.CONFLICT,
+      key: 'RESERVATIONS_TIME_SLOT_UNAVAILABLE' as const,
+    };
+  }
+  // Raw queries report a malformed identifier as a driver error.
+  if (
+    exception instanceof Error &&
+    exception.message.includes('invalid input syntax for type uuid')
+  ) {
+    return {
+      status: HttpStatus.BAD_REQUEST,
+      key: 'VALIDATION_REQUEST_INVALID' as const,
+    };
+  }
   if (
     !(exception instanceof Error) ||
     exception.name !== 'PrismaClientKnownRequestError'

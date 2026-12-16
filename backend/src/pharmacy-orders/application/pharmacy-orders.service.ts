@@ -413,6 +413,10 @@ export class PharmacyOrdersService {
           ].join('. '),
         },
       });
+      const orderPayment = await tx.paiementCommandePharmacie.findUnique({
+        where: { commandePharmacieId: orderId },
+        select: { referenceFournisseur: true },
+      });
       await tx.paiement.create({
         data: {
           reservationId,
@@ -425,6 +429,8 @@ export class PharmacyOrdersService {
           statut: StatutPaiement.SUCCES,
           escrowStatus: EscrowStatus.LOCKED,
           referenceTransaction: `PHARMACY-DELIVERY-${orderId}`,
+          referenceFournisseur: orderPayment?.referenceFournisseur,
+          gatewayReference: orderPayment?.referenceFournisseur,
           processedAt: new Date(),
         },
       });

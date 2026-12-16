@@ -30,6 +30,7 @@ import { NegotiationAppService } from './negotiation-app-service.base';
 type NegotiationParticipantActor = 'CLIENT' | 'PRESTATAIRE';
 
 type AuthorizedNegotiation = {
+  version: Date;
   entity: NegotiationEntity;
   actor: NegotiationParticipantActor;
 };
@@ -126,10 +127,8 @@ export class NegotiationCommandService extends NegotiationAppService {
     negotiationId: string,
     command: CounterNegotiationCommand,
   ) {
-    const { entity, actor } = await this.getAuthorizedNegotiationOrThrow(
-      requestUser,
-      negotiationId,
-    );
+    const { entity, actor, version } =
+      await this.getAuthorizedNegotiationOrThrow(requestUser, negotiationId);
     const previousAmount = entity.montantCourant;
 
     try {
@@ -158,7 +157,7 @@ export class NegotiationCommandService extends NegotiationAppService {
     }
 
     const updated = await this.negotiationsRepository.update(
-      this.toUpdateInput(entity),
+      this.toUpdateInput(entity, version),
     );
     entity.clearPendingOffer();
     await this.publishEvents(entity);
@@ -172,14 +171,8 @@ export class NegotiationCommandService extends NegotiationAppService {
   }
 
   async acceptNegotiation(requestUser: AuthUser, negotiationId: string) {
-    const { entity, actor } = await this.getAuthorizedNegotiationOrThrow(
-      requestUser,
-      negotiationId,
-    );
-
-    if (actor === 'CLIENT') {
-      await this.assertNoPendingMaterialQuote(negotiationId);
-    }
+    const { entity, actor, version } =
+      await this.getAuthorizedNegotiationOrThrow(requestUser, negotiationId);
 
     try {
       if (actor === 'PRESTATAIRE') {
@@ -193,8 +186,13 @@ export class NegotiationCommandService extends NegotiationAppService {
     }
 
     const updated = await this.negotiationsRepository.update(
-      this.toUpdateInput(entity),
+      this.toUpdateInput(entity, version),
     );
+    // Accepting the price also accepts the material quote, but only once the
+    // acceptance is actually recorded.
+    if (actor === 'CLIENT') {
+      await this.validatePendingMaterialQuotes(negotiationId);
+    }
     entity.clearPendingOffer();
     await this.publishEvents(entity);
     await this.notifyNegotiationOffer(updated, actor, 'ACCEPTED');
@@ -255,7 +253,7 @@ export class NegotiationCommandService extends NegotiationAppService {
     });
   }
 
-  private async assertNoPendingMaterialQuote(
+  private async validatePendingMaterialQuotes(
     negotiationId: string,
   ): Promise<void> {
     await this.prisma.devisMaterielNegotiation.updateMany({
@@ -309,10 +307,8 @@ export class NegotiationCommandService extends NegotiationAppService {
     negotiationId: string,
     command: RejectNegotiationCommand,
   ) {
-    const { entity, actor } = await this.getAuthorizedNegotiationOrThrow(
-      requestUser,
-      negotiationId,
-    );
+    const { entity, actor, version } =
+      await this.getAuthorizedNegotiationOrThrow(requestUser, negotiationId);
     if (actor !== 'PRESTATAIRE') {
       throw appHttpException('NEGOTIATIONS_PROFESSIONAL_ROLE_REQUIRED');
     }
@@ -325,7 +321,7 @@ export class NegotiationCommandService extends NegotiationAppService {
     }
 
     const updated = await this.negotiationsRepository.update(
-      this.toUpdateInput(entity),
+      this.toUpdateInput(entity, version),
     );
     entity.clearPendingOffer();
     await this.publishEvents(entity);
@@ -338,10 +334,8 @@ export class NegotiationCommandService extends NegotiationAppService {
     negotiationId: string,
     command: CancelNegotiationCommand,
   ) {
-    const { entity, actor } = await this.getAuthorizedNegotiationOrThrow(
-      requestUser,
-      negotiationId,
-    );
+    const { entity, actor, version } =
+      await this.getAuthorizedNegotiationOrThrow(requestUser, negotiationId);
     if (actor !== 'CLIENT') {
       throw appHttpException('NEGOTIATIONS_CLIENT_ROLE_REQUIRED');
     }
@@ -354,7 +348,7 @@ export class NegotiationCommandService extends NegotiationAppService {
     }
 
     const updated = await this.negotiationsRepository.update(
-      this.toUpdateInput(entity),
+      this.toUpdateInput(entity, version),
     );
     entity.clearPendingOffer();
     await this.publishEvents(entity);
@@ -371,6 +365,7 @@ export class NegotiationCommandService extends NegotiationAppService {
     if (negotiation.clientId === requestUser.sub) {
       return {
         entity: NegotiationEntity.reconstitute(negotiation),
+        version: negotiation.misAJourLe,
         actor: 'CLIENT',
       };
     }
@@ -380,6 +375,7 @@ export class NegotiationCommandService extends NegotiationAppService {
       if (profile.id === negotiation.professionnelId) {
         return {
           entity: NegotiationEntity.reconstitute(negotiation),
+          version: negotiation.misAJourLe,
           actor: 'PRESTATAIRE',
         };
       }
@@ -423,12 +419,13 @@ export class NegotiationCommandService extends NegotiationAppService {
     };
   }
 
-  private toUpdateInput(entity: NegotiationEntity) {
+  private toUpdateInput(entity: NegotiationEntity, version: Date) {
     const view = entity.toView();
     const pendingOffer = entity.getPendingOffer();
 
     return {
       id: view.id,
+      misAJourLePrecedent: version,
       statut: view.statut,
       montantCourant: view.montantCourant,
       montantAccepte: view.montantAccepte,

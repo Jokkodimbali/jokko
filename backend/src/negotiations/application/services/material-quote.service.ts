@@ -3,6 +3,7 @@ import {
   Prisma,
   RoleNegociateur,
   StatutDevisMateriel,
+  StatutNegotiation,
   TypeNotification,
 } from '@prisma/client';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
@@ -140,6 +141,7 @@ export class MaterialQuoteService {
       requestUser,
       negotiationId,
     );
+    await this.ensureQuotesCanChange(negotiation);
     if (actor !== 'PRESTATAIRE') {
       throw new BadRequestException(
         'Le devis materiel doit etre renseigne par le prestataire.',
@@ -179,6 +181,7 @@ export class MaterialQuoteService {
       requestUser,
       negotiationId,
     );
+    await this.ensureQuotesCanChange(negotiation);
     await this.ensureQuoteBelongsToNegotiation(negotiationId, quoteId);
     if (actor !== 'CLIENT') {
       throw new BadRequestException(
@@ -215,6 +218,7 @@ export class MaterialQuoteService {
       requestUser,
       negotiationId,
     );
+    await this.ensureQuotesCanChange(negotiation);
     await this.ensureQuoteBelongsToNegotiation(negotiationId, quoteId);
     if (actor !== 'CLIENT') {
       throw new BadRequestException(
@@ -439,6 +443,29 @@ export class MaterialQuoteService {
       }
     }
     throw appHttpException('NEGOTIATIONS_UNAUTHORIZED');
+  }
+
+  /**
+   * A closed negotiation takes no more articles, and a quote already sent to
+   * the chat as a PDF must not change afterwards.
+   */
+  private async ensureQuotesCanChange(negotiation: {
+    id: string;
+    statut: StatutNegotiation;
+  }) {
+    if (
+      negotiation.statut === StatutNegotiation.REFUSEE ||
+      negotiation.statut === StatutNegotiation.ANNULEE
+    ) {
+      throw appHttpException('NEGOTIATIONS_QUOTE_LOCKED');
+    }
+    const finalized = await this.prisma.devisMaterielNegotiation.findFirst({
+      where: { negotiationId: negotiation.id, pdfUrl: { not: null } },
+      select: { id: true },
+    });
+    if (finalized) {
+      throw appHttpException('NEGOTIATIONS_QUOTE_LOCKED');
+    }
   }
 
   private async ensureQuoteBelongsToNegotiation(

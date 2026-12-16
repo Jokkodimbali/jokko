@@ -41,6 +41,7 @@ suite('Tender API on isolated PostgreSQL/PostGIS', () => {
     longitude: -17.46,
     radiusKm: 10,
     proposedPrice: 10000,
+    scheduledAt: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
   };
   const api = (index: number) => ({
     post: (url: string, body: unknown) =>

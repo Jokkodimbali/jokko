@@ -467,6 +467,10 @@ export class MaterialOrdersService {
           ].join('. '),
         },
       });
+      const orderPayment = await tx.paiementCommandeMateriel.findUnique({
+        where: { commandeMaterielId: orderId },
+        select: { referenceFournisseur: true },
+      });
       await tx.paiement.create({
         data: {
           reservationId,
@@ -479,6 +483,8 @@ export class MaterialOrdersService {
           statut: 'SUCCES',
           escrowStatus: 'LOCKED',
           referenceTransaction: `MATERIAL-DELIVERY-${orderId}`,
+          referenceFournisseur: orderPayment?.referenceFournisseur,
+          gatewayReference: orderPayment?.referenceFournisseur,
           processedAt: new Date(),
         },
       });

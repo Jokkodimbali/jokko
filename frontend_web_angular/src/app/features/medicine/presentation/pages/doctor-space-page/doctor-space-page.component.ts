@@ -500,7 +500,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     {
       id: 'ORANGE_MONEY',
       label: 'Orange Money',
-      detail: 'Instantane - 1% frais',
+      detail: 'Instantane - 0 FCFA',
       logoUrl: '/Orange-Money-logo.png',
       enabled: true,
     },
@@ -1058,7 +1058,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       case 'agenda':
         return '';
       case 'wallet':
-        return 'Suivez vos revenus et retirez vos gains via Wave, Orange Money ou virement bancaire.';
+        return 'Suivez vos revenus et retirez vos gains via Wave ou Orange Money.';
     }
   });
 

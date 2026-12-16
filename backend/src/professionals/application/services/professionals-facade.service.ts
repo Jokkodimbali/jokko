@@ -185,6 +185,8 @@ export class ProfessionalsFacade {
   async listProfessionalReviews(
     profileId: string,
   ): Promise<ProfessionalReviewView[]> {
+    // Same visibility as the public profile: a hidden account has no reviews.
+    await this.profileService.getProfessionalById(profileId);
     return this.professionalsRepository.listReviews(profileId);
   }
 }

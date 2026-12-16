@@ -5,7 +5,7 @@ services:
     branch: main
     dockerContext: backend
     dockerfilePath: Dockerfile
-    autoDeployTrigger: off
+    autoDeployTrigger: checksPass
     envVars:
       - key: NODE_ENV
         value: production

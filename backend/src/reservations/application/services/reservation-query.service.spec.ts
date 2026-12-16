@@ -179,7 +179,7 @@ describe('ReservationQueryService', () => {
         label: '10:00',
         available: false,
         status: 'RESERVED',
-        reason: 'Deja reserve',
+        reason: 'Déjà réservé',
       }),
       expect.objectContaining({
         label: '11:00',

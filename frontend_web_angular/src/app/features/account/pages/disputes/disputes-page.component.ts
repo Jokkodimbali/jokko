@@ -169,7 +169,7 @@ export class DisputesPageComponent implements OnInit {
           this.loadDispute(reservationId, false);
         },
         error: (error) => {
-          const message = getHttpErrorMessage(error, 'Impossible d ajouter cette pièce.');
+          const message = getHttpErrorMessage(error, 'Impossible d’ajouter cette pièce.');
           this.errorMessage.set(message);
           this.feedback.error(message);
         },

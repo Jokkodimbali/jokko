@@ -542,7 +542,7 @@ describe('NegotiationsModule (e2e)', () => {
       .expect(409);
 
     expect(duplicateResponse.body.message).toBe(
-      'Une negotiation active existe deja pour ce service et ce client.',
+      'Une negotiation active existe déjà pour ce service et ce client.',
     );
   });
 

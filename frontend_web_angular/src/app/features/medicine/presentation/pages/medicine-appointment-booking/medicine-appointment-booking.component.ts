@@ -266,7 +266,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     if (!dateHeure) return 'Aucun créneau choisi';
 
     const slot = this.selectedDateSlots().find((item) => item.dateHeure === dateHeure);
-    if (slot) return `${this.selectedDateLabel()} a ${slot.label}`;
+    if (slot) return `${this.selectedDateLabel()} à ${slot.label}`;
 
     return 'Créneau sélectionné';
   });
@@ -719,7 +719,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
     const detail = this.detail();
     if (!detail?.profile.id) {
-      this.feedback.error('Impossible d ouvrir la discussion avec ce médecin.');
+      this.feedback.error('Impossible d’ouvrir la discussion avec ce médecin.');
       return;
     }
 

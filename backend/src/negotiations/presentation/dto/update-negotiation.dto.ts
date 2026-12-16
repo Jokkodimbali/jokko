@@ -24,7 +24,7 @@ export class CounterNegotiationDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.negotiations.counterMessageField,
-    example: 'Je peux faire un effort a ce prix.',
+    example: 'Je peux faire un effort à ce prix.',
   })
   @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.NEGOTIATION_MESSAGE_INVALID })
@@ -62,7 +62,7 @@ export class CounterNegotiationDto {
 export class CloseNegotiationDto {
   @ApiPropertyOptional({
     description: API_DOCS.negotiations.closeReasonField,
-    example: 'Budget non compatible avec la prestation demandee.',
+    example: 'Budget non compatible avec la prestation demandée.',
   })
   @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.NEGOTIATION_REASON_INVALID })

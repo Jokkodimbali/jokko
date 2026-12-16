@@ -69,14 +69,14 @@ export class UpdateMyMedicalProfileDto {
   @MaxLength(120)
   referenceDoctorName?: string | null;
 
-  @ApiPropertyOptional({ example: 'Infirmiere' })
+  @ApiPropertyOptional({ example: 'Infirmière' })
   @Transform(({ value }: { value: unknown }) => trimOptional(value))
   @IsOptional()
   @IsString()
   @MaxLength(120)
   profession?: string | null;
 
-  @ApiPropertyOptional({ type: [String], example: ['Allergie : Penicilline'] })
+  @ApiPropertyOptional({ type: [String], example: ['Allergie : Pénicilline'] })
   @Transform(({ value }: { value: unknown }) => normalizeTextList(value))
   @IsOptional()
   @IsArray()
@@ -85,7 +85,7 @@ export class UpdateMyMedicalProfileDto {
   @MaxLength(120, { each: true })
   allergies?: string[];
 
-  @ApiPropertyOptional({ type: [String], example: ['Asthme leger'] })
+  @ApiPropertyOptional({ type: [String], example: ['Asthme léger'] })
   @Transform(({ value }: { value: unknown }) => normalizeTextList(value))
   @IsOptional()
   @IsArray()

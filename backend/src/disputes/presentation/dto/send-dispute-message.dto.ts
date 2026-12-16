@@ -17,7 +17,7 @@ export class SendDisputeMessageDto {
 
   @ApiProperty({
     example:
-      "Merci d'envoyer les images demandees afin que la mediation puisse avancer.",
+      "Merci d'envoyer les images demandées afin que la médiation puisse avancer.",
   })
   @IsString()
   @MinLength(2)

@@ -153,7 +153,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
     }
     if (modes.has('CLIENT_SE_DEPLACE')) return 'Le client se déplace';
     if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le médecin se déplace';
-    return 'Mode a définir';
+    return 'Mode à définir';
   });
   protected readonly travelModeImageUrl = computed(() => {
     const mode = this.primaryTravelMode();

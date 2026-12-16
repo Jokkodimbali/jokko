@@ -16,13 +16,13 @@ export class CategoriesController {
 
   @Get('structure')
   @ApiOperation({
-    summary: 'Lister les categories actives avec leurs sous-categories',
+    summary: 'Lister les catégories actives avec leurs sous-categories',
   })
   async listActiveStructure() {
     const result = await this.categoriesFacade.listActiveCategoryStructure();
     return createApiResponse(
       result,
-      'Structure des categories recuperee avec succes.',
+      'Structure des catégories récupérée avec succès.',
     );
   }
 

@@ -44,7 +44,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   clientTimelineSteps(context: TrackingScenarioViewContext): TrackingScenarioStep[] {
     return [
       {
-        label: 'Confirme',
+        label: 'Confirmé',
         description: 'Réservation validée',
         icon: 'calendar-days',
       },
@@ -59,7 +59,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
         icon: this.workStepIcon(),
       },
       {
-        label: 'Termine',
+        label: 'Terminé',
         description: 'Mission clôturée',
         icon: 'check',
       },
@@ -80,7 +80,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   }
 
   clientTrackingTitle(context: TrackingScenarioViewContext): string {
-    if (context.appointmentCompleted) return 'Termine';
+    if (context.appointmentCompleted) return 'Terminé';
     if (context.providerWorking) return this.workInProgressTitle();
     if (context.travelerArrived) return this.arrivedTitle();
     if (context.providerOnTheWay) return this.onTheWayTitle();

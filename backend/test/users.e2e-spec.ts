@@ -147,7 +147,7 @@ describe('UsersModule (e2e)', () => {
     const body = response.body as ApiResponse;
     const data = body.data as ApiObjectData;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Profil mis a jour avec succes.');
+    expect(body.message).toBe('Profil mis à jour avec succès.');
     expect(data.nom).toBe('Nom Mis A Jour');
     expect(data.adresse).toBe('Dakar, Senegal');
     expect(data.urlAvatar).toBe('https://cdn.jokko.sn/avatar.png');
@@ -165,7 +165,7 @@ describe('UsersModule (e2e)', () => {
     const body = response.body as ApiResponse;
     const data = body.data as ApiObjectData;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Photo de profil mise a jour avec succes.');
+    expect(body.message).toBe('Photo de profil mise à jour avec succès.');
     expect(data.urlAvatar).toBe('https://cdn.jokko.sn/avatar-2.png');
   });
 
@@ -225,7 +225,7 @@ describe('UsersModule (e2e)', () => {
 
     const body = response.body as ApiResponse;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Compte anonymise avec succes.');
+    expect(body.message).toBe('Compte anonymise avec succès.');
   });
 
   it('POST /api/v1/auth/refresh should fail after anonymization', async () => {

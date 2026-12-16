@@ -328,7 +328,7 @@ describe('DisputesModule (e2e)', () => {
       .expect(200);
 
     const body = response.body as ApiResponse<ReservationData>;
-    expect(body.message).toBe('Litige ouvert avec succes');
+    expect(body.message).toBe('Litige ouvert avec succès');
     expect(body.data?.statut).toBe('LITIGE');
 
     const dispute = await prisma.litige.findUnique({
@@ -605,7 +605,7 @@ describe('DisputesModule (e2e)', () => {
     const wallet = await proWallet();
     expect(wallet.totalCollected).toBe(collectedBefore - context.netAmount / 2);
     expect(wallet.transactions[0]).toMatchObject({ direction: 'OUT' });
-    expect(wallet.transactions[0].title).toContain('Ajustement apres litige');
+    expect(wallet.transactions[0].title).toContain('Ajustement après litige');
   });
 
   it('refuses the refund when the professional already withdrew the money', async () => {

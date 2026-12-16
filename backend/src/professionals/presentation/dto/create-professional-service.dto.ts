@@ -40,7 +40,7 @@ export class CreateProfessionalServiceDto {
 
   @ApiProperty({
     description: API_DOCS.professionals.serviceNameField,
-    example: 'Creation site web',
+    example: 'Création site web',
     maxLength: 200,
   })
   @Transform(({ value }: { value: unknown }) =>
@@ -53,7 +53,7 @@ export class CreateProfessionalServiceDto {
 
   @ApiProperty({
     description: API_DOCS.professionals.serviceDescriptionField,
-    example: 'Je cree des sites web modernes et responsifs',
+    example: 'Je créé des sites web modernes et responsifs',
   })
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
@@ -101,7 +101,7 @@ export class CreateProfessionalServiceDto {
   priceType!: ServicePriceType;
 
   @ApiProperty({
-    description: 'Mode de deplacement applique au service',
+    description: 'Mode de déplacement applique au service',
     enum: ServiceTravelMode,
     example: ServiceTravelMode.PRESTATAIRE_SE_DEPLACE,
     required: false,
@@ -113,7 +113,7 @@ export class CreateProfessionalServiceDto {
   travelMode?: ServiceTravelMode;
 
   @ApiProperty({
-    description: 'Duree du motif de consultation en minutes',
+    description: 'Durée du motif de consultation en minutes',
     example: 15,
     required: false,
     minimum: 5,
@@ -160,7 +160,7 @@ export class CreateProfessionalServiceDto {
 
   @ApiProperty({
     description:
-      'Autorise la prise de rendez-vous en teleconsultation pour ce motif medical',
+      'Autorise la prise de rendez-vous en teleconsultation pour ce motif médical',
     example: true,
     required: false,
   })

@@ -121,7 +121,7 @@ export class AdminReservationsController {
     status: 404,
     description: API_DOCS.adminReservations.reservationIdParam,
     errorCode: 'RESERVATIONS_NOT_FOUND',
-    messageExample: 'Reservation introuvable.',
+    messageExample: 'Réservation introuvable.',
   })
   async getReservation(
     @CurrentUser() user: AuthUser,

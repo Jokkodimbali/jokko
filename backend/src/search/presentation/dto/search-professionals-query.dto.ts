@@ -68,7 +68,7 @@ export class SearchProfessionalsQueryDto {
   query?: string;
 
   @ApiPropertyOptional({
-    description: 'Role professionnel a inclure dans les resultats',
+    description: 'Rôle professionnel a inclure dans les résultats',
     example: 'MEDECIN',
     enum: ['PRESTATAIRE', 'MEDECIN'],
   })
@@ -80,7 +80,7 @@ export class SearchProfessionalsQueryDto {
   role?: 'PRESTATAIRE' | 'MEDECIN';
 
   @ApiPropertyOptional({
-    description: 'Mode de deplacement du service a inclure dans les resultats.',
+    description: 'Mode de déplacement du service a inclure dans les résultats.',
     example: 'PRESTATAIRE_SE_DEPLACE',
     enum: ['PRESTATAIRE_SE_DEPLACE', 'CLIENT_SE_DEPLACE', 'TRANSPORT_COLIS'],
   })

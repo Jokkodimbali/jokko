@@ -134,13 +134,13 @@ export class AdminArchivesPanelComponent {
 
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
-      RESOLU: 'Termine',
+      RESOLU: 'Terminé',
       REJETE: 'Rejeté',
       SUCCES: 'Payée',
       REMBOURSE: 'Remboursée',
       EN_ATTENTE: 'En attente',
       ECHEC: 'Échec',
-      TERMINE: 'Termine',
+      TERMINE: 'Terminé',
     };
     return labels[status] ?? this.humanize(status);
   }

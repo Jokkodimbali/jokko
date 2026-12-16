@@ -361,7 +361,7 @@ export class WalletQueryService {
     }
 
     if (type === TypeTransactionPortefeuille.AJUSTEMENT) {
-      return `Ajustement apres litige${clientName ? ` - ${clientName}` : ''}`;
+      return `Ajustement après litige${clientName ? ` - ${clientName}` : ''}`;
     }
 
     return `${serviceName ?? 'Consultation'}${clientName ? ` - ${clientName}` : ''}`;

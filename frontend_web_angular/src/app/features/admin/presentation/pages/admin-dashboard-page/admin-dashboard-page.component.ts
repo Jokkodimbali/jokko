@@ -452,7 +452,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       return;
     }
     if (file.size > APP_BANNER_MAX_FILE_SIZE) {
-      this.feedback.error('L image de bannière ne doit pas dépasser 2 Mo.');
+      this.feedback.error('L’image de bannière ne doit pas dépasser 2 Mo.');
       input.value = '';
       return;
     }
@@ -476,7 +476,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .uploadAppBannerImage(file)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible d envoyer cette image.');
+          this.feedback.error('Impossible d’envoyer cette image.');
           return of(null);
         }),
       )
@@ -511,7 +511,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     if (ratioMatches) {
       return `Dimensions détectées : ${width} × ${height} px. Le ratio est correct, mais 950 × 500 px est recommandé.`;
     }
-    return `Dimensions détectées : ${width} × ${height} px. Ratio non conforme : l image sera recadrée. Utilisez 950 × 500 px et gardez le texte important au centre.`;
+    return `Dimensions détectées : ${width} × ${height} px. Ratio non conforme : l’image sera recadrée. Utilisez 950 × 500 px et gardez le texte important au centre.`;
   }
 
   protected saveAppBanners(): void {
@@ -525,7 +525,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .saveAppBanners(banners)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible d enregistrer les bannières.');
+          this.feedback.error('Impossible d’enregistrer les bannières.');
           return of(null);
         }),
       )
@@ -1069,7 +1069,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.kycActionId.set(null);
-          this.feedback.error('Impossible d approuver ce dossier KYC.');
+          this.feedback.error('Impossible d’approuver ce dossier KYC.');
           return of(null);
         }),
       )

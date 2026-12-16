@@ -602,7 +602,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   );
   protected readonly serviceEmptyLabel = computed(() =>
     this.isProviderSpace()
-      ? 'Aucun service enregistré. Ajoutez au moins un service pour apparaître clairement sur la page d accueil.'
+      ? 'Aucun service enregistré. Ajoutez au moins un service pour apparaître clairement sur la page d’accueil.'
       : 'Aucun motif de consultation enregistré.',
   );
   protected readonly servicePriceFieldLabel = computed(() =>
@@ -1354,7 +1354,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const file = this.portfolioFile();
 
     if (!this.professionalProfileId()) {
-      this.feedback.info('Créez votre profil professionnel avant d ajouter un portfolio.');
+      this.feedback.info('Créez votre profil professionnel avant d’ajouter un portfolio.');
       return;
     }
 
@@ -1540,7 +1540,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected negotiationCardTitle(negotiation: NegotiationView): string {
     if (this.isClosedNegotiation(negotiation)) {
-      return 'Prix propose';
+      return 'Prix proposé';
     }
 
     return (
@@ -2586,7 +2586,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const imageFile = this.serviceImageFile();
 
     if (!categoryId) {
-      this.feedback.info('Sélectionnez une catégorie avant d enregistrer ce service.');
+      this.feedback.info('Sélectionnez une catégorie avant d’enregistrer ce service.');
       return;
     }
     if (!name || price <= 0) {

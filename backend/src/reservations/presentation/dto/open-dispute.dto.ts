@@ -5,7 +5,7 @@ import { API_DOCS } from '../../../core/messages/api-docs.messages';
 export class OpenDisputeDto {
   @ApiProperty({
     description: API_DOCS.reservations.disputeReasonField,
-    example: 'Le prestataire ne sest pas presente au rendez-vous.',
+    example: 'Le prestataire ne sest pas présenté au rendez-vous.',
     minLength: 5,
     maxLength: 1000,
   })

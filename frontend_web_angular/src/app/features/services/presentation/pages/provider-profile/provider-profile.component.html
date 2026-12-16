@@ -141,7 +141,7 @@
           </article>
 
           <article class="provider-profile__card provider-profile__gallery">
-            <h2>Les services proposes</h2>
+            <h2>Les services proposés</h2>
             <div
               *ngIf="selectedVisualService() as selectedService; else noServicesVisual"
               class="provider-profile__service-visual"
@@ -172,7 +172,7 @@
                     {{ serviceVisualInitials(selectedService.name) }}
                   </span>
                 </ng-template>
-                <div class="provider-profile__service-thumbnails" aria-label="Services proposes">
+                <div class="provider-profile__service-thumbnails" aria-label="Services proposés">
                   <button
                     *ngFor="let service of offeredServices()"
                     type="button"
@@ -196,7 +196,7 @@
                 </div>
               </figure>
 
-              <div class="provider-profile__service-labels" aria-label="Motifs proposes">
+              <div class="provider-profile__service-labels" aria-label="Motifs proposés">
                 <button
                   *ngFor="let service of offeredServices()"
                   type="button"

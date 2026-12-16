@@ -5,7 +5,7 @@ export type AdminRevenuePeriod = '7d' | '30d' | '90d' | '12m';
 
 export class AdminRevenueQueryDto {
   @ApiPropertyOptional({
-    description: "Periode d'analyse du chiffre d'affaires",
+    description: "Période d'analyse du chiffre d'affaires",
     enum: ['7d', '30d', '90d', '12m'],
     default: '12m',
   })

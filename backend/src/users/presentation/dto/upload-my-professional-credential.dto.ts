@@ -3,8 +3,8 @@ import { IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UploadMyProfessionalCredentialDto {
   @ApiPropertyOptional({
-    description: 'Titre du diplome ou certificat.',
-    example: 'Diplome de medecine generale',
+    description: 'Titre du diplôme ou certificat.',
+    example: 'Diplôme de médecine générale',
   })
   @IsOptional()
   @IsString()
@@ -12,8 +12,8 @@ export class UploadMyProfessionalCredentialDto {
   title?: string;
 
   @ApiPropertyOptional({
-    description: 'Etablissement ayant delivre le document.',
-    example: 'Universite Cheikh Anta Diop',
+    description: 'Établissement ayant delivre le document.',
+    example: 'Université Cheikh Anta Diop',
   })
   @IsOptional()
   @IsString()
@@ -21,7 +21,7 @@ export class UploadMyProfessionalCredentialDto {
   institution?: string;
 
   @ApiPropertyOptional({
-    description: 'Promotion ou annee d obtention.',
+    description: 'Promotion ou année d obtention.',
     example: '2021',
   })
   @IsOptional()
@@ -30,7 +30,7 @@ export class UploadMyProfessionalCredentialDto {
   graduationYear?: string;
 
   @ApiPropertyOptional({
-    description: 'Numero de reference du document.',
+    description: 'Numéro de référence du document.',
     example: 'REF-MED-2021-0042',
   })
   @IsOptional()

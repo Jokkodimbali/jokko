@@ -55,7 +55,7 @@ export class DeliveryCancellationService {
           statut: StatutPaiement.REMBOURSE,
           escrowStatus: EscrowStatus.REFUNDED,
           raisonRemboursement:
-            'Course annulee par le livreur : commande remise a disposition.',
+            'Course annulée par le livreur : commande remise a disposition.',
         },
       });
       if (pharmacyOrder) {

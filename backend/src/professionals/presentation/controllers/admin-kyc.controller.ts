@@ -172,7 +172,7 @@ export class AdminKycController {
       example: {
         ...SWAGGER_RESPONSE_EXAMPLES.professionals.profileData,
         statutKyc: 'REJETE',
-        raisonRejetKyc: 'La photo de la carte d identite est floue.',
+        raisonRejetKyc: 'La photo de la carte d’identité est floue.',
       },
     },
   })

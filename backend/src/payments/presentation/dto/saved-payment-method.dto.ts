@@ -77,7 +77,7 @@ export class SavePaymentMethodDto {
 }
 
 export class UpdateSavedPaymentMethodDto {
-  @ApiPropertyOptional({ example: 'Numero principal' })
+  @ApiPropertyOptional({ example: 'Numéro principal' })
   @IsOptional()
   @IsString()
   @MaxLength(80)

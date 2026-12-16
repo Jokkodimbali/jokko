@@ -1338,7 +1338,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const proposal = this.pendingProposal();
     const professionalId = proposal?.professionnelId ?? service?.profilProfessionnelId;
     if (!professionalId) {
-      this.feedback.error('Impossible d ouvrir la discussion avec ce prestataire.');
+      this.feedback.error('Impossible d’ouvrir la discussion avec ce prestataire.');
       return;
     }
 
@@ -1370,7 +1370,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     const proposal = this.pendingProposal();
     if (!proposal) {
-      this.feedback.error('Impossible d ouvrir la discussion avec ce client.');
+      this.feedback.error('Impossible d’ouvrir la discussion avec ce client.');
       return;
     }
 

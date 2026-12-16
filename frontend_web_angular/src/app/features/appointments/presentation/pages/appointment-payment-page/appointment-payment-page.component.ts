@@ -209,7 +209,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected readonly acceptedOfferBannerTitle = computed(() => {
     const appointment = this.appointment();
     const name = appointment?.doctorName || this.counterpartRoleLabel().toLowerCase();
-    return `Vous avez accepte l'offre de ${name}`;
+    return `Vous avez accepté l'offre de ${name}`;
   });
   protected readonly providerRatingShortLabel = computed(() => {
     const appointment = this.appointment();
@@ -687,7 +687,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
         }
       },
       error: () => {
-        this.errorMessage.set('Impossible de charger le rendez-vous a payer.');
+        this.errorMessage.set('Impossible de charger le rendez-vous à payer.');
         this.isLoading.set(false);
       },
     });

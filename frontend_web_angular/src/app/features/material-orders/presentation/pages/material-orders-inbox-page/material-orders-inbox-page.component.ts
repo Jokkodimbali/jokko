@@ -52,7 +52,7 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
       INDISPONIBLE: 'Indisponible',
       PAYEE_QUINCAILLERIE: 'Payée - retrait sur place',
       EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
-      TRANSPORTEUR_ASSIGNE: 'Livreur assigne',
+      TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
       LIVREE: 'Livrée',
     };
     return labels[status] ?? status;

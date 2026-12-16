@@ -42,7 +42,7 @@ describe('AdminServiceStructureService', () => {
             {
               sousCategorie: {
                 id: 'sub-reparation',
-                nom: 'Reparation et depannage',
+                nom: 'Réparation et dépannage',
                 description: 'Demandes urgentes',
                 estActive: true,
               },
@@ -76,7 +76,7 @@ describe('AdminServiceStructureService', () => {
       subCategories: [
         {
           id: 'sub-reparation',
-          name: 'Reparation et depannage',
+          name: 'Réparation et dépannage',
           description: 'Demandes urgentes',
         },
       ],
@@ -140,7 +140,7 @@ function prismaMock(categories: CategoryFixture[]) {
       findMany: jest.fn().mockResolvedValue([
         {
           id: 'sub-reparation',
-          nom: 'Reparation et depannage',
+          nom: 'Réparation et dépannage',
           description: 'Demandes urgentes',
           estActive: true,
         },

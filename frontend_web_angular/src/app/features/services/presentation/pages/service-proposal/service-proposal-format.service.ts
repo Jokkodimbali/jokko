@@ -58,7 +58,7 @@ export class ServiceProposalFormatService {
   }
 
   formatAcceptedDateTime(value: string): string {
-    return `${this.formatAcceptedDate(value)} a ${this.formatAcceptedTime(value)}`;
+    return `${this.formatAcceptedDate(value)} à ${this.formatAcceptedTime(value)}`;
   }
 
   formatAcceptedDate(value: string): string {

@@ -723,7 +723,7 @@ export class SettingsPageComponent implements OnInit {
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      const message = 'L image du portfolio ne doit pas dépasser 5 Mo.';
+      const message = 'L’image du portfolio ne doit pas dépasser 5 Mo.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -744,7 +744,7 @@ export class SettingsPageComponent implements OnInit {
     const file = this.portfolioFile();
 
     if (!this.professionalProfileId()) {
-      const message = 'Votre profil professionnel doit être créé avant d ajouter une réalisation.';
+      const message = 'Votre profil professionnel doit être créé avant d’ajouter une réalisation.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -863,7 +863,7 @@ export class SettingsPageComponent implements OnInit {
 
     this.openConfirmation({
       title: 'Supprimer ce document ?',
-      message: `Le document "${document.label}" sera retire de votre profil professionnel.`,
+      message: `Le document "${document.label}" sera retiré de votre profil professionnel.`,
       confirmLabel: 'Supprimer le document',
       tone: 'danger',
       action: () => {
@@ -938,7 +938,7 @@ export class SettingsPageComponent implements OnInit {
       },
       error: (error) => {
         this.errorMessage.set(
-          getHttpErrorMessage(error, 'Impossible d enregistrer ce moyen de paiement.'),
+          getHttpErrorMessage(error, 'Impossible d’enregistrer ce moyen de paiement.'),
         );
       },
     });
@@ -999,7 +999,7 @@ export class SettingsPageComponent implements OnInit {
       year < currentYear ||
       year > 2100
     ) {
-      const message = 'Renseignez une date d expiration valide.';
+      const message = 'Renseignez une date d’expiration valide.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return false;
@@ -1248,7 +1248,7 @@ export class SettingsPageComponent implements OnInit {
       },
       error: (error) => {
         this.errorMessage.set(
-          getHttpErrorMessage(error, 'Impossible d enregistrer le traitement.'),
+          getHttpErrorMessage(error, 'Impossible d’enregistrer le traitement.'),
         );
       },
     });
@@ -1257,7 +1257,7 @@ export class SettingsPageComponent implements OnInit {
   protected deleteTreatment(treatment: MedicalTreatmentView): void {
     this.openConfirmation({
       title: 'Supprimer ce traitement ?',
-      message: `Le traitement "${treatment.name}" sera retire de votre dossier médical.`,
+      message: `Le traitement "${treatment.name}" sera retiré de votre dossier médical.`,
       confirmLabel: 'Supprimer le traitement',
       tone: 'danger',
       action: () => {

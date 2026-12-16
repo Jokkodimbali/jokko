@@ -250,7 +250,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
       INDISPONIBLE: 'Matériel indisponible',
       PAYEE_QUINCAILLERIE: 'Commande payée',
       EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
-      TRANSPORTEUR_ASSIGNE: 'Livreur assigne',
+      TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
       LIVREE: 'Matériel livre',
     };
     return labels[status] ?? status;

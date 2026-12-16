@@ -109,7 +109,7 @@ export class LiveTrackingController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Mettre a jour la position GPS du prestataire en route',
+    summary: 'Mettre à jour la position GPS du prestataire en route',
   })
   @ApiParam({
     name: 'reservationId',
@@ -118,7 +118,7 @@ export class LiveTrackingController {
   @ApiBody({ type: TrackingLocationDto })
   @ApiStandardSuccessResponse({
     status: 200,
-    description: 'Position GPS enregistree pour le suivi en temps reel.',
+    description: 'Position GPS enregistrée pour le suivi en temps réel.',
     messageExample: appMessage('LIVE_TRACKING_LOCATION_UPDATED').message,
     dataSchema: {
       type: 'object',
@@ -145,7 +145,7 @@ export class LiveTrackingController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: "Confirmer explicitement l'arrivee sans modifier la position GPS",
+    summary: "Confirmer explicitement l'arrivée sans modifier la position GPS",
   })
   async confirmTrackingArrival(
     @CurrentUser() user: AuthUser,
@@ -155,7 +155,7 @@ export class LiveTrackingController {
       user,
       reservationId,
     );
-    return createApiResponse(result, 'Arrivee confirmee.');
+    return createApiResponse(result, 'Arrivée confirmée.');
   }
 
   @Get('professionals/:professionalId/presence')

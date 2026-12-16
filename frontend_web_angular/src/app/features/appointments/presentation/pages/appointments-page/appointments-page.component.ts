@@ -414,7 +414,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     if (appointment.status === 'EN_COURS' || appointment.status === 'PAYEE_SEQUESTRE') {
       return appointment.workStartedAt ? 'Prestation en cours' : 'Prestation non démarrée';
     }
-    if (appointment.status === 'ANNULEE') return 'Rendez-vous annule';
+    if (appointment.status === 'ANNULEE') return 'Rendez-vous annulé';
     if (appointment.status === 'NO_SHOW') return 'Rendez-vous non honore';
     return 'Prestation prévue';
   }
@@ -651,7 +651,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       return item.appointment.serviceName;
     }
     if (item.negotiation.statut === 'REFUSEE' || item.negotiation.statut === 'ANNULEE') {
-      return 'Prix propose';
+      return 'Prix proposé';
     }
     return item.negotiation.service?.nom || 'Proposition de prix';
   }
@@ -814,7 +814,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     if (negotiation.statut === 'EN_ATTENTE_CLIENT') return `${contact} propose un nouveau prix`;
     if (negotiation.statut === 'EN_ATTENTE_PRESTATAIRE') return 'Vous proposez un nouveau prix';
     if (negotiation.statut === 'ACCEPTEE') return 'Le prix a été accepté';
-    if (negotiation.statut === 'CONVERTIE_EN_RESERVATION') return 'Le rendez-vous est confirme';
+    if (negotiation.statut === 'CONVERTIE_EN_RESERVATION') return 'Le rendez-vous est confirmé';
     return 'La négociation a été annulée';
   }
 

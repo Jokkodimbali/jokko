@@ -39,7 +39,7 @@ describe('ReservationEntity', () => {
     reservation.markAsNoShow();
 
     expect(() => reservation.cancel('Trop tard')).toThrow(
-      /statut actuel|deja terminee ou annulee/i,
+      /statut actuel|déjà terminée ou annulée/i,
     );
   });
 
@@ -145,7 +145,7 @@ describe('ReservationEntity', () => {
   it('requires payment before completing a confirmed reservation', () => {
     const reservation = buildEntity();
 
-    expect(() => reservation.markAsCompleted()).toThrow(/doit etre payee/i);
+    expect(() => reservation.markAsCompleted()).toThrow(/doit être payée/i);
   });
 
   it('requires a started intervention before completion', () => {
@@ -153,7 +153,7 @@ describe('ReservationEntity', () => {
     reservation.markAsPaid();
 
     expect(() => reservation.markAsCompleted()).toThrow(
-      /confirmee ou en cours/i,
+      /confirmée ou en cours/i,
     );
   });
 

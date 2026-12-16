@@ -204,7 +204,7 @@ export class DisputeCommandService {
       paymentId: resolved.dispute.paiementId,
       reservationId: resolved.dispute.reservationId,
       amount: fundsHeld ? resolved.professionalPayoutAmount : 0,
-      source: 'resolution du litige',
+      source: 'résolution du litige',
       serviceName: resolved.dispute.reservation.service.nom,
     });
     await this.eventBus.publier({

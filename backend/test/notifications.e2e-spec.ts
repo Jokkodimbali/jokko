@@ -143,7 +143,7 @@ describe('NotificationsModule (e2e)', () => {
     });
 
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Token de notification mis a jour avec succes.');
+    expect(body.message).toBe('Token de notification mis à jour avec succès.');
     expect(stored?.utilisateurId).toBe(userId);
   });
 
@@ -175,7 +175,7 @@ describe('NotificationsModule (e2e)', () => {
     };
 
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Notification marquee comme lue avec succes.');
+    expect(body.message).toBe('Notification marquée comme lue avec succès.');
     expect(body.data.isRead).toBe(true);
   });
 
@@ -208,7 +208,7 @@ describe('NotificationsModule (e2e)', () => {
 
     expect(body.success).toBe(true);
     expect(body.message).toBe(
-      'Toutes les notifications ont ete marquees comme lues.',
+      'Toutes les notifications ont été marquées comme lues.',
     );
     expect(body.data.updatedCount).toBeGreaterThanOrEqual(1);
     expect(unreadCount).toBe(0);

@@ -647,7 +647,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly completedPaymentLabel = computed(() => {
     const tracking = this.tracking();
     const appointment = this.appointment();
-    return `Paiement confirme le ${this.formatter.formatLongDateTime(
+    return `Paiement confirmé le ${this.formatter.formatLongDateTime(
       tracking?.endedAt ||
         tracking?.updatedAt ||
         tracking?.lastPositionAt ||
@@ -832,7 +832,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isProviderWorking()) return 'Prestation en cours';
     if (this.isProviderOnTheWay()) return 'Prestation en route';
     const status = this.appointment()?.status;
-    return status === 'ANNULEE' ? 'Rendez-vous annule' : 'Prestation prévus';
+    return status === 'ANNULEE' ? 'Rendez-vous annulé' : 'Prestation prévus';
   });
   protected readonly trackingLatitude = computed(
     () => this.tracking()?.lastLatitude ?? null,
@@ -1989,7 +1989,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         (item) => item.toLocaleLowerCase('fr-FR') === normalized.toLocaleLowerCase('fr-FR'),
       )
     ) {
-      this.feedback.info('Cet élément est déjà ajoute au dossier.');
+      this.feedback.info('Cet élément est déjà ajouté au dossier.');
       return;
     }
 
@@ -2386,7 +2386,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.canOpenDispute(appointment)) return 'Signaler un litige';
     if (appointment.status === 'LITIGE') return 'Ce rendez-vous est déjà en litige.';
     if (appointment.status === 'ANNULEE')
-      return 'Ce rendez-vous annule ne peut pas être signale en litige.';
+      return 'Ce rendez-vous annulé ne peut pas être signalé en litige.';
     return 'Le litige sera disponible après la fin prévue de la prestation.';
   }
 

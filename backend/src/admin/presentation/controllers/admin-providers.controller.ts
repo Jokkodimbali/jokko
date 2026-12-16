@@ -56,7 +56,7 @@ export class AdminProvidersController {
 
   @Get(':providerId')
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: 'Consulter le detail complet d un prestataire' })
+  @ApiOperation({ summary: 'Consulter le détail complet d’un prestataire' })
   @ApiParam({
     name: 'providerId',
     description: 'Identifiant du profil prestataire',
@@ -77,7 +77,7 @@ export class AdminProvidersController {
 
   @Patch(':providerId/activate')
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: 'Activer le compte d un prestataire' })
+  @ApiOperation({ summary: 'Activer le compte d’un prestataire' })
   @ApiParam({
     name: 'providerId',
     description: 'Identifiant du profil prestataire',
@@ -99,7 +99,7 @@ export class AdminProvidersController {
 
   @Patch(':providerId/deactivate')
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: 'Desactiver le compte d un prestataire' })
+  @ApiOperation({ summary: 'Désactiver le compte d’un prestataire' })
   @ApiParam({
     name: 'providerId',
     description: 'Identifiant du profil prestataire',

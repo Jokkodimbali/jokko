@@ -16,7 +16,7 @@ describe('PaymentAmount', () => {
 
     it('should throw error for negative amount', () => {
       expect(() => PaymentAmount.create(-100)).toThrow(
-        'Montant invalide : Montant negatif non autorise',
+        'Montant invalide : Montant négatif non autorisé',
       );
     });
 
@@ -28,7 +28,7 @@ describe('PaymentAmount', () => {
 
     it('should throw error for NaN', () => {
       expect(() => PaymentAmount.create('invalid')).toThrow(
-        'Montant invalide : Valeur non numerique',
+        'Montant invalide : Valeur non numérique',
       );
     });
   });
@@ -55,7 +55,7 @@ describe('PaymentAmount', () => {
     it('should throw error for negative result', () => {
       const other = PaymentAmount.create(15000);
       expect(() => amount.subtract(other)).toThrow(
-        'Montant invalide : Resultat negatif non autorise',
+        'Montant invalide : Résultat négatif non autorisé',
       );
     });
 
@@ -94,13 +94,13 @@ describe('TransactionReference', () => {
 
     it('should throw error for reference too short', () => {
       expect(() => TransactionReference.create('ABC')).toThrow(
-        'Reference invalide : Longueur invalide (10-100 caracteres)',
+        'Référence invalide : Longueur invalide (10-100 caractères)',
       );
     });
 
     it('should throw error for invalid characters', () => {
       expect(() => TransactionReference.create('PAY_123@invalid')).toThrow(
-        'Reference invalide : Caracteres non autorises (uniquement lettres, chiffres, tirets et underscores)',
+        'Référence invalide : Caractères non autorisés (uniquement lettres, chiffres, tirets et underscores)',
       );
     });
   });

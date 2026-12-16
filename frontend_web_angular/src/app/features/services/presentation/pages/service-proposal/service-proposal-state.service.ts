@@ -19,12 +19,12 @@ export class ServiceProposalStateService {
   }): string {
     if (input.isLinkedReservationCancelled) {
       return input.isProviderProposalMode
-        ? 'Le client a annule la réservation'
+        ? 'Le client a annulé la réservation'
         : 'Réservation annulée';
     }
 
     return input.isProviderProposalMode
-      ? 'Le client a annule la négociation'
+      ? 'Le client a annulé la négociation'
       : 'Négociation annulée';
   }
 

@@ -73,7 +73,7 @@ export class RegisterDto {
   password!: string;
 
   @ApiPropertyOptional({
-    description: "Role de l'utilisateur",
+    description: "Rôle de l'utilisateur",
     enum: ['CLIENT', 'PRESTATAIRE', 'MEDECIN'],
     example: 'CLIENT',
   })
@@ -91,11 +91,11 @@ export class RegisterDto {
   @IsOptional()
   @IsString()
   @Length(5, 255)
-  adresse = 'Adresse non renseignee';
+  adresse = 'Adresse non renseignée';
 
   @ApiPropertyOptional({
     description:
-      'Specialite medicale selectionnee pendant l inscription medecin',
+      'Spécialité médicale sélectionnée pendant l’inscription médecin',
     example: 'Cardiologie',
   })
   @Transform(({ value }: { value: unknown }) =>
@@ -107,8 +107,8 @@ export class RegisterDto {
   medicalSpecialty?: string;
 
   @ApiPropertyOptional({
-    description: 'Expertises et actes medicaux declares pendant l inscription',
-    example: ['Consultation generale', 'Suivi cardiologique'],
+    description: 'Expertises et actes médicaux déclarés pendant l’inscription',
+    example: ['Consultation générale', 'Suivi cardiologique'],
     type: [String],
   })
   @IsOptional()
@@ -119,7 +119,7 @@ export class RegisterDto {
 
   @ApiPropertyOptional({
     description:
-      'Noms des documents selectionnes pendant l inscription medecin',
+      'Noms des documents sélectionnés pendant l’inscription médecin',
     example: ['diplome-medecine.pdf'],
     type: [String],
   })
@@ -131,7 +131,7 @@ export class RegisterDto {
 
   @ApiPropertyOptional({
     description:
-      'Categories professionnelles selectionnees pendant l inscription',
+      'Catégories professionnelles sélectionnées pendant l’inscription',
     example: ['8f0a4f71-2b5c-4e53-8a1d-76f651de2533'],
     type: [String],
   })
@@ -142,7 +142,7 @@ export class RegisterDto {
 
   @ApiPropertyOptional({
     description:
-      'Sous-categories professionnelles selectionnees pendant l inscription',
+      'Sous-categories professionnelles sélectionnées pendant l’inscription',
     example: ['4c54f8ec-3274-43ff-9b7a-e769f1c21c76'],
     type: [String],
   })

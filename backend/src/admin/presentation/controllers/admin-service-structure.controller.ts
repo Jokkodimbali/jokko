@@ -65,7 +65,7 @@ export class AdminServiceStructureController {
 
   @Get()
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: "Recuperer l'arborescence des services" })
+  @ApiOperation({ summary: "Récupérer l'arborescence des services" })
   async getStructure(@CurrentUser() user: AuthUser) {
     const result = await this.serviceStructure.getStructure(user);
     return createApiResponse(
@@ -77,7 +77,7 @@ export class AdminServiceStructureController {
   @Post('categories/bulk')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Importer plusieurs categories de services' })
+  @ApiOperation({ summary: 'Importer plusieurs catégories de services' })
   async bulkCreateCategories(
     @CurrentUser() user: AuthUser,
     @Body() dto: BulkCreateServiceCategoriesDto,
@@ -95,7 +95,7 @@ export class AdminServiceStructureController {
   @Post('subcategories')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Creer une sous-categorie de services' })
+  @ApiOperation({ summary: 'Créer une sous-categorie de services' })
   async createSubCategory(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateServiceSubCategoryDto,
@@ -128,7 +128,7 @@ export class AdminServiceStructureController {
   @Patch('categories/:categoryId/subcategories')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Affecter les sous-categories a une categorie' })
+  @ApiOperation({ summary: 'Affecter les sous-categories à une catégorie' })
   async assignSubCategories(
     @CurrentUser() user: AuthUser,
     @Param('categoryId') categoryId: string,
@@ -148,7 +148,7 @@ export class AdminServiceStructureController {
   @Patch('categories/:categoryId/subcategories/space')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Appliquer le type d espace a toute une categorie' })
+  @ApiOperation({ summary: 'Appliquer le type d’espace a toute une catégorie' })
   async applyCategorySpace(
     @CurrentUser() user: AuthUser,
     @Param('categoryId') categoryId: string,
@@ -161,7 +161,7 @@ export class AdminServiceStructureController {
     );
     return createApiResponse(
       result,
-      'Type d espace applique a toute la categorie.',
+      'Type d’espace applique a toute la catégorie.',
     );
   }
 
@@ -169,7 +169,7 @@ export class AdminServiceStructureController {
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Supprimer definitivement une categorie vide',
+    summary: 'Supprimer définitivement une catégorie vide',
   })
   async deleteEmptyCategory(
     @CurrentUser() user: AuthUser,
@@ -188,7 +188,7 @@ export class AdminServiceStructureController {
   @Patch('subcategories/:subCategoryId')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Definir le type d espace d une sous-categorie' })
+  @ApiOperation({ summary: 'Définir le type d’espace d’une sous-categorie' })
   async updateSubCategory(
     @CurrentUser() user: AuthUser,
     @Param('subCategoryId') subCategoryId: string,
@@ -199,14 +199,14 @@ export class AdminServiceStructureController {
       subCategoryId,
       dto.professionalSpaceType ?? null,
     );
-    return createApiResponse(result, 'Sous-categorie mise a jour.');
+    return createApiResponse(result, 'Sous-categorie mise à jour.');
   }
 
   @Delete('subcategories/:subCategoryId')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Supprimer definitivement une sous-categorie non affectee',
+    summary: 'Supprimer définitivement une sous-categorie non affectée',
   })
   async deleteUnusedSubCategory(
     @CurrentUser() user: AuthUser,
@@ -239,7 +239,7 @@ export class AdminServiceStructureController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader une image de categorie' })
+  @ApiOperation({ summary: 'Uploader une image de catégorie' })
   async uploadCategoryImage(
     @UploadedFile() file: UploadedServiceImageFile | undefined,
   ) {

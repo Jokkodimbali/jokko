@@ -34,7 +34,7 @@ describe('SanteController', () => {
     it('should return health status', async () => {
       await expect(santeController.getEtatSante()).resolves.toMatchObject({
         success: true,
-        message: 'Etat de sante recupere avec succes',
+        message: 'État de santé recupere avec succès',
         data: {
           statut: 'ok',
           baseDeDonnees: 'connectee',

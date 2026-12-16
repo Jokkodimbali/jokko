@@ -82,10 +82,10 @@ export class PaymentsMaintenanceService
       await this.safely('expire stale payment attempts', () =>
         this.expireStaleAttempts(),
       );
-      await this.safely('repair reservations of captured payments', () =>
+      await this.safely('repair réservations of captured payments', () =>
         this.repairUnpaidReservations(),
       );
-      await this.safely('refund payments of closed reservations', () =>
+      await this.safely('refund payments of closed réservations', () =>
         this.refundOrphanedPayments(),
       );
       await this.safely('release due escrows', () => this.releaseDueEscrows());
@@ -120,7 +120,7 @@ export class PaymentsMaintenanceService
       );
     let handled = 0;
     for (const payment of payments) {
-      await this.perItem(`repair reservation of ${payment.id}`, async () => {
+      await this.perItem(`repair réservation of ${payment.id}`, async () => {
         await this.paymentCommand.syncReservationWithCapturedPayment(payment);
         handled += 1;
       });
@@ -140,7 +140,7 @@ export class PaymentsMaintenanceService
       await this.perItem(`refund orphan payment ${payment.id}`, async () => {
         await this.disputeRefunds.refundForCancellation({
           reservationId: payment.bookingId,
-          reason: 'Reservation annulee : remboursement automatique',
+          reason: 'Réservation annulée : remboursement automatique',
         });
         handled += 1;
       });

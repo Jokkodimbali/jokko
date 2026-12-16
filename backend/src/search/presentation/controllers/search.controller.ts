@@ -44,7 +44,7 @@ export class SearchController {
     name: 'subCategoryId',
     required: false,
     type: String,
-    description: 'Filtre les resultats par sous-categorie de service.',
+    description: 'Filtre les résultats par sous-categorie de service.',
   })
   @ApiQuery({
     name: 'query',
@@ -56,13 +56,13 @@ export class SearchController {
     name: 'role',
     required: false,
     enum: ['PRESTATAIRE', 'MEDECIN'],
-    description: 'Filtre les resultats par type de profil professionnel.',
+    description: 'Filtre les résultats par type de profil professionnel.',
   })
   @ApiQuery({
     name: 'travelMode',
     required: false,
     enum: ['PRESTATAIRE_SE_DEPLACE', 'CLIENT_SE_DEPLACE', 'TRANSPORT_COLIS'],
-    description: 'Filtre les resultats par mode de deplacement du service.',
+    description: 'Filtre les résultats par mode de déplacement du service.',
   })
   @ApiQuery({
     name: 'latitude',

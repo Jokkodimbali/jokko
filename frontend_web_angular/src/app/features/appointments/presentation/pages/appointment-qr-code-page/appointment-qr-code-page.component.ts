@@ -457,7 +457,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   private restoreValidationState(): void {
     if (this.isCheckpointValidated()) {
       this.validationMessage.set(
-        this.mode() === 'expediteur' ? 'Retrait déjà valide.' : 'Dépôt déjà valide.',
+        this.mode() === 'expediteur' ? 'Retrait déjà validé.' : 'Dépôt déjà validé.',
       );
     }
   }

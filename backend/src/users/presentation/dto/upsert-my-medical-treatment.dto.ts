@@ -51,7 +51,7 @@ export class UpsertMyMedicalTreatmentDto {
   @IsDateString()
   endedAt?: string | null;
 
-  @ApiPropertyOptional({ example: 'A prendre apres le repas.' })
+  @ApiPropertyOptional({ example: 'A prendre après le repas.' })
   @Transform(({ value }: { value: unknown }) => trimOptional(value))
   @IsOptional()
   @IsString()

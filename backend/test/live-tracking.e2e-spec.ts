@@ -414,7 +414,7 @@ describe('LiveTrackingModule (e2e)', () => {
       };
     }>;
     expect(body.message).toBe(
-      'Le trajet du prestataire vers la reservation a ete active.',
+      'Le trajet du prestataire vers la réservation a été activé.',
     );
     expect(body.data?.trackingStatus).toBe('EN_ROUTE');
     expect(body.data?.presence.status).toBe('EN_ROUTE');

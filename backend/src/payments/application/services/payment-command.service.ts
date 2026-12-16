@@ -168,7 +168,7 @@ export class PaymentCommandService {
       }
       if (!existing.amount.equals(amount)) {
         throw PaymentDomainError.invalidAmount(
-          'Le montant de la reservation a change depuis la derniere tentative.',
+          'Le montant de la réservation a change depuis la dernière tentative.',
         );
       }
       // A dead attempt may hide a payment the provider captured late: settle
@@ -199,7 +199,7 @@ export class PaymentCommandService {
     const gatewayResponse = await this.paymentGateway.initiatePayment({
       amount: command.amount,
       currency: 'XOF', // FCFA
-      description: `Paiement reservation ${command.bookingId}`,
+      description: `Paiement réservation ${command.bookingId}`,
       customerName: client.nom,
       customerEmail: client.email ?? undefined,
       customerPhone: client.numeroTelephone,
@@ -357,7 +357,7 @@ export class PaymentCommandService {
       // payment stays SUCCESS (it is real money); the maintenance job refunds
       // payments captured on cancelled reservations.
       this.logger.error(
-        `Payment ${payment.id} captured but reservation ${payment.bookingId} is ${outcome.reservationStatus}: refund required`,
+        `Payment ${payment.id} captured but réservation ${payment.bookingId} is ${outcome.reservationStatus}: refund required`,
       );
     }
   }

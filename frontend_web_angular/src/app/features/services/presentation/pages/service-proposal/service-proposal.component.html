@@ -684,7 +684,7 @@
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
-                                {{ formattedDate() }} a {{ selectedSlotLabel() }}
+                                {{ formattedDate() }} à {{ selectedSlotLabel() }}
                               </strong>
                             </span>
                             <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -864,7 +864,7 @@
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
-                                {{ formattedDate() }} a {{ selectedSlotLabel() }}
+                                {{ formattedDate() }} à {{ selectedSlotLabel() }}
                               </strong>
                             </span>
                             <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -940,7 +940,7 @@
                 <ng-template #clientPriceStep>
                   <ng-container *ngTemplateOutlet="proposalDetailsAccordion"></ng-container>
 
-                  <section class="service-proposal__price-card" aria-label="Prix propose">
+                  <section class="service-proposal__price-card" aria-label="Prix proposé">
                     <ng-container
                       *ngTemplateOutlet="
                         priceCardHeader;
@@ -964,7 +964,7 @@
                           [ngModel]="formattedOffer()"
                           (ngModelChange)="updateOfferAmount($event)"
                           [attr.aria-label]="offerFieldLabel()"
-                          [attr.placeholder]="customServiceName() ? 'Prix propose' : null"
+                          [attr.placeholder]="customServiceName() ? 'Prix proposé' : null"
                         />
                         <strong>FCFA</strong>
                       </label>
@@ -1430,7 +1430,7 @@
           (click)="openDetailsModal('schedule')"
         >
           <span>Date &amp; heure</span>
-          <strong>{{ formattedDate() }} a {{ selectedSlotLabel() }}</strong>
+          <strong>{{ formattedDate() }} à {{ selectedSlotLabel() }}</strong>
         </button>
         <button
           type="button"
@@ -1701,7 +1701,7 @@
           </div>
           <span class="service-proposal__confirmed-status">
             <i aria-hidden="true"></i>
-            Confirme
+            Confirmé
           </span>
         </footer>
       </section>

@@ -12,7 +12,7 @@ export class ReservationAvailabilityController {
   constructor(private readonly reservationsFacade: ReservationsFacade) {}
 
   @Get('slots')
-  @ApiOperation({ summary: 'Lister les creneaux disponibles dun prestataire' })
+  @ApiOperation({ summary: 'Lister les créneaux disponibles dun prestataire' })
   async listAvailabilitySlots(
     @Query() query: ListReservationAvailabilitySlotsQueryDto,
   ) {
@@ -21,7 +21,7 @@ export class ReservationAvailabilityController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Verifier la disponibilite dun creneau' })
+  @ApiOperation({ summary: 'Vérifier la disponibilité dun créneau' })
   async checkAvailability(
     @Query() query: CheckReservationAvailabilityQueryDto,
   ) {

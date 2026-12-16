@@ -40,7 +40,7 @@ export class CreateReservationFromNegotiationDto {
   adresseClient!: string;
 
   @ApiPropertyOptional({
-    description: 'Latitude GPS du lieu d intervention.',
+    description: 'Latitude GPS du lieu d’intervention.',
     example: 14.716677,
   })
   @IsOptional()
@@ -50,7 +50,7 @@ export class CreateReservationFromNegotiationDto {
   clientLatitude?: number;
 
   @ApiPropertyOptional({
-    description: 'Longitude GPS du lieu d intervention.',
+    description: 'Longitude GPS du lieu d’intervention.',
     example: -17.467686,
   })
   @IsOptional()
@@ -72,7 +72,7 @@ export class CreateReservationFromNegotiationDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.reservations.notesField,
-    example: 'Prix negocie valide avec le professionnel.',
+    example: 'Prix négocie valide avec le professionnel.',
   })
   @IsOptional()
   @IsString()

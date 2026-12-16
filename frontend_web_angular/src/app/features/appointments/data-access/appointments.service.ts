@@ -638,8 +638,8 @@ export class AppointmentsService {
       CONFIRMEE: 'Votre intervention est confirmee, paiement a finaliser',
       PAYEE_SEQUESTRE: 'Votre intervention est confirmee',
       EN_COURS: 'Votre rendez-vous est en cours',
-      TERMINEE: 'Votre rendez-vous est termine',
-      ANNULEE: 'Votre rendez-vous est annule',
+      TERMINEE: 'Votre rendez-vous est terminé',
+      ANNULEE: 'Votre rendez-vous est annulé',
       NO_SHOW: 'Rendez-vous marque absent',
       LITIGE: 'Votre rendez-vous est en litige',
     };

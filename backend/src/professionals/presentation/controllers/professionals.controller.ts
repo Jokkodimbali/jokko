@@ -432,7 +432,7 @@ export class ProfessionalsController {
         mimeType: file.mimetype,
         sizeBytes: file.size,
       },
-      'Fichier professionnel uploade avec succes.',
+      'Fichier professionnel uploade avec succès.',
     );
   }
 
@@ -486,7 +486,7 @@ export class ProfessionalsController {
   @Patch('me/availabilities/:availabilityId')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Modifier une disponibilite' })
+  @ApiOperation({ summary: 'Modifier une disponibilité' })
   @ApiStandardSuccessResponse({
     status: 200,
     description: appMessage('PROFESSIONALS_AVAILABILITY_UPDATED').message,
@@ -568,7 +568,7 @@ export class ProfessionalsController {
     name: 'role',
     required: false,
     enum: ['PRESTATAIRE', 'MEDECIN'],
-    description: 'Filtre les resultats par type de profil professionnel.',
+    description: 'Filtre les résultats par type de profil professionnel.',
   })
   @ApiQuery({
     name: 'latitude',

@@ -85,7 +85,7 @@ export class ReservationQueryService extends ReservationAppService {
     ) {
       return {
         available: false,
-        reason: 'Date ou duree invalide.',
+        reason: 'Date ou durée invalide.',
         professionalId: professional.id,
         dateHeure: scheduledAt.toISOString(),
         dureeMinutes: durationMinutes,
@@ -124,8 +124,8 @@ export class ReservationQueryService extends ReservationAppService {
     return {
       available: !hasConflict,
       reason: hasConflict
-        ? 'Ce creneau est deja reserve pour ce prestataire.'
-        : 'Ce creneau est disponible.',
+        ? 'Ce créneau est déjà réservé pour ce prestataire.'
+        : 'Ce créneau est disponible.',
       professionalId: professional.id,
       dateHeure: scheduledAt.toISOString(),
       dureeMinutes: durationMinutes,
@@ -198,7 +198,7 @@ export class ReservationQueryService extends ReservationAppService {
           reason: available
             ? 'Disponible'
             : hasConflict
-              ? 'Deja reserve'
+              ? 'Déjà réservé'
               : 'Non disponible',
         };
       }),

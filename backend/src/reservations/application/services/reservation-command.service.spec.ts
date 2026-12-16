@@ -639,7 +639,7 @@ describe('ReservationCommandService', () => {
 
     await expect(
       service.confirmTeleconsultationCompleted(doctorUser, 'reservation-id'),
-    ).rejects.toThrow("L'appel video doit avoir ete accepte et termine");
+    ).rejects.toThrow("L'appel vidéo doit avoir été accepté et terminé");
     expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 

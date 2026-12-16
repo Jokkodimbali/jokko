@@ -352,7 +352,7 @@ describe('ReservationsModule (e2e)', () => {
     const data = body.data as ReservationView;
 
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Reservation creee avec succes.');
+    expect(body.message).toBe('Réservation créée avec succès.');
     expect(data.statut).toBe('CONFIRMEE');
     expect(data.professionnelId).toBe(professionalProfileId);
     expect(data.serviceId).toBe(fixedServiceId);
@@ -627,7 +627,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Reservation terminee avec succes.');
+    expect(body.message).toBe('Réservation terminée avec succès.');
     expect(data.statut).toBe('TERMINEE');
   });
 
@@ -673,7 +673,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Avis client enregistre avec succes.');
+    expect(body.message).toBe('Avis client enregistre avec succès.');
     expect(data.clientRating).toBe(5);
     expect(data.clientReview).toBe('Intervention tres propre et rapide.');
     expect(data.clientReviewedAt).toBeTruthy();
@@ -824,7 +824,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Reservation reprogrammee avec succes.');
+    expect(body.message).toBe('Réservation reprogrammée avec succès.');
     expect(data.dateHeure).toBe(newDateHeure);
   });
 
@@ -852,7 +852,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Reservation annulee avec succes.');
+    expect(body.message).toBe('Réservation annulée avec succès.');
     expect(data.statut).toBe('ANNULEE');
   });
 
@@ -876,7 +876,7 @@ describe('ReservationsModule (e2e)', () => {
       .set('Authorization', `Bearer ${professionalToken}`)
       .send({
         proposedPrice: 32000,
-        reason: 'Travaux supplementaires constates sur place.',
+        reason: 'Travaux supplémentaires constates sur place.',
       })
       .expect(200);
 
@@ -884,7 +884,7 @@ describe('ReservationsModule (e2e)', () => {
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
     expect(body.message).toBe(
-      "Demande d'ajustement de prix envoyee au client avec succes.",
+      "Demande d'ajustement de prix envoyée au client avec succès.",
     );
     expect(data.statutAjustementPrix).toBe('EN_ATTENTE_CLIENT');
     expect(data.prixAjustementPropose).toBe(32000);
@@ -934,7 +934,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Ajustement de prix accepte avec succes.');
+    expect(body.message).toBe('Ajustement de prix accepte avec succès.');
     expect(data.statutAjustementPrix).toBe('ACCEPTE');
     expect(data.prixConvenu).toBe(18000);
     expect(data.prixAjustementPropose).toBe(18000);
@@ -982,7 +982,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Ajustement de prix refuse avec succes.');
+    expect(body.message).toBe('Ajustement de prix refuse avec succès.');
     expect(data.statutAjustementPrix).toBe('REFUSE');
     expect(data.prixConvenu).toBe(25000);
     expect(data.prixAjustementPropose).toBe(35000);
@@ -1054,7 +1054,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Absence du client enregistree avec succes.');
+    expect(body.message).toBe('Absence du client enregistrée avec succès.');
     expect(data.statut).toBe('NO_SHOW');
   });
 

@@ -283,11 +283,11 @@ export class NegotiationCommandService extends NegotiationAppService {
           'Le prestataire';
     const serviceName = negotiation.service?.nom || 'la prestation';
     const title =
-      status === 'ANNULEE' ? 'Negociation annulee' : 'Negociation refusee';
+      status === 'ANNULEE' ? 'Négociation annulée' : 'Négociation refusée';
     const body =
       status === 'ANNULEE'
-        ? `${actorName} a annule la negociation pour ${serviceName}.`
-        : `${actorName} a refuse la negociation pour ${serviceName}.`;
+        ? `${actorName} a annule la négociation pour ${serviceName}.`
+        : `${actorName} a refuse la négociation pour ${serviceName}.`;
 
     await this.notificationsService.createInAppNotification({
       userId: recipientUserId,

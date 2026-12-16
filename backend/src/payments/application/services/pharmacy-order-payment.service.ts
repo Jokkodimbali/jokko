@@ -55,7 +55,7 @@ export class PharmacyOrderPaymentService {
     }
     const idempotencyKey = input.idempotencyKey?.trim();
     if (!idempotencyKey) {
-      throw new BadRequestException("La cle d'idempotence est obligatoire.");
+      throw new BadRequestException("La clé d'idempotence est obligatoire.");
     }
     const order = await this.prisma.commandePharmacie.findFirst({
       where: { id: orderId, clientId: requestUser.sub },
@@ -101,7 +101,7 @@ export class PharmacyOrderPaymentService {
       (order.livraisonDemandee ? Number(order.montantLivraison ?? 0) : 0);
     if (order.livraisonDemandee && Number(order.montantLivraison ?? 0) <= 0) {
       throw new BadRequestException(
-        'Le devis de livraison doit etre calcule avant le paiement.',
+        'Le devis de livraison doit être calcule avant le paiement.',
       );
     }
 
@@ -120,7 +120,7 @@ export class PharmacyOrderPaymentService {
     const gatewayResult = await this.gateway.initiatePayment({
       amount: totalAmount,
       currency: 'XOF',
-      description: `${order.livraisonDemandee ? 'Medicaments et livraison' : 'Medicaments'} - ${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom}`,
+      description: `${order.livraisonDemandee ? 'Médicaments et livraison' : 'Médicaments'} - ${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom}`,
       customerName: order.client.nom,
       customerEmail: order.client.email ?? undefined,
       customerPhone: order.client.numeroTelephone,
@@ -143,7 +143,7 @@ export class PharmacyOrderPaymentService {
         where: { id: payment.id },
         data: {
           statut: StatutPaiement.ECHEC,
-          erreur: gatewayResult.error || 'Echec de la passerelle de paiement.',
+          erreur: gatewayResult.error || 'Échec de la passerelle de paiement.',
         },
       });
       throw new BadRequestException(
@@ -242,7 +242,7 @@ export class PharmacyOrderPaymentService {
         });
         if (current.statut !== StatutPaiement.SUCCES) {
           throw new ConflictException(
-            'Ce paiement ne peut plus etre confirme.',
+            'Ce paiement ne peut plus être confirmé.',
           );
         }
         return current;
@@ -285,7 +285,7 @@ export class PharmacyOrderPaymentService {
           type: TypeTransactionPortefeuille.CREDIT_PHARMACIE,
           montant: payment.commandePharmacie.montantMedicaments!,
           soldeApres: pharmacy.soldePortefeuille,
-          description: `Paiement medicaments commande ${payment.commandePharmacieId}`,
+          description: `Paiement médicaments commande ${payment.commandePharmacieId}`,
           reference: `PHARMACY-PAYMENT-${payment.id}`,
         },
       });
@@ -300,8 +300,8 @@ export class PharmacyOrderPaymentService {
         type: NOTIFICATION_TYPES.PAIEMENT_CONFIRME,
         title: 'Paiement des médicaments confirmé',
         body: payment.commandePharmacie.livraisonDemandee
-          ? 'Votre paiement incluant la livraison est confirme. Nous recherchons maintenant un livreur de colis.'
-          : 'Votre paiement est confirme. Vos medicaments seront a retirer directement a la pharmacie.',
+          ? 'Votre paiement incluant la livraison est confirmé. Nous recherchons maintenant un livreur de colis.'
+          : 'Votre paiement est confirmé. Vos médicaments seront à retirer directement à la pharmacie.',
         data: {
           pharmacyOrderId: payment.commandePharmacieId,
           route: payment.commandePharmacie.livraisonDemandee

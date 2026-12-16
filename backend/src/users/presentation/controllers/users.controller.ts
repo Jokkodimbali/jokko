@@ -180,7 +180,7 @@ export class UsersController {
 
   @Get('me/medical-profile')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Consulter ma fiche medicale' })
+  @ApiOperation({ summary: 'Consulter ma fiche médicale' })
   async myMedicalProfile(@CurrentUser() user: AuthUser) {
     const result = await this.usersMedicalProfileService.getMyMedicalProfile(
       user.sub,
@@ -193,7 +193,7 @@ export class UsersController {
 
   @Put('me/medical-profile')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Creer ou modifier ma fiche medicale' })
+  @ApiOperation({ summary: 'Créer ou modifier ma fiche médicale' })
   async updateMyMedicalProfile(
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateMyMedicalProfileDto,
@@ -211,7 +211,7 @@ export class UsersController {
   @Post('me/medical-profile/treatments')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Ajouter un traitement medical' })
+  @ApiOperation({ summary: 'Ajouter un traitement médical' })
   async createMyMedicalTreatment(
     @CurrentUser() user: AuthUser,
     @Body() dto: UpsertMyMedicalTreatmentDto,
@@ -228,7 +228,7 @@ export class UsersController {
 
   @Patch('me/medical-profile/treatments/:treatmentId')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Modifier un traitement medical' })
+  @ApiOperation({ summary: 'Modifier un traitement médical' })
   async updateMyMedicalTreatment(
     @CurrentUser() user: AuthUser,
     @Param('treatmentId') treatmentId: string,
@@ -248,7 +248,7 @@ export class UsersController {
   @Delete('me/medical-profile/treatments/:treatmentId')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Supprimer un traitement medical' })
+  @ApiOperation({ summary: 'Supprimer un traitement médical' })
   async deleteMyMedicalTreatment(
     @CurrentUser() user: AuthUser,
     @Param('treatmentId') treatmentId: string,
@@ -357,7 +357,7 @@ export class UsersController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader un diplome ou certificat professionnel' })
+  @ApiOperation({ summary: 'Uploader un diplôme ou certificat professionnel' })
   async uploadMyProfessionalCredential(
     @CurrentUser() user: AuthUser,
     @Body() dto: UploadMyProfessionalCredentialDto,
@@ -398,7 +398,7 @@ export class UsersController {
   @Delete('me/professional-credentials/:credentialId')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Supprimer un diplome ou certificat professionnel' })
+  @ApiOperation({ summary: 'Supprimer un diplôme ou certificat professionnel' })
   async deleteMyProfessionalCredential(
     @CurrentUser() user: AuthUser,
     @Param('credentialId') credentialId: string,
@@ -415,7 +415,7 @@ export class UsersController {
 
   @Patch('me/professional-about')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Modifier ma presentation professionnelle' })
+  @ApiOperation({ summary: 'Modifier ma présentation professionnelle' })
   async updateMyProfessionalAbout(
     @CurrentUser() user: AuthUser,
     @Body() dto: UpdateMyProfessionalAboutDto,

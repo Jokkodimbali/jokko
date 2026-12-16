@@ -396,7 +396,7 @@ export class AuthRepository implements AuthRepositoryPort {
     }
 
     const sections = [
-      data.medicalSpecialty ? `Specialite: ${data.medicalSpecialty}` : null,
+      data.medicalSpecialty ? `Spécialité: ${data.medicalSpecialty}` : null,
       data.medicalExpertises?.length
         ? `Expertises: ${data.medicalExpertises.join(', ')}`
         : null,
@@ -561,7 +561,7 @@ export class AuthRepository implements AuthRepositoryPort {
           categorieId: category.id,
           nom: category.nom,
           description: specialtyNames.length
-            ? `Service ${category.nom}. Specialites: ${specialtyNames.join(', ')}.`
+            ? `Service ${category.nom}. Spécialités: ${specialtyNames.join(', ')}.`
             : `Service ${category.nom}.`,
           prix: 0,
           typePrix: category.typePrix,

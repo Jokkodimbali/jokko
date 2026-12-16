@@ -217,7 +217,7 @@ export function validerEnv(env: Record<string, unknown>): EnvValide {
 
   if (configuredLiveKitValues > 0 && configuredLiveKitValues < 3) {
     throw new Error(
-      'LIVEKIT_URL, LIVEKIT_API_KEY et LIVEKIT_API_SECRET doivent etre configures ensemble.',
+      'LIVEKIT_URL, LIVEKIT_API_KEY et LIVEKIT_API_SECRET doivent être configures ensemble.',
     );
   }
 

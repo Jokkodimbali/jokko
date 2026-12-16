@@ -144,7 +144,7 @@ export class MaterialQuoteService {
     await this.ensureQuotesCanChange(negotiation);
     if (actor !== 'PRESTATAIRE') {
       throw new BadRequestException(
-        'Le devis materiel doit etre renseigne par le prestataire.',
+        'Le devis matériel doit être renseigne par le prestataire.',
       );
     }
 
@@ -185,7 +185,7 @@ export class MaterialQuoteService {
     await this.ensureQuoteBelongsToNegotiation(negotiationId, quoteId);
     if (actor !== 'CLIENT') {
       throw new BadRequestException(
-        'Seul le client peut valider le devis materiel.',
+        'Seul le client peut valider le devis matériel.',
       );
     }
 
@@ -222,7 +222,7 @@ export class MaterialQuoteService {
     await this.ensureQuoteBelongsToNegotiation(negotiationId, quoteId);
     if (actor !== 'CLIENT') {
       throw new BadRequestException(
-        'Seul le client peut refuser le devis materiel.',
+        'Seul le client peut refuser le devis matériel.',
       );
     }
 
@@ -534,13 +534,13 @@ export class MaterialQuoteService {
     total: number,
   ): string {
     return [
-      'Devis materiel finalise',
+      'Devis matériel finalise',
       '',
-      'Le devis materiel valide est joint a ce message au format PDF.',
+      'Le devis matériel valide est joint à ce message au format PDF.',
       `Nombre d'articles valides : ${quotes.length}`,
-      `Total materiel : ${this.formatAmount(total)} FCFA`,
+      `Total matériel : ${this.formatAmount(total)} FCFA`,
       '',
-      'Vous pouvez consulter le document joint pour voir le detail des articles, les quantites et les prix.',
+      'Vous pouvez consulter le document joint pour voir le détail des articles, les quantités et les prix.',
     ].join('\n');
   }
 
@@ -566,16 +566,16 @@ export class MaterialQuoteService {
     }).format(new Date());
     const reservationRef =
       params.negotiation.reservationId ||
-      'Reservation en cours de finalisation';
+      'Réservation en cours de finalisation';
 
     const firstPageHeader: string[] = [
       '1 1 1 rg 0 0 595 842 re f',
       '0.12 0.38 0.18 rg 0 760 595 82 re f',
       '1 1 1 rg',
       this.pdfText('JOKKO DIMBALI', margin, 802, 18, 'F2'),
-      this.pdfText('DEVIS MATERIEL', margin, 777, 26, 'F2'),
+      this.pdfText('DEVIS MATÉRIEL', margin, 777, 26, 'F2'),
       this.pdfText(
-        'Document joint a la reservation finalisee',
+        'Document joint à la réservation finalisée',
         margin,
         762,
         10,
@@ -604,7 +604,7 @@ export class MaterialQuoteService {
       '0.99 0.99 0.98 rg 42 574 511 62 re f',
       '0.12 0.38 0.18 rg',
       this.pdfText('PRESTATION', 58, 612, 10, 'F2'),
-      this.pdfText('REFERENCE RESERVATION', 315, 612, 10, 'F2'),
+      this.pdfText('RÉFÉRENCE RÉSERVATION', 315, 612, 10, 'F2'),
       '0.05 0.07 0.10 rg',
       this.pdfText(
         this.truncatePdfText(params.negotiation.service.nom, 40),
@@ -618,7 +618,7 @@ export class MaterialQuoteService {
     const tableHeader = (barY: number): string[] => [
       `0.05 0.07 0.10 rg 42 ${barY} 511 32 re f`,
       '1 1 1 rg',
-      this.pdfText('Designation', 58, barY + 12, 10, 'F2'),
+      this.pdfText('Désignation', 58, barY + 12, 10, 'F2'),
       this.pdfTextRight('Prix unitaire', 382, barY + 12, 10, 'F2'),
       this.pdfTextRight('Qte', 430, barY + 12, 10, 'F2'),
       this.pdfTextRight('Total', 535, barY + 12, 10, 'F2'),
@@ -632,7 +632,7 @@ export class MaterialQuoteService {
         ? [
             ...firstPageHeader,
             '0.12 0.38 0.18 rg',
-            this.pdfText('DETAIL DES ARTICLES VALIDES', margin, 526, 13, 'F2'),
+            this.pdfText('DÉTAIL DES ARTICLES VALIDES', margin, 526, 13, 'F2'),
             ...tableHeader(480),
           ]
         : ['1 1 1 rg 0 0 595 842 re f', ...tableHeader(790)];
@@ -683,7 +683,7 @@ export class MaterialQuoteService {
         ops.push('0.12 0.38 0.18 rg');
         ops.push(`315 ${totalBoxY + 50} 238 4 re f`);
         ops.push('0.05 0.07 0.10 rg');
-        ops.push(this.pdfText('TOTAL MATERIEL', 335, totalBoxY + 25, 11, 'F2'));
+        ops.push(this.pdfText('TOTAL MATÉRIEL', 335, totalBoxY + 25, 11, 'F2'));
         ops.push(
           this.pdfTextRight(
             `${this.formatPdfAmount(params.total)} FCFA`,
@@ -698,7 +698,7 @@ export class MaterialQuoteService {
         ops.push(this.pdfText('Validation client', 58, 148, 10, 'F2'));
         ops.push(
           this.pdfText(
-            'Les articles ci-dessus ont ete valides avant la finalisation de la reservation.',
+            'Les articles ci-dessus ont été valides avant la finalisation de la réservation.',
             58,
             132,
             9,
@@ -709,7 +709,7 @@ export class MaterialQuoteService {
       ops.push('0.42 0.45 0.50 rg');
       ops.push(
         this.pdfText(
-          'Document genere automatiquement par Jokko Dimbali.',
+          'Document généré automatiquement par Jokko Dimbali.',
           margin,
           76,
           9,

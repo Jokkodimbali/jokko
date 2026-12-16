@@ -143,7 +143,7 @@ export class SavedPaymentMethodsService {
     if (dto.type === SAVED_PAYMENT_METHOD_TYPE.CARD) {
       return {
         type: dto.type,
-        label: dto.label?.trim() || 'Carte de credit',
+        label: dto.label?.trim() || 'Carte de crédit',
         maskedValue: this.maskCard(dto.cardNumber ?? ''),
         holderName: dto.holderName?.trim() || null,
         expiryMonth: dto.expiryMonth ?? null,

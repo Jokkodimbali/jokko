@@ -308,7 +308,7 @@ export class ReservationsController {
       example: {
         ...SWAGGER_RESPONSE_EXAMPLES.reservations.reservationData,
         statut: 'ANNULEE',
-        raisonAnnulation: 'Indisponibilite du client',
+        raisonAnnulation: 'Indisponibilité du client',
       },
     },
   })
@@ -408,7 +408,7 @@ export class ReservationsController {
         prixConvenu: 25000,
         statutAjustementPrix: 'EN_ATTENTE_CLIENT',
         prixAjustementPropose: 32000,
-        raisonAjustementPrix: 'Travaux supplementaires constates sur place',
+        raisonAjustementPrix: 'Travaux supplémentaires constates sur place',
       },
     },
   })
@@ -560,7 +560,7 @@ export class ReservationsController {
 
   @Patch(':reservationId/medical-prescription')
   @ApiOperation({
-    summary: 'Synchroniser l ordonnance medicale de la reservation',
+    summary: 'Synchroniser l ordonnance médicale de la réservation',
   })
   @ApiParam({
     name: 'reservationId',
@@ -577,7 +577,7 @@ export class ReservationsController {
       reservationId,
       body,
     );
-    return createApiResponse(result, 'Ordonnance medicale synchronisee.');
+    return createApiResponse(result, 'Ordonnance médicale synchronisée.');
   }
 
   @Patch(':reservationId/teleconsultation/complete')
@@ -591,7 +591,7 @@ export class ReservationsController {
         user,
         reservationId,
       );
-    return createApiResponse(result, 'Teleconsultation terminee et confirmee.');
+    return createApiResponse(result, 'Teleconsultation terminée et confirmée.');
   }
 
   @Patch(':reservationId/review')
@@ -611,7 +611,7 @@ export class ReservationsController {
         ...SWAGGER_RESPONSE_EXAMPLES.reservations.reservationData,
         statut: 'TERMINEE',
         clientRating: 5,
-        clientReview: 'Prestation tres propre et ponctuelle.',
+        clientReview: 'Prestation très propre et ponctuelle.',
         clientReviewedAt: '2026-05-01T12:00:00.000Z',
       },
     },

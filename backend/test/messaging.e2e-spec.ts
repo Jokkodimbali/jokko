@@ -456,7 +456,7 @@ describe('MessagingModule (e2e)', () => {
 
     const body = response.body as ApiResponse<MessageResponse>;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Message envoye avec succes.');
+    expect(body.message).toBe('Message envoyé avec succès.');
     expect(body.data?.content).toBe(
       'Bonjour, avez-vous bien recu mon adresse ?',
     );

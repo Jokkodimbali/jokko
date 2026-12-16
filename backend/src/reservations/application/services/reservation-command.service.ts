@@ -670,7 +670,7 @@ export class ReservationCommandService extends ReservationAppService {
   ) {
     if (requestUser.role !== 'MEDECIN') {
       throw new BadRequestException(
-        'Seul le medecin peut confirmer la fin de la teleconsultation.',
+        'Seul le médecin peut confirmer la fin de la teleconsultation.',
       );
     }
     const reservation = await this.getAccessibleReservationOrThrow(
@@ -681,12 +681,12 @@ export class ReservationCommandService extends ReservationAppService {
 
     if (reservation.typeConsultation !== 'TELECONSULTATION') {
       throw new BadRequestException(
-        "Cette reservation n'est pas une teleconsultation.",
+        "Cette réservation n'est pas une teleconsultation.",
       );
     }
     if (reservation.statut !== 'EN_COURS') {
       throw new BadRequestException(
-        'La teleconsultation doit etre en cours pour pouvoir la terminer.',
+        'La teleconsultation doit être en cours pour pouvoir la terminer.',
       );
     }
 
@@ -703,7 +703,7 @@ export class ReservationCommandService extends ReservationAppService {
     });
     if (!completedVideoCall) {
       throw new BadRequestException(
-        "L'appel video doit avoir ete accepte et termine avant de confirmer la fin de la teleconsultation.",
+        "L'appel vidéo doit avoir été accepté et terminé avant de confirmer la fin de la teleconsultation.",
       );
     }
 

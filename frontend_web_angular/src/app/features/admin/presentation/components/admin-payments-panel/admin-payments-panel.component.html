@@ -51,7 +51,7 @@
         <option value="PROCESSING">En traitement</option>
         <option value="REFUNDED">Rembourse</option>
         <option value="FAILED">Échec</option>
-        <option value="CANCELLED">Annule</option>
+        <option value="CANCELLED">Annulé</option>
       </select>
     </label>
     <label>
@@ -214,7 +214,7 @@
   <div class="admin-payments__modal" *ngIf="refundCandidate as payment" (click)="refundCandidate = null">
     <article (click)="$event.stopPropagation()">
       <header><span><lucide-icon name="rotate-ccw" size="21"></lucide-icon></span><div><small>Action sensible</small><h2>Confirmer le remboursement</h2></div></header>
-      <p>{{ money(payment.amount) }} sera rembourse pour le paiement <b>{{ payment.id | slice: 0 : 8 }}</b>.</p>
+      <p>{{ money(payment.amount) }} sera remboursé pour le paiement <b>{{ payment.id | slice: 0 : 8 }}</b>.</p>
       <label><span>Motif du remboursement</span><textarea [(ngModel)]="refundReason" rows="4" placeholder="Expliquez clairement la raison..."></textarea></label>
       <footer><button type="button" (click)="refundCandidate = null">Annuler</button><button type="button" [disabled]="!refundReason.trim() || action() === 'refund'" (click)="confirmRefund()">{{ action() === 'refund' ? 'Traitement...' : 'Confirmer le remboursement' }}</button></footer>
     </article>

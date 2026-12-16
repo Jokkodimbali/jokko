@@ -43,7 +43,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
       return 'Le livreur transporte le colis vers le destinataire. Le QR dépôt sera demandé à son arrivée.';
     }
     if (context.parcelPickupValidated) {
-      return 'Le retrait est confirme. Le livreur peut maintenant rejoindre le destinataire.';
+      return 'Le retrait est confirmé. Le livreur peut maintenant rejoindre le destinataire.';
     }
     if (context.parcelAwaitingPickupScan) {
       return "Le livreur est sur place chez l'expéditeur. Le QR retrait doit être scanné pour confirmer la prise en charge.";

@@ -139,7 +139,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
       )
       .subscribe((result) => {
         if (result) {
-          this.feedback.success('Paiement rembourse avec succès.');
+          this.feedback.success('Paiement remboursé avec succès.');
           this.selected.set(result.payment);
           this.payments.update((payments) =>
             payments.map((item) =>
@@ -184,7 +184,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
       PENDING: 'En attente',
       PROCESSING: 'En traitement',
       FAILED: 'Échec',
-      CANCELLED: 'Annule',
+      CANCELLED: 'Annulé',
       REFUNDED: 'Rembourse',
     }[status] ?? status;
   }
@@ -199,7 +199,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
 
   protected escrowLabel(status?: string): string {
     return {
-      LOCKED: 'Bloque',
+      LOCKED: 'Bloqué',
       RELEASED: 'Libéré',
       DISPUTED: 'En litige',
       REFUNDED: 'Rembourse',

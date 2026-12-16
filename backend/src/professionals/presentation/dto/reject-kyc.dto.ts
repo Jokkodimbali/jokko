@@ -7,7 +7,7 @@ import { API_DOCS } from '../../../core/messages/api-docs.messages';
 export class RejectKycDto {
   @ApiProperty({
     description: API_DOCS.professionals.rejectKycReasonField,
-    example: 'La photo de la carte d identite est floue et illisible',
+    example: 'La photo de la carte d’identité est floue et illisible',
     minLength: 10,
     maxLength: 1000,
   })

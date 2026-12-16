@@ -20,7 +20,7 @@ export class CreateConversationDto {
 
   @ApiProperty({
     description:
-      'Identifiant de la negociation pour ouvrir une discussion avant reservation.',
+      'Identifiant de la négociation pour ouvrir une discussion avant réservation.',
     format: 'uuid',
     example: '850e8400-e29b-41d4-a716-446655440111',
     required: false,
@@ -42,7 +42,7 @@ export class CreateConversationDto {
 
   @ApiProperty({
     description:
-      "Identifiant utilisateur du prestataire/medecin pour ouvrir une discussion directe lorsqu'il est deja connu cote client.",
+      "Identifiant utilisateur du prestataire/medecin pour ouvrir une discussion directe lorsqu'il est déjà connu cote client.",
     format: 'uuid',
     example: '950e8400-e29b-41d4-a716-446655440099',
     required: false,

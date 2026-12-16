@@ -2564,7 +2564,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   private validateCounterOfferAmount(proposal: PendingProposal, amount: number): boolean {
     if (!Number.isFinite(amount) || amount < 500) {
-      this.errorMessage.set('Saisissez une nouvelle offre valide, a partir de 500 FCFA.');
+      this.errorMessage.set('Saisissez une nouvelle offre valide, à partir de 500 FCFA.');
       return false;
     }
 

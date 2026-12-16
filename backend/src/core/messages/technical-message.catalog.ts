@@ -1,12 +1,12 @@
 export const ENV_MESSAGES = {
   INVALID_PORT: (value: string) =>
-    `Variable d'environnement invalide: PORT=${value}. Le port doit etre un nombre positif.`,
+    `Variable d'environnement invalide: PORT=${value}. Le port doit être un nombre positif.`,
   INVALID_SECRET_MIN_LENGTH: (name: string) =>
-    `Variable d'environnement invalide: ${name} doit contenir au moins 16 caracteres.`,
+    `Variable d'environnement invalide: ${name} doit contenir au moins 16 caractères.`,
   INVALID_PRODUCTION_SECRET_MIN_LENGTH: (name: string) =>
-    `Variable d'environnement invalide: ${name} doit contenir au moins 32 caracteres en production.`,
+    `Variable d'environnement invalide: ${name} doit contenir au moins 32 caractères en production.`,
   INVALID_SECRET_PLACEHOLDER: (name: string) =>
-    `Variable d'environnement invalide: ${name} doit etre une vraie valeur secrete, pas un exemple ou du texte explicatif.`,
+    `Variable d'environnement invalide: ${name} doit être une vraie valeur secrete, pas un exemple ou du texte explicatif.`,
   INVALID_NODE_ENV: (value: string) =>
     `Variable d'environnement invalide: NODE_ENV=${value}.`,
   INVALID_DATABASE_URL:
@@ -20,18 +20,18 @@ export const ENV_MESSAGES = {
 export const TECHNICAL_MESSAGES = {
   INVALID_PHONE_NUMBER_CODE: 'INVALID_PHONE_NUMBER',
   DATABASE_HEALTH_TIMEOUT:
-    'Le delai de verification de la base de donnees est depasse.',
+    'Le délai de vérification de la base de données est dépasse.',
   RESERVATION_EMAIL_PROVIDER_NOT_CONFIGURED:
-    'Email provider not configured. Reservation email skipped.',
+    'Email provider not configured. Réservation email skipped.',
   RESERVATION_EMAIL_PROVIDER_CONFIGURATION_MISSING:
     'Email provider not configured',
   RESERVATION_EMAIL_FAILED: (error: string) =>
-    `Reservation email failed: ${error}`,
+    `Réservation email failed: ${error}`,
   RESERVATION_SMS_PROVIDER_NOT_CONFIGURED:
-    'Twilio is not configured. Reservation SMS notification skipped.',
+    'Twilio is not configured. Réservation SMS notification skipped.',
   RESERVATION_SMS_PROVIDER_CONFIGURATION_MISSING:
     'Twilio provider not configured',
-  RESERVATION_SMS_FAILED: (error: string) => `Reservation SMS failed: ${error}`,
+  RESERVATION_SMS_FAILED: (error: string) => `Réservation SMS failed: ${error}`,
   NOTIFICATION_FCM_PROVIDER_CONFIGURATION_MISSING:
     'Firebase Cloud Messaging provider not configured',
   NOTIFICATION_FCM_TOKEN_MISSING:
@@ -46,5 +46,5 @@ export const TECHNICAL_MESSAGES = {
     `Failed to write audit log: ${error}`,
   SEED_DATABASE_URL_MISSING: 'DATABASE_URL not set',
   SEED_CATEGORY_NOT_FOUND: 'Category not found',
-  SEED_SUCCESS: 'Seed complete: Users, Prof, Services, Reservation creee!',
+  SEED_SUCCESS: 'Seed complète: Users, Prof, Services, Réservation créée!',
 } as const;

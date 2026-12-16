@@ -416,7 +416,7 @@ describe('Admin governance (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .send({
         target: 'CLIENT',
-        title: 'Maintenance planifiee',
+        title: 'Maintenance planifiée',
         body: 'Une maintenance courte est prevue ce soir.',
         data: { kind: 'maintenance' },
       })

@@ -3,7 +3,7 @@
 ## Flux
 
 - Chaque push sur `dev` ou `main` et chaque pull request vers ces branches lance les contrôles backend et frontend.
-- Le backend est linté et formaté, compilé, testé avec une base PostgreSQL 16 temporaire, migré, puis assemblé dans l’image Docker de production.
+- Le backend est linté et formaté, compilé, testé avec une base PostgreSQL 16 et PostGIS temporaire, migré, puis assemblé dans l’image Docker de production.
 - Le frontend passe le contrôle qualité, ses tests unitaires et un build Angular de production.
 - Un push sur `main` déploie l’API après le succès des deux jobs CI, puis le frontend seulement si Render termine correctement et que l’API ainsi que PostgreSQL sont sains. Les pull requests et la branche `dev` ne déploient jamais en production.
 - Le déploiement Render cible le SHA exact contrôlé par la CI, attend la fin du déploiement et vérifie l’état de l’API ainsi que la connexion PostgreSQL.

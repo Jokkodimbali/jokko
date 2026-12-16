@@ -315,6 +315,15 @@ export class ProfessionalsController {
 
   // ─── Portfolio (Authenticated) ────────────────────────────────────────────
 
+  @Get('me/portfolio')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: API_DOCS.professionals.listPortfolioSummary })
+  async myPortfolio(@CurrentUser() user: AuthUser) {
+    const result = await this.professionalsFacade.listMyPortfolio(user);
+    return createApiResponse(result);
+  }
+
   @Post('me/portfolio')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()

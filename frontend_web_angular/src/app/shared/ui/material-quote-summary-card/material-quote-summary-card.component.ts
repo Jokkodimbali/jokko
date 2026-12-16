@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   Input,
@@ -7,6 +8,7 @@ import {
   OnDestroy,
   Output,
   SimpleChanges,
+  inject,
 } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -27,6 +29,8 @@ export class MaterialQuoteSummaryCardComponent implements OnChanges, OnDestroy {
   @Input() items: readonly MaterialQuoteSummaryItem[] = [];
   @Input() showDeliveryAction = true;
   @Output() readonly deliveryRequested = new EventEmitter<void>();
+
+  private readonly changeDetector = inject(ChangeDetectorRef);
 
   protected expanded = false;
   protected attentionActive = false;
@@ -52,6 +56,8 @@ export class MaterialQuoteSummaryCardComponent implements OnChanges, OnDestroy {
     this.attentionTimeoutId = setTimeout(() => {
       this.attentionActive = false;
       this.attentionTimeoutId = null;
+      // The app is zoneless: a timer does not refresh the view on its own.
+      this.changeDetector.markForCheck();
     }, 10_000);
   }
 

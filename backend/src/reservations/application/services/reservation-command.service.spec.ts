@@ -23,35 +23,30 @@ describe('ReservationCommandService', () => {
 
   const buildReservation = (
     overrides: Partial<Reservation> = {},
-  ): Reservation => ({
-    id: 'reservation-id',
-    clientId: 'client-id',
-    professionnelId: 'professional-id',
-    serviceId: 'service-id',
-    dateHeure: new Date('2026-06-20T10:00:00.000Z'),
-    adresseClient: 'Dakar Plateau',
-    dureeMinutes: 60,
-    statut: 'PAYEE_SEQUESTRE',
-    notes: null,
-    prixConvenu: 12000,
-    statutAjustementPrix: 'AUCUN',
-    _prixAjustementPropose: null,
-    get prixAjustementPropose() {
-      return this._prixAjustementPropose;
-    },
-    set prixAjustementPropose(value) {
-      this._prixAjustementPropose = value;
-    },
-    raisonAjustementPrix: null,
-    demandeAjustementPrixLe: null,
-    raisonAnnulation: null,
-    clientRating: null,
-    clientReview: null,
-    clientReviewedAt: null,
-    creeLe: new Date('2026-06-10T10:00:00.000Z'),
-    misAJourLe: new Date('2026-06-10T10:00:00.000Z'),
-    ...overrides,
-  });
+  ): Reservation =>
+    ({
+      id: 'reservation-id',
+      clientId: 'client-id',
+      professionnelId: 'professional-id',
+      serviceId: 'service-id',
+      dateHeure: new Date('2026-06-20T10:00:00.000Z'),
+      adresseClient: 'Dakar Plateau',
+      dureeMinutes: 60,
+      statut: 'PAYEE_SEQUESTRE',
+      notes: null,
+      prixConvenu: 12000,
+      statutAjustementPrix: 'AUCUN',
+      prixAjustementPropose: null,
+      raisonAjustementPrix: null,
+      demandeAjustementPrixLe: null,
+      raisonAnnulation: null,
+      clientRating: null,
+      clientReview: null,
+      clientReviewedAt: null,
+      creeLe: new Date('2026-06-10T10:00:00.000Z'),
+      misAJourLe: new Date('2026-06-10T10:00:00.000Z'),
+      ...overrides,
+    }) as Reservation;
 
   const buildService = (overrides?: {
     reservation?: Reservation;
@@ -181,7 +176,7 @@ describe('ReservationCommandService', () => {
       service: new ReservationCommandService(
         reservationsRepository as never,
         professionalsRepository as never,
-        eventBus as never,
+        eventBus,
         negotiationsFacade as never,
         reservationClientNotificationService as never,
         disputesFacade as never,

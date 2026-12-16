@@ -229,11 +229,10 @@ describe('PharmacyOrderPaymentService', () => {
 
   it('rejects payment from a non-client account', async () => {
     await expect(
-      service.initiate(
-        { ...client, role: 'PRESTATAIRE' } as AuthUser,
-        orderId,
-        { method: 'WAVE', idempotencyKey: 'payment-key' },
-      ),
+      service.initiate({ ...client, role: 'PRESTATAIRE' }, orderId, {
+        method: 'WAVE',
+        idempotencyKey: 'payment-key',
+      }),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 

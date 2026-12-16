@@ -241,10 +241,10 @@ export class PaymentDomainError extends ValidationError {
     );
   }
 
-  static unauthorizedAccess(paymentId: string): ValidationError {
+  static unauthorizedAccess(): ValidationError {
     return new ValidationError(
       'PAYMENT_UNAUTHORIZED_ACCESS',
-      domainMessage('PAYMENT_UNAUTHORIZED_ACCESS', { paymentId }),
+      domainMessage('PAYMENT_UNAUTHORIZED_ACCESS'),
     );
   }
 

@@ -54,7 +54,7 @@ export class ProfileService extends ProfessionalAppService {
     command: UpdateProfessionalProfileCommand,
   ) {
     this.assertProfessionalRole(requestUser.role);
-    this.assertNonEmptyUpdate(command as Record<string, unknown>);
+    this.assertNonEmptyUpdate(command);
 
     const result = await this.professionalsRepository.updateProfile({
       utilisateurId: requestUser.sub,

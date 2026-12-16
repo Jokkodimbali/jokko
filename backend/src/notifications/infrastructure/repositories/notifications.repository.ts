@@ -408,7 +408,7 @@ export class NotificationsRepository implements NotificationsRepositoryPort {
       return null;
     }
 
-    return data as NotificationMetadata;
+    return data;
   }
 
   private metadataString(

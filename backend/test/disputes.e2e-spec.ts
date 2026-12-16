@@ -1,4 +1,5 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { signWebhook } from './support/webhook';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { RoleUtilisateur, StatutKyc } from '@prisma/client';
 import request from 'supertest';
@@ -43,7 +44,6 @@ describe('DisputesModule (e2e)', () => {
   const adminPassword = `Admin${timestamp}!`;
 
   let clientToken = '';
-  let proToken = '';
   let adminToken = '';
   let clientUserId = '';
   let proUserId = '';
@@ -122,12 +122,6 @@ describe('DisputesModule (e2e)', () => {
       .send({ phoneNumber: clientPhone, password: clientPassword })
       .expect(200);
     clientToken = clientLogin.body.data.accessToken;
-
-    const proLogin = await request(app.getHttpServer())
-      .post('/api/v1/auth/login')
-      .send({ phoneNumber: proPhone, password: proPassword })
-      .expect(200);
-    proToken = proLogin.body.data.accessToken;
 
     const adminLogin = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
@@ -284,11 +278,6 @@ describe('DisputesModule (e2e)', () => {
     const reservationId = reservation.data?.id ?? '';
     reservationIds.push(reservationId);
 
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservationId}/confirm`)
-      .set('Authorization', `Bearer ${proToken}`)
-      .expect(200);
-
     const paymentInitiationResponse = await request(app.getHttpServer())
       .post('/api/v1/payments/initiate')
       .set('Authorization', `Bearer ${clientToken}`)
@@ -306,6 +295,12 @@ describe('DisputesModule (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/payments/webhook')
+      .set(
+        signWebhook({
+          gatewayReference: paymentInitiation.data?.gatewayReference,
+          status: 'completed',
+        }),
+      )
       .send({
         gatewayReference: paymentInitiation.data?.gatewayReference,
         status: 'completed',
@@ -317,11 +312,11 @@ describe('DisputesModule (e2e)', () => {
 
   it('PATCH /api/v1/reservations/:id/dispute opens a dispute and marks escrow as disputed', async () => {
     const { reservationId, paymentId } = await createPaidReservation(1);
-
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservationId}/complete`)
-      .set('Authorization', `Bearer ${clientToken}`)
-      .expect(200);
+    // A client can only dispute a service that has started.
+    await prisma.reservation.update({
+      where: { id: reservationId },
+      data: { statut: 'EN_COURS', prestationDemarreeLe: new Date() },
+    });
 
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservationId}/dispute`)

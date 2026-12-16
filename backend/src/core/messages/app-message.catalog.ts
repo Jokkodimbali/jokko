@@ -651,6 +651,11 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
       message: 'Messages recuperes avec succes.',
     },
+    MESSAGING_MEDIA_URL_FORBIDDEN: {
+      code: 'MESSAGING_MEDIA_URL_FORBIDDEN',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'La piece jointe doit etre envoyee depuis Jokko.',
+    },
     MESSAGING_MESSAGE_SENT: {
       code: 'MESSAGING_MESSAGE_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
@@ -1124,6 +1129,21 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'SYSTEM_DATABASE_URL_MISSING',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
       message: "La variable d'environnement DATABASE_URL est obligatoire.",
+    },
+    SYSTEM_RESOURCE_NOT_FOUND: {
+      code: 'SYSTEM_RESOURCE_NOT_FOUND',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
+      message: 'Element introuvable.',
+    },
+    SYSTEM_TOO_MANY_REQUESTS: {
+      code: 'SYSTEM_TOO_MANY_REQUESTS',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.TOO_MANY_REQUESTS,
+      message: 'Trop de tentatives. Patientez un instant puis reessayez.',
+    },
+    SYSTEM_RESOURCE_CONFLICT: {
+      code: 'SYSTEM_RESOURCE_CONFLICT',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message: 'Cet element existe deja.',
     },
     SYSTEM_INTERNAL_SERVER_ERROR: {
       code: 'SYSTEM_INTERNAL_SERVER_ERROR',

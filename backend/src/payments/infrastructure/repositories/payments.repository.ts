@@ -86,7 +86,7 @@ const toDomainEscrowStatus = (status: PrismaEscrowStatus): EscrowStatus => {
 };
 
 const toPrismaEscrowStatus = (status: EscrowStatus): PrismaEscrowStatus => {
-  return status as PrismaEscrowStatus;
+  return status;
 };
 
 const MAX_PAGE_SIZE = 100;

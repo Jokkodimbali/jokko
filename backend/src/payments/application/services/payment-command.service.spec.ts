@@ -101,8 +101,8 @@ describe('PaymentCommandService', () => {
     const service = new PaymentCommandService(
       repository as never,
       gateway as never,
-      workflow as never,
-      idempotency as never,
+      workflow,
+      idempotency,
       dispatcher as never,
       notifications as never,
       users as never,

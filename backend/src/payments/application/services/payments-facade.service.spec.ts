@@ -2,8 +2,11 @@ import { RoleUtilisateur } from '@prisma/client';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
 import { PaymentsFacade } from './payments-facade.service';
 
-const authUser = (sub: string, role: RoleUtilisateur): AuthUser =>
-  ({ sub, role, phoneNumber: '+221770000000' }) as AuthUser;
+const authUser = (sub: string, role: RoleUtilisateur): AuthUser => ({
+  sub,
+  role,
+  phoneNumber: '+221770000000',
+});
 
 describe('PaymentsFacade escrow release', () => {
   let paymentQuery: { getPaymentById: jest.Mock };
@@ -207,8 +210,8 @@ describe('PaymentsFacade webhook events', () => {
       {} as never,
       {} as never,
       {} as never,
-      webhookEvents as never,
-      security as never,
+      webhookEvents,
+      security,
       {} as never,
       {} as never,
       pharmacy as never,

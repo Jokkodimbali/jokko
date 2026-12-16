@@ -331,13 +331,13 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
 
   async approveKyc(profileId: string): Promise<ApproveKycResult> {
     try {
-      // Only a pending file that actually carries an ID document can be
-      // approved. The guard lives in the WHERE clause so two admins acting at
+      // A pending file, or a rejected one the admin reconsiders, can be
+      // approved as long as it carries an ID document. The guard lives in the WHERE clause so two admins acting at
       // the same time cannot both succeed on a stale read.
       const { count } = await this.prisma.profilProfessionnel.updateMany({
         where: {
           id: profileId,
-          statutKyc: StatutKyc.EN_ATTENTE,
+          statutKyc: { in: [StatutKyc.EN_ATTENTE, StatutKyc.REJETE] },
           urlPieceIdentiteRecto: { not: null },
         },
         data: {
@@ -351,7 +351,7 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
           select: { statutKyc: true },
         });
         if (!existing) return { status: 'profile_not_found' };
-        if (existing.statutKyc !== StatutKyc.EN_ATTENTE) {
+        if (existing.statutKyc === StatutKyc.VERIFIE) {
           return { status: 'invalid_state', current: existing.statutKyc };
         }
         return { status: 'documents_missing' };

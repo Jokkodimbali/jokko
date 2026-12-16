@@ -113,7 +113,7 @@ export class LiveTrackingGateway
   @SubscribeMessage('session.logout')
   handleSessionLogout(
     @ConnectedSocket() client: AuthenticatedSocket,
-    @Ack() acknowledge: () => void,
+    @Ack() acknowledge?: () => void,
   ): void {
     const user = this.getSocketUser(client);
     if (!user) return;
@@ -123,7 +123,7 @@ export class LiveTrackingGateway
       isOnline: false,
       changedAt: new Date().toISOString(),
     });
-    acknowledge();
+    acknowledge?.();
     queueMicrotask(() => {
       this.server.in(this.buildUserRoom(user.sub)).disconnectSockets(true);
     });
@@ -236,11 +236,11 @@ export class LiveTrackingGateway
     payload: TrackingLocationDto & {
       reservationId: string;
     },
-    @Ack() acknowledge: (response: TrackingLocationAcknowledgement) => void,
+    @Ack() acknowledge?: (response: TrackingLocationAcknowledgement) => void,
   ): Promise<void> {
     const user = this.getSocketUser(client);
     if (!user || !this.isValidIdentifier(payload?.reservationId)) {
-      acknowledge({ accepted: false });
+      acknowledge?.({ accepted: false });
       client.disconnect();
       return;
     }
@@ -251,9 +251,9 @@ export class LiveTrackingGateway
         payload.reservationId,
         payload,
       );
-      acknowledge({ accepted: result.accepted, tracking: result.tracking });
+      acknowledge?.({ accepted: result.accepted, tracking: result.tracking });
     } catch {
-      acknowledge({ accepted: false });
+      acknowledge?.({ accepted: false });
     }
   }
 

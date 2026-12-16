@@ -61,7 +61,7 @@ export class PrescriptionTemplateService {
     const profile = await this.prisma.profilProfessionnel
       .update({
         where: { utilisateurId: user.sub },
-        data: { modeleOrdonnance: template as Prisma.InputJsonValue },
+        data: { modeleOrdonnance: template },
         select: { modeleOrdonnance: true },
       })
       .catch((error: unknown) => {

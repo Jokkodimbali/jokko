@@ -19,9 +19,9 @@ describe('NotificationDeliveryService.sendPushForNotification', () => {
     jest.resetAllMocks();
     recipientRepository.removeInvalidDeviceTokens.mockResolvedValue(undefined);
     service = new NotificationDeliveryService(
-      { sendEmail: jest.fn() } as never,
-      { sendSms: jest.fn() } as never,
-      pushSender as never,
+      { sendEmail: jest.fn() },
+      { sendSms: jest.fn() },
+      pushSender,
       recipientRepository as never,
     );
   });

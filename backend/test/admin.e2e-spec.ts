@@ -37,7 +37,8 @@ describe('Admin governance (e2e)', () => {
     success: boolean;
     message?: string;
     errorCode?: string;
-    data?: Record<string, unknown> | Record<string, unknown>[];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    data?: any;
   };
 
   function stringFromRecordValue(value: unknown): string {
@@ -140,7 +141,7 @@ describe('Admin governance (e2e)', () => {
       })
       .expect(201);
     adminUserId = String(
-      (adminRegister.body as ApiResponse).data?.['user']?.['id'] ?? '',
+      (adminRegister.body as { data: { user: { id: string } } }).data.user.id,
     );
 
     const clientRegister = await request(app.getHttpServer())

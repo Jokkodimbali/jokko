@@ -35,10 +35,12 @@ describe('WavePaymentGatewayAdapter', () => {
       amount: 9000,
       currency: 'XOF',
       method: PaymentMethod.WAVE,
+      description: 'Reservation',
+      customerName: 'Client',
       successUrl: 'https://jokko.example/pay?paymentReturn=1',
       cancelUrl: 'https://jokko.example/pay',
       metadata: { paymentId: 'payment-1' },
-    } as Parameters<typeof adapter.initiatePayment>[0]);
+    });
     expect(result).toMatchObject({
       success: true,
       gatewayReference: 'cos-test123',

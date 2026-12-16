@@ -61,7 +61,7 @@ export class DoctorSpaceSectionLoaderService {
           categories: this.safe(this.doctorSpaceService.listCategoryStructure(), []),
           portfolio:
             profile?.statutKyc === 'VERIFIE'
-              ? this.safe(this.doctorSpaceService.listPortfolio(profile.id), [])
+              ? this.safe(this.doctorSpaceService.listMyPortfolio(), [])
               : of([]),
         });
       case 'negotiations':

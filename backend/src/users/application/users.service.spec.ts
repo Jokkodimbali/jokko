@@ -50,8 +50,8 @@ describe('UsersService', () => {
     jest.resetAllMocks();
     service = new UsersService(
       usersRepository as never,
-      passwordHashService as never,
-      phoneNumberValidator as never,
+      passwordHashService,
+      phoneNumberValidator,
       eventEmitter as never,
     );
   });

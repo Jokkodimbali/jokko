@@ -183,6 +183,14 @@ export class DoctorSpaceService {
       .pipe(map(unwrapApiResponse));
   }
 
+  listMyPortfolio(): Observable<BackendProfessionalPortfolioItem[]> {
+    return this.http
+      .get<
+        ApiResponse<BackendProfessionalPortfolioItem[]>
+      >(`${this.apiUrl}/professionals/me/portfolio`)
+      .pipe(map(unwrapApiResponse));
+  }
+
   listPortfolio(profileId: string): Observable<BackendProfessionalPortfolioItem[]> {
     return this.http
       .get<

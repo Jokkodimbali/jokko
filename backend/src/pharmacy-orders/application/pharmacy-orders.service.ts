@@ -680,7 +680,7 @@ export class PharmacyOrdersService {
       data: {
         statut: dto.status,
         montantMedicaments: medicineAmount > 0 ? medicineAmount : null,
-        detailsMedicaments: medicineItems as Prisma.InputJsonValue,
+        detailsMedicaments: medicineItems,
         notePharmacie: dto.pharmacyNote?.trim() || null,
         indisponibilites: unavailableItems,
         valideePharmacieLe: new Date(),

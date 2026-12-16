@@ -267,7 +267,8 @@ async function login(page: Page): Promise<void> {
   await page.locator('button[type="submit"]').click();
   const response = await responsePromise;
   expect(response.ok(), await response.text()).toBe(true);
-  await page.waitForURL('**/services');
+  // Providers land on their workspace, clients on the catalogue.
+  await page.waitForURL((url) => !url.pathname.startsWith('/auth/'), { timeout: 15_000 });
 }
 
 async function seedClientSession(page: Page, request: APIRequestContext): Promise<void> {

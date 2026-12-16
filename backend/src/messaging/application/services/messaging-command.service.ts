@@ -35,6 +35,7 @@ import {
 } from '../ports/messaging-repository.port';
 import { MessagingAppService } from './messaging-app-service.base';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { CloudinaryMediaService } from '../../../shared/media/cloudinary-media.service';
 import { TeleconsultationDocumentService } from '../../../shared/media/teleconsultation-document.service';
 
 export type SentConversationMessage = {
@@ -72,6 +73,7 @@ export class MessagingCommandService extends MessagingAppService {
     private readonly realtimeEvents: EventEmitter2,
     private readonly prisma: PrismaService,
     private readonly teleconsultationDocuments: TeleconsultationDocumentService,
+    private readonly cloudinaryMedia: CloudinaryMediaService,
   ) {
     super(
       messagingRepository,
@@ -300,12 +302,25 @@ export class MessagingCommandService extends MessagingAppService {
       throw appHttpException('MESSAGING_UNAUTHORIZED');
     }
 
+    // Recipients open attachments inside the app: only files uploaded through
+    // the platform are accepted, never an arbitrary web address.
+    const mediaUrl = trimString(command.mediaUrl) ?? null;
+    if (
+      mediaUrl &&
+      !this.cloudinaryMedia.isManagedAssetUrl(
+        mediaUrl,
+        'jokko/conversation-media',
+      )
+    ) {
+      throw appHttpException('MESSAGING_MEDIA_URL_FORBIDDEN');
+    }
+
     const message = ConversationMessageEntity.create({
       id: randomUUID(),
       conversationId,
       senderId: requestUser.sub,
       content: trimString(command.content) ?? null,
-      mediaUrl: trimString(command.mediaUrl) ?? null,
+      mediaUrl,
     });
 
     const recipientUserId =

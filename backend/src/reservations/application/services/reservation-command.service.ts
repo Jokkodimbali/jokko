@@ -151,40 +151,44 @@ export class ReservationCommandService extends ReservationAppService {
         createdReservation,
         'reservations.created',
       );
-      const professional = await this.getVerifiedProfessionalOrThrow(
-        createdReservation.professionnelId,
-      );
-      const detailedReservation =
-        await this.reservationsRepository.findDetailedById(
-          createdReservation.id,
-        );
-      await this.reservationClientNotificationService.notifyReservationConfirmed(
-        {
-          reservationId: createdReservation.id,
-          clientId: createdReservation.clientId,
-          serviceName: service.nom,
-          professionalName:
-            professional.nomEntreprise || professional.utilisateur.nom,
-          dateHeure: createdReservation.dateHeure,
-          adresseClient: createdReservation.adresseClient,
-        },
-      );
-      await this.reservationClientNotificationService.notifyReservationCreatedForProfessional(
-        {
-          reservationId: createdReservation.id,
-          professionalUserId: professional.utilisateur.id,
-          clientName: detailedReservation?.client.nom ?? 'Le client',
-          serviceName: service.nom,
-          dateHeure: createdReservation.dateHeure,
-          typeConsultation: createdReservation.typeConsultation,
-        },
-      );
+      await this.notifyNewReservation(createdReservation, service.nom);
 
       return createdReservation;
     } catch (error) {
       this.handleDomainError(error);
       throw error;
     }
+  }
+
+  private async notifyNewReservation(
+    reservation: Reservation,
+    serviceName: string,
+  ): Promise<void> {
+    const professional = await this.getVerifiedProfessionalOrThrow(
+      reservation.professionnelId,
+    );
+    const detailed = await this.reservationsRepository.findDetailedById(
+      reservation.id,
+    );
+    await this.reservationClientNotificationService.notifyReservationConfirmed({
+      reservationId: reservation.id,
+      clientId: reservation.clientId,
+      serviceName,
+      professionalName:
+        professional.nomEntreprise || professional.utilisateur.nom,
+      dateHeure: reservation.dateHeure,
+      adresseClient: reservation.adresseClient,
+    });
+    await this.reservationClientNotificationService.notifyReservationCreatedForProfessional(
+      {
+        reservationId: reservation.id,
+        professionalUserId: professional.utilisateur.id,
+        clientName: detailed?.client.nom ?? 'Le client',
+        serviceName,
+        dateHeure: reservation.dateHeure,
+        typeConsultation: reservation.typeConsultation,
+      },
+    );
   }
 
   private assertClientCoordinates(
@@ -1147,19 +1151,12 @@ export class ReservationCommandService extends ReservationAppService {
         command.negotiationId,
       );
     await this.getVerifiedProfessionalOrThrow(negotiation.professionnelId);
-    await this.getServiceOrThrow(negotiation.serviceId);
+    const service = await this.getServiceOrThrow(negotiation.serviceId);
     const details = this.resolveAcceptedNegotiationReservationDetails(
       negotiation,
       command,
     );
     const scheduledAt = this.parseDateOrThrow(details.dateHeure);
-    await this.prisma.devisMaterielNegotiation.updateMany({
-      where: {
-        negotiationId: negotiation.id,
-        statut: StatutDevisMateriel.EN_ATTENTE,
-      },
-      data: { statut: StatutDevisMateriel.VALIDE },
-    });
 
     try {
       const reservation = ReservationEntity.create({
@@ -1192,6 +1189,15 @@ export class ReservationCommandService extends ReservationAppService {
         throw appHttpException('NEGOTIATIONS_ALREADY_CONVERTED');
       }
 
+      // Quotes are accepted only once the booking really exists.
+      await this.prisma.devisMaterielNegotiation.updateMany({
+        where: {
+          negotiationId: negotiation.id,
+          statut: StatutDevisMateriel.EN_ATTENTE,
+        },
+        data: { statut: StatutDevisMateriel.VALIDE },
+      });
+
       await this.eventBus.publier({
         nom: 'negotiations.converted',
         dateOccurrence: new Date(),
@@ -1207,6 +1213,7 @@ export class ReservationCommandService extends ReservationAppService {
         createdReservation,
         'reservations.created',
       );
+      await this.notifyNewReservation(createdReservation, service.nom);
 
       return createdReservation;
     } catch (error) {

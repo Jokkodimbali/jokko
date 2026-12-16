@@ -92,7 +92,7 @@ describe('NegotiationCommandService notifications', () => {
     const service = new NegotiationCommandService(
       negotiationsRepository as never,
       professionalsRepository as never,
-      eventBus as never,
+      eventBus,
       notifications as never,
       prisma as never,
     );

@@ -154,7 +154,7 @@ export class PaymentCommandService {
   }> {
     const client = await this.usersRepository.findMeById(command.clientId);
     if (!client) {
-      throw PaymentDomainError.unauthorizedAccess(command.clientId);
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const existing = await this.paymentsRepository.findByBookingId(
@@ -164,7 +164,7 @@ export class PaymentCommandService {
     let payment: Payment;
     if (existing) {
       if (existing.clientId !== command.clientId) {
-        throw PaymentDomainError.unauthorizedAccess(command.clientId);
+        throw PaymentDomainError.unauthorizedAccess();
       }
       if (!existing.amount.equals(amount)) {
         throw PaymentDomainError.invalidAmount(
@@ -390,7 +390,7 @@ export class PaymentCommandService {
   ): Promise<{ paid: boolean }> {
     const payment = await this.paymentsRepository.findByBookingId(bookingId);
     if (!payment || payment.clientId !== clientId) {
-      throw PaymentDomainError.unauthorizedAccess(clientId);
+      throw PaymentDomainError.unauthorizedAccess();
     }
     if (payment.isSuccessful()) {
       // Already captured: make sure the reservation followed (repairs a run
@@ -417,7 +417,7 @@ export class PaymentCommandService {
   ): Promise<{ paid: boolean }> {
     const payment = await this.paymentsRepository.findByBookingId(bookingId);
     if (!payment || payment.clientId !== clientId) {
-      throw PaymentDomainError.unauthorizedAccess(clientId);
+      throw PaymentDomainError.unauthorizedAccess();
     }
     if (payment.isSuccessful()) {
       await this.syncReservationWithCapturedPayment(payment);

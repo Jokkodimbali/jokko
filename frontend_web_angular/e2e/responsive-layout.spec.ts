@@ -78,7 +78,8 @@ async function login(page: Page, identifier: string, password: string): Promise<
   await inputs.nth(0).fill(identifier);
   await inputs.nth(1).fill(password);
   await page.locator('button[type="submit"], button:has-text("Se connecter")').first().click();
-  await page.waitForURL('**/services', { timeout: 15_000 });
+  // Providers land on their workspace, clients on the catalogue.
+  await page.waitForURL((url) => !url.pathname.startsWith('/auth/'), { timeout: 15_000 });
 }
 
 async function auditFirstLinkedPage(page: Page, selector: string, label: string): Promise<void> {

@@ -40,8 +40,8 @@ describe('CallsService security and idempotency', () => {
   };
   const service = new CallsService(
     messaging as never,
-    mediaRooms as never,
-    repository as never,
+    mediaRooms,
+    repository,
     notifications as never,
     prisma as never,
   );

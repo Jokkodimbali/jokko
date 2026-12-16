@@ -1486,7 +1486,7 @@ export class SettingsPageComponent implements OnInit {
     }
 
     this.doctorSpaceService
-      .listPortfolio(profileId)
+      .listMyPortfolio()
       .pipe(catchError(() => of([] as BackendProfessionalPortfolioItem[])))
       .subscribe((items) =>
         this.portfolioItems.set(

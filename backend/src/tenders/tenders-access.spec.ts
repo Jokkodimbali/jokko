@@ -11,6 +11,7 @@ const input = {
   categoryId: 'medical-category',
   description: 'Une consultation de médecine générale',
   address: 'Dakar',
+  scheduledAt: '2030-01-01T10:00:00.000Z',
   latitude: 14.69,
   longitude: -17.46,
   radiusKm: 25,

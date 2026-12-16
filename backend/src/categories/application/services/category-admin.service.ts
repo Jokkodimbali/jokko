@@ -77,7 +77,7 @@ export class CategoryAdminService extends CategoryAppService {
     command: UpdateCategoryCommand,
   ) {
     this.assertAdminRole(requestUser.role);
-    this.assertNonEmptyUpdate(command as Record<string, unknown>);
+    this.assertNonEmptyUpdate(command);
 
     const existingCategory =
       await this.categoriesRepository.findById(categoryId);

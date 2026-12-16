@@ -37,6 +37,8 @@ describe('NegotiationsModule (e2e)', () => {
   let negotiableServiceId = '';
   let fixedServiceId = '';
   let negotiationId = '';
+  let agreedDate = '';
+  let convertedReservationId = '';
   let rejectedNegotiationId = '';
   let cancelledNegotiationId = '';
   let acceptedFollowupNegotiationId = '';
@@ -234,6 +236,7 @@ describe('NegotiationsModule (e2e)', () => {
       };
     };
     negotiationId = body.data.id;
+    agreedDate = body.data.dateHeureProposee ?? '';
 
     expect(body.success).toBe(true);
     expect(body.data.statut).toBe('EN_ATTENTE_PRESTATAIRE');
@@ -352,21 +355,23 @@ describe('NegotiationsModule (e2e)', () => {
       .set('Authorization', `Bearer ${clientToken}`)
       .send({
         negotiationId,
-        dateHeure: buildFutureIso(48),
+        dateHeure: agreedDate,
         adresseClient: 'Dakar Plateau',
         dureeMinutes: 90,
         notes: 'Reservation issue de la negotiation acceptee.',
       })
       .expect(201);
 
+    convertedReservationId = (response.body as { data: { id: string } }).data
+      .id;
     const body = response.body as {
       success: boolean;
-      data: { prixConvenu: number; statut: string };
+      data: { id: string; prixConvenu: number; statut: string };
     };
 
     expect(body.success).toBe(true);
     expect(body.data.prixConvenu).toBe(18500);
-    expect(body.data.statut).toBe('EN_ATTENTE');
+    expect(body.data.statut).toBe('CONFIRMEE');
 
     const persistedNegotiation = await prisma.negotiation.findUniqueOrThrow({
       where: { id: negotiationId },
@@ -379,26 +384,13 @@ describe('NegotiationsModule (e2e)', () => {
     const notification = await prisma.notification.findFirst({
       where: {
         utilisateurId: clientUserId,
-        type: 'NOUVELLE_RESERVATION',
+        type: 'RESERVATION_CONFIRMEE',
       },
       orderBy: { creeLe: 'desc' },
     });
 
     expect(notification).not.toBeNull();
     expect(notification?.corps).toContain('Service negociable test');
-
-    const emailOutboxEvent = await prisma.evenementOutbox.findFirst({
-      where: {
-        typeEvenement: 'reservations.client.email-requested',
-        payload: {
-          path: ['reservationId'],
-          equals: body.data.id,
-        },
-      },
-      orderBy: { creeLe: 'desc' },
-    });
-
-    expect(emailOutboxEvent).not.toBeNull();
 
     const negotiationOutboxEvent = await prisma.evenementOutbox.findFirst({
       where: {
@@ -540,7 +532,7 @@ describe('NegotiationsModule (e2e)', () => {
     expect(body.data.raisonCloture).toBe('Le budget est trop bas.');
   });
 
-  it('POST /api/v1/reservations/from-negotiation refuses an already converted negotiation', async () => {
+  it('POST /api/v1/reservations/from-negotiation returns the existing reservation when converted twice', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/reservations/from-negotiation')
       .set('Authorization', `Bearer ${clientToken}`)
@@ -550,10 +542,10 @@ describe('NegotiationsModule (e2e)', () => {
         adresseClient: 'Dakar Plateau',
         dureeMinutes: 60,
       })
-      .expect(409);
+      .expect(201);
 
-    expect(response.body.message).toBe(
-      'Cette negotiation est deja convertie en reservation.',
+    expect((response.body as { data: { id: string } }).data.id).toBe(
+      convertedReservationId,
     );
   });
 });

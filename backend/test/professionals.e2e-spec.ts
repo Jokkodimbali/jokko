@@ -54,6 +54,7 @@ describe('ProfessionalsModule (e2e)', () => {
   };
 
   type ApiResponse = {
+    meta?: unknown;
     success: boolean;
     message?: string;
     errorCode?: string;
@@ -349,6 +350,20 @@ describe('ProfessionalsModule (e2e)', () => {
       unknown
     >;
     portfolioItemId = getStringId(portfolioCreateData.id);
+
+    const mine = await request(app.getHttpServer())
+      .get('/api/v1/professionals/me/portfolio')
+      .set('Authorization', `Bearer ${proAccessToken}`)
+      .expect(200);
+    expect(
+      (mine.body as { data: Array<{ id: string }> }).data.map(
+        (item) => item.id,
+      ),
+    ).toContain(portfolioItemId);
+    await request(app.getHttpServer())
+      .get('/api/v1/professionals/me/portfolio')
+      .set('Authorization', `Bearer ${clientAccessToken}`)
+      .expect(403);
 
     const availabilityCreateResponse = await request(app.getHttpServer())
       .post('/api/v1/professionals/me/availabilities')

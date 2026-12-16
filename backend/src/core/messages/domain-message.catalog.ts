@@ -201,8 +201,8 @@ export const DOMAIN_MESSAGE_CATALOG = {
   PAYMENT_INVALID_WEBHOOK_SIGNATURE: 'Signature webhook invalide',
   PAYMENT_WEBHOOK_REPLAY_IGNORED:
     'Ce webhook paiement a deja ete recu et ne sera pas rejoue.',
-  PAYMENT_UNAUTHORIZED_ACCESS: ({ paymentId }: { paymentId: string }) =>
-    `Acces non autorise au paiement ${paymentId}.`,
+  // No identifier: callers pass account ids as often as payment ids.
+  PAYMENT_UNAUTHORIZED_ACCESS: () => 'Acces non autorise a ce paiement.',
   WITHDRAWAL_NOT_FOUND: ({ withdrawalId }: { withdrawalId: string }) =>
     `Demande de retrait introuvable : ${withdrawalId}.`,
   WITHDRAWAL_ALREADY_PROCESSED: ({ status }: { status: string }) =>

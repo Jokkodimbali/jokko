@@ -47,7 +47,7 @@ suite('Tender API on isolated PostgreSQL/PostGIS', () => {
       request(app.getHttpServer())
         .post(`/tenders${url}`)
         .set('authorization', users[index].sub)
-        .send(body),
+        .send(body as object),
     get: (url: string) =>
       request(app.getHttpServer())
         .get(`/tenders${url}`)

@@ -1,4 +1,5 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { signWebhook } from './support/webhook';
 import { RoleUtilisateur, StatutKyc } from '@prisma/client';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
@@ -239,11 +240,6 @@ describe('LiveTrackingModule (e2e)', () => {
     reservationId = (reservationResponse.body as ApiResponse<{ id: string }>)
       .data!.id;
 
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservationId}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
     const paymentInitiation = await request(app.getHttpServer())
       .post('/api/v1/payments/initiate')
       .set('Authorization', `Bearer ${clientToken}`)
@@ -261,6 +257,12 @@ describe('LiveTrackingModule (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/payments/webhook')
+      .set(
+        signWebhook({
+          gatewayReference: paymentData.gatewayReference,
+          status: 'completed',
+        }),
+      )
       .send({
         gatewayReference: paymentData.gatewayReference,
         status: 'completed',
@@ -444,7 +446,7 @@ describe('LiveTrackingModule (e2e)', () => {
 
     const outboxEvent = await prisma.evenementOutbox.findFirst({
       where: {
-        typeEvenement: 'live-tracking.session.started',
+        typeEvenement: 'tracking.provider.started-trip',
         payload: {
           path: ['reservationId'],
           equals: reservationId,

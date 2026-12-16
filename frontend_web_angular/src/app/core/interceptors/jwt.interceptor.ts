@@ -52,7 +52,13 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authenticatedRequest).pipe(
     catchError((error) => {
-      if (error?.status === 401 && shouldHandleUnauthorized(req.url, router.url)) {
+      // A visitor without a session has nothing to refresh: a protected call
+      // failing for them must not send them to the login page.
+      if (
+        error?.status === 401 &&
+        (token || authSession.currentUser()) &&
+        shouldHandleUnauthorized(req.url, router.url)
+      ) {
         return refreshAndRetry(
           authenticatedRequest,
           next,

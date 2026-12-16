@@ -63,7 +63,7 @@ export class WalletQueryService {
     });
 
     if (!profile) {
-      throw PaymentDomainError.unauthorizedAccess('wallet');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const now = new Date();
@@ -244,7 +244,7 @@ export class WalletQueryService {
         ),
         date: transaction.creeLe,
         amount,
-        direction: (amount >= 0 ? 'IN' : 'OUT') as WalletTransactionDirection,
+        direction: amount >= 0 ? ('IN' as const) : ('OUT' as const),
         type: transaction.type,
         status: 'TERMINE' as const,
         reference: transaction.reference,

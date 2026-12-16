@@ -7,7 +7,6 @@ import type {
 } from '../../application/ports/reservations-repository.port';
 import type {
   Reservation,
-  ReservationPriceAdjustmentStatus,
   ReservationStatus,
 } from '../../domain/entities/reservation.entity';
 import { ReservationDomainError } from '../../domain/errors/reservation.domain-error';
@@ -585,8 +584,8 @@ export class ReservationsRepository implements ReservationsRepositoryPort {
           clientReviewedAt: reservation.clientReviewedAt,
           ...(captureTemplate
             ? {
-                modeleOrdonnanceSnapshot: (previous?.professionnel
-                  .modeleOrdonnance ?? {}) as Prisma.InputJsonValue,
+                modeleOrdonnanceSnapshot:
+                  previous?.professionnel.modeleOrdonnance ?? {},
               }
             : {}),
           misAJourLe: reservation.misAJourLe,
@@ -857,15 +856,14 @@ export class ReservationsRepository implements ReservationsRepositoryPort {
       clientLatitude: record.clientLatitude?.toNumber() ?? null,
       clientLongitude: record.clientLongitude?.toNumber() ?? null,
       dureeMinutes: record.dureeMinutes,
-      statut: record.statut as ReservationStatus,
+      statut: record.statut,
       notes: record.notes,
       typeConsultation: record.typeConsultation,
       actesPrescriptionMedicale: record.actesPrescriptionMedicale,
       vaccinsPrescriptionMedicale: record.vaccinsPrescriptionMedicale,
       traitementsPrescriptionMedicale: record.traitementsPrescriptionMedicale,
       prixConvenu: record.prixConvenu?.toNumber() ?? null,
-      statutAjustementPrix:
-        record.statutAjustementPrix as ReservationPriceAdjustmentStatus,
+      statutAjustementPrix: record.statutAjustementPrix,
       prixAjustementPropose: record.prixAjustementPropose?.toNumber() ?? null,
       raisonAjustementPrix: record.raisonAjustementPrix,
       demandeAjustementPrixLe: record.demandeAjustementPrixLe,

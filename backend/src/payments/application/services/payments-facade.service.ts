@@ -81,7 +81,7 @@ export class PaymentsFacade {
       command.bookingId,
     );
     if (reservation.clientId !== requestUser.sub) {
-      throw PaymentDomainError.unauthorizedAccess(requestUser.sub);
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const service = await this.professionalsRepository.getServiceById(
@@ -319,7 +319,7 @@ export class PaymentsFacade {
 
   async getProfessionalWalletForUser(requestUser: AuthUser) {
     if (!this.isProfessionalWalletRole(requestUser.role)) {
-      throw PaymentDomainError.unauthorizedAccess('wallet');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     return this.walletQueryService.getProfessionalWalletByUserId(
@@ -350,7 +350,7 @@ export class PaymentsFacade {
       }
     }
 
-    throw PaymentDomainError.unauthorizedAccess(paymentId);
+    throw PaymentDomainError.unauthorizedAccess();
   }
 
   /**
@@ -383,7 +383,7 @@ export class PaymentsFacade {
       requestUser.sub,
     );
     if (profile?.id !== payment.professionalId) {
-      throw PaymentDomainError.unauthorizedAccess(paymentId);
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     // No window is enforced when funds are released at completion (delay 0).
@@ -419,14 +419,14 @@ export class PaymentsFacade {
     requestUser: AuthUser,
   ): Promise<string> {
     if (!this.isProfessionalWalletRole(requestUser.role)) {
-      throw PaymentDomainError.unauthorizedAccess('withdrawals');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     const profile = await this.professionalsRepository.findByUserId(
       requestUser.sub,
     );
     if (!profile) {
-      throw PaymentDomainError.unauthorizedAccess('withdrawals');
+      throw PaymentDomainError.unauthorizedAccess();
     }
 
     return profile.id;

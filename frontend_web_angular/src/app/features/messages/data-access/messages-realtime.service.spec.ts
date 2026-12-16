@@ -10,7 +10,6 @@ const socket = vi.hoisted(() => ({
   emit: vi.fn(),
   disconnect: vi.fn(),
 }));
-vi.mock('socket.io-client', () => ({ io: () => socket }));
 afterEach(() => {
   TestBed.resetTestingModule();
   vi.clearAllMocks();
@@ -26,6 +25,7 @@ it('forwards targeted mediation events into the discussion message stream', () =
   const service = TestBed.inject(MessagesRealtimeService);
   const received = vi.fn();
   const subscription = service.messageCreated$.subscribe(received);
+  Object.assign(service, { createSocket: () => socket });
   service.connect();
   const listener = socket.on.mock.calls.find(
     ([event]) => event === 'dispute.mediation.message.created',

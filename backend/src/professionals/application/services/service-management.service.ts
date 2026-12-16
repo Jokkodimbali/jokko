@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { TypePrix } from '@prisma/client';
 import { appHttpException } from '../../../core/http/app-http.exception';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
 import {
@@ -37,7 +36,7 @@ export class ServiceManagementService extends ProfessionalAppService {
       description: command.description.trim(),
       imageUrl: command.imageUrl?.trim() || null,
       price: command.price,
-      priceType: command.priceType as TypePrix,
+      priceType: command.priceType,
       travelMode: command.travelMode,
       durationMinutes: command.durationMinutes,
       pauseMinutes: command.pauseMinutes,
@@ -68,7 +67,7 @@ export class ServiceManagementService extends ProfessionalAppService {
   ) {
     this.assertProfessionalRole(requestUser.role);
     await this.assertKycVerified(requestUser.sub);
-    this.assertNonEmptyUpdate(command as Record<string, unknown>);
+    this.assertNonEmptyUpdate(command);
 
     const result = await this.professionalsRepository.updateService({
       utilisateurId: requestUser.sub,
@@ -80,7 +79,7 @@ export class ServiceManagementService extends ProfessionalAppService {
           ? undefined
           : command.imageUrl?.trim() || null,
       price: command.price,
-      priceType: command.priceType as TypePrix | undefined,
+      priceType: command.priceType,
       travelMode: command.travelMode,
       durationMinutes: command.durationMinutes,
       pauseMinutes: command.pauseMinutes,

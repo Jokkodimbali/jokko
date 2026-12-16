@@ -1,4 +1,5 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
+import { signWebhook } from './support/webhook';
 import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
@@ -27,6 +28,7 @@ describe('Payments (e2e)', () => {
   let professionalId: string;
 
   type ApiResponse = {
+    errorCode?: string;
     success: boolean;
     message?: string;
     data?: Record<string, unknown>;
@@ -150,13 +152,16 @@ describe('Payments (e2e)', () => {
     professionalToken = `Bearer ${professionalTokens.accessToken}`;
   });
 
+  // The database forbids overlapping bookings: each one gets its own day.
+  let reservationDay = 0;
+
   async function createConfirmedReservation(): Promise<string> {
     const reservation = await prisma.reservation.create({
       data: {
         clientId,
         professionnelId: professionalId,
         serviceId,
-        dateHeure: new Date(),
+        dateHeure: new Date(Date.now() + ++reservationDay * 86_400_000),
         adresseClient: 'Adresse Test Paiement',
         prixConvenu: 10000,
         statut: 'CONFIRMEE',
@@ -184,6 +189,13 @@ describe('Payments (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/payments/webhook')
+      .set(
+        signWebhook({
+          gatewayReference: targetGatewayReference,
+          invoice_token: targetGatewayReference,
+          status: 'completed',
+        }),
+      )
       .send({
         gatewayReference: targetGatewayReference,
         invoice_token: targetGatewayReference,
@@ -323,6 +335,13 @@ describe('Payments (e2e)', () => {
   it('POST /api/v1/payments/webhook → 200 avec données webhook', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/payments/webhook')
+      .set(
+        signWebhook({
+          gatewayReference,
+          invoice_token: gatewayReference,
+          status: 'completed',
+        }),
+      )
       .send({
         gatewayReference,
         invoice_token: gatewayReference,
@@ -341,7 +360,7 @@ describe('Payments (e2e)', () => {
     const notification = await prisma.notification.findFirst({
       where: {
         utilisateurId: clientId,
-        titre: 'Paiement confirme',
+        titre: 'Paiement confirmé',
       },
     });
     expect(notification).not.toBeNull();
@@ -355,6 +374,7 @@ describe('Payments (e2e)', () => {
   it('POST /api/v1/payments/webhook → 200 sans données (reçu)', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/payments/webhook')
+      .set(signWebhook({}))
       .send({})
       .expect(200);
 
@@ -437,6 +457,11 @@ describe('Payments (e2e)', () => {
   it('PATCH /api/v1/payments/:id/escrow/release → 200', async () => {
     const targetReservationId = await createConfirmedReservation();
     const payment = await initiateSuccessfulPayment(targetReservationId);
+    // Funds are only released once the service is finished.
+    await prisma.reservation.update({
+      where: { id: targetReservationId },
+      data: { statut: 'TERMINEE' },
+    });
 
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/payments/${payment.paymentId}/escrow/release`)

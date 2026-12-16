@@ -115,7 +115,7 @@ export abstract class BaseHttpPaymentGatewayAdapter implements PaymentGatewayAda
         success: false,
         refunded: false,
         error: `${this.providerName} a refuse la requete paiement.`,
-      } as TResponse;
+      };
     }
 
     return json;

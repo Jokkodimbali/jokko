@@ -8,7 +8,6 @@ type PaymentFixture = ReturnType<typeof payment>;
 describe('AdminRevenueService', () => {
   const adminUser: AuthUser = {
     sub: 'admin-id',
-    userId: 'admin-id',
     role: RoleUtilisateur.ADMIN,
     phoneNumber: '+221771234567',
   };

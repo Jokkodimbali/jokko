@@ -100,6 +100,7 @@ describe('ReservationsModule (e2e)', () => {
   };
 
   type ReservationSuccessResponse = {
+    meta?: { pagination?: object };
     success: boolean;
     message?: string;
     data?: ReservationView | ReservationView[];
@@ -352,7 +353,7 @@ describe('ReservationsModule (e2e)', () => {
 
     expect(body.success).toBe(true);
     expect(body.message).toBe('Reservation creee avec succes.');
-    expect(data.statut).toBe('EN_ATTENTE');
+    expect(data.statut).toBe('CONFIRMEE');
     expect(data.professionnelId).toBe(professionalProfileId);
     expect(data.serviceId).toBe(fixedServiceId);
     expect(data.adresseClient).toBe('Dakar Plateau');
@@ -360,26 +361,14 @@ describe('ReservationsModule (e2e)', () => {
     const notification = await prisma.notification.findFirst({
       where: {
         utilisateurId: clientUserId,
-        type: 'NOUVELLE_RESERVATION',
+        type: 'RESERVATION_CONFIRMEE',
       },
       orderBy: { creeLe: 'desc' },
     });
 
     expect(notification).not.toBeNull();
-    expect(notification?.titre).toBe('Reservation enregistree');
+    expect(notification?.titre).toBe('Réservation confirmée');
     expect(notification?.corps).toContain('Depannage plomberie');
-
-    const outboxEvent = await prisma.evenementOutbox.findFirst({
-      where: {
-        typeEvenement: 'reservations.client.email-requested',
-      },
-      orderBy: { creeLe: 'desc' },
-    });
-
-    expect(outboxEvent).not.toBeNull();
-    expect(
-      (outboxEvent?.payload as { recipientUserId?: string }).recipientUserId,
-    ).toBe(clientUserId);
 
     const communicationRows = await prisma.communicationReservation.findMany({
       where: {
@@ -394,18 +383,6 @@ describe('ReservationsModule (e2e)', () => {
       'EMAIL',
       'SMS',
     ]);
-
-    const smsOutboxEvent = await prisma.evenementOutbox.findFirst({
-      where: {
-        typeEvenement: 'reservations.client.sms-requested',
-      },
-      orderBy: { creeLe: 'desc' },
-    });
-
-    expect(smsOutboxEvent).not.toBeNull();
-    expect(
-      (smsOutboxEvent?.payload as { recipientUserId?: string }).recipientUserId,
-    ).toBe(clientUserId);
   });
 
   it('GET /api/v1/reservations/availability validates an open professional slot', async () => {
@@ -505,7 +482,7 @@ describe('ReservationsModule (e2e)', () => {
     expect(openSlot?.available).toBe(true);
   });
 
-  it('POST /api/v1/reservations refuses negotiable services', async () => {
+  it('POST /api/v1/reservations books a negotiable service at its listed price', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/reservations')
       .set('Authorization', `Bearer ${clientToken}`)
@@ -516,11 +493,17 @@ describe('ReservationsModule (e2e)', () => {
         adresseClient: 'Dakar Sacre-Coeur',
         dureeMinutes: 90,
       })
-      .expect(409);
+      .expect(201);
 
-    const body = response.body as ErrorResponse;
-    expect(body.success).toBe(false);
-    expect(body.errorCode).toBe('RESERVATIONS_NEGOTIATION_REQUIRED');
+    const body = response.body as ReservationSuccessResponse;
+    const data = body.data as ReservationView;
+    const service = await prisma.service.findUniqueOrThrow({
+      where: { id: negotiableServiceId },
+    });
+    const reservation = await prisma.reservation.findUniqueOrThrow({
+      where: { id: data.id },
+    });
+    expect(Number(reservation.prixConvenu)).toBe(Number(service.prix));
   });
 
   it('POST /api/v1/reservations forbids a professional from booking their own service', async () => {
@@ -587,7 +570,7 @@ describe('ReservationsModule (e2e)', () => {
     expect(data.professionnel?.id).toBe(professionalProfileId);
   });
 
-  it('PATCH /api/v1/reservations/:id/confirm confirms a reservation', async () => {
+  it('PATCH /api/v1/reservations/:id/confirm rejects an already confirmed reservation', async () => {
     const createResponse = await request(app.getHttpServer())
       .post('/api/v1/reservations')
       .set('Authorization', `Bearer ${clientToken}`)
@@ -605,13 +588,10 @@ describe('ReservationsModule (e2e)', () => {
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${createdReservation.id}/confirm`)
       .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
+      .expect(409);
 
-    const body = response.body as ReservationSuccessResponse;
-    const data = body.data as ReservationView;
-    expect(body.success).toBe(true);
-    expect(body.message).toBe('Reservation confirmee avec succes.');
-    expect(data.statut).toBe('CONFIRMEE');
+    const body = response.body as ErrorResponse;
+    expect(body.success).toBe(false);
   });
 
   it('PATCH /api/v1/reservations/:id/complete completes a reservation', async () => {
@@ -630,18 +610,18 @@ describe('ReservationsModule (e2e)', () => {
     const reservation = created.data as ReservationView;
 
     await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
-    await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/mark-paid`)
       .set('Authorization', `Bearer ${clientToken}`)
       .expect(200);
 
+    await prisma.reservation.update({
+      where: { id: reservation.id },
+      data: { statut: 'EN_COURS' },
+    });
+
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/complete`)
-      .set('Authorization', `Bearer ${clientToken}`)
+      .set('Authorization', `Bearer ${professionalToken}`)
       .expect(200);
 
     const body = response.body as ReservationSuccessResponse;
@@ -667,18 +647,18 @@ describe('ReservationsModule (e2e)', () => {
     const reservation = created.data as ReservationView;
 
     await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
-    await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/mark-paid`)
       .set('Authorization', `Bearer ${clientToken}`)
       .expect(200);
 
+    await prisma.reservation.update({
+      where: { id: reservation.id },
+      data: { statut: 'EN_COURS' },
+    });
+
     await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/complete`)
-      .set('Authorization', `Bearer ${clientToken}`)
+      .set('Authorization', `Bearer ${professionalToken}`)
       .expect(200);
 
     const response = await request(app.getHttpServer())
@@ -757,18 +737,18 @@ describe('ReservationsModule (e2e)', () => {
     const reservation = created.data as ReservationView;
 
     await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
-    await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/mark-paid`)
       .set('Authorization', `Bearer ${clientToken}`)
       .expect(200);
 
+    await prisma.reservation.update({
+      where: { id: reservation.id },
+      data: { statut: 'EN_COURS' },
+    });
+
     await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/complete`)
-      .set('Authorization', `Bearer ${clientToken}`)
+      .set('Authorization', `Bearer ${professionalToken}`)
       .expect(200);
 
     await request(app.getHttpServer())
@@ -809,14 +789,9 @@ describe('ReservationsModule (e2e)', () => {
     const created = createResponse.body as ReservationSuccessResponse;
     const reservation = created.data as ReservationView;
 
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/complete`)
-      .set('Authorization', `Bearer ${clientToken}`)
+      .set('Authorization', `Bearer ${professionalToken}`)
       .expect(400);
 
     const body = response.body as ErrorResponse;
@@ -896,11 +871,6 @@ describe('ReservationsModule (e2e)', () => {
     const created = createResponse.body as ReservationSuccessResponse;
     const reservation = created.data as ReservationView;
 
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/price-adjustment/propose`)
       .set('Authorization', `Bearer ${professionalToken}`)
@@ -946,11 +916,6 @@ describe('ReservationsModule (e2e)', () => {
       .expect(201);
     const created = createResponse.body as ReservationSuccessResponse;
     const reservation = created.data as ReservationView;
-
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
 
     await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/price-adjustment/propose`)
@@ -1001,11 +966,6 @@ describe('ReservationsModule (e2e)', () => {
     const reservation = created.data as ReservationView;
 
     await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
-    await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/price-adjustment/propose`)
       .set('Authorization', `Bearer ${professionalToken}`)
       .send({
@@ -1042,11 +1002,6 @@ describe('ReservationsModule (e2e)', () => {
       .expect(201);
     const created = createResponse.body as ReservationSuccessResponse;
     const reservation = created.data as ReservationView;
-
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
 
     await request(app.getHttpServer())
       .post('/api/v1/payments/initiate')
@@ -1087,11 +1042,6 @@ describe('ReservationsModule (e2e)', () => {
     const reservation = created.data as ReservationView;
 
     await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
-    await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/mark-paid`)
       .set('Authorization', `Bearer ${clientToken}`)
       .expect(200);
@@ -1123,19 +1073,14 @@ describe('ReservationsModule (e2e)', () => {
     const created = createResponse.body as ReservationSuccessResponse;
     const reservation = created.data as ReservationView;
 
-    await request(app.getHttpServer())
-      .patch(`/api/v1/reservations/${reservation.id}/confirm`)
-      .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(200);
-
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/start`)
       .set('Authorization', `Bearer ${professionalToken}`)
-      .expect(400);
+      .expect(409);
 
     const body = response.body as ErrorResponse;
     expect(body.success).toBe(false);
-    expect(body.errorCode).toBe('RESERVATION_PAYMENT_REQUIRED');
+    expect(body.errorCode).toBe('RESERVATIONS_ARRIVAL_REQUIRED');
   });
 
   it('GET /api/v1/reservations/my lets a professional list reservations as client with scope=CLIENT', async () => {
@@ -1248,7 +1193,7 @@ describe('ReservationsModule (e2e)', () => {
     expect(body.success).toBe(true);
     expect(Array.isArray(data)).toBe(true);
     expect(data.length).toBeGreaterThan(0);
-    expect(body.meta?.['pagination']).toMatchObject({
+    expect(body.meta?.pagination).toMatchObject({
       page: 1,
       limit: 20,
       hasPrevious: false,

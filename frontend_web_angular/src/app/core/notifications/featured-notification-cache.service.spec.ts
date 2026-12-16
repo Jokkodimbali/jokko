@@ -42,7 +42,7 @@ describe('FeaturedNotificationCacheService', () => {
     expect(cache.read('user-1')).toEqual({ ...notification, isRead: true });
   });
 
-  it('clears the cache when the same reservation is completed', () => {
+  it('replaces the ongoing banner with a short completion message', () => {
     const cache = new FeaturedNotificationCacheService();
     const onTheWay = {
       id: 'route-1',
@@ -59,6 +59,11 @@ describe('FeaturedNotificationCacheService', () => {
 
     cache.sync('user-1', [onTheWay]);
     cache.sync('user-1', [completed, onTheWay]);
+
+    expect(cache.read('user-1')?.id).toBe('completed-1');
+    expect(cache.read('user-1')?.displayExpiresAt).toBeGreaterThan(Date.now());
+
+    cache.sync('user-1', [{ ...completed, isRead: true }, onTheWay]);
 
     expect(cache.read('user-1')).toBeNull();
   });

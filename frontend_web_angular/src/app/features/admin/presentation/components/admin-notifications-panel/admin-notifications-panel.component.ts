@@ -46,14 +46,14 @@ export class AdminNotificationsPanelComponent {
       .pipe(
         catchError(() => {
           this.error.set('La notification n a pas pu être envoyee.');
-          this.feedback.error('La notification n a pas pu être envoyee.');
+          this.feedback.error('La notification n’a pas pu être envoyée.');
           return of(null);
         }),
       )
       .subscribe((result) => {
         if (result) {
           this.result.set(result);
-          this.feedback.success('Notification envoyee avec succès.');
+          this.feedback.success('Notification envoyée avec succès.');
           this.title = '';
           this.body = '';
           this.contextJson = '';

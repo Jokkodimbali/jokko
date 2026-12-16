@@ -107,7 +107,7 @@ export class NotificationsPageComponent implements OnInit {
           this.notifications.update((items) =>
             items.map((item) => ({ ...item, isRead: true, estLue: true })),
           );
-          this.feedback.success('Toutes vos notifications sont marquees comme lues.');
+          this.feedback.success('Toutes vos notifications sont marquées comme lues.');
         },
         error: (error) => {
           this.feedback.error(
@@ -162,7 +162,7 @@ export class NotificationsPageComponent implements OnInit {
       },
       error: (error) => {
         this.feedback.error(
-          getHttpErrorMessage(error, "La notification n'a pas pu être marquee comme lue."),
+          getHttpErrorMessage(error, "La notification n'a pas pu être marquée comme lue."),
         );
         this.navigateToTarget(target);
       },
@@ -189,7 +189,7 @@ export class NotificationsPageComponent implements OnInit {
     const normalized = (type || '').toLowerCase();
     if (normalized.includes('ajustement')) return 'Ajustement du prix';
     if (normalized.includes('en_route')) return 'Prestataire en route';
-    if (normalized.includes('reservation')) return 'Reservation';
+    if (normalized.includes('reservation')) return 'Réservation';
     if (normalized.includes('payment') || normalized.includes('paiement')) return 'Paiement';
     if (normalized.includes('message')) return 'Message';
     if (normalized.includes('kyc')) return 'Validation du profil';

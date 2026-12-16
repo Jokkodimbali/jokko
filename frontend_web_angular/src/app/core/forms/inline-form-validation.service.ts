@@ -138,16 +138,16 @@ export class InlineFormValidationService implements OnDestroy {
       return 'Saisissez une adresse web valide.';
     }
     if (validity.tooShort && !(field instanceof HTMLSelectElement)) {
-      return `Saisissez au moins ${field.minLength} caracteres.`;
+      return `Saisissez au moins ${field.minLength} caractères.`;
     }
     if (validity.tooLong && !(field instanceof HTMLSelectElement)) {
-      return `Saisissez au maximum ${field.maxLength} caracteres.`;
+      return `Saisissez au maximum ${field.maxLength} caractères.`;
     }
     if (validity.rangeUnderflow && field instanceof HTMLInputElement) {
-      return `La valeur minimale autorisee est ${field.min}.`;
+      return `La valeur minimale autorisée est ${field.min}.`;
     }
     if (validity.rangeOverflow && field instanceof HTMLInputElement) {
-      return `La valeur maximale autorisee est ${field.max}.`;
+      return `La valeur maximale autorisée est ${field.max}.`;
     }
     if (validity.patternMismatch) return 'Le format saisi n’est pas valide.';
     if (validity.stepMismatch || validity.badInput) return 'Saisissez une valeur valide.';

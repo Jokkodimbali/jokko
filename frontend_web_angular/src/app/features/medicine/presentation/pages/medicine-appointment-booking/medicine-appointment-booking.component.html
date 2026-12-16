@@ -137,7 +137,7 @@
                   [ngModel]="relativePatient().notes"
                   (ngModelChange)="updateRelativePatient('notes', $event)"
                   maxlength="500"
-                  placeholder="Symptomes, contexte, preference horaire..."
+                  placeholder="Symptômes, contexte, préférence horaire..."
                 ></textarea>
                 <small *ngIf="fieldErrors().notes">{{ fieldErrors().notes }}</small>
               </label>
@@ -187,7 +187,7 @@
                     <small>Date & heure d'intervention</small>
                     <strong [class.medicine-booking__field-placeholder]="!selectedDateTime()">
                       {{
-                        selectedDateTime() ? selectedSlotLabel() : 'Definir la date & l heure...'
+                        selectedDateTime() ? selectedSlotLabel() : 'Définir la date & l’heure...'
                       }}
                     </strong>
                   </div>
@@ -244,7 +244,7 @@
             </section>
 
             <p *ngIf="consultationType() !== 'TELECONSULTATION' && appointmentLocation()" class="medicine-booking__hint">
-              Position exacte ajoutee : {{ locationSummary() }}
+              Position exacte ajoutée : {{ locationSummary() }}
             </p>
             <p *ngIf="consultationType() !== 'TELECONSULTATION' && patientTravelsToDoctor()" class="medicine-booking__hint">
               Cette adresse est celle renseignée par le médecin dans ses paramètres.
@@ -394,12 +394,12 @@
                   ><lucide-icon name="calendar-days" size="18" [strokeWidth]="2.3"></lucide-icon
                 ></span>
                 <dt>Date</dt>
-                <dd>{{ selectedDateTime() ? selectedDateShortLabel() : 'A choisir' }}</dd>
+                <dd>{{ selectedDateTime() ? selectedDateShortLabel() : 'À choisir' }}</dd>
               </div>
               <div>
                 <span><lucide-icon name="clock" size="18" [strokeWidth]="2.3"></lucide-icon></span>
                 <dt>Heure du rendez-vous</dt>
-                <dd>{{ selectedDateTime() ? selectedTimeLabel() : 'A choisir' }}</dd>
+                <dd>{{ selectedDateTime() ? selectedTimeLabel() : 'À choisir' }}</dd>
               </div>
               <div>
                 <span><lucide-icon name="phone" size="18" [strokeWidth]="2.3"></lucide-icon></span>
@@ -439,7 +439,7 @@
               Fonctionnement :
             </h3>
             <p>
-              Completez les informations du patient, puis choisissez le motif et un créneau
+              Complétez les informations du patient, puis choisissez le motif et un créneau
               disponible. Le prix est fixe et sera confirme avant le paiement.
             </p>
           </article>

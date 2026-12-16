@@ -201,7 +201,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected readonly mobileProfileSubtitle = computed(() => {
     const role = this.currentUser()?.role;
     if (role === 'PRESTATAIRE') return 'Compte prestataire';
-    if (role === 'MEDECIN') return 'Compte medecin';
+    if (role === 'MEDECIN') return 'Compte médecin';
     if (role === 'ADMIN') return 'Compte administrateur';
     return 'Compte client';
   });
@@ -284,7 +284,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   });
   protected readonly infoNavItems = signal<AppInfoNavItem[]>([
     {
-      label: 'A propos',
+      label: 'À propos',
       description: 'Notre mission et notre vision',
       icon: 'building-2',
       route: '/a-propos',
@@ -531,7 +531,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         this.feedback.error(
-          getHttpErrorMessage(error, "La notification n'a pas pu être marquee comme lue."),
+          getHttpErrorMessage(error, "La notification n'a pas pu être marquée comme lue."),
         );
         navigate();
       },
@@ -563,7 +563,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       if (metadata['recipientIsTraveller'] === true) return 'Trajet en cours';
       return metadata['travellerRole'] === 'CLIENT' ? 'Client en route' : 'Prestataire en route';
     }
-    if (normalized.includes('reservation')) return 'Reservation';
+    if (normalized.includes('reservation')) return 'Réservation';
     if (normalized.includes('payment') || normalized.includes('paiement')) return 'Paiement';
     if (normalized.includes('message')) return 'Message';
     if (normalized.includes('kyc')) return 'Validation du profil';

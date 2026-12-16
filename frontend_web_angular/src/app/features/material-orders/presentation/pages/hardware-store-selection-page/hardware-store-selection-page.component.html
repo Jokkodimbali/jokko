@@ -10,9 +10,9 @@
   ></app-appointment-tracking-stepper>
 
   <header class="hardware-selection__heading">
-    <span>Avant le debut de la prestation</span>
-    <h1>Trouvez le matériel necessaire</h1>
-    <p>Choisissez une quincaillerie proche. Elle verifiera chaque article et indiquera son prix.</p>
+    <span>Avant le début de la prestation</span>
+    <h1>Trouvez le matériel nécessaire</h1>
+    <p>Choisissez une quincaillerie proche. Elle vérifiera chaque article et indiquera son prix.</p>
   </header>
 
   <div class="hardware-selection__layout">
@@ -21,7 +21,7 @@
     <section class="hardware-selection__panel" aria-label="Quincailleries disponibles">
       <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours...</p>
       <p *ngIf="!loading() && stores().length === 0" class="hardware-selection__state">
-        Aucune quincaillerie verifiee a proximité.
+        Aucune quincaillerie vérifiée à proximité.
       </p>
 
       <button
@@ -34,7 +34,7 @@
       >
         <span>
           <strong>{{ store.name }}</strong>
-          <small>{{ store.address || store.city || 'Adresse a confirmer' }}</small>
+          <small>{{ store.address || store.city || 'Adresse à confirmer' }}</small>
         </span>
         <em>~{{ store.distanceKm | number: '1.0-1' }} km</em>
       </button>

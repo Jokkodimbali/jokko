@@ -5,9 +5,9 @@
         <lucide-icon name="message-square-text" size="15" [strokeWidth]="2.4"></lucide-icon>
         Assistance et contact
       </span>
-      <h1>Une question ? <strong>Nous sommes la.</strong></h1>
+      <h1>Une question ? <strong>Nous sommes là.</strong></h1>
       <p>
-        Notre équipe basee a Dakar vous accompagne pour vos demandes de service, vos rendez-vous,
+        Notre équipe basée à Dakar vous accompagne pour vos demandes de service, vos rendez-vous,
         vos messages, vos paiements et le suivi de votre compte Jokko Dimbali.
       </p>
       <nav class="contact-breadcrumb" aria-label="Fil d Ariane">
@@ -17,7 +17,7 @@
     </div>
   </section>
 
-  <section class="contact-cards" aria-label="Coordonnees Jokko Dimbali">
+  <section class="contact-cards" aria-label="Coordonnées Jokko Dimbali">
     <article *ngFor="let channel of channels" class="contact-card reveal">
       <span class="contact-card__icon">
         <lucide-icon [name]="channel.icon" size="22" [strokeWidth]="2.4"></lucide-icon>
@@ -38,7 +38,7 @@
       </span>
       <h2>Un support clair pour avancer sans perdre de temps.</h2>
       <p>
-        Nous aidons les clients a trouver le bon professionnel, comprendre une réservation,
+        Nous aidons les clients à trouver le bon professionnel, comprendre une réservation,
         contacter un prestataire, suivre un paiement ou signaler une difficulté.
       </p>
 
@@ -56,7 +56,7 @@
       </div>
 
       <div id="faq" class="contact-faq">
-        <h3>Questions frequentes</h3>
+        <h3>Questions fréquentes</h3>
         <details *ngFor="let item of faqs">
           <summary>
             {{ item.question }}
@@ -66,8 +66,8 @@
         </details>
       </div>
 
-      <div class="contact-socials" aria-label="Reseaux sociaux">
-        <h3>Reseaux Jokko</h3>
+      <div class="contact-socials" aria-label="Réseaux sociaux">
+        <h3>Réseaux Jokko</h3>
         <div>
           <a
             *ngFor="let social of socialLinks"

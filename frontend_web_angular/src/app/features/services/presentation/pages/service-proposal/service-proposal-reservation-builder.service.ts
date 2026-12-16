@@ -31,7 +31,7 @@ export class ServiceProposalReservationBuilderService {
       `Proposition de prix: ${input.amountLabel} FCFA.`,
       `Date souhaitee: ${input.proposalDateLabel}.`,
       `Adresse: ${input.draft.adresseClient}.`,
-      `Duree: ${input.draft.dureeMinutes} minutes.`,
+      `Durée: ${input.draft.dureeMinutes} minutes.`,
       `Paiement choisi: ${input.draft.paymentMethod}.`,
     ];
 
@@ -55,7 +55,7 @@ export class ServiceProposalReservationBuilderService {
       : this.extractParcelMessageFromProposal(input.proposal);
     const lines = [
       requestedServiceName ? `Motif reserve: ${requestedServiceName}.` : '',
-      `Reservation creee apres acceptation du prix propose: ${input.acceptedAmountLabel} FCFA.`,
+      `Réservation créée après acceptation du prix propose: ${input.acceptedAmountLabel} FCFA.`,
       ...(hasCompleteLocalContacts ? input.parcelNotes : []),
       recoveredParcelMessage,
     ];

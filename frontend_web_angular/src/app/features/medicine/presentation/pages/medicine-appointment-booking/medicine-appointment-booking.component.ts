@@ -258,7 +258,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     const accuracy =
       location.accuracyMeters === null
         ? 'précision non indiquée'
-        : `precision ${Math.round(location.accuracyMeters)} m`;
+        : `précision ${Math.round(location.accuracyMeters)} m`;
     return `${location.label} (${accuracy})`;
   });
   protected readonly selectedSlotLabel = computed(() => {
@@ -273,7 +273,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected readonly minAppointmentDay = computed(() => this.toIsoDate(new Date()));
   protected readonly availabilityLabel = computed(() => {
     if (!this.selectedService()) {
-      return 'Choisissez d abord un motif pour afficher les heures disponibles.';
+      return 'Choisissez d’abord un motif pour afficher les heures disponibles.';
     }
 
     if (this.isLoadingSlots()) {
@@ -288,7 +288,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       return 'Sélectionnez une heure disponible.';
     }
 
-    return `Creneau choisi : ${this.selectedSlotLabel()}`;
+    return `Créneau choisi : ${this.selectedSlotLabel()}`;
   });
   protected readonly selectedDateLabel = computed(() => {
     const selected = this.calendarDays().find((day) => day.isoDate === this.selectedDateIso());
@@ -375,7 +375,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected goToReservationStep(): void {
     if (!this.validatePersonalStep()) {
-      this.feedback.info('Completez tous les champs de la partie 1 avant de continuer.');
+      this.feedback.info('Complétez tous les champs de la partie 1 avant de continuer.');
       return;
     }
 
@@ -456,7 +456,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
     const scheduledAt = new Date(slot.dateHeure);
     if (scheduledAt.getTime() <= Date.now()) {
-      this.feedback.info('Ce créneau est déjà depasse.');
+      this.feedback.info('Ce créneau est déjà dépasse.');
       return;
     }
 
@@ -529,8 +529,8 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected slotStatusLabel(slot: ReservationAvailabilitySlotView): string {
     if (slot.available) return 'Disponible';
-    if (slot.status === 'RESERVED') return 'Deja reserve';
-    if (new Date(slot.dateHeure).getTime() <= Date.now()) return 'Heure depassee';
+    if (slot.status === 'RESERVED') return 'Déjà réservé';
+    if (new Date(slot.dateHeure).getTime() <= Date.now()) return 'Heure dépassée';
     return slot.reason || 'Indisponible';
   }
 
@@ -549,7 +549,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected useCurrentLocationForAppointment(): void {
     if (this.patientTravelsToDoctor()) {
       this.feedback.info(
-        'La geolocalisation n’est pas necessaire: le rendez-vous se fait au cabinet du médecin.',
+        'La geolocalisation n’est pas nécessaire: le rendez-vous se fait au cabinet du médecin.',
       );
       return;
     }
@@ -583,7 +583,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       stopWatching();
       if (!bestPosition) {
         this.isLocatingAddress.set(false);
-        this.feedback.error('Position introuvable. Autorisez la geolocalisation puis reessayez.');
+        this.feedback.error('Position introuvable. Autorisez la geolocalisation puis réessayez.');
         return;
       }
 
@@ -618,7 +618,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
           return;
         }
         this.feedback.error(
-          'Impossible de recuperer votre position. Vérifiez que le GPS est active.',
+          'Impossible de récupérer votre position. Vérifiez que le GPS est activé.',
         );
       },
       {
@@ -633,7 +633,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected confirmAppointment(): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour confirmer ce rendez-vous.');
+      this.feedback.info('Connectez-vous d’abord pour confirmer ce rendez-vous.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -650,7 +650,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
     const patientDraft = this.buildPatientDraft();
     if (!patientDraft) {
-      this.feedback.info('Completez les informations du patient avant de confirmer.');
+      this.feedback.info('Complétez les informations du patient avant de confirmer.');
       return;
     }
 
@@ -672,7 +672,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (reservation) => {
           const created = reservation as { id?: string };
-          this.feedback.success('Rendez-vous cree avec succès.');
+          this.feedback.success('Rendez-vous créé avec succès.');
           if (created.id) {
             this.ensureReservationConversation(created.id);
             this.router.navigate(['/medecine', 'reservations', created.id, 'resume-paiement'], {
@@ -695,7 +695,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       ) {
         const message = getHttpErrorMessage(
           error,
-          'Ce créneau vient detre reserve par un autre client. Choisissez un autre horaire.',
+          'Ce créneau vient d’être réservé par un autre client. Choisissez un autre horaire.',
         );
         this.feedback.info(message);
         this.fieldErrors.update((errors) => ({ ...errors, schedule: message }));
@@ -705,12 +705,12 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.feedback.error(getHttpErrorMessage(error, 'Creation du rendez-vous impossible.'));
+    this.feedback.error(getHttpErrorMessage(error, 'Création du rendez-vous impossible.'));
   }
 
   protected messageDoctor(): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour écrire au médecin.');
+      this.feedback.info('Connectez-vous d’abord pour écrire au médecin.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -821,7 +821,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         : this.normalizeText(this.appointmentAddressOverride() || this.userAddress());
 
       if (this.consultationType() !== 'TELECONSULTATION' && !this.patientTravelsToDoctor() && address.length < 5) {
-        errors.selfAddress = 'Ajoutez une adresse complete avant de continuer.';
+        errors.selfAddress = 'Ajoutez une adresse complète avant de continuer.';
       }
 
       if (this.consultationType() !== 'TELECONSULTATION' && this.patientTravelsToDoctor() && address.length < 5) {
@@ -983,7 +983,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       const phoneNumber = normalizeSenegalPhoneNumber(this.appointmentPhoneValue());
 
       if (address.length < 5) {
-        errors.selfAddress = 'Ajoutez une adresse complete pour le rendez-vous.';
+        errors.selfAddress = 'Ajoutez une adresse complète pour le rendez-vous.';
       }
 
       if (Object.keys(errors).length > 0) {
@@ -996,7 +996,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         adresseClient: address,
         notes: this.limitNotes(
           [
-            'Rendez-vous médical pris depuis l espace medecine.',
+            'Rendez-vous médical pris depuis l’espace médecine.',
             `Patient: ${this.userName()}.`,
             phoneNumber ? `Telephone: ${phoneNumber}.` : '',
             this.patientTravelsToDoctor() ? 'Lieu: cabinet du médecin.' : this.formatLocationNote(),
@@ -1030,7 +1030,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       adresseClient: address,
       notes: this.limitNotes(
         [
-          'Rendez-vous médical pris pour un proche depuis l espace medecine.',
+          'Rendez-vous médical pris pour un proche depuis l’espace médecine.',
           `Patient: ${patient.fullName}.`,
           `Lien: ${patient.relationship}.`,
           patient.phoneNumber ? `Telephone: ${patient.phoneNumber}.` : '',
@@ -1067,11 +1067,11 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     }
 
     if (this.consultationType() !== 'TELECONSULTATION' && this.doctorTravelsToPatient() && patient.address.length < 5) {
-      errors.address = 'Renseignez une adresse complete pour le rendez-vous.';
+      errors.address = 'Renseignez une adresse complète pour le rendez-vous.';
     }
 
     if (patient.notes.length > 500) {
-      errors.notes = 'Les notes patient ne doivent pas depasser 500 caractères.';
+      errors.notes = 'Les notes patient ne doivent pas dépasser 500 caractères.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -1110,8 +1110,8 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     const accuracy =
       location.accuracyMeters === null
         ? ''
-        : ` Precision GPS: ${Math.round(location.accuracyMeters)} metres.`;
-    return `Adresse selectionnee (${location.source}): ${location.label}.${accuracy} Coordonnees exactes conservees pour le trajet.`;
+        : ` Précision GPS: ${Math.round(location.accuracyMeters)} mètres.`;
+    return `Adresse sélectionnée (${location.source}): ${location.label}.${accuracy} Coordonnées exactes conservées pour le trajet.`;
   }
 
   private async resolveAddressLabelFromCoordinates(
@@ -1135,12 +1135,12 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     if (accuracyMeters > MAX_ACCEPTED_GPS_ACCURACY_METERS) {
       this.isLocatingAddress.set(false);
       this.feedback.error(
-        `Position encore trop imprecise (${Math.round(accuracyMeters)} m). Activez le GPS precis de votre appareil puis reessayez.`,
+        `Position encore trop imprécise (${Math.round(accuracyMeters)} m). Activez le GPS précis de votre appareil puis réessayez.`,
       );
       return;
     }
 
-    const fallbackLabel = 'Position precise selectionnee, Dakar, Sénégal';
+    const fallbackLabel = 'Position précise sélectionnée, Dakar, Sénégal';
     const label = this.humanMapAddressLabel(
       await this.resolveAddressLabelFromCoordinates(latitude, longitude, fallbackLabel),
     );
@@ -1160,7 +1160,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       source: 'GPS',
     });
 
-    this.feedback.success('Position exacte ajoutee au rendez-vous.');
+    this.feedback.success('Position exacte ajoutée au rendez-vous.');
   }
 
   private normalizeAccuracy(value: number | null | undefined): number {

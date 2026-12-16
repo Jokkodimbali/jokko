@@ -182,9 +182,9 @@ export class AdminProvidersPanelComponent implements OnChanges, OnDestroy {
 
   protected kycLabel(status: string): string {
     const labels: Record<string, string> = {
-      VERIFIE: 'Verifie',
+      VERIFIE: 'Vérifié',
       EN_ATTENTE: 'En validation',
-      REJETE: 'Rejete',
+      REJETE: 'Rejeté',
     };
     return labels[status] ?? status;
   }

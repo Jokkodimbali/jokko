@@ -151,9 +151,9 @@ export class MedicineDoctorProfileComponent implements OnInit {
     if (modes.has('PRESTATAIRE_SE_DEPLACE') && modes.has('CLIENT_SE_DEPLACE')) {
       return 'Déplacement flexible';
     }
-    if (modes.has('CLIENT_SE_DEPLACE')) return 'Le client se deplace';
-    if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le médecin se deplace';
-    return 'Mode a definir';
+    if (modes.has('CLIENT_SE_DEPLACE')) return 'Le client se déplace';
+    if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le médecin se déplace';
+    return 'Mode a définir';
   });
   protected readonly travelModeImageUrl = computed(() => {
     const mode = this.primaryTravelMode();
@@ -226,7 +226,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
 
   protected toggleFavorite(): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour gerer vos favoris.');
+      this.feedback.info('Connectez-vous d’abord pour gérer vos favoris.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: this.router.url },
       });
@@ -248,7 +248,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
       },
       error: () => {
         this.isTogglingFavorite.set(false);
-        this.feedback.error('Impossible de mettre a jour vos favoris.');
+        this.feedback.error('Impossible de mettre à jour vos favoris.');
       },
     };
 
@@ -366,7 +366,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
   private buildEmptyDoctor(profileId: string): DoctorProfile {
     return {
       id: profileId,
-      name: 'Medecin',
+      name: 'Médecin',
       specialty: 'Motif non renseigné',
       rating: 0,
       reviewCount: 0,

@@ -34,7 +34,7 @@ export function reservationStatusLabel(status: string | null | undefined): strin
     case 'LITIGE':
       return 'Litige';
     default:
-      return 'Reservation';
+      return 'Réservation';
   }
 }
 

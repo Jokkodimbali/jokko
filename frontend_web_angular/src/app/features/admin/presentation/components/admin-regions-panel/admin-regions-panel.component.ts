@@ -129,7 +129,7 @@ export class AdminRegionsPanelComponent implements OnChanges {
 
   protected mapRegionTitle(report: AdminRegionsReport, regionName: string): string {
     const region = this.mapRegionData(report, regionName);
-    if (!region) return `${regionName} - aucune donnee`;
+    if (!region) return `${regionName} - aucune donnée`;
     return `${region.name} - ${this.formatNumber(region.providers)} prestataires, ${this.formatNumber(region.clients)} clients, ${this.formatMoney(region.grossRevenue)}`;
   }
 

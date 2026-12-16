@@ -5,10 +5,10 @@
         <lucide-icon name="wallet-cards" size="18" [strokeWidth]="2.2"></lucide-icon>
         Chiffre d’affaires
       </span>
-      <h1>Évolution financiere de la plateforme</h1>
+      <h1>Évolution financière de la plateforme</h1>
       <p>
         Analyse des paiements valides, commissions, montants reverses et remboursements sur la
-        période selectionnee.
+        période sélectionnée.
       </p>
     </div>
     <nav aria-label="Période chiffre d'affaires">
@@ -32,7 +32,7 @@
     <article>
       <span>Commission plateforme</span>
       <strong>{{ formatMoney(data.totals.commission) }} FCFA</strong>
-      <small>{{ data.totals.successRate }} % de reussite paiement</small>
+      <small>{{ data.totals.successRate }} % de réussite paiement</small>
     </article>
     <article>
       <span>Net prestataires</span>
@@ -42,7 +42,7 @@
     <article>
       <span>Remboursements</span>
       <strong>{{ formatMoney(data.totals.refunded) }} FCFA</strong>
-      <small>{{ data.totals.refundedPayments }} operations remboursees</small>
+      <small>{{ data.totals.refundedPayments }} opérations remboursées</small>
     </article>
   </section>
 
@@ -50,7 +50,7 @@
     <article class="admin-revenue-card admin-revenue-card--chart">
       <header>
         <div>
-          <h2>Courbe d'évolution reelle</h2>
+          <h2>Courbe d'évolution réelle</h2>
           <p>Les points proviennent des paiements en base pour la période active.</p>
         </div>
         <ul class="admin-revenue-legend">
@@ -133,13 +133,13 @@
     </article>
 
     <aside class="admin-revenue-card admin-revenue-card--health">
-      <h2>Sante financiere</h2>
+      <h2>Santé financière</h2>
       <div>
         <span>Paiements en attente</span>
         <strong>{{ data.totals.pendingPayments }}</strong>
       </div>
       <div>
-        <span>Paiements echoues</span>
+        <span>Paiements échoués</span>
         <strong>{{ data.totals.failedPayments }}</strong>
       </div>
       <div>
@@ -183,7 +183,7 @@
 
   <section class="admin-revenue-card admin-revenue-payments">
     <header>
-      <h2>Paiements recents</h2>
+      <h2>Paiements récents</h2>
       <span>{{ data.recentPayments.length }} lignes</span>
     </header>
     <div class="admin-revenue-table">
@@ -193,7 +193,7 @@
             <th>Service</th>
             <th>Client</th>
             <th>Prestataire</th>
-            <th>Methode</th>
+            <th>Méthode</th>
             <th>Statut</th>
             <th>Montant</th>
             <th>Date</th>
@@ -220,8 +220,8 @@
       </table>
     </div>
     <footer class="admin-revenue-pagination" *ngIf="data.recentPayments.length > 0">
-      <span>{{ data.recentPayments.length }} paiement(s) recents</span>
-      <nav aria-label="Pagination des paiements recents">
+      <span>{{ data.recentPayments.length }} paiement(s) récents</span>
+      <nav aria-label="Pagination des paiements récents">
         <button
           type="button"
           [disabled]="recentPaymentsPage <= 1"
@@ -251,8 +251,8 @@
     <p>
       {{
         isLoading
-          ? 'Preparation des indicateurs financiers.'
-          : 'Aucune donnee financiere disponible pour le moment.'
+          ? 'Préparation des indicateurs financiers.'
+          : 'Aucune donnée financière disponible pour le moment.'
       }}
     </p>
   </section>

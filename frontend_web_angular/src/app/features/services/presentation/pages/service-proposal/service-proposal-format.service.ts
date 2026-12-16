@@ -63,7 +63,7 @@ export class ServiceProposalFormatService {
 
   formatAcceptedDate(value: string): string {
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Date a confirmer';
+    if (Number.isNaN(date.getTime())) return 'Date à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: '2-digit',
@@ -76,7 +76,7 @@ export class ServiceProposalFormatService {
 
   formatAcceptedTime(value: string): string {
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return 'Heure a confirmer';
+    if (Number.isNaN(date.getTime())) return 'Heure à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       hour: '2-digit',

@@ -122,13 +122,13 @@ export class AdminServiceStructurePanelComponent {
     {
       token: 'lucide:power',
       icon: 'power',
-      label: 'Electricite',
+      label: 'Électricité',
       keywords: ['electric', 'energie', 'solaire', 'telecommunication', 'domotique', 'ascenseur'],
     },
     {
       token: 'lucide:stethoscope',
       icon: 'stethoscope',
-      label: 'Sante',
+      label: 'Santé',
       keywords: ['sante', 'medecine', 'medical', 'medecin', 'veterinaire', 'pharmacie'],
     },
     {
@@ -170,13 +170,13 @@ export class AdminServiceStructurePanelComponent {
     {
       token: 'lucide:globe-2',
       icon: 'globe-2',
-      label: 'General',
+      label: 'Général',
       keywords: ['agriculture', 'elevage', 'peche', 'environnement', 'voyage'],
     },
     {
       token: 'lucide:archive',
       icon: 'archive',
-      label: 'Materiel',
+      label: 'Matériel',
       keywords: ['stockage', 'materiel', 'menuiserie', 'mobilier'],
     },
     { token: 'lucide:git-fork', icon: 'git-fork', label: 'Structure', keywords: [] },
@@ -633,7 +633,7 @@ export class AdminServiceStructurePanelComponent {
   protected professionalSpaceLabel(type: AdminProfessionalSpaceType): string {
     return {
       PRESTATAIRE: 'Prestataire',
-      MEDECIN: 'Medecin',
+      MEDECIN: 'Médecin',
       QUINCAILLERIE: 'Quincaillerie',
       PHARMACIE: 'Pharmacie',
     }[type];
@@ -665,7 +665,7 @@ export class AdminServiceStructurePanelComponent {
     const directValues = [
       category.name,
       String(category.commissionRate),
-      category.isActive ? 'active actif disponible' : 'inactive inactif desactive',
+      category.isActive ? 'active actif disponible' : 'inactive inactif désactivé',
     ];
 
     const branchValues = category.branches.flatMap((branch) => [

@@ -33,7 +33,7 @@
           (input)="updateAdminSearch($event)"
           [placeholder]="
             activeSection() === 'structure'
-              ? 'Rechercher categorie, sous-categorie, service...'
+              ? 'Rechercher catégorie, sous-catégorie, service...'
               : 'Recherche dans la section active...'
           "
         />
@@ -393,7 +393,7 @@
               : 'Impossible de charger les données admin pour le moment.'
           }}
         </p>
-        <button *ngIf="!isLoading()" type="button" (click)="loadAdminDashboard()">Reessayer</button>
+        <button *ngIf="!isLoading()" type="button" (click)="loadAdminDashboard()">Réessayer</button>
       </section>
     </ng-template>
   </section>

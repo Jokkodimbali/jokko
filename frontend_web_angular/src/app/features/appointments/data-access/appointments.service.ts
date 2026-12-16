@@ -648,7 +648,7 @@ export class AppointmentsService {
   }
 
   private formatDate(date: Date): string {
-    if (Number.isNaN(date.getTime())) return 'Date a confirmer';
+    if (Number.isNaN(date.getTime())) return 'Date à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
@@ -745,7 +745,7 @@ export class AppointmentsService {
   }
 
   private formatFullDate(date: Date): string {
-    if (Number.isNaN(date.getTime())) return 'date a confirmer';
+    if (Number.isNaN(date.getTime())) return 'date à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       day: 'numeric',

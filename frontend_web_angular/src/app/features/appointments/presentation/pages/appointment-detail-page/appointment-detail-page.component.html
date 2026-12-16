@@ -197,7 +197,7 @@
             (click)="downloadInvoice(appointment)"
           >
             <lucide-icon name="receipt" size="16" [strokeWidth]="2.4"></lucide-icon>
-            Télécharger le recu
+            Télécharger le reçu
           </button>
           <button
             *ngIf="showCancel && canCancelAppointment() && !canClientRequestRefund()"
@@ -240,7 +240,7 @@
             <lucide-icon name="clock-3" size="16" [strokeWidth]="2.4"></lucide-icon>
             {{ upcomingCountdownLabel() }}
           </span>
-          <span>Preparation</span>
+          <span>Préparation</span>
           <i><b [style.width.%]="upcomingPreparationProgress()"></b></i>
           <strong>{{ upcomingPreparationProgress() }}%</strong>
           <button
@@ -259,7 +259,7 @@
         <article
           *ngIf="!isTeleconsultation()"
           class="appointment-detail__upcoming-map"
-          aria-label="Carte de la prestation a venir"
+          aria-label="Carte de la prestation à venir"
         >
           <div class="appointment-detail__upcoming-map-lines" aria-hidden="true"></div>
           <div class="appointment-detail__upcoming-pin" aria-hidden="true"></div>
@@ -519,7 +519,7 @@
           ? 'Prestation en cours'
           : isProviderOnTheWay()
             ? 'Suivi du prestataire en route'
-            : 'Rendez-vous operationnel du jour'
+            : 'Rendez-vous opérationnel du jour'
       "
     >
       <app-appointment-tracking-stepper
@@ -1222,7 +1222,7 @@
                       type="text"
                       [ngModel]="currentMedicalTreatment()"
                       (ngModelChange)="updateMedicalDraft('treatment', $event)"
-                      placeholder="Ex. : Paracetamol 1g toutes les 6 heures"
+                      placeholder="Ex. : Paracétamol 1g toutes les 6 heures"
                     />
                     <button type="button" (click)="addMedicalRecord('treatment')">
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
@@ -1366,7 +1366,7 @@
               <p
                 *ngIf="!isTeleconsultation() && !isProviderOnTheWay() && !clientTravelsToProvider()"
               >
-                Arrivée prevue
+                Arrivée prévue
               </p>
               <h2>{{ appointment.timeLabel }}</h2>
               <strong *ngIf="!isTeleconsultation()">
@@ -1380,7 +1380,7 @@
           *ngIf="shouldRenderTrackingMap()"
           #trackingMap
           class="appointment-detail__google-map"
-          aria-label="Carte temps reel du trajet prestataire"
+          aria-label="Carte temps réel du trajet prestataire"
         >
           <span
             *ngIf="isRouteActorViewer() && locationSharingState() !== 'active'"
@@ -1408,7 +1408,7 @@
                 <strong class="appointment-detail__medical-work-timer">
             {{
               !hasActiveTrackingNavigation()
-                ? 'Pret a demarrer'
+                ? 'Prêt à démarrer'
                 : hasTrackingCoordinates()
                   ? 'Carte indisponible'
                   : 'Position GPS en attente'
@@ -1419,7 +1419,7 @@
               !hasActiveTrackingNavigation()
                 ? providerTravelsToClient()
                   ? 'Le prestataire peut activer le trajet le jour du rendez-vous.'
-                  : 'Le client se deplace vers le prestataire. La prestation peut commencer a son arrivée.'
+                  : 'Le client se déplace vers le prestataire. La prestation peut commencer à son arrivée.'
                 : hasTrackingCoordinates()
                   ? 'Le calcul de l’itinéraire est temporairement indisponible. La position GPS reste visible sur la carte.'
                   : isRouteActorViewer()
@@ -1465,7 +1465,7 @@
               (click)="toggleMapFullscreen()"
               [attr.aria-pressed]="isMapFullscreen()"
               [attr.aria-label]="
-                isMapFullscreen() ? 'Quitter le plein ecran' : 'Afficher la carte en plein ecran'
+                isMapFullscreen() ? 'Quitter le plein écran' : 'Afficher la carte en plein écran'
               "
             >
               <lucide-icon
@@ -1574,7 +1574,7 @@
             [attr.aria-pressed]="isNavigationVoiceEnabled()"
             [attr.aria-label]="
               isNavigationVoiceEnabled()
-                ? 'Desactiver les instructions vocales'
+                ? 'Désactiver les instructions vocales'
                 : 'Activer les instructions vocales'
             "
           >
@@ -1600,8 +1600,8 @@
             [attr.aria-pressed]="isMapTopView()"
             [attr.aria-label]="
               isMapTopView()
-                ? 'Revenir a la vue chauffeur'
-                : 'Afficher la vue globale de l itineraire'
+                ? 'Revenir à la vue chauffeur'
+                : 'Afficher la vue globale de l’itinéraire'
             "
           >
             <lucide-icon
@@ -1612,7 +1612,7 @@
           </button>
           <strong>
             <lucide-icon name="clock-3" size="16" [strokeWidth]="2.4"></lucide-icon>
-            {{ hasActiveTrackingNavigation() ? routeEtaLabel() : 'Pret' }}
+            {{ hasActiveTrackingNavigation() ? routeEtaLabel() : 'Prêt' }}
           </strong>
           <em *ngIf="hasActiveTrackingNavigation()">
             {{ routeRemainingBadgeLabel() }}
@@ -1818,7 +1818,7 @@
             [disabled]="!canOpenDispute(appointment) || isUpdatingStatus()"
             [title]="disputeUnavailableReason(appointment)"
           >
-            {{ isAppointmentCompleted() ? 'Signaler litige' : 'Signaler un retard ou empechement' }}
+            {{ isAppointmentCompleted() ? 'Signaler litige' : 'Signaler un retard ou empêchement' }}
           </button>
         </aside>
       </ng-template>
@@ -1903,12 +1903,12 @@
       class="appointment-detail__modal appointment-detail__review-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Evaluer ce prestataire"
+      aria-label="Évaluer ce prestataire"
     >
       <form class="appointment-detail__review-card" (ngSubmit)="submitReview(appointment)">
         <header>
           <div>
-            <h2>Evaluer ce prestataire</h2>
+            <h2>Évaluer ce prestataire</h2>
             <p>
               {{ appointment.doctorName }} · {{ appointment.specialty || appointment.serviceName }}
             </p>
@@ -1927,7 +1927,7 @@
                 type="button"
                 [class.appointment-detail__review-star--active]="star <= selectedRating()"
                 [attr.aria-pressed]="star <= selectedRating()"
-                [attr.aria-label]="'Donner ' + star + ' etoile' + (star > 1 ? 's' : '')"
+                [attr.aria-label]="'Donner ' + star + ' étoile' + (star > 1 ? 's' : '')"
                 (click)="setRating(star)"
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" focusable="false">
@@ -2031,7 +2031,7 @@
       <header>
         <div>
           <small>Livraison de colis</small>
-          <h2 id="parcel-contacts-title">Coordonnees des contacts</h2>
+          <h2 id="parcel-contacts-title">Coordonnées des contacts</h2>
         </div>
         <button type="button" aria-label="Fermer" (click)="closeParcelContactsModal()">
           <lucide-icon name="x" size="20" [strokeWidth]="2.5"></lucide-icon>

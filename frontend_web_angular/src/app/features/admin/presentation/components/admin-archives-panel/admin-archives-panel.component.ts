@@ -31,7 +31,7 @@ export class AdminArchivesPanelComponent {
     icon: string;
   }> = [
     { key: 'closedDisputes', label: 'Litiges clos', icon: 'scale' },
-    { key: 'invoices', label: 'Factures emises', icon: 'file-text' },
+    { key: 'invoices', label: 'Factures émises', icon: 'file-text' },
     { key: 'transactions', label: 'Transaction', icon: 'file-text' },
   ];
 
@@ -135,11 +135,11 @@ export class AdminArchivesPanelComponent {
   protected statusLabel(status: string): string {
     const labels: Record<string, string> = {
       RESOLU: 'Termine',
-      REJETE: 'Rejete',
-      SUCCES: 'Payee',
-      REMBOURSE: 'Remboursee',
+      REJETE: 'Rejeté',
+      SUCCES: 'Payée',
+      REMBOURSE: 'Remboursée',
       EN_ATTENTE: 'En attente',
-      ECHEC: 'Echec',
+      ECHEC: 'Échec',
       TERMINE: 'Termine',
     };
     return labels[status] ?? this.humanize(status);

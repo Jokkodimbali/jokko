@@ -18,7 +18,7 @@
   <ng-template #closedNegotiationCard let-closed>
     <section
       class="service-proposal__panel service-proposal__closed"
-      aria-label="Négociation cloturee"
+      aria-label="Négociation clôturée"
     >
       <div class="service-proposal__closed-hero">
         <span class="service-proposal__closed-icon">
@@ -177,7 +177,7 @@
           <ng-container *ngIf="isProviderWaitingForClient(); else providerNotWaitingForClient">
             <section
               class="service-proposal__panel service-proposal__provider-wait-shell"
-              aria-label="Attente de reponse du client"
+              aria-label="Attente de réponse du client"
             >
               <ng-container *ngTemplateOutlet="proposalDetailsAccordion"></ng-container>
 
@@ -195,7 +195,7 @@
 
                 <div class="service-proposal__waiting-spinner" aria-hidden="true"></div>
 
-                <div class="service-proposal__waiting-track" aria-label="Suivi de la negotiation">
+                <div class="service-proposal__waiting-track" aria-label="Suivi de la négociation">
                   <span
                     class="service-proposal__waiting-party service-proposal__waiting-party--you"
                   >
@@ -387,7 +387,7 @@
 
                     <ng-template #providerWaitingPanel>
                       <p class="service-proposal__provider-waiting">
-                        La page se met a jour automatiquement lorsque le client repond.
+                        La page se met à jour automatiquement lorsque le client répond.
                       </p>
                     </ng-template>
 
@@ -606,7 +606,7 @@
                         >
                           <div class="service-proposal__parcel-head" role="row">
                             <span>N de colis</span>
-                            <span>Apercu</span>
+                            <span>Aperçu</span>
                             <span>Description & dimensions</span>
                             <span>Action</span>
                           </div>
@@ -737,7 +737,7 @@
                             >
                               {{
                                 parcelPickupAddress() ||
-                                  "Choisir l'adresse de départ et l'expediteur"
+                                  "Choisir l'adresse de départ et l'expéditeur"
                               }}
                             </strong>
                             <em *ngIf="parcelPickupContact().name || parcelPickupContact().phone">
@@ -1075,7 +1075,7 @@
 
                       <div
                         class="service-proposal__waiting-track"
-                        aria-label="Suivi de la negotiation"
+                        aria-label="Suivi de la négociation"
                       >
                         <span
                           class="service-proposal__waiting-party service-proposal__waiting-party--you"
@@ -1355,7 +1355,7 @@
                   </span>
                   <p>
                     <small>{{
-                      isParcelDeliveryService() ? 'Montant de la livraison' : 'Prix equitable du service'
+                      isParcelDeliveryService() ? 'Montant de la livraison' : 'Prix équitable du service'
                     }}</small
                     ><strong>{{ providerSummaryAmountLabel() }} FCFA</strong>
                     <em *ngIf="isParcelDeliveryService()">
@@ -1380,7 +1380,7 @@
                 <p>
                   Double-cliquez sur les paliers ou utilisez <strong>Diminuer</strong> /
                   <strong>Augmenter</strong> pour ajuster le montant du devis. Le bouton
-                  d'engagement principal s'adapte automatiquement a votre contre-offre.
+                  d'engagement principal s'adapte automatiquement à votre contre-offre.
                 </p>
               </section>
             </aside>
@@ -1642,13 +1642,13 @@
       </span>
 
       <header class="service-proposal__confirmed-heading">
-        <h1>Rendez-vous confirme !</h1>
-        <p>Votre réservation a été enregistrée. Le prestataire se prepare pour votre service.</p>
+        <h1>Rendez-vous confirmé !</h1>
+        <p>Votre réservation a été enregistrée. Le prestataire se prépare pour votre service.</p>
       </header>
 
       <section
         class="service-proposal__confirmed-summary"
-        aria-label="Resume du rendez-vous confirme"
+        aria-label="Résumé du rendez-vous confirmé"
       >
         <header>
           <span>
@@ -1725,7 +1725,7 @@
         Me faire livrer ce matériel
       </button>
 
-      <p class="service-proposal__confirmed-note">Un récapitulatif a été envoye par SMS et email</p>
+      <p class="service-proposal__confirmed-note">Un récapitulatif a été envoyé par SMS et email</p>
     </article>
   </ng-template>
 </main>

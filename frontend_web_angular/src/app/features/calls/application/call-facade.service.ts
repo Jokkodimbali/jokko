@@ -170,7 +170,7 @@ export class CallFacade {
       this.isOverlayVisible.set(true);
       if (!confirmed.embeddedTeleconsultation) this.callAudio.playOutgoing();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "Impossible de demarrer l'appel."));
+      this.feedback.error(getHttpErrorMessage(error, "Impossible de démarrer l'appel."));
     }
   }
 
@@ -186,7 +186,7 @@ export class CallFacade {
       await this.joinRoom();
     } catch (error) {
       this.feedback.error(
-        getHttpErrorMessage(error, "L'acceptation de l'appel n'a pas ete confirmée."),
+        getHttpErrorMessage(error, "L'acceptation de l'appel n'a pas été confirmée."),
       );
     }
   }
@@ -205,7 +205,7 @@ export class CallFacade {
       await this.realtime.emit('call.reject', call);
       await this.clear();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "Le rejet de l'appel n'a pas ete confirme."));
+      this.feedback.error(getHttpErrorMessage(error, "Le rejet de l'appel n'a pas été confirmé."));
     }
   }
   async end(): Promise<void> {
@@ -222,7 +222,7 @@ export class CallFacade {
       }
       await this.clear();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "La fin de l'appel n'a pas ete confirmée."));
+      this.feedback.error(getHttpErrorMessage(error, "La fin de l'appel n'a pas été confirmée."));
     }
   }
 
@@ -285,7 +285,7 @@ export class CallFacade {
       if (!switched) throw new Error('Camera indisponible.');
       this.selectedVideoInputId.set(deviceId);
     } catch {
-      this.feedback.error("Impossible d'utiliser cette camera.");
+      this.feedback.error("Impossible d'utiliser cette caméra.");
     }
   }
 
@@ -382,7 +382,7 @@ export class CallFacade {
       if (kind === 'videoinput') this.selectedVideoInputId.set(deviceId);
     });
     room.on(RoomEvent.MediaDevicesError, () => {
-      this.feedback.error("Un peripherique audio ou video n'est plus disponible.");
+      this.feedback.error("Un périphérique audio ou vidéo n'est plus disponible.");
       void this.refreshMediaDevices();
     });
     room.on(RoomEvent.Disconnected, () => {
@@ -569,7 +569,7 @@ export class CallFacade {
       if (kind === 'video') {
         this.localVideoTrackState.set(null);
         this.isCameraEnabled.set(false);
-        this.feedback.error("L'accès a la camera a été interrompu.");
+        this.feedback.error("L'accès à la caméra a été interrompu.");
       } else {
         this.isMuted.set(true);
         this.feedback.error("L'accès au microphone a été interrompu.");

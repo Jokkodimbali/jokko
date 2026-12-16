@@ -3,7 +3,7 @@
     <div>
       <span><lucide-icon name="calendar-days" size="28"></lucide-icon></span>
       <h1>Réservations</h1>
-      <p>Suivi des rendez-vous, des statuts et des dossiers d intervention.</p>
+      <p>Suivi des rendez-vous, des statuts et des dossiers d’intervention.</p>
     </div>
     <form (ngSubmit)="applyFilters()">
       <label>Du <input name="startDate" type="date" [(ngModel)]="startDate" /></label>
@@ -20,7 +20,7 @@
           <option value="">Tous les statuts</option>
           <option value="EN_ATTENTE">En attente</option>
           <option value="CONFIRMEE">Confirmée</option>
-          <option value="PAYEE_SEQUESTRE">Payee séquestre</option>
+          <option value="PAYEE_SEQUESTRE">Payée séquestre</option>
           <option value="EN_COURS">En cours</option>
           <option value="TERMINEE">Terminée</option>
           <option value="ANNULEE">Annulée</option>
@@ -101,7 +101,7 @@
       <button type="button" (click)="selected.set(null)">
         <lucide-icon name="x" size="18"></lucide-icon>
       </button>
-      <h2>{{ reservation.service?.nom || 'Reservation' }}</h2>
+      <h2>{{ reservation.service?.nom || 'Réservation' }}</h2>
       <p>{{ reservation.adresseClient }}</p>
       <dl>
         <div>

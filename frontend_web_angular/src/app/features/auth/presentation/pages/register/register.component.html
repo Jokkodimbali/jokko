@@ -125,7 +125,7 @@
               <p>
                 {{
                   selectedRole() === 'MEDECIN'
-                    ? 'Choisissez uniquement les domaines médicaux qui correspondent a votre pratique.'
+                    ? 'Choisissez uniquement les domaines médicaux qui correspondent à votre pratique.'
                     : 'Choisissez les familles de services que vous proposez aux clients.'
                 }}
               </p>
@@ -185,8 +185,8 @@
                 <span>
                   {{
                     selectedCategories().length === 0
-                      ? 'Sélectionnez d abord une catégorie...'
-                      : 'Sélectionner une sous-categorie...'
+                      ? 'Sélectionnez d’abord une catégorie...'
+                      : 'Sélectionner une sous-catégorie...'
                   }}
                 </span>
                 <span class="specialty-picker__chevron" aria-hidden="true"></span>
@@ -237,7 +237,7 @@
             </div>
 
             <p *ngIf="selectedSubCategories().length === 0" class="specialty-picker__hint">
-              Les sous-categories sont optionnelles. Ajoutez-les si vous voulez préciser vos
+              Les sous-catégories sont optionnelles. Ajoutez-les si vous voulez préciser vos
               spécialités.
             </p>
           </div>
@@ -337,8 +337,8 @@
         <label class="terms-check">
           <input type="checkbox" formControlName="acceptTerms" />
           <span>
-            En creant un compte, j'accepte les Conditions generales et la
-            <a routerLink="/privacy">Politique de confidentialite</a>.
+            En créant un compte, j'accepte les Conditions générales et la
+            <a routerLink="/privacy">Politique de confidentialité</a>.
           </span>
         </label>
         <small *ngIf="isFieldInvalid('acceptTerms')" class="register-error">
@@ -348,7 +348,7 @@
         <button type="submit" class="register-submit" [disabled]="isLoading()">
           {{
             isLoading()
-              ? 'Creation en cours...'
+              ? 'Création en cours...'
               : selectedRole() === 'MEDECIN'
                 ? 'Créer mon compte Médecin'
                 : 'Créer mon compte'

@@ -17,7 +17,7 @@ export class ContactPageComponent {
       icon: 'map-pin',
       title: 'Adresse',
       value: 'Plateau de Dakar',
-      detail: 'Sénégal, Afrique de l Ouest',
+      detail: 'Sénégal, Afrique de l’Ouest',
     },
     {
       icon: 'phone-call',
@@ -43,12 +43,12 @@ export class ContactPageComponent {
     {
       question: 'Comment trouver un prestataire ou un médecin ?',
       answer:
-        'Depuis la page Services, utilisez la recherche, les catégories et les sous-categories pour filtrer les profils disponibles.',
+        'Depuis la page Services, utilisez la recherche, les catégories et les sous-catégories pour filtrer les profils disponibles.',
     },
     {
       question: 'Comment prendre rendez-vous avec un médecin ?',
       answer:
-        'Ouvrez la carte du médecin puis cliquez sur Prendre rendez-vous. Le client se deplace ensuite au cabinet ou au point de consultation.',
+        'Ouvrez la carte du médecin puis cliquez sur Prendre rendez-vous. Le client se déplace ensuite au cabinet ou au point de consultation.',
     },
     {
       question: 'Puis-je négocier un prix avec un prestataire ?',
@@ -58,7 +58,7 @@ export class ContactPageComponent {
     {
       question: 'Comment signaler un litige ?',
       answer:
-        'Depuis l espace compte, un client peut signaler un problème lie a une prestation. Le litige garde les informations utiles, les messages et le suivi du dossier pour faciliter le traitement.',
+        'Depuis l’espace compte, un client peut signaler un problème lié à une prestation. Le litige garde les informations utiles, les messages et le suivi du dossier pour faciliter le traitement.',
     },
     {
       question: 'Comment suivre un prestataire ou une demande ?',
@@ -68,7 +68,7 @@ export class ContactPageComponent {
     {
       question: 'A quoi sert la messagerie ?',
       answer:
-        'La messagerie sert a clarifier le besoin, envoyer des images, pièces jointes ou vocaux, et garder une trace utile si un suivi ou un litige devient necessaire.',
+        'La messagerie sert a clarifier le besoin, envoyer des images, pièces jointes ou vocaux, et garder une trace utile si un suivi ou un litige devient nécessaire.',
     },
   ];
 

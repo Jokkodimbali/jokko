@@ -4,7 +4,7 @@
       <section class="mini-calendar">
         <div class="mini-calendar__head">
           <strong>{{ monthLabel() }}</strong>
-          <span>{{ activeTab() === 'done' ? doneItemsCount() : activeItemsCount() }} elements</span>
+          <span>{{ activeTab() === 'done' ? doneItemsCount() : activeItemsCount() }} éléments</span>
         </div>
 
         <div class="mini-calendar__weekdays" aria-hidden="true">
@@ -29,7 +29,7 @@
             [disabled]="day.day === 0"
             [attr.aria-pressed]="selectedCalendarDate() === day.dateKey"
             [attr.aria-label]="
-              day.day === 0 ? null : 'Filtrer les reservations du ' + day.day + ' ' + monthLabel()
+              day.day === 0 ? null : 'Filtrer les réservations du ' + day.day + ' ' + monthLabel()
             "
             (click)="selectCalendarDay(day)"
           >
@@ -44,7 +44,7 @@
         >
           <p>{{ calendarFilterMessage() }}</p>
           <button *ngIf="selectedCalendarDate()" type="button" (click)="clearCalendarFilter()">
-            Reinitialiser
+            Réinitialiser
           </button>
         </div>
       </section>
@@ -112,7 +112,7 @@
           [class.is-active]="activePeriod() === 'PAST'"
           (click)="setPeriodFilter('PAST')"
         >
-          Passee
+          Passée
         </button>
       </div>
 
@@ -152,7 +152,7 @@
                 '.'
               : activeTab() === 'done'
                 ? 'Aucune réservation terminée, annulée ou en litige.'
-                : 'Aucune réservation ou négociation ne correspond a ces criteres.'
+                : 'Aucune réservation ou négociation ne correspond à ces critères.'
           }}
         </p>
 

@@ -50,7 +50,7 @@ export class ServiceProposalUiService {
       }
 
       return input.isFixedPriceService || !input.isOfferAdjusted
-        ? 'Creation de la réservation...'
+        ? 'Création de la réservation...'
         : 'Envoi de la contre-offre...';
     }
 

@@ -6,7 +6,7 @@
       </span>
       <div>
         <h1>Archives & Historiques</h1>
-        <p>Litiges clos, factures generees automatiquement et transactions financieres</p>
+        <p>Litiges clos, factures générées automatiquement et transactions financières</p>
       </div>
     </div>
 
@@ -41,13 +41,13 @@
       </button>
     </nav>
 
-    <div class="admin-archives__summary" aria-label="Synthese des archives">
+    <div class="admin-archives__summary" aria-label="Synthèse des archives">
       <article>
-        <small>Facturation archivee</small>
+        <small>Facturation archivée</small>
         <strong>{{ formatMoney(data.totals.invoiceGrossAmount) }}</strong>
       </article>
       <article>
-        <small>Commissions tracees</small>
+        <small>Commissions tracées</small>
         <strong>{{ formatMoney(data.totals.invoiceCommissionAmount) }}</strong>
       </article>
       <article>
@@ -87,7 +87,7 @@
           </tr>
           <tr *ngIf="activeRows(data).length === 0">
             <td colspan="8" class="admin-archives__empty-row">
-              Aucun element ne correspond a cette recherche.
+              Aucun élément ne correspond à cette recherche.
             </td>
           </tr>
         </tbody>
@@ -95,7 +95,7 @@
       <footer class="admin-archives__pagination" *ngIf="data.pagination.total > 0">
         <span
           >{{ pageStart(data) }}-{{ pageEnd(data) }} sur
-          {{ data.pagination.total }} element(s)</span
+          {{ data.pagination.total }} élément(s)</span
         >
         <nav aria-label="Pagination des archives">
           <button type="button" [disabled]="page(data) <= 1" (click)="previousPage(data)">
@@ -121,7 +121,7 @@
       <p>
         {{
           isLoading
-            ? 'Preparation des historiques consolides.'
+            ? 'Préparation des historiques consolides.'
             : 'Impossible de charger les archives pour le moment.'
         }}
       </p>

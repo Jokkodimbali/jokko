@@ -212,7 +212,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     { key: 'providers', label: 'Utilisateurs', icon: 'users', badge: () => this.providerCount() },
     {
       key: 'reservations',
-      label: 'Reservations',
+      label: 'Réservations',
       icon: 'calendar-days',
       badge: () => this.dashboard()?.reservations.active ?? 0,
     },
@@ -517,7 +517,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   protected saveAppBanners(): void {
     const banners = this.appBanners();
     if (banners.some((banner) => !banner.imageUrl)) {
-      this.feedback.error('Chaque banniere doit avoir une image.');
+      this.feedback.error('Chaque bannière doit avoir une image.');
       return;
     }
     this.isAppBannersLoading.set(true);
@@ -525,13 +525,13 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .saveAppBanners(banners)
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible d enregistrer les bannieres.');
+          this.feedback.error('Impossible d enregistrer les bannières.');
           return of(null);
         }),
       )
       .subscribe((result) => {
         this.isAppBannersLoading.set(false);
-        if (result !== null) this.feedback.success('Bannieres enregistrees.');
+        if (result !== null) this.feedback.success('Bannières enregistrées.');
       });
   }
 
@@ -592,7 +592,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .pipe(
         catchError(() => {
           this.isRegionsLoading.set(false);
-          this.feedback.error('Impossible de charger les données regionales pour le moment.');
+          this.feedback.error('Impossible de charger les données régionales pour le moment.');
           return of(null);
         }),
       )
@@ -624,7 +624,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .createCategory(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie creee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie créée.'));
   }
 
   protected bulkCreateCategories(payload: AdminCategoryPayload[]): void {
@@ -632,7 +632,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .bulkCreateCategories(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégories importees.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégories importées.'));
   }
 
   protected updateCategory(payload: { categoryId: string; payload: AdminCategoryPayload }): void {
@@ -640,7 +640,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .updateCategory(payload.categoryId, payload.payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie mise a jour.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie mise à jour.'));
   }
 
   protected updateSubCategorySpace(payload: {
@@ -654,7 +654,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .updateSubCategorySpace(payload.subCategoryId, payload.professionalSpaceType)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Type d espace de la sous-categorie mis a jour.'),
+        this.afterCategoryMutation(!!result, 'Type d’espace de la sous-catégorie mis à jour.'),
       );
   }
 
@@ -663,7 +663,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .disableCategory(categoryId)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie desactivee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie désactivée.'));
   }
 
   protected activateCategory(categoryId: string): void {
@@ -671,7 +671,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .activateCategory(categoryId)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie activee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Catégorie activée.'));
   }
 
   protected deleteEmptyCategory(categoryId: string): void {
@@ -680,7 +680,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .deleteEmptyCategory(categoryId)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Catégorie supprimee definitivement.'),
+        this.afterCategoryMutation(!!result, 'Catégorie supprimée définitivement.'),
       );
   }
 
@@ -689,7 +689,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .createSubCategory(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categorie creee.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categorie créée.'));
   }
 
   protected bulkCreateSubCategories(payload: AdminSubCategoryPayload[]): void {
@@ -697,7 +697,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .bulkCreateSubCategories(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories importees.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories importées.'));
   }
 
   protected assignSubCategories(payload: { categoryId: string; subCategoryIds: string[] }): void {
@@ -705,7 +705,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .assignSubCategories(payload.categoryId, payload.subCategoryIds)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories affectees.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categories affectées.'));
   }
 
   protected deleteUnusedSubCategory(subCategoryId: string): void {
@@ -714,7 +714,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .deleteUnusedSubCategory(subCategoryId)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Sous-categorie supprimee definitivement.'),
+        this.afterCategoryMutation(!!result, 'Sous-categorie supprimée définitivement.'),
       );
   }
 
@@ -875,7 +875,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   ): void {
     this.kycActionId.set(null);
     if (updated && this.isAdminDisputeCase(updated)) {
-      this.feedback.success('Litige mis a jour avec succès.');
+      this.feedback.success('Litige mis à jour avec succès.');
       this.disputeCases.set(
         this.disputeCases().map((dispute) => (dispute.id === updated.id ? updated : dispute)),
       );
@@ -945,7 +945,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     request
       .pipe(
         catchError(() => {
-          this.feedback.error('Impossible de mettre a jour ce prestataire.');
+          this.feedback.error('Impossible de mettre à jour ce prestataire.');
           return of(null);
         }),
       )
@@ -955,7 +955,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   private afterProviderMutation(provider: AdminProviderProfile | null): void {
     this.isProviderActionLoading.set(false);
     if (!provider) return;
-    this.feedback.success('Statut du prestataire mis a jour.');
+    this.feedback.success('Statut du prestataire mis à jour.');
     const query = this.providerQuery();
     const remainsVisible = query.active === undefined || query.active === provider.active;
     const previousProvider = this.providerProfiles().find((item) => item.id === provider.id);
@@ -1161,7 +1161,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
         catchError((error) => {
           this.kycActionId.set(null);
           this.feedback.error(
-            getHttpErrorMessage(error, 'Impossible de rejeter ce diplome médecin.'),
+            getHttpErrorMessage(error, 'Impossible de rejeter ce diplôme médecin.'),
           );
           return of(null);
         }),

@@ -3,10 +3,10 @@
     <div class="admin-payments__hero-copy">
       <span class="admin-payments__eyebrow">
         <lucide-icon name="wallet-cards" size="18" [strokeWidth]="2.2"></lucide-icon>
-        Operations financieres
+        Opérations financières
       </span>
       <h1>Paiements et séquestre</h1>
-      <p>Suivez les encaissements, les remboursements et les fonds en attente de liberation.</p>
+      <p>Suivez les encaissements, les remboursements et les fonds en attente de libération.</p>
     </div>
     <button class="admin-payments__refresh" type="button" [disabled]="isLoading()" (click)="load()">
       <lucide-icon name="refresh-cw" size="17" [strokeWidth]="2.3"></lucide-icon>
@@ -18,7 +18,7 @@
     <article class="admin-payments__stat admin-payments__stat--primary">
       <span><lucide-icon name="circle-check" size="19"></lucide-icon>Paiements suivis</span>
       <strong>{{ stats.totalPayments }}</strong>
-      <small>Operations enregistrées</small>
+      <small>Opérations enregistrées</small>
     </article>
     <article class="admin-payments__stat">
       <span><lucide-icon name="banknote" size="19"></lucide-icon>Volume brut</span>
@@ -33,14 +33,14 @@
     <article class="admin-payments__stat admin-payments__stat--escrow">
       <span><lucide-icon name="lock-keyhole" size="19"></lucide-icon>Séquestre en attente</span>
       <strong>{{ money(stats.totalEscrowAmount) }}</strong>
-      <small>{{ stats.pendingEscrowReleases }} liberation(s) a traiter</small>
+      <small>{{ stats.pendingEscrowReleases }} libération(s) à traiter</small>
     </article>
   </section>
 
   <form class="admin-payments__filters" (ngSubmit)="applyFilters()">
     <div class="admin-payments__filter-title">
       <lucide-icon name="sliders-horizontal" size="18" [strokeWidth]="2.2"></lucide-icon>
-      <span><strong>Filtrer les paiements</strong><small>Affinez la liste des operations</small></span>
+      <span><strong>Filtrer les paiements</strong><small>Affinez la liste des opérations</small></span>
     </div>
     <label>
       <span>Statut</span>
@@ -55,9 +55,9 @@
       </select>
     </label>
     <label>
-      <span>Methode</span>
+      <span>Méthode</span>
       <select name="method" [(ngModel)]="method">
-        <option value="">Toutes les methodes</option>
+        <option value="">Toutes les méthodes</option>
         <option value="WAVE">Wave</option>
         <option value="ORANGE_MONEY">Orange Money</option>
         <option value="CARD">Carte</option>
@@ -71,7 +71,7 @@
       [disabled]="isLoading()"
       (click)="clearFilters()"
     >
-      Reinitialiser
+      Réinitialiser
     </button>
   </form>
 
@@ -89,9 +89,9 @@
         <table>
           <thead>
             <tr>
-              <th>Reference</th>
+              <th>Référence</th>
               <th>Réservation</th>
-              <th>Methode</th>
+              <th>Méthode</th>
               <th>Montant</th>
               <th>Séquestre</th>
               <th>Actions</th>
@@ -139,7 +139,7 @@
       <div class="admin-payments__state" *ngIf="!isLoading() && payments().length === 0">
         <lucide-icon name="folder-search" size="27"></lucide-icon>
         <strong>Aucun paiement trouve</strong>
-        <span>Modifiez les filtres pour afficher d'autres operations.</span>
+        <span>Modifiez les filtres pour afficher d'autres opérations.</span>
       </div>
 
       <footer class="admin-payments__pagination" *ngIf="!isLoading() && totalPayments() > 0">
@@ -159,24 +159,24 @@
     <aside class="admin-payments__rail">
       <article class="admin-payments__card admin-payments__detail" *ngIf="selected() as payment; else detailPrompt">
         <header class="admin-payments__card-head">
-          <div><span>Opération selectionnee</span><h2>Détail du paiement</h2></div>
+          <div><span>Opération sélectionnée</span><h2>Détail du paiement</h2></div>
           <button type="button" aria-label="Fermer le détail" (click)="selected.set(null)">
             <lucide-icon name="x" size="18"></lucide-icon>
           </button>
         </header>
         <div class="admin-payments__detail-amount">
-          <small>Montant paye</small>
+          <small>Montant payé</small>
           <strong>{{ money(payment.amount) }}</strong>
           <span [class]="'admin-payments__badge admin-payments__badge--' + statusTone(payment.status)">
             {{ statusLabel(payment.status) }}
           </span>
         </div>
         <dl>
-          <div><dt>Reference</dt><dd>{{ payment.id }}</dd></div>
+          <div><dt>Référence</dt><dd>{{ payment.id }}</dd></div>
           <div><dt>Réservation</dt><dd>{{ payment.bookingId }}</dd></div>
           <div><dt>Commission</dt><dd>{{ money(payment.commissionAmount) }}</dd></div>
           <div><dt>Net prestataire</dt><dd>{{ money(payment.netAmount) }}</dd></div>
-          <div><dt>Methode</dt><dd>{{ methodLabel(payment.method) }}</dd></div>
+          <div><dt>Méthode</dt><dd>{{ methodLabel(payment.method) }}</dd></div>
           <div><dt>Date</dt><dd>{{ date(payment.createdAt) }}</dd></div>
         </dl>
         <button class="admin-payments__detail-refund" type="button" *ngIf="canRefund(payment)" (click)="openRefund(payment)">
@@ -187,13 +187,13 @@
         <article class="admin-payments__card admin-payments__detail-prompt">
           <span><lucide-icon name="receipt" size="25"></lucide-icon></span>
           <h2>Détail du paiement</h2>
-          <p>Cliquez sur une reference pour consulter les montants et le statut complet.</p>
+          <p>Cliquez sur une référence pour consulter les montants et le statut complet.</p>
         </article>
       </ng-template>
 
       <article class="admin-payments__card admin-payments__escrow">
         <header class="admin-payments__card-head">
-          <div><span>Versements</span><h2>Sequestres eligibles</h2></div>
+          <div><span>Versements</span><h2>Séquestres éligibles</h2></div>
           <b>{{ escrow().length }}</b>
         </header>
         <div class="admin-payments__escrow-list" *ngIf="escrow().length > 0">
@@ -205,7 +205,7 @@
         <p class="admin-payments__escrow-empty" *ngIf="escrow().length === 0">Aucun versement automatique en attente.</p>
         <em *ngIf="escrowResult() as result">{{ result.processedCount }} traite(s), {{ result.failedCount }} en erreur.</em>
         <button class="admin-payments__escrow-action" type="button" [disabled]="escrow().length === 0" (click)="confirmEscrow = true">
-          <lucide-icon name="shield-check" size="18"></lucide-icon>Liberer les fonds eligibles
+          <lucide-icon name="shield-check" size="18"></lucide-icon>Libérer les fonds éligibles
         </button>
       </article>
     </aside>
@@ -222,9 +222,9 @@
 
   <div class="admin-payments__modal" *ngIf="confirmEscrow" (click)="confirmEscrow = false">
     <article (click)="$event.stopPropagation()">
-      <header><span><lucide-icon name="shield-check" size="21"></lucide-icon></span><div><small>Validation requise</small><h2>Liberer les fonds eligibles</h2></div></header>
-      <p>Le système traitera les {{ escrow().length }} paiement(s) actuellement prets a être verses.</p>
-      <footer><button type="button" (click)="confirmEscrow = false">Annuler</button><button type="button" [disabled]="action() === 'escrow'" (click)="processEscrow()">{{ action() === 'escrow' ? 'Traitement...' : 'Confirmer la liberation' }}</button></footer>
+      <header><span><lucide-icon name="shield-check" size="21"></lucide-icon></span><div><small>Validation requise</small><h2>Libérer les fonds éligibles</h2></div></header>
+      <p>Le système traitera les {{ escrow().length }} paiement(s) actuellement prêts à être versés.</p>
+      <footer><button type="button" (click)="confirmEscrow = false">Annuler</button><button type="button" [disabled]="action() === 'escrow'" (click)="processEscrow()">{{ action() === 'escrow' ? 'Traitement...' : 'Confirmer la libération' }}</button></footer>
     </article>
   </div>
 </section>

@@ -294,14 +294,14 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         statusIcon: negotiationStatusIcon(proposal.status),
         statusTone: this.proposalStatusTone(proposal.status),
         personName: proposal.providerName,
-        categoryLabel: 'Negociation',
+        categoryLabel: 'Négociation',
         serviceName: proposal.serviceName,
         dateLabel: proposal.appointmentDate
           ? this.formatFullDateTimePart(proposal.appointmentDate, 'date')
-          : 'Date a confirmer',
+          : 'Date à confirmer',
         timeLabel: proposal.appointmentDate
           ? this.formatFullDateTimePart(proposal.appointmentDate, 'time')
-          : 'Heure a confirmer',
+          : 'Heure à confirmer',
         priceLabel: this.formatAmount(proposal.amount) + ' FCFA',
         avatarUrl: this.selectedConversation()?.counterpart.avatarUrl ?? null,
         initials: this.initials(proposal.providerName),
@@ -461,7 +461,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       return 'Preparation...';
     }
 
-    return this.visibleProposalStep()?.reservationId ? 'Payez maintenant' : 'Preparer le paiement';
+    return this.visibleProposalStep()?.reservationId ? 'Payez maintenant' : 'Préparer le paiement';
   });
 
   protected readonly acceptedCancelActionLabel = computed(() => {
@@ -623,7 +623,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     const professionalProfileId =
       conversation?.professionalProfileId || conversation?.counterpart.professionalProfileId;
     if (!professionalProfileId) {
-      this.feedback.error('Impossible de retrouver le prestataire associe a cette discussion.');
+      this.feedback.error('Impossible de retrouver le prestataire associé à cette discussion.');
       return;
     }
 
@@ -837,10 +837,10 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     }
 
     if (kind === 'image') {
-      return this.selectedAttachmentName() || 'Image prete a envoyer';
+      return this.selectedAttachmentName() || 'Image prête a envoyer';
     }
 
-    return this.selectedAttachmentName() || 'Pièce jointe prete a envoyer';
+    return this.selectedAttachmentName() || 'Pièce jointe prête a envoyer';
   }
 
   protected openMedia(mediaUrl: string): void {
@@ -851,7 +851,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
       },
       error: () => {
-        this.feedback.error('Impossible de recuperer ce document pour le moment.');
+        this.feedback.error('Impossible de récupérer ce document pour le moment.');
       },
     });
   }
@@ -939,8 +939,8 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     if (file.size > maxSize) {
       this.feedback.error(
         kind === 'image'
-          ? "L'image ne doit pas depasser 8 Mo."
-          : 'La pièce jointe ne doit pas depasser 12 Mo.',
+          ? "L'image ne doit pas dépasser 8 Mo."
+          : 'La pièce jointe ne doit pas dépasser 12 Mo.',
       );
       return;
     }
@@ -983,7 +983,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       },
       error: () => {
         this.isUploadingMedia.set(false);
-        this.feedback.error("Impossible d'envoyer ce media pour le moment.");
+        this.feedback.error("Impossible d'envoyer ce média pour le moment.");
       },
     });
   }
@@ -1059,7 +1059,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       error: () => {
         this.isUploadingMedia.set(false);
         this.selectedAttachmentName.set(null);
-        this.feedback.error("Impossible d'envoyer ce media pour le moment.");
+        this.feedback.error("Impossible d'envoyer ce média pour le moment.");
       },
     });
   }
@@ -1247,16 +1247,16 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         return "Le navigateur bloque le micro pour ce site. Vérifiez l'autorisation du site dans la barre d'adresse.";
       case 'NotFoundError':
       case 'DevicesNotFoundError':
-        return 'Aucun micro detecte sur cet appareil.';
+        return 'Aucun micro détecté sur cet appareil.';
       case 'NotReadableError':
       case 'TrackStartError':
         return 'Le micro est autorise, mais il est déjà utilise ou bloque par Windows.';
       case 'AbortError':
-        return "Le micro n'a pas pu demarrer. Fermez les autres applications audio puis reessayez.";
+        return "Le micro n'a pas pu démarrer. Fermez les autres applications audio puis réessayez.";
       case 'NotSupportedError':
         return "Ce navigateur ne supporte pas le format d'enregistrement vocal.";
       default:
-        return "Impossible de demarrer l'enregistrement vocal. Vérifiez le micro puis reessayez.";
+        return "Impossible de démarrer l'enregistrement vocal. Vérifiez le micro puis réessayez.";
     }
   }
 
@@ -1333,7 +1333,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
           this.isUpdatingProposal.set(false);
           this.isCounterOfferOpen.set(false);
           this.counterOfferAmount.set(null);
-          this.feedback.success('Nouvelle offre envoyee au client.');
+          this.feedback.success('Nouvelle offre envoyée au client.');
         },
         error: () => {
           const message = "Impossible d'envoyer cette nouvelle offre.";
@@ -1382,7 +1382,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         dateHeure: draft.appointmentDate,
         adresseClient: draft.address,
         dureeMinutes: draft.durationMinutes,
-        notes: `Reservation creee apres acceptation du prix propose: ${this.formatAmount(proposal.amount)} FCFA.`,
+        notes: `Réservation créée après acceptation du prix propose: ${this.formatAmount(proposal.amount)} FCFA.`,
       })
       .subscribe({
         next: (reservation) => {
@@ -1424,7 +1424,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     if (proposal.reservationId) {
       this.isCancellingAcceptedProposal.set(true);
       this.appointmentsService
-        .cancelAppointment(proposal.reservationId, 'Annulation demandee depuis la messagerie.')
+        .cancelAppointment(proposal.reservationId, 'Annulation demandée depuis la messagerie.')
         .subscribe({
           next: () => {
             this.feedback.success('Réservation annulée.');
@@ -1457,7 +1457,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     this.proposalService
       .cancelPriceProposal(
         proposal.negotiationId,
-        'Annulation demandee par le client depuis la messagerie.',
+        'Annulation demandée par le client depuis la messagerie.',
       )
       .subscribe({
         next: (updatedProposal) => {
@@ -1516,7 +1516,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         );
         this.isUpdatingProposal.set(false);
         this.isCounterOfferOpen.set(false);
-        this.feedback.success('Proposition acceptee.');
+        this.feedback.success('Proposition acceptée.');
       },
       error: () => {
         const message = "Impossible d'accepter cette proposition.";
@@ -1742,7 +1742,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.loadAppointmentPreview(reservationId);
       },
       error: () => {
-        const message = "Impossible d'ouvrir la discussion liee a cette réservation.";
+        const message = "Impossible d'ouvrir la discussion liée à cette réservation.";
         this.errorMessage.set(message);
         this.feedback.error(message);
         this.isLoadingConversations.set(false);
@@ -1806,7 +1806,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.loadMessages(conversation.id);
       },
       error: () => {
-        const message = "Impossible d'ouvrir la discussion liee a cette négociation.";
+        const message = "Impossible d'ouvrir la discussion liée à cette négociation.";
         this.errorMessage.set(message);
         this.feedback.error(message);
         this.isLoadingConversations.set(false);
@@ -2450,7 +2450,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     const serviceMatch = message.match(/Service:\s*([^.]+)\./i);
     const dateMatch = message.match(/Date souhaitee:\s*([^.]+)\./i);
     const addressMatch = message.match(/Adresse:\s*([^.]+)\./i);
-    const durationMatch = message.match(/Duree:\s*(\d{1,4})\s*minutes?\./i);
+    const durationMatch = message.match(/Dur[ée]e:\s*(\d{1,4})\s*minutes?\./i);
     const parsedDuration = durationMatch ? Number(durationMatch[1]) : null;
     const durationMinutes =
       typeof parsedDuration === 'number' &&
@@ -2600,7 +2600,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     if (proposal.status !== 'EN_ATTENTE_PRESTATAIRE') {
       const actionLabel =
         action === 'accept' ? 'acceptee' : action === 'reject' ? 'annulee' : 'modifiee';
-      this.errorMessage.set(`Cette proposition ne peut plus etre ${actionLabel}.`);
+      this.errorMessage.set(`Cette proposition ne peut plus être ${actionLabel}.`);
       return false;
     }
 
@@ -2731,7 +2731,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   private formatFullDateTimePart(value: string, part: 'date' | 'time'): string {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) {
-      return part === 'date' ? 'Date a confirmer' : 'Heure a confirmer';
+      return part === 'date' ? 'Date à confirmer' : 'Heure à confirmer';
     }
 
     if (part === 'date') {

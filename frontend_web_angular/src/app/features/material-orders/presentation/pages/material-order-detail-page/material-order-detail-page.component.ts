@@ -81,7 +81,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
     return 4;
   });
   protected readonly steps = computed<AppointmentTrackingStep[]>(() =>
-    ['Quincaillerie', 'Materiel', 'Paiement', 'Livraison'].map((label, index) => ({
+    ['Quincaillerie', 'Matériel', 'Paiement', 'Livraison'].map((label, index) => ({
       label,
       icon: 'circle',
       state:
@@ -248,7 +248,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
       EN_ATTENTE_PAIEMENT: 'Tout le matériel est disponible',
       PARTIELLEMENT_DISPONIBLE: 'Matériel partiellement disponible',
       INDISPONIBLE: 'Matériel indisponible',
-      PAYEE_QUINCAILLERIE: 'Commande payee',
+      PAYEE_QUINCAILLERIE: 'Commande payée',
       EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
       TRANSPORTEUR_ASSIGNE: 'Livreur assigne',
       LIVREE: 'Matériel livre',

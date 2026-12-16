@@ -5,9 +5,9 @@
         <lucide-icon name="map-pinned" size="18" [strokeWidth]="2.4"></lucide-icon>
         Couverture territoriale
       </span>
-      <h1>Carte operationnelle du Sénégal</h1>
+      <h1>Carte opérationnelle du Sénégal</h1>
       <p>
-        Visualisez la repartition des prestataires, des clients, des réservations et du chiffre
+        Visualisez la répartition des prestataires, des clients, des réservations et du chiffre
         d'affaires par région. Chaque indicateur est calcule depuis les données enregistrées.
       </p>
     </div>
@@ -30,10 +30,10 @@
     <article>
       <span>Prestataires actifs</span>
       <strong>{{ formatNumber(data.totals.activeProviders) }}</strong>
-      <small>{{ data.coverage.verifiedCoverageRate }}% de profils verifies</small>
+      <small>{{ data.coverage.verifiedCoverageRate }}% de profils vérifiés</small>
     </article>
     <article>
-      <span>Clients references</span>
+      <span>Clients références</span>
       <strong>{{ formatNumber(data.totals.clients) }}</strong>
       <small>Comptes clients repartis par adresse</small>
     </article>
@@ -79,7 +79,7 @@
             class="admin-senegal-map"
             viewBox="0 0 760 590"
             role="img"
-            aria-label="Repartition regionale du Sénégal"
+            aria-label="Répartition régionale du Sénégal"
           >
             <g *ngFor="let mapRegion of mapRegions">
               <polygon
@@ -114,7 +114,7 @@
         </div>
 
         <aside class="admin-regions-focus" *ngIf="selectedRegion(data) as selected">
-          <span>Région selectionnee</span>
+          <span>Région sélectionnée</span>
           <h3>{{ selected.name }}</h3>
           <p>{{ regionShare(selected, data) }}% de l'activité territoriale suivie</p>
           <div>
@@ -138,9 +138,9 @@
     </article>
 
     <aside class="admin-regions-quality">
-      <h2>Sante du reseau</h2>
+      <h2>Santé du réseau</h2>
       <div>
-        <span>Profils verifies</span>
+        <span>Profils vérifiés</span>
         <strong>{{ data.coverage.verifiedCoverageRate }}%</strong>
       </div>
       <div>
@@ -163,7 +163,7 @@
       <div>
         <h2>Détail par région</h2>
         <p>
-          Les lignes croisent les profils, clients, réservations, paiements et litiges presents dans
+          Les lignes croisent les profils, clients, réservations, paiements et litiges présents dans
           la base.
         </p>
       </div>
@@ -177,7 +177,7 @@
         <span>Clients</span>
         <span>Activité</span>
         <span>Revenus</span>
-        <span>Qualite</span>
+        <span>Qualité</span>
       </div>
 
       <div class="admin-regions-row" *ngFor="let region of data.regions; trackBy: regionTrackBy">
@@ -195,7 +195,7 @@
           <strong>{{ formatNumber(region.providers) }}</strong>
           <small
             >{{ formatNumber(region.activeProviders) }} actifs - {{ region.verificationRate }}%
-            verifies</small
+            vérifiés</small
           >
         </div>
         <div>
@@ -229,11 +229,11 @@
       size="38"
       [strokeWidth]="2.2"
     ></lucide-icon>
-    <h1>{{ isLoading ? 'Chargement des régions' : 'Aucune donnee regionale disponible' }}</h1>
+    <h1>{{ isLoading ? 'Chargement des régions' : 'Aucune donnée régionale disponible' }}</h1>
     <p>
       {{
         isLoading
-          ? 'Preparation de la couverture territoriale.'
+          ? 'Préparation de la couverture territoriale.'
           : 'Les profils et les clients doivent renseigner leur adresse pour alimenter cette vue.'
       }}
     </p>

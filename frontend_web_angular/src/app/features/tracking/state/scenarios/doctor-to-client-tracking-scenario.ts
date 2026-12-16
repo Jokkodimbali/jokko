@@ -28,7 +28,7 @@ export class DoctorToClientTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected idleClientDescription(): string {
-    return "Votre médecin se prepare. L'heure de rendez-vous a été bloquee dans son agenda.";
+    return "Votre médecin se prépare. L'heure de rendez-vous a été bloquée dans son agenda.";
   }
 
   protected completedClientDescription(): string {

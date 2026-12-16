@@ -82,7 +82,7 @@ export class AppointmentDocumentRendererService {
       this.triggerPdfDownload(pdf.output('blob'), fileName);
       return true;
     } catch {
-      this.feedback.error('Impossible de generer le PDF pour le moment.');
+      this.feedback.error('Impossible de générer le PDF pour le moment.');
       return false;
     } finally {
       frame.remove();

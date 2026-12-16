@@ -16,7 +16,7 @@
         [class.is-active]="mode() === 'destinataire'"
         (click)="switchMode('destinataire')"
       >
-        Depot de Colis
+        Dépôt de Colis
       </button>
     </nav>
     <ng-template #singleQrHeader>
@@ -67,9 +67,9 @@
           </div>
           <p>
             Placez le QR code de
-            {{ mode() === 'expediteur' ? "l'expediteur" : 'destinataire' }}
+            {{ mode() === 'expediteur' ? "l'expéditeur" : 'destinataire' }}
             dans le cadre pour valider
-            {{ mode() === 'expediteur' ? 'la reception' : 'le depot' }}.
+            {{ mode() === 'expediteur' ? 'la réception' : 'le dépôt' }}.
           </p>
           <p *ngIf="cameraError()" class="parcel-qr__camera-error">{{ cameraError() }}</p>
           <button
@@ -81,16 +81,16 @@
             <lucide-icon name="camera" size="17" [strokeWidth]="2.4"></lucide-icon>
             {{
               isCameraActive()
-                ? 'Desactiver la camera'
+                ? 'Désactiver la caméra'
                 : isCameraStarting()
                   ? 'Activation...'
-                  : 'Activer la camera'
+                  : 'Activer la caméra'
             }}
           </button>
           <textarea
             [value]="manualScanValue()"
             (input)="updateScannedPayload($any($event.target).value)"
-            placeholder="Saisir manuellement la reference si la camera ne fonctionne pas"
+            placeholder="Saisir manuellement la référence si la caméra ne fonctionne pas"
           ></textarea>
           <div class="parcel-qr__scan-actions">
             <button type="button" class="parcel-qr__scan" (click)="validateScannedQr()">
@@ -135,7 +135,7 @@
 
       <div class="parcel-qr__status">
         <i></i>
-        {{ isCheckpointValidated() ? 'Validation effectuee' : statusLabel() }}
+        {{ isCheckpointValidated() ? 'Validation effectuée' : statusLabel() }}
       </div>
 
       <button
@@ -173,18 +173,18 @@
       <section *ngIf="isDeliveryPersonView() && !scanMode()" class="parcel-qr__scanner">
         <h2>Validation livreur</h2>
         <p>
-          Scannez le QR code presente par
-          {{ mode() === 'expediteur' ? "l'expediteur" : 'le destinataire' }}, puis validez
+          Scannez le QR code présenté par
+          {{ mode() === 'expediteur' ? "l'expéditeur" : 'le destinataire' }}, puis validez
           uniquement si les colis correspondent.
         </p>
         <textarea
           [value]="manualScanValue()"
           (input)="updateScannedPayload($any($event.target).value)"
-          placeholder="Saisissez manuellement la reference si la camera ne fonctionne pas..."
+          placeholder="Saisissez manuellement la référence si la caméra ne fonctionne pas..."
         ></textarea>
         <button type="button" class="parcel-qr__scan" (click)="validateScannedQr()">
           <lucide-icon name="maximize-2" size="17" [strokeWidth]="2.4"></lucide-icon>
-          Valider le {{ mode() === 'expediteur' ? 'retrait' : 'depot' }}
+          Valider le {{ mode() === 'expediteur' ? 'retrait' : 'dépôt' }}
         </button>
         <strong *ngIf="validationMessage()" class="parcel-qr__scanner-success">
           {{ validationMessage() }}

@@ -186,7 +186,7 @@
 
           <div class="doctor-space__calendar">
             <div class="doctor-space__calendar-head">
-              <button type="button" (click)="previousYear()" aria-label="Annee precedente">
+              <button type="button" (click)="previousYear()" aria-label="Année précédente">
                 &lsaquo;&lsaquo;
               </button>
               <button type="button" (click)="previousMonth()" aria-label="Mois précédent">
@@ -196,7 +196,7 @@
               <button type="button" (click)="nextMonth()" aria-label="Mois suivant">
                 &rsaquo;
               </button>
-              <button type="button" (click)="nextYear()" aria-label="Annee suivante">
+              <button type="button" (click)="nextYear()" aria-label="Année suivante">
                 &rsaquo;&rsaquo;
               </button>
             </div>
@@ -356,7 +356,7 @@
                 [class.doctor-space__switch--active]="day.enabled"
                 [disabled]="isSaving()"
                 (click)="toggleDay(day)"
-                [attr.aria-label]="day.enabled ? 'Desactiver ' + day.label : 'Activer ' + day.label"
+                [attr.aria-label]="day.enabled ? 'Désactiver ' + day.label : 'Activer ' + day.label"
               >
                 <span></span>
               </button>
@@ -550,7 +550,7 @@
             <div
               class="doctor-space__vehicle-options"
               role="radiogroup"
-              aria-label="Type de vehicule"
+              aria-label="Type de véhicule"
             >
               <button
                 *ngFor="let vehicle of vehicleOptions"
@@ -800,7 +800,7 @@
             <small>{{
               uploadingProfessionalAsset() === 'service-image'
                 ? 'Upload en cours...'
-                : 'Cette image sera affichee sur la fiche publique.'
+                : 'Cette image sera affichée sur la fiche publique.'
             }}</small>
           </label>
           <div class="doctor-space__motif-field doctor-space__motif-field--toggle">
@@ -1170,7 +1170,7 @@
               type="date"
               [ngModel]="agendaPeriodStart()"
               (ngModelChange)="updateAgendaPeriodStart($event)"
-              aria-label="Date de debut"
+              aria-label="Date de début"
             />
             <span>&rarr;</span>
             <input
@@ -1238,7 +1238,7 @@
             (dragend)="endAgendaDrag()"
             (click)="openAgendaReservation(event)"
             [attr.aria-label]="
-              'Ouvrir la reservation ' + event.title + ' avec ' + event.clientLabel
+              'Ouvrir la réservation ' + event.title + ' avec ' + event.clientLabel
             "
           >
             <span class="doctor-space__agenda-event-status">{{ event.statusLabel }}</span>
@@ -1461,7 +1461,7 @@
             [class.is-active]="negotiationFilter() === 'PENDING'"
             (click)="selectNegotiationFilter('PENDING')"
           >
-            <span>A traiter</span>
+            <span>À traiter</span>
             <strong>{{ negotiationPendingCount() }}</strong>
           </button>
           <button
@@ -1591,7 +1591,7 @@
                 (click)="openNegotiation(negotiation)"
               >
                 {{
-                  negotiation.statut === 'EN_ATTENTE_PRESTATAIRE' ? 'Negocier' : 'Voir le détail'
+                  negotiation.statut === 'EN_ATTENTE_PRESTATAIRE' ? 'Négocier' : 'Voir le détail'
                 }}
               </button>
             </div>
@@ -1710,8 +1710,8 @@
         class="doctor-space__negotiation-empty"
         [textContent]="
           activeSection() === 'patient-appointments'
-            ? 'Aucun rendez-vous patient ne correspond a ce mois et a ce statut.'
-            : 'Aucune negotiation ne correspond a ce mois et a ce statut.'
+            ? 'Aucun rendez-vous patient ne correspond à ce mois et à ce statut.'
+            : 'Aucune négociation ne correspond à ce mois et à ce statut.'
         "
       >
         Aucune négociation ne correspond à ce mois et à ce statut.
@@ -1805,7 +1805,7 @@
             [disabled]="!canRequestEscrowRelease(escrow)"
           >
             {{
-              releasingEscrowId() === escrow.paymentId ? 'Liberation...' : 'Demander la liberation'
+              releasingEscrowId() === escrow.paymentId ? 'Libération...' : 'Demander la libération'
             }}
           </button>
         </article>

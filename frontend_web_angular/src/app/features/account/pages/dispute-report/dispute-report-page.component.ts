@@ -58,19 +58,19 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
       key: 'bad_work',
       icon: 'wrench',
       label: 'Travail mal fait ou incomplet',
-      caption: 'Le resultat ne correspond pas a ce qui est convenu',
+      caption: 'Le résultat ne correspond pas à ce qui est convenu',
     },
     {
       key: 'provider_absent',
       icon: 'users',
-      label: 'Le prestataire ne s est pas presente',
-      caption: 'Absence sans preavis ni justificatif',
+      label: 'Le prestataire ne s’est pas présenté',
+      caption: 'Absence sans préavis ni justificatif',
     },
     {
       key: 'billing',
       icon: 'banknote',
       label: 'Problème de facture',
-      caption: 'Le prix demande sur place etait different',
+      caption: 'Le prix demande sur place était différent',
     },
     {
       key: 'other',
@@ -225,7 +225,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
     return ['PAYEE_SEQUESTRE', 'EN_COURS', 'TERMINEE', 'NO_SHOW', 'LITIGE'].includes(
       appointment.status,
     )
-      ? 'Montant paye'
+      ? 'Montant payé'
       : 'Montant estime';
   }
 
@@ -243,7 +243,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
 
   private validateEvidenceFiles(files: File[]): string | null {
     if (files.length > DISPUTE_EVIDENCE_MAX_FILES) {
-      return 'Ajoutez 4 pièces maximum a la fois.';
+      return 'Ajoutez 4 pièces maximum à la fois.';
     }
 
     if (files.some((file) => !DISPUTE_EVIDENCE_ACCEPTED_TYPES.has(file.type))) {

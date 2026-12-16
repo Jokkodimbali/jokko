@@ -72,7 +72,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   });
 
   private readonly allPaymentOptions: PaymentOption[] = [
-    { id: 'WAVE', label: 'Wave', logoUrl: '/wave.png', subtitle: 'Paiement mobile instantane' },
+    { id: 'WAVE', label: 'Wave', logoUrl: '/wave.png', subtitle: 'Paiement mobile instantané' },
     {
       id: 'ORANGE_MONEY',
       label: 'Orange Money',
@@ -118,7 +118,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
     this.isProfessionalViewer()
       ? 'Client'
       : this.isMedicinePaymentFlow()
-        ? 'Medecin'
+        ? 'Médecin'
         : 'Prestataire',
   );
   protected readonly confirmedHeadingDescription = computed(() => {
@@ -132,19 +132,19 @@ export class AppointmentPaymentPageComponent implements OnInit {
     }
     if (this.isProfessionalViewer()) {
       const clientName = appointment?.clientName || 'Le client';
-      return `La reservation de ${clientName} est confirmee. Vous pouvez maintenant preparer la prestation.`;
+      return `La réservation de ${clientName} est confirmée. Vous pouvez maintenant préparer la prestation.`;
     }
 
     const providerLabel = this.isMedicinePaymentFlow() ? 'Le médecin' : 'Le prestataire';
-    return `Votre reservation a ete enregistree. ${providerLabel} se prepare pour votre service.`;
+    return `Votre réservation a été enregistrée. ${providerLabel} se prépare pour votre service.`;
   });
   protected readonly confirmedAmountCaption = computed(() =>
     this.isProfessionalViewer() ? 'Paiement du client' : 'Total payé',
   );
   protected readonly confirmedNotificationNote = computed(() =>
     this.isProfessionalViewer()
-      ? 'Le client a recu le récapitulatif par SMS et email'
-      : 'Un récapitulatif vous a été envoye par SMS et email',
+      ? 'Le client a reçu le récapitulatif par SMS et email'
+      : 'Un récapitulatif vous a été envoyé par SMS et email',
   );
   protected readonly paymentCommissionLabel = computed(() => {
     const total = this.toPositiveAmount(this.appointment()?.agreedPrice) ?? 0;
@@ -164,10 +164,10 @@ export class AppointmentPaymentPageComponent implements OnInit {
     }
 
     if (!agreedPrice || servicePrice === agreedPrice) {
-      return 'Difference';
+      return 'Différence';
     }
 
-    return agreedPrice < servicePrice ? 'Economie' : 'Ajustement';
+    return agreedPrice < servicePrice ? 'Économie' : 'Ajustement';
   });
   protected readonly comparisonAmountLabel = computed(() => {
     const appointment = this.appointment();
@@ -202,9 +202,9 @@ export class AppointmentPaymentPageComponent implements OnInit {
     const servicePrice = this.toPositiveAmount(appointment?.servicePrice);
     const agreedPrice = this.toPositiveAmount(appointment?.agreedPrice);
     if (servicePrice && agreedPrice && agreedPrice < servicePrice) {
-      return `Vous economisez ${this.formatAmountValue(servicePrice - agreedPrice)} FCFA`;
+      return `Vous économisez ${this.formatAmountValue(servicePrice - agreedPrice)} FCFA`;
     }
-    return 'Votre réservation est prete a être finalisee';
+    return 'Votre réservation est prête à être finalisée';
   });
   protected readonly acceptedOfferBannerTitle = computed(() => {
     const appointment = this.appointment();
@@ -370,7 +370,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
     this.errorMessage.set(null);
 
     this.appointmentsService
-      .cancelAppointment(appointment.id, 'Annulation demandee depuis la page de paiement.')
+      .cancelAppointment(appointment.id, 'Annulation demandée depuis la page de paiement.')
       .subscribe({
         next: () => {
           this.feedback.success('Réservation annulée.');
@@ -586,7 +586,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected formatPaymentDate(appointment: AppointmentView): string {
     const date = new Date(appointment.scheduledAt);
     if (Number.isNaN(date.getTime())) {
-      return 'Date a confirmer';
+      return 'Date à confirmer';
     }
 
     return new Intl.DateTimeFormat('fr-FR', {
@@ -624,7 +624,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
       formatted,
       appointment.shortDateLabel,
       appointment.fullDateLabel,
-      'Date a confirmer',
+      'Date à confirmer',
     );
   }
 
@@ -643,7 +643,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
         .replace(':', 'h');
     }
 
-    return 'Heure a confirmer';
+    return 'Heure à confirmer';
   }
 
   protected methodAriaLabel(option: PaymentOption): string {
@@ -657,7 +657,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected formatPaymentLongDate(appointment: AppointmentView): string {
     const date = new Date(appointment.scheduledAt);
     if (Number.isNaN(date.getTime())) {
-      return appointment.fullDateLabel || 'Date a confirmer';
+      return appointment.fullDateLabel || 'Date à confirmer';
     }
 
     return new Intl.DateTimeFormat('fr-FR', {

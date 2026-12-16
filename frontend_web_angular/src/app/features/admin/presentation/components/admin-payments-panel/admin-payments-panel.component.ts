@@ -180,10 +180,10 @@ export class AdminPaymentsPanelComponent implements OnInit {
 
   protected statusLabel(status: string): string {
     return {
-      SUCCESS: 'Succes',
+      SUCCESS: 'Succès',
       PENDING: 'En attente',
       PROCESSING: 'En traitement',
-      FAILED: 'Echec',
+      FAILED: 'Échec',
       CANCELLED: 'Annule',
       REFUNDED: 'Rembourse',
     }[status] ?? status;
@@ -200,10 +200,10 @@ export class AdminPaymentsPanelComponent implements OnInit {
   protected escrowLabel(status?: string): string {
     return {
       LOCKED: 'Bloque',
-      RELEASED: 'Libere',
+      RELEASED: 'Libéré',
       DISPUTED: 'En litige',
       REFUNDED: 'Rembourse',
-    }[status ?? ''] ?? 'Non defini';
+    }[status ?? ''] ?? 'Non défini';
   }
 
   protected escrowTone(status?: string): string {
@@ -231,6 +231,6 @@ export class AdminPaymentsPanelComponent implements OnInit {
       ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(
           new Date(value),
         )
-      : 'Date non exposee';
+      : 'Date non exposée';
   }
 }

@@ -6,7 +6,7 @@ import { professionalHomeRoute } from './professional-space-role.utils';
 
 type AppRole = 'CLIENT' | 'PRESTATAIRE' | 'MEDECIN' | 'ADMIN';
 
-const LOGIN_REQUIRED_MESSAGE = 'Connectez-vous d abord pour acceder a cet espace.';
+const LOGIN_REQUIRED_MESSAGE = 'Connectez-vous d’abord pour accéder a cet espace.';
 
 function redirectToLogin(router: Router, url: string) {
   return router.createUrlTree(['/auth/login'], {
@@ -49,6 +49,6 @@ export const roleGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  feedback.error('Votre compte n a pas les droits necessaires pour acceder a cet espace.');
+  feedback.error('Votre compte n’a pas les droits nécessaires pour accéder a cet espace.');
   return router.createUrlTree([professionalHomeRoute(role) ?? '/services']);
 };

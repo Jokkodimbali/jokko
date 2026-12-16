@@ -7,7 +7,7 @@
       </button>
       <label *ngIf="isProfessionalSettings()" class="settings-page__banner-action">
         <lucide-icon name="pencil" size="18" [strokeWidth]="2.4"></lucide-icon>
-        {{ isSavingBanner() ? 'Envoi...' : 'Changer la banniere' }}
+        {{ isSavingBanner() ? 'Envoi...' : 'Changer la bannière' }}
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
@@ -103,11 +103,11 @@
                 name="professionalAbout"
                 [(ngModel)]="professionalAboutForm.about"
                 rows="5"
-                placeholder="Presentez votre parcours, vos services et votre maniere de travailler."
+                placeholder="Présentez votre parcours, vos services et votre manière de travailler."
               ></textarea>
             </label>
             <button type="submit" [disabled]="isSavingProfessionalAbout()">
-              Enregistrer la presentation
+              Enregistrer la présentation
             </button>
           </form>
         </ng-template>
@@ -115,7 +115,7 @@
 
       <article class="settings-page__card settings-page__professional-card">
         <header>
-          <h2>Partie pro centralisee</h2>
+          <h2>Partie pro centralisée</h2>
           <span class="settings-page__professional-badge">Modifiable</span>
         </header>
 
@@ -186,12 +186,12 @@
             }}
           </p>
           <p *ngIf="professionalDocuments().length === 0" class="settings-page__empty-line">
-            Aucun document rattache a ce profil. Ajoutez vos justificatifs directement ici.
+            Aucun document rattaché à ce profil. Ajoutez vos justificatifs directement ici.
           </p>
         </section>
 
         <section class="settings-page__expertise-table">
-          <h3>Expertises declarees</h3>
+          <h3>Expertises déclarées</h3>
           <div class="settings-page__expertise-head">
             <span>Intitule de l'expertise</span>
             <span>Action</span>
@@ -285,7 +285,7 @@
               <strong>{{ treatment.name }}</strong>
               <span
                 >{{ treatment.dosage || 'Dosage non renseigné' }} -
-                {{ treatment.frequency || 'Frequence non renseignée' }}</span
+                {{ treatment.frequency || 'Fréquence non renseignée' }}</span
               >
               <small *ngIf="treatment.startedAt"
                 >Depuis le {{ treatment.startedAt | date: 'd MMM yyyy' }}</small
@@ -316,7 +316,7 @@
           </span>
         </header>
         <p class="settings-page__empty-line">
-          Aucune vaccination n'est encore rattachee a votre profil.
+          Aucune vaccination n'est encore rattachée à votre profil.
         </p>
         <button type="button" class="settings-page__link-action">
           Voir tout l'historique
@@ -343,7 +343,7 @@
           </div>
         </div>
         <ng-template #noMedicalHistory>
-          <p class="settings-page__empty-line">Aucun rendez-vous ou acte recent a afficher.</p>
+          <p class="settings-page__empty-line">Aucun rendez-vous ou acte récent a afficher.</p>
         </ng-template>
       </article>
     </section>
@@ -453,7 +453,7 @@
             <h3>{{ hasLocalPassword() ? 'Modifier le mot de passe' : 'Créer un mot de passe' }}</h3>
           </header>
           <p *ngIf="!hasLocalPassword()" class="settings-page__empty-line">
-            Votre compte a été cree avec Google. Definissez un mot de passe local pour vous
+            Votre compte a été créé avec Google. Définissez un mot de passe local pour vous
             connecter aussi par email ou téléphone.
           </p>
           <form class="settings-page__password" (ngSubmit)="savePassword()">
@@ -543,16 +543,16 @@
           <section>
             <h3>Gestion d'accès</h3>
             <strong>Session Active</strong>
-            <p>Deconnectez-vous en toute sécurité pour proteger vos informations privees.</p>
+            <p>Deconnectez-vous en toute sécurité pour protéger vos informations privées.</p>
             <button type="button" (click)="logout()">
               <lucide-icon name="log-out" size="18" [strokeWidth]="2.5"></lucide-icon>
-              Deconnexion de la session
+              Déconnexion de la session
             </button>
           </section>
           <section>
             <h3>Administration</h3>
             <strong>Suppression de Compte</strong>
-            <p>Detruisez votre profil definitivement. Les sessions rattachees seront revoquees.</p>
+            <p>Détruisez votre profil définitivement. Les sessions rattachées seront révoquées.</p>
             <button
               type="button"
               class="danger"
@@ -623,7 +623,7 @@
                 />
               </label>
               <label>
-                <span>Annee</span>
+                <span>Année</span>
                 <input
                   type="number"
                   name="expiryYear"
@@ -692,7 +692,7 @@
             />
           </label>
           <label>
-            <span>Rhesus</span>
+            <span>Rhésus</span>
             <input
               type="text"
               name="rhesus"
@@ -723,7 +723,7 @@
             />
           </label>
           <label>
-            <span>Médecin referent</span>
+            <span>Médecin référent</span>
             <input
               type="text"
               name="referenceDoctorName"
@@ -737,7 +737,7 @@
               type="text"
               name="profession"
               [(ngModel)]="medicalProfileForm.profession"
-              placeholder="Infirmiere"
+              placeholder="Infirmière"
             />
           </label>
           <label class="settings-page__form-wide">
@@ -749,7 +749,7 @@
             ></textarea>
           </label>
           <label class="settings-page__form-wide">
-            <span>Antecedents et alertes</span>
+            <span>Antécédents et alertes</span>
             <textarea
               name="conditionsText"
               [(ngModel)]="medicalProfileForm.conditionsText"
@@ -799,7 +799,7 @@
             />
           </label>
           <label>
-            <span>Frequence</span>
+            <span>Fréquence</span>
             <input
               type="text"
               name="treatmentFrequency"
@@ -808,7 +808,7 @@
             />
           </label>
           <label>
-            <span>Date de debut</span>
+            <span>Date de début</span>
             <input type="date" name="treatmentStartedAt" [(ngModel)]="treatmentForm.startedAt" />
           </label>
           <label>

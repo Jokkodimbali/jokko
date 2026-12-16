@@ -203,7 +203,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
     return Array.from(groups.entries()).map(([key, items]) => ({
       key,
-      label: key === 'unknown' ? 'Date a confirmer' : this.formatGroupDate(items[0].date),
+      label: key === 'unknown' ? 'Date à confirmer' : this.formatGroupDate(items[0].date),
       count: items.length,
       items,
     }));
@@ -289,10 +289,10 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
     const total = this.selectedCalendarAppointmentCount();
     if (total === 0) {
-      return `Aucun element trouve pour le ${label}.`;
+      return `Aucun élément trouve pour le ${label}.`;
     }
 
-    return `${total} element${total > 1 ? 's' : ''} trouve${total > 1 ? 's' : ''} pour le ${label}.`;
+    return `${total} élément${total > 1 ? 's' : ''} trouve${total > 1 ? 's' : ''} pour le ${label}.`;
   });
 
   protected readonly upcomingDates = computed(() =>
@@ -410,27 +410,27 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected statusPanelTitle(appointment: AppointmentView): string {
     if (appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT') return 'Demande en cours';
-    if (appointment.status === 'TERMINEE') return 'Prestation terminee';
+    if (appointment.status === 'TERMINEE') return 'Prestation terminée';
     if (appointment.status === 'EN_COURS' || appointment.status === 'PAYEE_SEQUESTRE') {
       return appointment.workStartedAt ? 'Prestation en cours' : 'Prestation non démarrée';
     }
     if (appointment.status === 'ANNULEE') return 'Rendez-vous annule';
     if (appointment.status === 'NO_SHOW') return 'Rendez-vous non honore';
-    return 'Prestation prevue';
+    return 'Prestation prévue';
   }
 
   protected statusPanelMessage(appointment: AppointmentView): string {
     if (appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT') {
       const amount = appointment.proposedAdjustedPrice
         ? `${this.formatAmount(appointment.proposedAdjustedPrice)} FCFA`
-        : 'montant a confirmer';
+        : 'montant à confirmer';
       return `${appointment.doctorName} propose un ajustement tarifaire de ${amount}`;
     }
 
     if (appointment.status === 'TERMINEE') {
       return appointment.clientRating
-        ? `Evaluation client : ${appointment.clientRating}/5`
-        : 'La prestation est terminée et archivee dans votre dossier';
+        ? `Évaluation client : ${appointment.clientRating}/5`
+        : 'La prestation est terminée et archivée dans votre dossier';
     }
 
     if (appointment.status === 'EN_COURS') {
@@ -518,10 +518,10 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   protected primaryActionLabel(appointment: AppointmentView): string {
-    if (this.canProviderCloseAppointment(appointment)) return 'Cloturer';
+    if (this.canProviderCloseAppointment(appointment)) return 'Clôturer';
     if (this.shouldPayAppointment(appointment)) return 'Payer';
-    if (appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT') return 'Repondre';
-    return 'Resume';
+    if (appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT') return 'Répondre';
+    return 'Résumé';
   }
 
   protected primaryActionIcon(appointment: AppointmentView): string {
@@ -543,7 +543,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected cancellationDisabledReason(appointment: AppointmentView): string {
     if (!this.hasCancellableStatus(appointment.status)) {
-      return 'Ce rendez-vous est déjà cloture ou son statut ne permet plus une annulation.';
+      return 'Ce rendez-vous est déjà clôturé ou son statut ne permet plus une annulation.';
     }
 
     return 'Annuler ce rendez-vous.';
@@ -563,7 +563,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     const wasPaidBeforeWork = canRefundBeforeWork(appointment);
 
     this.appointmentsService
-      .cancelAppointment(appointment.id, 'Annulation demandee depuis la page rendez-vous.')
+      .cancelAppointment(appointment.id, 'Annulation demandée depuis la page rendez-vous.')
       .pipe(switchMap((updated) => wasPaidBeforeWork
         ? this.appointmentsService.getAppointmentById(updated.id)
         : of(updated)))
@@ -627,7 +627,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   protected formatAmount(value: number | null): string {
-    if (value === null) return 'Montant a confirmer';
+    if (value === null) return 'Montant à confirmer';
     return new Intl.NumberFormat('fr-FR').format(value).replace(/\s/g, ' ');
   }
 
@@ -659,17 +659,17 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   protected scheduleItemAddress(item: ScheduleItem): string {
     return item.kind === 'appointment'
       ? item.appointment.locationLabel
-      : item.negotiation.adresseClientProposee || 'Adresse a confirmer';
+      : item.negotiation.adresseClientProposee || 'Adresse à confirmer';
   }
 
   protected scheduleItemTimeLabel(item: ScheduleItem): string {
     const start = item.date;
-    if (Number.isNaN(start.getTime())) return 'Horaire a confirmer';
+    if (Number.isNaN(start.getTime())) return 'Horaire à confirmer';
     return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' }).format(start);
   }
 
   protected scheduleItemDateLabel(item: ScheduleItem): string {
-    if (Number.isNaN(item.date.getTime())) return 'Date a confirmer';
+    if (Number.isNaN(item.date.getTime())) return 'Date à confirmer';
     return new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',
       day: 'numeric',
@@ -687,7 +687,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
             : item.appointment.servicePrice))
         : (this.negotiationFinalPrice(item.negotiation) ??
           Number(item.negotiation.montantCourant || item.negotiation.montantInitial));
-    return amount ? `${this.formatAmount(amount)} FCFA` : 'Montant a confirmer';
+    return amount ? `${this.formatAmount(amount)} FCFA` : 'Montant à confirmer';
   }
 
   protected scheduleItemAvatarUrl(item: ScheduleItem): string | null {
@@ -777,7 +777,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   protected negotiationActionLabel(negotiation: NegotiationView): string {
-    return this.isNegotiationAwaitingCurrentUser(negotiation) ? 'Negocier' : 'Voir le détail';
+    return this.isNegotiationAwaitingCurrentUser(negotiation) ? 'Négocier' : 'Voir le détail';
   }
 
   protected negotiationActionIcon(negotiation: NegotiationView): string {
@@ -813,7 +813,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     const contact = this.negotiationContactName(negotiation).split(' ')[0] || 'Votre interlocuteur';
     if (negotiation.statut === 'EN_ATTENTE_CLIENT') return `${contact} propose un nouveau prix`;
     if (negotiation.statut === 'EN_ATTENTE_PRESTATAIRE') return 'Vous proposez un nouveau prix';
-    if (negotiation.statut === 'ACCEPTEE') return 'Le prix a ete accepte';
+    if (negotiation.statut === 'ACCEPTEE') return 'Le prix a été accepté';
     if (negotiation.statut === 'CONVERTIE_EN_RESERVATION') return 'Le rendez-vous est confirme';
     return 'La négociation a été annulée';
   }
@@ -1148,7 +1148,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   private groupLabel(appointment: AppointmentView): string {
     const date = this.safeDate(appointment.scheduledAt);
-    if (Number.isNaN(date.getTime())) return 'Date a confirmer';
+    if (Number.isNaN(date.getTime())) return 'Date à confirmer';
 
     return new Intl.DateTimeFormat('fr-FR', {
       weekday: 'long',

@@ -89,7 +89,7 @@
             type="button"
             class="service-filters__dropdown-toggle"
             [class.service-filters__dropdown-toggle--active]="activeCategoryId() === category.id"
-            [attr.aria-label]="'Afficher les sous-categories de ' + category.nom"
+            [attr.aria-label]="'Afficher les sous-catégories de ' + category.nom"
             [attr.aria-expanded]="expandedCategoryId() === category.id"
             [attr.aria-controls]="'service-subcategories-' + category.id"
             (click)="toggleCategoryDropdown(category.id)"
@@ -201,7 +201,7 @@
 
       <div *ngIf="errorMessage()" class="error-state" role="status">
         <p>{{ errorMessage() }}</p>
-        <button type="button" (click)="loadHomeData()" class="retry-button">Reessayer</button>
+        <button type="button" (click)="loadHomeData()" class="retry-button">Réessayer</button>
       </div>
 
       <div *ngIf="!isLoading() && sections().length === 0" class="empty-state">

@@ -251,14 +251,14 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     countLabel: string;
   }> = [
     { value: 'ALL', label: 'Tous', countLabel: 'profils disponibles' },
-    { value: 'MEDECIN', label: 'Medecins', countLabel: 'médecins disponibles' },
+    { value: 'MEDECIN', label: 'Médecins', countLabel: 'médecins disponibles' },
     { value: 'PRESTATAIRE', label: 'Prestataires', countLabel: 'prestataires disponibles' },
   ];
   protected readonly travelModeFilters = [
     { value: 'ALL', label: 'Tout', tone: 'all' as const },
     {
       value: 'CLIENT_SE_DEPLACE',
-      label: 'Vous vous deplacez',
+      label: 'Vous vous déplacez',
       imageUrl: '/mode travel/le_client_se_deplace-removebg-preview.png',
       tone: 'client' as const,
     },
@@ -270,7 +270,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     },
     {
       value: 'PRESTATAIRE_SE_DEPLACE',
-      label: 'Il se deplace chez vous',
+      label: 'Il se déplace chez vous',
       imageUrl: '/mode travel/le_prestataire_se_deplace-removebg-preview.png',
       tone: 'provider' as const,
     },
@@ -321,7 +321,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     if (this.activeFilter() === 'MEDECIN') {
-      return 'Medecins';
+      return 'Médecins';
     }
 
     if (this.activeFilter() === 'PRESTATAIRE') {
@@ -1367,12 +1367,12 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   providerMovementTitle(provider: Professional): string {
     switch (provider.serviceTravelMode) {
       case 'CLIENT_SE_DEPLACE':
-        return 'Vous vous deplacez chez lui';
+        return 'Vous vous déplacez chez lui';
       case 'TRANSPORT_COLIS':
         return 'Trajet personnalise';
       case 'PRESTATAIRE_SE_DEPLACE':
       default:
-        return 'Il se deplace chez vous';
+        return 'Il se déplace chez vous';
     }
   }
 
@@ -1381,7 +1381,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   providerActionLabel(provider: Professional): string {
-    return provider.profileType === 'MEDECIN' ? 'Prendre rendez-vous' : 'Negocier';
+    return provider.profileType === 'MEDECIN' ? 'Prendre rendez-vous' : 'Négocier';
   }
 
   providerCardView(provider: Professional): ProviderCardView {
@@ -1453,7 +1453,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     const suffix = provider.serviceTravelMode === 'TRANSPORT_COLIS' ? ' FCFA/KM' : ' FCFA';
 
     if (!min && !max) {
-      return provider.servicePriceType === 'NEGOCIABLE' ? 'Prix negociable' : 'Tarif a confirmer';
+      return provider.servicePriceType === 'NEGOCIABLE' ? 'Prix négociable' : 'Tarif à confirmer';
     }
 
     if (!max || min === max) {
@@ -1637,7 +1637,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleProviderFavorite(providerId: string): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour gerer vos favoris.');
+      this.feedback.info('Connectez-vous d’abord pour gérer vos favoris.');
       this.router.navigate(['/auth/login'], {
         queryParams: { returnUrl: '/services' },
       });
@@ -1656,14 +1656,14 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         );
       },
       error: () => {
-        this.feedback.error('Impossible de mettre a jour vos favoris pour le moment.');
+        this.feedback.error('Impossible de mettre à jour vos favoris pour le moment.');
       },
     });
   }
 
   openNegotiation(provider: Professional): void {
     if (!this.authSession.hasAuthenticatedSession()) {
-      this.feedback.info('Connectez-vous d abord pour négocier avec ce prestataire.');
+      this.feedback.info('Connectez-vous d’abord pour négocier avec ce prestataire.');
     }
 
     this.router.navigate(['/services', provider.id, 'proposition'], {

@@ -50,10 +50,10 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
       EN_ATTENTE_PAIEMENT: 'Disponible - paiement attendu',
       PARTIELLEMENT_DISPONIBLE: 'Partiellement disponible',
       INDISPONIBLE: 'Indisponible',
-      PAYEE_QUINCAILLERIE: 'Payee - retrait sur place',
+      PAYEE_QUINCAILLERIE: 'Payée - retrait sur place',
       EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
       TRANSPORTEUR_ASSIGNE: 'Livreur assigne',
-      LIVREE: 'Livree',
+      LIVREE: 'Livrée',
     };
     return labels[status] ?? status;
   }

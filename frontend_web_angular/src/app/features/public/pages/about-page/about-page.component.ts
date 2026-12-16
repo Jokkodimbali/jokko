@@ -20,20 +20,20 @@ export class AboutPageComponent {
     },
     {
       icon: 'handshake',
-      title: 'Proximite',
+      title: 'Proximité',
       text: 'Un accès simple aux prestataires et médecins utiles dans la vie quotidienne.',
     },
     {
       icon: 'sparkles',
       title: 'Clarite',
-      text: 'Des parcours courts, des informations visibles et des actions faciles a trouver.',
+      text: 'Des parcours courts, des informations visibles et des actions faciles à trouver.',
     },
   ];
 
   protected readonly milestones = [
     'Le client recherche un service, une spécialité, un médecin ou un prestataire.',
     'La page Services affiche les profils avec spécialité, disponibilité, avis, zone et action utile.',
-    'Le client contacte, negocie un prix ou prend rendez-vous selon le type de professionnel.',
+    'Le client contacte, négocie un prix ou prend rendez-vous selon le type de professionnel.',
     'Les messages, favoris et rendez-vous gardent le contexte pour suivre la relation facilement.',
   ];
 
@@ -44,20 +44,20 @@ export class AboutPageComponent {
     },
     {
       title: 'Prestataires',
-      text: 'Presenter ses services, recevoir des demandes, négocier et developper sa visibilite locale.',
+      text: 'Présenter ses services, recevoir des demandes, négocier et développer sa visibilité locale.',
     },
     {
-      title: 'Medecins',
-      text: 'Afficher la spécialité, centraliser les rendez-vous et permettre aux patients de se deplacer au bon endroit.',
+      title: 'Médecins',
+      text: 'Afficher la spécialité, centraliser les rendez-vous et permettre aux patients de se déplacer au bon endroit.',
     },
   ];
 
   protected readonly strengths = [
-    'Recherche centralisee pour médecins et prestataires',
+    'Recherche centralisée pour médecins et prestataires',
     'Spécialité visible directement sur les cartes',
     'Favoris pour retrouver les professionnels importants',
     'Messagerie avec pièces jointes, images et vocal',
-    'Rendez-vous médicaux separes des négociations de service',
+    'Rendez-vous médicaux séparés des négociations de service',
     'Parcours pense pour le client comme pour le professionnel',
   ];
 
@@ -75,12 +75,12 @@ export class AboutPageComponent {
     {
       icon: 'user-round-cog',
       title: 'Suivi des prestataires',
-      text: 'Les prestataires disposent d un espace pour suivre leurs demandes, leurs négociations, leurs clients, leur profil et les informations importantes liees a leur activité.',
+      text: 'Les prestataires disposent d’un espace pour suivre leurs demandes, leurs négociations, leurs clients, leur profil et les informations importantes liées a leur activité.',
     },
     {
       icon: 'calendar-check',
       title: 'Suivi des rendez-vous médicaux',
-      text: 'Pour les médecins, le parcours est separe de la négociation : le client prend rendez-vous, se deplace au cabinet ou au point de consultation, puis retrouve son historique dans ses rendez-vous.',
+      text: 'Pour les médecins, le parcours est séparé de la négociation : le client prend rendez-vous, se déplace au cabinet ou au point de consultation, puis retrouve son historique dans ses rendez-vous.',
     },
     {
       icon: 'message-circle',

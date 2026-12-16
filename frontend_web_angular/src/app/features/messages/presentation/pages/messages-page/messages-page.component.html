@@ -302,13 +302,13 @@
                   <img
                     class="messages-page__media-image"
                     [src]="mediaDisplayUrl(mediaUrl)"
-                    [alt]="message.content || 'Image envoyee'"
+                    [alt]="message.content || 'Image envoyée'"
                   />
                 </a>
                 <button
                   type="button"
                   class="messages-page__media-download"
-                  [attr.aria-label]="'Telecharger ' + mediaFileName(mediaUrl)"
+                  [attr.aria-label]="'Télécharger ' + mediaFileName(mediaUrl)"
                   (click)="downloadMedia(mediaUrl, $event)"
                 >
                   <lucide-icon name="download" size="15" [strokeWidth]="2.5"></lucide-icon>
@@ -337,7 +337,7 @@
                     <button
                       type="button"
                       class="messages-page__media-file-download"
-                      [attr.aria-label]="'Telecharger ' + mediaFileName(mediaUrl)"
+                      [attr.aria-label]="'Télécharger ' + mediaFileName(mediaUrl)"
                       (click)="downloadMedia(mediaUrl, $event)"
                     >
                       <lucide-icon name="download" size="16" [strokeWidth]="2.5"></lucide-icon>
@@ -400,7 +400,7 @@
           *ngIf="conversationReservationCard() as card"
           class="messages-page__reservation-row messages-page__reservation-row--thread"
         >
-          <section class="messages-page__reservation-card" aria-label="Resume du rendez-vous">
+          <section class="messages-page__reservation-card" aria-label="Résumé du rendez-vous">
             <span class="messages-page__reservation-avatar">
               <img
                 *ngIf="visibleAvatarUrl(card.avatarUrl) as avatarUrl; else reservationInitials"
@@ -463,16 +463,16 @@
       <section
         *ngIf="pendingAttachmentPreview() as preview"
         class="messages-page__preview"
-        aria-label="Apercu de la pièce jointe"
+        aria-label="Aperçu de la pièce jointe"
       >
         <header class="messages-page__preview-head">
-          <button type="button" aria-label="Fermer l'apercu" (click)="clearPendingMedia()">
+          <button type="button" aria-label="Fermer l'aperçu" (click)="clearPendingMedia()">
             <lucide-icon name="x" size="22" [strokeWidth]="2.4"></lucide-icon>
           </button>
           <strong>{{ preview.name }}</strong>
           <button
             type="button"
-            [attr.aria-label]="'Telecharger ' + preview.name"
+            [attr.aria-label]="'Télécharger ' + preview.name"
             (click)="downloadPendingAttachment()"
           >
             <lucide-icon name="download" size="21" [strokeWidth]="2.4"></lucide-icon>
@@ -497,7 +497,7 @@
       </section>
 
       <article *ngIf="conversationReservationCard() as card" class="messages-page__reservation-row">
-        <section class="messages-page__reservation-card" aria-label="Resume du rendez-vous">
+        <section class="messages-page__reservation-card" aria-label="Résumé du rendez-vous">
           <span class="messages-page__reservation-avatar">
             <img
               *ngIf="visibleAvatarUrl(card.avatarUrl) as avatarUrl; else reservationDockInitials"

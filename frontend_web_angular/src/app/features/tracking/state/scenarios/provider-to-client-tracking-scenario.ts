@@ -28,11 +28,11 @@ export class ProviderToClientTrackingScenario extends BaseServiceTrackingScenari
   }
 
   protected idleClientDescription(): string {
-    return "Votre professionnel se prepare. L'heure de rendez-vous a été bloquee dans son agenda.";
+    return "Votre professionnel se prépare. L'heure de rendez-vous a été bloquée dans son agenda.";
   }
 
   protected completedClientDescription(): string {
-    return "L'intervention s'est déroulée avec succès. Tout est desormais parfaitement fonctionnel.";
+    return "L'intervention s'est déroulée avec succès. Tout est désormais parfaitement fonctionnel.";
   }
 
   protected providerNameLabel(context: TrackingScenarioViewContext): string {

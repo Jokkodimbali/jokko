@@ -6,7 +6,7 @@
 
     <section *ngIf="errorMessage()" class="provider-profile__state provider-profile__state--error">
       <p>{{ errorMessage() }}</p>
-      <button type="button" (click)="loadProviderDetail()">Reessayer</button>
+      <button type="button" (click)="loadProviderDetail()">Réessayer</button>
     </section>
 
     <ng-container *ngIf="!isLoading() && !errorMessage()">
@@ -285,7 +285,7 @@
           </article>
 
           <article class="provider-profile__card provider-profile__contact">
-            <h2>Coordonnees</h2>
+            <h2>Coordonnées</h2>
             <p>
               <lucide-icon name="map-pin" size="15" [strokeWidth]="2.4"></lucide-icon>
               <span>{{ formatLocation() }}</span>

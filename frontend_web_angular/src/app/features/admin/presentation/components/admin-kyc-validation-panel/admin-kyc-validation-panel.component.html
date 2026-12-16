@@ -6,7 +6,7 @@
         Validation des prestataires
       </span>
       <h1>Dossiers professionnels a vérifier</h1>
-      <p>Controlez les informations professionnelles avant d'ouvrir l'accès prestataire.</p>
+      <p>Contrôlez les informations professionnelles avant d'ouvrir l'accès prestataire.</p>
     </div>
 
     <div class="admin-validation-stats">
@@ -24,14 +24,14 @@
   <section class="admin-validation-empty" *ngIf="isLoading">
     <lucide-icon name="loader-circle" size="34" [strokeWidth]="2.4"></lucide-icon>
     <strong>Chargement des dossiers KYC...</strong>
-    <span>Preparation des profils en attente de validation.</span>
+    <span>Préparation des profils en attente de validation.</span>
   </section>
 
   <div class="admin-validation-layout" *ngIf="!isLoading && profiles.length > 0; else noValidation">
     <aside class="admin-validation-list" aria-label="Dossiers en attente">
       <div class="admin-validation-list__head">
         <strong>Dossiers</strong>
-        <span>{{ profiles.length }} a traiter</span>
+        <span>{{ profiles.length }} à traiter</span>
       </div>
 
       <button
@@ -95,7 +95,7 @@
       </section>
 
       <section class="admin-validation-bio">
-        <h3>Presentation</h3>
+        <h3>Présentation</h3>
         <p>
           {{
             profile.biographie || 'Aucune biographie professionnelle renseignée pour ce dossier.'
@@ -117,7 +117,7 @@
         <article>
           <lucide-icon name="user-check" size="17" [strokeWidth]="2.3"></lucide-icon>
           <span>
-            <strong>Identite du compte</strong>
+            <strong>Identité du compte</strong>
             <small>{{ profile.utilisateur.nom }} - {{ profile.utilisateur.numeroTelephone }}</small>
           </span>
           <b>A vérifier</b>
@@ -130,10 +130,10 @@
             <small>{{
               profile.nomEntreprise ||
                 profile.biographie ||
-                'Informations professionnelles a confirmer'
+                'Informations professionnelles à confirmer'
             }}</small>
           </span>
-          <b>{{ profile.nomEntreprise || profile.biographie ? 'Renseigne' : 'A completer' }}</b>
+          <b>{{ profile.nomEntreprise || profile.biographie ? 'Renseigne' : 'À compléter' }}</b>
         </article>
       </section>
 
@@ -177,7 +177,7 @@
           [(ngModel)]="rejectionReason"
           rows="4"
           maxlength="1000"
-          placeholder="Ex : Pièce d'identite illisible ou informations incompletes."
+          placeholder="Ex : Pièce d'identité illisible ou informations incomplètes."
         ></textarea>
       </label>
 
@@ -193,6 +193,6 @@
   <section class="admin-validation-empty" *ngIf="!isLoading">
     <lucide-icon name="shield-check" size="34" [strokeWidth]="2.4"></lucide-icon>
     <strong>Aucune validation en attente.</strong>
-    <span>Tous les dossiers professionnels soumis ont ete traites.</span>
+    <span>Tous les dossiers professionnels soumis ont été traites.</span>
   </section>
 </ng-template>

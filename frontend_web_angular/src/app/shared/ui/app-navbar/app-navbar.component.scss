@@ -3319,3 +3319,10 @@
     white-space: nowrap;
   }
 }
+
+/* Tablet: the header grows with a featured notification, so reserve the same height. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :host:has(.app-navbar--notification-featured) {
+    --app-navbar-height: 108px;
+  }
+}

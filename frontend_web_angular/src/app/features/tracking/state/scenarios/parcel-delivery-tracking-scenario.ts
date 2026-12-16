@@ -24,34 +24,34 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
     if (context.travelerArrived) return 'Livreur sur place';
     if (context.parcelDropoffNavigationActive) return 'Livreur en route vers le destinataire';
     if (context.parcelPickupValidated) return 'Colis pris en charge';
-    if (context.parcelAwaitingPickupScan) return "Livreur arrive chez l'expediteur";
-    if (context.providerOnTheWay) return "Livreur en route vers l'expediteur";
+    if (context.parcelAwaitingPickupScan) return "Livreur arrivé chez l'expéditeur";
+    if (context.providerOnTheWay) return "Livreur en route vers l'expéditeur";
     return 'Transport de colis';
   }
 
   override clientTrackingDescription(context: TrackingScenarioViewContext): string {
     if (context.appointmentCompleted) {
-      return 'Votre colis a été livre avec succès au destinataire.';
+      return 'Votre colis a été livré avec succès au destinataire.';
     }
     if (context.parcelAwaitingDropoffScan) {
-      return 'Le livreur est sur place chez le destinataire. Le QR depot doit être scanne pour valider la livraison.';
+      return 'Le livreur est sur place chez le destinataire. Le QR dépôt doit être scanné pour valider la livraison.';
     }
     if (context.travelerArrived) {
-      return 'Le livreur est sur place. La prochaine validation peut être effectuee.';
+      return 'Le livreur est sur place. La prochaine validation peut être effectuée.';
     }
     if (context.parcelDropoffNavigationActive) {
-      return 'Le livreur transporte le colis vers le destinataire. Le QR depot sera demande a son arrivée.';
+      return 'Le livreur transporte le colis vers le destinataire. Le QR dépôt sera demandé à son arrivée.';
     }
     if (context.parcelPickupValidated) {
       return 'Le retrait est confirme. Le livreur peut maintenant rejoindre le destinataire.';
     }
     if (context.parcelAwaitingPickupScan) {
-      return "Le livreur est sur place chez l'expediteur. Le QR retrait doit être scanne pour confirmer la prise en charge.";
+      return "Le livreur est sur place chez l'expéditeur. Le QR retrait doit être scanné pour confirmer la prise en charge.";
     }
     if (context.providerOnTheWay) {
-      return "Le livreur rejoint l'expediteur. Preparez le QR retrait pour confirmer la prise en charge.";
+      return "Le livreur rejoint l'expéditeur. Préparez le QR retrait pour confirmer la prise en charge.";
     }
-    return "Votre colis est pris en charge. Telechargez les QR codes a remettre a l'expediteur et au destinataire.";
+    return "Votre colis est pris en charge. Téléchargez les QR codes à remettre à l'expéditeur et au destinataire.";
   }
 
   override clientTimelineSteps(context: TrackingScenarioViewContext): TrackingScenarioStep[] {
@@ -63,11 +63,11 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   override providerIdleEyebrow(): string {
-    return 'Arrivée client souhaitee';
+    return 'Arrivée client souhaitée';
   }
 
   override providerIdleDescription(): string {
-    return 'Demarrez la livraison pour partager votre position et rejoindre le point de retrait.';
+    return 'Démarrez la livraison pour partager votre position et rejoindre le point de retrait.';
   }
 
   override providerOnTheWayActionLabel(): string {
@@ -77,7 +77,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   override vehicleArrivedLabel(context: TrackingScenarioViewContext): string {
     return context.parcelPickupValidated
       ? 'Le livreur est arrive sur place chez le destinataire'
-      : "Le livreur est arrive sur place chez l'expediteur";
+      : "Le livreur est arrivé sur place chez l'expéditeur";
   }
 
   protected workStepLabel(): string {
@@ -101,11 +101,11 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected idleClientDescription(): string {
-    return "Votre colis est pris en charge. Telechargez les QR codes a remettre a l'expediteur et au destinataire.";
+    return "Votre colis est pris en charge. Téléchargez les QR codes à remettre à l'expéditeur et au destinataire.";
   }
 
   protected completedClientDescription(): string {
-    return 'Votre colis a été livre avec succès au destinataire.';
+    return 'Votre colis a été livré avec succès au destinataire.';
   }
 
   protected providerNameLabel(): string {
@@ -118,22 +118,22 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   ): TrackingScenarioStep[] {
     return [
       {
-        label: 'Planifie',
+        label: 'Planifié',
         description: providerMode ? 'Livraison confirmée' : 'Le transport du colis est programme',
         icon: 'calendar-days',
       },
       {
-        label: 'Vers expediteur',
+        label: 'Vers expéditeur',
         description: providerMode
-          ? "Rejoignez l'expediteur pour recuperer le colis"
-          : "Le livreur est en route vers l'expediteur",
+          ? "Rejoignez l'expéditeur pour récupérer le colis"
+          : "Le livreur est en route vers l'expéditeur",
         icon: 'send',
       },
       {
         label: 'QR retrait',
         description: context.parcelPickupValidated
           ? 'Retrait valide, colis pris en charge'
-          : "Scan chez l'expediteur attendu",
+          : "Scan chez l'expéditeur attendu",
         icon: 'maximize-2',
       },
       {
@@ -144,10 +144,10 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
         icon: 'map-pin',
       },
       {
-        label: context.appointmentCompleted ? 'Livre' : 'QR depot',
+        label: context.appointmentCompleted ? 'Livré' : 'QR dépôt',
         description:
           context.parcelDropoffValidated || context.appointmentCompleted
-            ? 'Livraison validee chez le destinataire'
+            ? 'Livraison validée chez le destinataire'
             : 'Scan chez le destinataire attendu',
         icon: 'check',
       },

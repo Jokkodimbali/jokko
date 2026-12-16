@@ -43,19 +43,19 @@ export class ServiceProposalPricingViewService {
     const base = input.proposal ? this.latestNegotiationOffer(input.proposal, receivedFrom) : null;
     const amount = Math.trunc(Number(input.offerAmount));
 
-    if (!base) return `Aucune offre ${receivedLabel} a comparer`;
+    if (!base) return `Aucune offre ${receivedLabel} à comparer`;
     if (!Number.isFinite(amount) || amount <= 0) {
-      return `Montant a comparer a la derniere offre ${receivedLabel}`;
+      return `Montant à comparer à la dernière offre ${receivedLabel}`;
     }
 
     const normalizedBase = Math.trunc(base);
     const difference = Math.abs(amount - normalizedBase);
     if (difference === 0) {
-      return `Votre contre-offre correspond a la derniere offre ${receivedLabel}`;
+      return `Votre contre-offre correspond à la dernière offre ${receivedLabel}`;
     }
 
-    const direction = amount < normalizedBase ? 'moins chere' : 'plus chere';
-    return `${this.formatAmount(difference)} FCFA ${direction} que la derniere offre ${receivedLabel}`;
+    const direction = amount < normalizedBase ? 'moins chère' : 'plus chère';
+    return `${this.formatAmount(difference)} FCFA ${direction} que la dernière offre ${receivedLabel}`;
   }
 
   providerCounterActionLabel(proposal: NegotiationView | null, offerAmount: number): string {
@@ -67,8 +67,8 @@ export class ServiceProposalPricingViewService {
 
   providerSummaryPriceLabel(proposal: NegotiationView | null): string {
     return proposal?.statut === 'EN_ATTENTE_CLIENT'
-      ? 'PRIX EQUITABLE MIS A JOUR'
-      : 'PRIX EQUITABLE DU SERVICE';
+      ? 'PRIX ÉQUITABLE MIS A JOUR'
+      : 'PRIX ÉQUITABLE DU SERVICE';
   }
 
   offerDifferenceLabel(input: {
@@ -86,8 +86,8 @@ export class ServiceProposalPricingViewService {
       offer <= 0
     ) {
       return input.hasCustomServiceName
-        ? 'Definissez le prix que vous souhaitez proposer au prestataire.'
-        : 'Montant a confirmer avec le prestataire';
+        ? 'Définissez le prix que vous souhaitez proposer au prestataire.'
+        : 'Montant à confirmer avec le prestataire';
     }
 
     const difference = Math.trunc(Math.abs(offer - servicePrice));
@@ -115,12 +115,12 @@ export class ServiceProposalPricingViewService {
 
   offerEquityLabel(input: { hasCustomServiceName: boolean; isFixedPriceService: boolean }): string {
     if (input.hasCustomServiceName) {
-      return 'Definissez le prix que vous souhaitez proposer au prestataire.';
+      return 'Définissez le prix que vous souhaitez proposer au prestataire.';
     }
 
     return input.isFixedPriceService
       ? 'Tarif du prestataire.'
-      : 'Offre equitable pour le prestataire.';
+      : 'Offre équitable pour le prestataire.';
   }
 
   counterActionLabel(proposal: NegotiationView | null, offerAmount: number): string {
@@ -130,8 +130,8 @@ export class ServiceProposalPricingViewService {
 
   acceptedComparisonLabel(servicePrice: number | null, acceptedAmount: number | null): string {
     if (!servicePrice) return 'Prix initial';
-    if (!acceptedAmount || servicePrice === acceptedAmount) return 'Difference';
-    return acceptedAmount < servicePrice ? 'Economie' : 'Ajustement';
+    if (!acceptedAmount || servicePrice === acceptedAmount) return 'Différence';
+    return acceptedAmount < servicePrice ? 'Économie' : 'Ajustement';
   }
 
   acceptedComparisonAmountLabel(

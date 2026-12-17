@@ -286,8 +286,8 @@ export class NegotiationCommandService extends NegotiationAppService {
       status === 'ANNULEE' ? 'Négociation annulée' : 'Négociation refusée';
     const body =
       status === 'ANNULEE'
-        ? `${actorName} a annule la négociation pour ${serviceName}.`
-        : `${actorName} a refuse la négociation pour ${serviceName}.`;
+        ? `${actorName} a annulé la négociation pour ${serviceName}.`
+        : `${actorName} a refusé la négociation pour ${serviceName}.`;
 
     await this.notificationsService.createInAppNotification({
       userId: recipientUserId,

@@ -77,7 +77,7 @@ export class PharmacyOrderPaymentPageComponent implements OnInit {
   ngOnInit(): void {
     const orderId = this.route.snapshot.paramMap.get('id');
     if (!orderId) {
-      this.errorMessage.set('Commande pharmacie introuvable.');
+      this.errorMessage.set('Ordonnance introuvable.');
       this.loading.set(false);
       return;
     }

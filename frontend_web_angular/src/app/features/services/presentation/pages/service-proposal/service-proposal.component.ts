@@ -485,7 +485,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     return `${count} ${count > 1 ? 'articles' : 'article'}`;
   });
   protected readonly materialQuoteAuthorLabel = computed(
-    () => `${this.displayName().toUpperCase()} PROPOSE :`,
+    () => `${this.displayName().toUpperCase()} PROPOSÉ :`,
   );
   protected readonly canShowMaterialQuotePanel = computed(() => !this.isParcelDeliveryService());
   protected readonly canCurrentUserCreateMaterialQuote = computed(
@@ -597,7 +597,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   );
   protected readonly confirmedCounterpartMeta = computed(() =>
     this.isProviderProposalMode
-      ? 'Prix accepte'
+      ? 'Prix accepté'
       : `${this.confirmedCounterpartSubtitle()} · ★ ${this.ratingLabel()}`,
   );
 
@@ -984,7 +984,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           ]);
           this.resetMaterialQuoteDraft();
           this.isMaterialQuoteFormOpen.set(false);
-          this.feedback.success('Matériel ajoute au devis.');
+          this.feedback.success('Matériel ajouté au devis.');
         },
         error: (error) => this.handleProposalError(error),
       });
@@ -2388,7 +2388,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       const errorCode = (error.error as { errorCode?: string } | undefined)?.errorCode;
 
       if (error.status === 401) {
-        this.feedback.info('Votre session a expire. Connectez-vous pour continuer.');
+        this.feedback.info('Votre session a expiré. Connectez-vous pour continuer.');
         this.router.navigate(['/auth/login'], {
           queryParams: { returnUrl: this.router.url },
         });

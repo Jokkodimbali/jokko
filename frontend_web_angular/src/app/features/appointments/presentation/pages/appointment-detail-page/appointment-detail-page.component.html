@@ -328,7 +328,7 @@
           <dl>
             <div><dt>Rendez-vous</dt><dd>{{ appointment.serviceName }}</dd></div>
             <div><dt>Prestataire</dt><dd>{{ appointment.doctorName }} · {{ appointment.specialty || appointment.serviceName }}</dd></div>
-            <div><dt>Date du RDV</dt><dd>{{ appointment.fullDateLabel }}, {{ appointment.timeLabel }}</dd></div>
+            <div><dt>Date du rendez-vous</dt><dd>{{ appointment.fullDateLabel }}, {{ appointment.timeLabel }}</dd></div>
             <div><dt>Moyen de paiement</dt><dd>{{ refundMethodLabel(appointment) }}</dd></div>
             <div *ngIf="appointment.refund?.reference as reference"><dt>Référence</dt><dd>{{ reference }}</dd></div>
             <div *ngIf="refundCompletedDate(appointment) as completedAt"><dt>Effectué le</dt><dd>{{ completedAt }}</dd></div>
@@ -535,7 +535,7 @@
         <app-appointment-tracking-stepper
           [steps]="trackingTimelineSteps()"
           [progress]="trackingStepProgress()"
-          ariaLabel="Suivi de la reservation"
+          ariaLabel="Suivi de la réservation"
           (back)="goBack()"
         ></app-appointment-tracking-stepper>
       </ng-template>
@@ -1170,7 +1170,7 @@
                       </button>
                     </li>
                     <li *ngIf="medicalActs().length === 0" class="is-empty">
-                      Aucun acte médical ajoute.
+                      Aucun acte médical ajouté.
                     </li>
                   </ul>
                 </section>
@@ -1392,7 +1392,7 @@
             {{
               locationSharingState() === 'recovering'
                 ? 'Position en cours d’actualisation'
-                : 'GPS a activer pour reprendre le suivi'
+                : 'GPS à activer pour reprendre le suivi'
             }}
           </span>
         </div>

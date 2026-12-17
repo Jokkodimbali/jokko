@@ -53,7 +53,7 @@ export class ContactPageComponent {
     {
       question: 'Puis-je négocier un prix avec un prestataire ?',
       answer:
-        'Oui. Pour les prestataires, le bouton de négociation permet de lancer une proposition claire. Le client explique son besoin, propose un prix ou demande un devis, puis continue l échange dans la messagerie.',
+        'Oui. Pour les prestataires, le bouton de négociation permet de faire une proposition claire. Le client explique son besoin, propose un prix ou demande un devis, puis poursuit l’échange dans la messagerie.',
     },
     {
       question: 'Comment signaler un litige ?',
@@ -66,9 +66,9 @@ export class ContactPageComponent {
         'Le client peut ajouter un prestataire en favoris, continuer la discussion dans Messages et retrouver ses rendez-vous ou demandes depuis son espace personnel.',
     },
     {
-      question: 'A quoi sert la messagerie ?',
+      question: 'À quoi sert la messagerie ?',
       answer:
-        'La messagerie sert a clarifier le besoin, envoyer des images, pièces jointes ou vocaux, et garder une trace utile si un suivi ou un litige devient nécessaire.',
+        'La messagerie permet de clarifier le besoin, d’envoyer des images, des pièces jointes ou des messages vocaux, et de conserver un historique utile en cas de suivi ou de litige.',
     },
   ];
 
@@ -92,12 +92,12 @@ export class ContactPageComponent {
       href: 'tel:+221773456789',
     },
     {
-      label: 'Email support',
+      label: 'E-mail support',
       value: 'support@jokkodimbali.sn',
       href: 'mailto:support@jokkodimbali.sn',
     },
     {
-      label: 'Email contact',
+      label: 'E-mail contact',
       value: 'contact@jokkodimbali.sn',
       href: 'mailto:contact@jokkodimbali.sn',
     },

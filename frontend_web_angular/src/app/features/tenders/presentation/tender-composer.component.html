@@ -1,4 +1,9 @@
 <section class="panel composer">
+  <header class="composer__intro">
+    <span class="eyebrow">Étape 1 <i></i> Votre besoin</span>
+    <h2>Que faut-il faire ?</h2>
+    <p>Choisissez le métier concerné pour trouver les prestataires adaptés.</p>
+  </header>
   <div class="job-search">
     <div class="job-search__row">
       <div class="job-search__field">
@@ -61,7 +66,8 @@
   <p *ngIf="catalogError()" role="alert" class="error">{{ catalogError() }}</p>
   <span *ngIf="selected" class="chip">{{ selected.label }}</span>
   <label class="field"
-    >Prestation souhaitée <small>(facultatif)</small><textarea
+    >Précisions sur le travail <small>(facultatif)</small
+    ><textarea
       [(ngModel)]="description"
       [disabled]="busy"
       maxlength="2000"
@@ -69,6 +75,12 @@
       placeholder="Décrivez votre besoin, le problème rencontré et les précisions utiles…"
     ></textarea>
   </label>
+  <div class="composer__section-heading">
+    <span class="composer__step">02</span>
+    <span
+      ><strong>Où et quand ?</strong><small>Indiquez le lieu et le moment souhaités.</small></span
+    >
+  </div>
   <div class="schedule-fields">
     <label
       ><span>Date souhaitée</span
@@ -80,7 +92,10 @@
         [attr.aria-invalid]="!!validation.date"
         (change)="dateChanged($any($event.target).value)"
         [disabled]="busy"
-    /><small *ngIf="validation.date" class="field-error" role="alert">{{ validation.date }}</small></label>
+      /><small *ngIf="validation.date" class="field-error" role="alert">{{
+        validation.date
+      }}</small></label
+    >
     <label
       ><span>Heure souhaitée</span
       ><input
@@ -91,13 +106,25 @@
         [attr.aria-invalid]="!!validation.time"
         (change)="timeChanged($any($event.target).value)"
         [disabled]="busy"
-    /><small *ngIf="validation.time" class="field-error" role="alert">{{ validation.time }}</small></label>
+      /><small *ngIf="validation.time" class="field-error" role="alert">{{
+        validation.time
+      }}</small></label
+    >
   </div>
   <div class="schedule-status">
-    <span>Date et heure requises pour finaliser la réservation après acceptation d’une offre.</span>
+    <lucide-icon name="info" size="15" /><span
+      >La date et l’heure serviront à finaliser le rendez-vous après acceptation d’une offre.</span
+    >
   </div>
 </section>
 <section class="map-card">
+  <div class="composer__section-heading">
+    <span class="composer__step">03</span>
+    <span
+      ><strong>Lieu d’intervention</strong
+      ><small>Placez le repère au plus près de l’adresse.</small></span
+    >
+  </div>
   <button type="button" class="map-position" (click)="usePosition()" [disabled]="busy || locating">
     <lucide-icon name="locate-fixed" size="15" />{{ locating ? 'Localisation…' : 'Ma position' }}
   </button>
@@ -119,19 +146,32 @@
 </section>
 <section class="panel price-card">
   <div class="price-card__heading">
-    <h2>Votre offre de prix</h2>
-    <span class="negotiable">Prix négociable</span>
+    <span class="composer__step">04</span>
+    <div>
+      <h2>Quel budget proposez-vous ?</h2>
+      <p>Le prestataire peut accepter ou vous proposer un autre montant.</p>
+    </div>
   </div>
-  <p>{{ selected ? selected.label : 'Choisissez un métier dans la recherche' }}</p>
+  <span class="negotiable">Prix négociable</span>
   <app-tender-price-control [(amount)]="price" [disabled]="busy" [showLabel]="false" />
   <p *ngIf="validation.price" class="field-error" role="alert">{{ validation.price }}</p>
-  <p class="price-card__assurance">Paiement sécurisé · Remboursable</p>
+  <p class="price-card__assurance">
+    <lucide-icon name="shield-check" size="16" />Vous choisissez l’offre avant de confirmer le
+    rendez-vous.
+  </p>
+  <p *ngIf="audienceLoading" class="price-card__checking" role="status">
+    Recherche des professionnels correspondant à votre demande…
+  </p>
+  <p *ngIf="availableProviderCount === 0" class="price-card__no-providers" role="status">
+    Aucun professionnel ne correspond dans ce secteur. Modifiez le métier ou l’adresse pour
+    continuer.
+  </p>
   <p *ngIf="error" class="error" role="alert">{{ error }}</p>
   <button
     type="button"
     class="primary full"
     (click)="submit()"
-    [disabled]="busy || !!catalogError()"
+    [disabled]="busy || audienceLoading || !!catalogError() || availableProviderCount === 0"
   >
     <lucide-icon name="circle-check" size="18" /> {{ busy ? 'Publication…' : 'Publier ma demande' }}
     <lucide-icon name="chevron-right" size="17" />

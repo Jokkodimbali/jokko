@@ -63,6 +63,29 @@ export function notificationActorName(notification: UserNotificationView): strin
   return null;
 }
 
+export function notificationTypeLabel(
+  type: string,
+  notification?: UserNotificationView,
+): string {
+  const normalized = (type || '').toLowerCase();
+  const metadata = notification?.data || notification?.donnees || {};
+  if (normalized.includes('ajustement')) return 'Ajustement du prix';
+  if (metadata['tripStatus'] === 'SUR_PLACE') return 'Sur place';
+  if (normalized.includes('en_route')) {
+    if (metadata['recipientIsTraveller'] === true) return 'Trajet en cours';
+    return metadata['travellerRole'] === 'CLIENT' ? 'Client en route' : 'Prestataire en route';
+  }
+  if (normalized.includes('reservation')) return 'Réservation';
+  if (normalized.includes('payment') || normalized.includes('paiement')) return 'Paiement';
+  if (normalized.includes('message')) return 'Message';
+  if (normalized.includes('kyc')) return 'Validation du profil';
+  if (normalized.includes('litige')) return 'Litige';
+  if (normalized.includes('ordonnance')) return 'Ordonnance';
+  if (normalized.includes('appel')) return 'Appel';
+  if (normalized.includes('annonce')) return 'Information Jokko';
+  return 'Notification';
+}
+
 export function formatNotificationTitle(
   notification: UserNotificationView,
   fallbackTitle = 'Notification',
@@ -103,10 +126,10 @@ export function formatNotificationTitle(
   if (typeof amount === 'number' && Number.isFinite(amount)) {
     const formattedAmount = amount.toLocaleString('fr-FR');
     if (metadata['walletCredit'] === true) {
-      return `Votre wallet est crédité de + ${formattedAmount} FCFA`;
+      return `Votre portefeuille est crédité de + ${formattedAmount} FCFA`;
     }
     if (metadata['walletDebit'] === true) {
-      return `Votre wallet est débité de - ${formattedAmount} FCFA`;
+      return `Votre portefeuille est débité de - ${formattedAmount} FCFA`;
     }
   }
   const notificationLabels: Record<string, string> = {
@@ -172,7 +195,7 @@ export function notificationSubtitle(notification: UserNotificationView): string
   if (serviceName) return serviceName;
 
   const metadata = notification.data || notification.donnees || {};
-  if (isWalletNotification(notification)) return 'Voir le wallet';
+  if (isWalletNotification(notification)) return 'Voir le portefeuille';
   if (metadata['walletDebit'] === true) return '';
   if (typeof metadata['pharmacyOrderId'] === 'string') return 'Livraison de médicaments';
   if (typeof metadata['materialOrderId'] === 'string') return 'Livraison de matériel';
@@ -212,8 +235,8 @@ export function notificationWalletAmount(notification: UserNotificationView): st
 
 export function notificationWalletTitlePrefix(notification: UserNotificationView): string | null {
   const tone = notificationWalletAmountTone(notification);
-  if (tone === 'credit') return 'Votre wallet est crédité de';
-  if (tone === 'debit') return 'Votre wallet est débité de';
+  if (tone === 'credit') return 'Votre portefeuille est crédité de';
+  if (tone === 'debit') return 'Votre portefeuille est débité de';
   return null;
 }
 

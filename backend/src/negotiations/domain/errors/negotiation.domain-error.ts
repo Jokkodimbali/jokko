@@ -15,28 +15,28 @@ export class NegotiationDomainError extends DomainError {
   static wrongTurn(): NegotiationDomainError {
     return new NegotiationDomainError(
       'NEGOTIATIONS_WRONG_TURN',
-      'Cette action nest pas autorisée pour le tour de négociation actuel.',
+      'Cette action n’est pas autorisée à cette étape de la négociation.',
     );
   }
 
   static alreadyClosed(): NegotiationDomainError {
     return new NegotiationDomainError(
       'NEGOTIATIONS_ALREADY_CLOSED',
-      'Cette negotiation est déjà clôturée.',
+      'Cette négociation est déjà clôturée.',
     );
   }
 
   static acceptedRequired(): NegotiationDomainError {
     return new NegotiationDomainError(
       'NEGOTIATIONS_ACCEPTED_REQUIRED',
-      'La negotiation doit être acceptée avant de créer une réservation.',
+      'La négociation doit être acceptée avant de créer une réservation.',
     );
   }
 
   static alreadyConverted(): NegotiationDomainError {
     return new NegotiationDomainError(
       'NEGOTIATIONS_ALREADY_CONVERTED',
-      'Cette negotiation est déjà liée à une réservation.',
+      'Cette négociation est déjà liée à une réservation.',
     );
   }
 }

@@ -264,7 +264,7 @@
           placeholder="Rechercher dans cette discussion..."
           (input)="updateThreadSearchFromEvent($event)"
         />
-        <small *ngIf="threadSearch().trim()">{{ filteredMessages().length }} résultat(s)</small>
+        <small *ngIf="threadSearch().trim()">{{ filteredMessages().length }} résultat{{ filteredMessages().length === 1 ? '' : 's' }}</small>
       </label>
 
       <div class="messages-page__thread" #messageThread>

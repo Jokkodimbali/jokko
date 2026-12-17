@@ -66,6 +66,7 @@ export class TendersPageComponent {
   protected readonly selected = signal<Tender | null>(null);
   protected readonly list = signal<TenderList>({ items: [], total: 0, page: 1, limit: 20 });
   protected readonly audience = signal<TenderAudience | null>(null);
+  protected readonly providerTab = signal<'pending' | 'sent'>('pending');
   protected readonly detailId = signal('');
   protected readonly busy = signal(false);
   protected readonly loading = signal(true);
@@ -81,12 +82,17 @@ export class TendersPageComponent {
   }
   protected providerSubtitle(): string {
     const user = this.auth.currentUser();
-    const details = [user?.professionalProfile?.categories?.[0], user?.professionalProfile?.ville || user?.address]
-      .filter((value): value is string => Boolean(value?.trim()));
-    return details.join(' · ') || 'Profil professionnel';
+    const details = [
+      user?.professionalProfile?.categories?.[0],
+      user?.professionalProfile?.ville || user?.address,
+    ].filter((value): value is string => Boolean(value?.trim()));
+    return details.join(' · ') || 'Profil prestataire';
   }
   protected relativeTime(date: string): string {
-    const elapsedMinutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60_000));
+    const elapsedMinutes = Math.max(
+      0,
+      Math.floor((Date.now() - new Date(date).getTime()) / 60_000),
+    );
     if (!Number.isFinite(elapsedMinutes)) return '';
     if (elapsedMinutes < 1) return 'à l’instant';
     if (elapsedMinutes < 60) return `il y a ${elapsedMinutes} min`;
@@ -96,17 +102,22 @@ export class TendersPageComponent {
   }
   protected openCounter(tender: Tender) {
     this.counterTenderId = tender.id;
-    this.counterPrice = tender.responses[0]?.status === 'REJECTED' && tender.responses[0].amount
-      ? tender.responses[0].amount
-      : Math.min(99999999, tender.proposedPrice + 1000);
+    this.counterPrice =
+      tender.responses[0]?.status === 'REJECTED' && tender.responses[0].amount
+        ? tender.responses[0].amount
+        : Math.min(99999999, tender.proposedPrice + 1000);
     this.counterServiceId = this.serviceFor(tender);
   }
-  protected closeCounter() { this.counterTenderId = ''; }
+  protected closeCounter() {
+    this.counterTenderId = '';
+  }
   protected respondTo(tender: Tender, amount: number, serviceId?: string) {
     const chosenService = serviceId ?? this.serviceFor(tender);
     if (!chosenService) return;
     this.actFor(tender, {
-      kind: 'respond', amount, serviceId: chosenService,
+      kind: 'respond',
+      amount,
+      serviceId: chosenService,
     });
   }
   protected serviceFor(tender: Tender): string {
@@ -117,9 +128,11 @@ export class TendersPageComponent {
       return response.serviceId;
     }
     const job = normalizeSearchText(tender.job);
-    return services.find((service) => normalizeSearchText(service.name) === job)?.id
-      ?? services[0]?.id
-      ?? '';
+    return (
+      services.find((service) => normalizeSearchText(service.name) === job)?.id ??
+      services[0]?.id ??
+      ''
+    );
   }
   protected providerStatusLabel(tender: Tender): string {
     return tender.status === 'CANCELLED'
@@ -127,7 +140,13 @@ export class TendersPageComponent {
       : this.labels[tender.responses[0]?.status ?? 'INVITED'];
   }
   protected initials(name: string) {
-    return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join('')
+      .toUpperCase();
   }
   protected readonly pending = computed(() =>
     this.list().items.filter(
@@ -233,7 +252,9 @@ export class TendersPageComponent {
       !Number.isFinite(appointmentTime) ||
       appointmentTime <= Date.now()
     ) {
-      this.reservationError.set('Les informations de cette offre ont changé. Vérifiez la date et le service avant de réessayer.');
+      this.reservationError.set(
+        'Les informations de cette offre ont changé. Vérifiez la date et le service avant de réessayer.',
+      );
       return;
     }
     this.busy.set(true);
@@ -249,7 +270,8 @@ export class TendersPageComponent {
           const offer = updated.responses.find(
             (response) => response.id === chosen.id && response.status === 'SELECTED',
           );
-          if (!offer) throw new Error('L’offre choisie n’est plus disponible. Actualisez la demande.');
+          if (!offer)
+            throw new Error('L’offre choisie n’est plus disponible. Actualisez la demande.');
           if (offer.reservationId) return of({ id: offer.reservationId });
           if (!offer.negotiationId) {
             throw new Error('La réservation ne peut pas être créée pour cette offre.');

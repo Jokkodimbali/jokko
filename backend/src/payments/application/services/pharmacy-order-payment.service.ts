@@ -76,7 +76,7 @@ export class PharmacyOrderPaymentService {
         paiement: true,
       },
     });
-    if (!order) throw new NotFoundException('Commande pharmacie introuvable.');
+    if (!order) throw new NotFoundException('Ordonnance introuvable.');
     if (
       (order.statut !== StatutCommandePharmacie.EN_ATTENTE_PAIEMENT &&
         order.statut !== StatutCommandePharmacie.PARTIELLEMENT_DISPONIBLE) ||
@@ -173,7 +173,7 @@ export class PharmacyOrderPaymentService {
       where: { commandePharmacieId: orderId, clientId: requestUser.sub },
     });
     if (!payment)
-      throw new NotFoundException('Paiement pharmacie introuvable.');
+      throw new NotFoundException('Paiement introuvable.');
     return this.complete(
       payment.referenceFournisseur ?? payment.referenceTransaction,
     );
@@ -196,7 +196,7 @@ export class PharmacyOrderPaymentService {
         where: { id: payment.id, statut: StatutPaiement.EN_ATTENTE },
         data: {
           statut: StatutPaiement.ECHEC,
-          erreur: 'Paiement refuse ou annule par la passerelle.',
+          erreur: 'Paiement refusé ou annulé par la passerelle de paiement.',
           traiteLe: new Date(),
         },
       });
@@ -224,7 +224,7 @@ export class PharmacyOrderPaymentService {
       },
     });
     if (!payment)
-      throw new NotFoundException('Paiement pharmacie introuvable.');
+      throw new NotFoundException('Paiement introuvable.');
     if (payment.statut === StatutPaiement.SUCCES) return this.toView(payment);
 
     const completed = await this.prisma.$transaction(async (tx) => {

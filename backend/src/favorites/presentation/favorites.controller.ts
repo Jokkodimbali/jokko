@@ -26,7 +26,7 @@ export class FavoritesController {
   @ApiOperation({ summary: 'Lister mes prestataires favoris' })
   async list(@CurrentUser() user: AuthUser) {
     const result = await this.favoritesService.list(user.sub);
-    return createApiResponse(result, 'Favoris recuperes avec succès.');
+    return createApiResponse(result, 'Favoris récupérés avec succès.');
   }
 
   @Get('professionals/:professionalId/status')
@@ -36,18 +36,18 @@ export class FavoritesController {
     @Param('professionalId') professionalId: string,
   ) {
     const result = await this.favoritesService.status(user.sub, professionalId);
-    return createApiResponse(result, 'Statut favori recupere avec succès.');
+    return createApiResponse(result, 'Statut du favori récupéré avec succès.');
   }
 
   @Post('professionals/:professionalId')
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Ajouter un prestataire a mes favoris' })
+  @ApiOperation({ summary: 'Ajouter un prestataire à mes favoris' })
   async add(
     @CurrentUser() user: AuthUser,
     @Param('professionalId') professionalId: string,
   ) {
     const result = await this.favoritesService.add(user.sub, professionalId);
-    return createApiResponse(result, 'Prestataire ajoute aux favoris.');
+    return createApiResponse(result, 'Prestataire ajouté aux favoris.');
   }
 
   @Delete('professionals/:professionalId')
@@ -57,6 +57,6 @@ export class FavoritesController {
     @Param('professionalId') professionalId: string,
   ) {
     const result = await this.favoritesService.remove(user.sub, professionalId);
-    return createApiResponse(result, 'Prestataire retire des favoris.');
+    return createApiResponse(result, 'Prestataire retiré des favoris.');
   }
 }

@@ -95,7 +95,7 @@
       <footer class="admin-archives__pagination" *ngIf="data.pagination.total > 0">
         <span
           >{{ pageStart(data) }}-{{ pageEnd(data) }} sur
-          {{ data.pagination.total }} élément(s)</span
+          {{ data.pagination.total }} élément{{ data.pagination.total === 1 ? '' : 's' }}</span
         >
         <nav aria-label="Pagination des archives">
           <button type="button" [disabled]="page(data) <= 1" (click)="previousPage(data)">

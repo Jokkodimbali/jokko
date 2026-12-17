@@ -97,7 +97,7 @@
             Lues <span>{{ readCount() }}</span>
           </button>
         </nav>
-        <span class="notifications-page__result-count">{{ visibleNotifications().length }} résultat(s)</span>
+        <span class="notifications-page__result-count">{{ visibleNotifications().length }} résultat{{ visibleNotifications().length === 1 ? '' : 's' }}</span>
       </div>
 
       <section *ngIf="isLoading() && notifications().length === 0" class="notifications-page__state" aria-live="polite">
@@ -160,7 +160,7 @@
 
             <span class="notifications-page__item-copy">
               <span class="notifications-page__item-meta">
-                <span class="notifications-page__type">{{ typeLabel(notification.type) }}</span>
+                <span class="notifications-page__type">{{ typeLabel(notification.type, notification) }}</span>
                 <time *ngIf="date(notification)">{{ date(notification) | date: 'd MMM yyyy, HH:mm' }}</time>
               </span>
               <strong class="notifications-page__item-title">

@@ -603,7 +603,7 @@ export class ServicesService {
     }
 
     if (this.looksLikeCoordinates(label)) {
-      return 'Dakar, Senegal';
+      return 'Dakar, Sénégal';
     }
 
     return label;

@@ -19,7 +19,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   override clientTrackingTitle(context: TrackingScenarioViewContext): string {
-    if (context.appointmentCompleted) return 'Transport de colis termine';
+    if (context.appointmentCompleted) return 'Transport de colis terminé';
     if (context.parcelAwaitingDropoffScan) return 'Livreur arrive chez le destinataire';
     if (context.travelerArrived) return 'Livreur sur place';
     if (context.parcelDropoffNavigationActive) return 'Livreur en route vers le destinataire';
@@ -132,7 +132,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
       {
         label: 'QR retrait',
         description: context.parcelPickupValidated
-          ? 'Retrait valide, colis pris en charge'
+          ? 'Retrait validé, colis pris en charge'
           : "Scan chez l'expéditeur attendu",
         icon: 'maximize-2',
       },

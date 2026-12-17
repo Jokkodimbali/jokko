@@ -150,7 +150,7 @@
       </div>
 
       <footer class="admin-provider-pagination" *ngIf="pagination">
-        <span>{{ pagination.total }} professionnel(s)</span>
+        <span>{{ pagination.total }} professionnel{{ pagination.total === 1 ? '' : 's' }}</span>
         <button
           type="button"
           [disabled]="!pagination.hasPrevious"
@@ -318,6 +318,6 @@
 
 <ng-template #noProviders>
   <section class="admin-validation-empty" *ngIf="!isLoading">
-    Aucun prestataire trouve pour ces filtres.
+    Aucun prestataire trouvé pour ces filtres.
   </section>
 </ng-template>

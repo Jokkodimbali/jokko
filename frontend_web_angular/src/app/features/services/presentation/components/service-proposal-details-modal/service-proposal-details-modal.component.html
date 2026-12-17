@@ -18,7 +18,7 @@
         <small *ngIf="mode === 'schedule'">Calendrier</small>
         <small *ngIf="isAddressMode">Localisation</small>
         <h2 *ngIf="mode === 'service'">Motif de prestation</h2>
-        <h2 *ngIf="mode === 'schedule'">Planifier le RDV</h2>
+        <h2 *ngIf="mode === 'schedule'">Planifier le rendez-vous</h2>
         <h2 *ngIf="isAddressMode">{{ addressHeaderTitle }}</h2>
       </div>
       <button type="button" (click)="close.emit()" aria-label="Fermer la modale">
@@ -143,8 +143,7 @@
     >
       <div class="details-modal__address-copy">
         <p>
-          Pointez le curseur de la carte sur votre zone d'intervention ou recherchez une adresse
-          manuellement a l'aide de la barre avec propositions.
+          Déplacez la carte pour définir votre zone d’intervention ou recherchez une adresse dans la liste de suggestions.
         </p>
         <button
           type="button"

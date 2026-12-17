@@ -68,7 +68,7 @@ export class CallsRealtimeService {
             payload,
               (error: Error | null, response?: { ok?: boolean; data?: CallSignal }) => {
                 if (error || !response?.ok || !response.data) {
-                  reject(error ?? new Error("Le serveur n'a pas confirme l'action."));
+                  reject(error ?? new Error("Le serveur n’a pas confirmé l’action."));
                   return;
                 }
                 resolve(response.data);
@@ -79,7 +79,7 @@ export class CallsRealtimeService {
         lastError = error;
       }
     }
-    throw lastError ?? new Error("Le serveur n'a pas confirme l'action.");
+    throw lastError ?? new Error("Le serveur n’a pas confirmé l’action.");
   }
 
   disconnect(): void {

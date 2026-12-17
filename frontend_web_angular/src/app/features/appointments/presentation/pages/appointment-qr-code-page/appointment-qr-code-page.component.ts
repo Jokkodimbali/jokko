@@ -154,7 +154,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   );
   protected readonly steps = computed<QrStep[]>(() => {
     const role = this.targetRoleLabel();
-    const action = this.mode() === 'expediteur' ? 'retire' : 'remis';
+    const action = this.mode() === 'expediteur' ? 'retiré' : 'remis';
     return [
       {
         icon: 'smartphone',

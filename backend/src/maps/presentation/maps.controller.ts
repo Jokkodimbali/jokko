@@ -43,7 +43,7 @@ export class MapsController {
   @Get('autocomplete')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Proposer des adresses au Senegal.' })
+  @ApiOperation({ summary: 'Proposer des adresses au Sénégal.' })
   async autocomplete(@Query('text') text = '') {
     return createApiResponse(
       await this.autocompleteAddresses.execute(text),
@@ -66,7 +66,7 @@ export class MapsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Convertir des coordonnées GPS en adresse au Senegal.',
+    summary: 'Convertir des coordonnées GPS en adresse au Sénégal.',
   })
   async reverseGeocode(@Query() query: ReverseGeocodeQueryDto) {
     const result = await this.reverseGeocodeAddress.execute(query);

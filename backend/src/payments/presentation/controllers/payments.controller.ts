@@ -297,11 +297,11 @@ export class PaymentsController {
 
   @Get('wallet')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Consulter le wallet du prestataire connecte' })
+  @ApiOperation({ summary: 'Consulter le portefeuille du prestataire connecté' })
   @ApiStandardSuccessResponse({
     status: 200,
-    description: 'Wallet du prestataire connecte',
-    messageExample: 'Wallet du prestataire connecte',
+    description: 'Portefeuille du prestataire connecté',
+    messageExample: 'Portefeuille du prestataire connecté',
     dataSchema: {
       type: 'object',
       example: {
@@ -384,7 +384,7 @@ export class PaymentsController {
     @Body() dto: SavePaymentMethodDto,
   ) {
     const method = await this.savedPaymentMethods.create(user.sub, dto);
-    return createApiResponse(method, 'Moyen de paiement enregistre.');
+    return createApiResponse(method, 'Moyen de paiement enregistré.');
   }
 
   @Patch('methods/saved/:methodId')
@@ -399,7 +399,7 @@ export class PaymentsController {
       methodId,
       dto,
     );
-    return createApiResponse(method, 'Moyen de paiement modifie.');
+    return createApiResponse(method, 'Moyen de paiement modifié.');
   }
 
   @Delete('methods/saved/:methodId')
@@ -410,7 +410,7 @@ export class PaymentsController {
     @Param('methodId') methodId: string,
   ) {
     await this.savedPaymentMethods.remove(user.sub, methodId);
-    return createApiResponse(null, 'Moyen de paiement supprime.');
+    return createApiResponse(null, 'Moyen de paiement supprimé.');
   }
 
   @Get(':paymentId')

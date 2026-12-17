@@ -444,7 +444,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       value: 'PRESTATAIRE_SE_DEPLACE',
       icon: 'wrench',
       title: 'Le prestataire se déplace',
-      description: "Vous vous rendez chez le client a l'adresse indiquée lors de la réservation.",
+      description: "Vous vous rendez chez le client à l’adresse indiquée lors de la réservation.",
     },
     {
       value: 'CLIENT_SE_DEPLACE',
@@ -566,12 +566,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     () => this.isPharmacyAccount() || this.isHardwareStoreAccount(),
   );
   protected readonly serviceSectionLabel = computed(() =>
-    this.isProviderSpace() ? 'Mes services' : 'Services / motifs',
+    this.isProviderSpace() ? 'Mes services' : 'Services et motifs',
   );
   protected readonly hasProfessionalProfile = computed(() => !!this.professionalProfileId());
   protected readonly kycStatusLabel = computed(() => {
     const status = this.professionalProfile()?.statutKyc;
-    if (!status) return 'Profil a créer';
+    if (!status) return 'Profil à créer';
     const labels: Record<BackendProfessionalProfile['statutKyc'], string> = {
       NON_SOUMIS: 'Non soumis',
       EN_ATTENTE: 'En vérification',
@@ -588,28 +588,40 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     if (motifs.length === 0) return 0;
     return Math.round(motifs.reduce((total, motif) => total + motif.price, 0) / motifs.length);
   });
-  protected readonly profileCompletionItems = computed(() => [
-    {
-      label: 'Profil',
-      done: this.hasProfessionalProfile(),
-      hint: this.hasProfessionalProfile() ? 'Fiche créée' : 'Nom, ville et bio',
-    },
-    {
-      label: 'KYC',
-      done: this.professionalProfile()?.statutKyc === 'VERIFIE',
-      hint: this.kycStatusLabel(),
-    },
-    {
-      label: this.serviceSectionLabel(),
-      done: this.motifs().length > 0,
-      hint: `${this.motifs().length} enregistre(s)`,
-    },
-    {
-      label: 'Portfolio',
-      done: this.portfolioItems().length > 0,
-      hint: `${this.portfolioItems().length} realisation(s)`,
-    },
-  ]);
+  protected readonly profileCompletionItems = computed(() => {
+    const serviceCount = this.motifs().length;
+    const portfolioCount = this.portfolioItems().length;
+    const serviceHint = this.isProviderSpace()
+      ? serviceCount === 1
+        ? '1 service enregistré'
+        : `${serviceCount} services enregistrés`
+      : serviceCount === 1
+        ? '1 motif enregistré'
+        : `${serviceCount} motifs enregistrés`;
+
+    return [
+      {
+        label: 'Profil',
+        done: this.hasProfessionalProfile(),
+        hint: this.hasProfessionalProfile() ? 'Fiche créée' : 'Nom, ville et biographie',
+      },
+      {
+        label: 'KYC',
+        done: this.professionalProfile()?.statutKyc === 'VERIFIE',
+        hint: this.kycStatusLabel(),
+      },
+      {
+        label: this.serviceSectionLabel(),
+        done: serviceCount > 0,
+        hint: serviceHint,
+      },
+      {
+        label: 'Portfolio',
+        done: portfolioCount > 0,
+        hint: `${portfolioCount} ${portfolioCount === 1 ? 'réalisation' : 'réalisations'}`,
+      },
+    ];
+  });
   protected readonly profileCompletionPercent = computed(() => {
     const items = this.profileCompletionItems();
     if (items.length === 0) return 0;
@@ -1095,16 +1107,16 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       case 'availability':
       case 'consultation':
         return this.isProviderSpace()
-          ? 'Services et disponibilités'
+          ? 'Disponibilités et services'
           : 'Motifs et disponibilités';
       case 'negotiations':
-        return this.isProviderSpace() ? 'Rendez-vous et négociations clients' : 'RDV et Négociation clients';
+        return this.isProviderSpace() ? 'Gestion des clients' : 'Gestion des patients';
       case 'patient-appointments':
         return 'Gestion des patients';
       case 'agenda':
-        return 'Gestion RDV';
+        return 'Agenda des rendez-vous';
       case 'wallet':
-        return 'Wallet';
+        return 'Portefeuille';
     }
   });
   protected readonly pageSubtitle = computed(() => {
@@ -1362,7 +1374,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const hasContent = !!(payload.companyName || payload.city || payload.bio);
 
     if (!hasContent) {
-      this.feedback.info('Renseignez au moins un nom professionnel, une ville ou une biographie.');
+      this.feedback.info('Saisissez au moins un nom professionnel, une ville ou une biographie.');
       return;
     }
 
@@ -1499,7 +1511,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     }
 
     if (!title || (!imageUrl && !file)) {
-      this.feedback.info('Renseignez le titre et choisissez une image du portfolio.');
+      this.feedback.info('Saisissez le titre, puis sélectionnez une image pour le portfolio.');
       return;
     }
 
@@ -1538,7 +1550,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.portfolioFileName.set('');
           this.portfolioPreview.set(null);
           this.portfolioFile.set(null);
-          this.feedback.success('Élément portfolio ajoute.');
+          this.feedback.success('Élément du portfolio ajouté.');
         },
         error: (error) =>
           this.feedback.error(getHttpErrorMessage(error, 'Ajout du portfolio impossible.')),
@@ -1553,7 +1565,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.portfolioItems.update((items) => items.filter((current) => current.id !== item.id));
-          this.feedback.success('Élément portfolio supprime.');
+          this.feedback.success('Élément du portfolio supprimé.');
         },
         error: (error) =>
           this.feedback.error(getHttpErrorMessage(error, 'Suppression du portfolio impossible.')),
@@ -1830,9 +1842,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected escrowReleaseStatusLabel(escrow: DoctorWalletPendingEscrow): string {
     if (escrow.reservationStatus === 'TERMINEE') return 'Prêt à libérer';
-    if (escrow.reservationStatus === 'LITIGE') return 'Bloque par un litige';
-    if (escrow.reservationStatus === 'ANNULEE') return 'Annule ou remboursable';
-    return 'Bloque jusqu’à la fin de la prestation';
+    if (escrow.reservationStatus === 'LITIGE') return 'Bloqué par un litige';
+    if (escrow.reservationStatus === 'ANNULEE') return 'Annulé ou remboursable';
+    return 'Bloqué jusqu’à la fin de la prestation';
   }
 
   protected canRequestEscrowRelease(escrow: DoctorWalletPendingEscrow): boolean {
@@ -2758,7 +2770,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       return;
     }
     if (!name || price <= 0) {
-      this.feedback.info('Renseignez un nom et un tarif valides.');
+      this.feedback.info('Saisissez un nom et un tarif valides.');
       return;
     }
 
@@ -2794,7 +2806,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
-          this.feedback.success('Motif ajoute.');
+          this.feedback.success('Motif ajouté.');
           this.isMotifCreateModalOpen.set(false);
           this.resetMotifForm();
           this.refreshServices();
@@ -2850,7 +2862,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       return;
     }
     if (!name || price <= 0) {
-      this.feedback.info('Renseignez un nom et un tarif valides.');
+      this.feedback.info('Saisissez un nom et un tarif valides.');
       return;
     }
 
@@ -2941,7 +2953,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .pipe(finalize(() => this.isSaving.set(false)))
       .subscribe({
         next: () => {
-          this.feedback.success('Motif supprime.');
+          this.feedback.success('Motif supprimé.');
           this.refreshServices();
         },
         error: (error) =>

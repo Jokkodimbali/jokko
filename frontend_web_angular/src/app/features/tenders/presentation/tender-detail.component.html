@@ -1,9 +1,27 @@
-<div class="two-columns tender-detail tender-detail--client" [class.tender-detail--accepted]="!!selected" *ngIf="isClient">
+<div
+  class="two-columns tender-detail tender-detail--client"
+  [class.tender-detail--accepted]="!!selected"
+  *ngIf="isClient"
+>
   <div class="tender-detail__left">
     <section class="panel tender-summary">
       <div class="tender-summary__icon"><lucide-icon name="briefcase-business" size="22" /></div>
       <div class="tender-summary__info">
         <strong>{{ tender.job }}</strong>
+        <span
+          class="tender-status-pill"
+          [class.tender-status-pill--selected]="tender.status === 'SELECTED'"
+          [class.tender-status-pill--cancelled]="tender.status === 'CANCELLED'"
+        >
+          <i></i
+          >{{
+            tender.status === 'OPEN'
+              ? 'Recherche en cours'
+              : tender.status === 'SELECTED'
+                ? 'Offre acceptée'
+                : 'Demande annulée'
+          }}
+        </span>
         <p class="description">{{ tender.description || 'Aucune description' }}</p>
         <span><lucide-icon name="map-pin" size="13" /> {{ tender.address }}</span>
         <span
@@ -44,7 +62,7 @@
     <ng-container *ngIf="tender.status === 'OPEN' || selected">
       <section class="panel tender-price-card">
         <div class="tender-price-card__heading">
-          <h2>Votre offre de prix</h2>
+          <h2>Votre prix proposé</h2>
           <span class="negotiable">Prix négociable</span>
         </div>
         <p>{{ tender.job }}</p>
@@ -69,7 +87,7 @@
       </p>
     </ng-container>
     <a *ngIf="tender.status === 'CANCELLED'" class="secondary full" routerLink="/appels-offres"
-      >Nouvelle demande</a
+      >Créer une nouvelle demande</a
     >
   </div>
 
@@ -129,11 +147,11 @@
               [name]="offer.amount === tender.proposedPrice ? 'check' : 'refresh-cw'"
               size="15"
             />{{
-              offer.amount === tender.proposedPrice ? 'Accepte votre prix' : 'Contre-offre'
+              offer.amount === tender.proposedPrice ? 'Prix accepté' : 'Contre-offre'
             }}</span
           >
           <strong>{{
-              offer.amount === tender.proposedPrice
+            offer.amount === tender.proposedPrice
               ? 'sans négociation'
               : (offer.amount ?? 0) >= tender.proposedPrice
                 ? '+' + ((offer.amount ?? 0) - tender.proposedPrice | number: '1.0-0') + ' FCFA'
@@ -153,7 +171,9 @@
             <div>
               <a [routerLink]="['/services', offer.professionalId]">{{ offer.name }}</a
               ><span class="tender-offer__job">{{ offer.serviceName || tender.job }}</span>
-              <p *ngIf="offer.reviewCount > 0">★ {{ offer.rating | number: '1.1-1' }}/5 ({{ offer.reviewCount }} avis)</p>
+              <p *ngIf="offer.reviewCount > 0">
+                ★ {{ offer.rating | number: '1.1-1' }}/5 ({{ offer.reviewCount }} avis)
+              </p>
               <small *ngIf="offer.distanceKm !== null"
                 >{{ offer.distanceKm | number: '1.1-1' }} km de l’intervention</small
               >
@@ -208,19 +228,53 @@
         >
         <div>
           <strong>{{ offer.name }}</strong>
-          <p>{{ offer.serviceName || tender.job }}<ng-container *ngIf="offer.reviewCount > 0"> · ★ {{ offer.rating | number: '1.1-1' }}</ng-container></p>
+          <p>
+            {{ offer.serviceName || tender.job
+            }}<ng-container *ngIf="offer.reviewCount > 0">
+              · ★ {{ offer.rating | number: '1.1-1' }}</ng-container
+            >
+          </p>
         </div>
-        <div class="tender-accepted__price"><small>Prix convenu</small><strong>{{ offer.amount | number: '1.0-0' }}<span> FCFA</span></strong></div>
+        <div class="tender-accepted__price">
+          <small>Prix convenu</small
+          ><strong>{{ offer.amount | number: '1.0-0' }}<span> FCFA</span></strong>
+        </div>
       </div>
       <ng-container *ngIf="!offer.reservationId">
-        <p *ngIf="addressError" class="field-error tender-accepted__field-error" role="alert">Adresse d’intervention : {{ addressError }}</p>
-        <p *ngIf="serviceError" class="field-error tender-accepted__field-error" role="alert">Service : {{ serviceError }}</p>
-        <label *ngIf="needsAppointmentDate && showAcceptedDate" class="field tender-completion__date">Date et heure de l’intervention
-          <input type="datetime-local" required [(ngModel)]="appointmentDate" (ngModelChange)="dateError = ''" [attr.aria-invalid]="!!dateError" [disabled]="busy" />
+        <p *ngIf="addressError" class="field-error tender-accepted__field-error" role="alert">
+          Adresse d’intervention : {{ addressError }}
+        </p>
+        <p *ngIf="serviceError" class="field-error tender-accepted__field-error" role="alert">
+          Service : {{ serviceError }}
+        </p>
+        <label
+          *ngIf="needsAppointmentDate && showAcceptedDate"
+          class="field tender-completion__date"
+          >Date et heure de l’intervention
+          <input
+            type="datetime-local"
+            required
+            [(ngModel)]="appointmentDate"
+            (ngModelChange)="dateError = ''"
+            [attr.aria-invalid]="!!dateError"
+            [disabled]="busy"
+          />
           <small *ngIf="dateError" class="field-error" role="alert">{{ dateError }}</small>
         </label>
-        <p *ngIf="completionError || reservationError" class="error" role="alert">{{ completionError || reservationError }}</p>
-        <div class="tender-accepted__actions"><a class="secondary" routerLink="/appels-offres">Refaire un appel d’offre</a><button type="button" class="primary" [disabled]="busy" (click)="completeSelectedOffer(offer)">Finaliser la réservation</button></div>
+        <p *ngIf="completionError || reservationError" class="error" role="alert">
+          {{ completionError || reservationError }}
+        </p>
+        <div class="tender-accepted__actions">
+          <a class="secondary" routerLink="/appels-offres">Créer une nouvelle demande</a
+          ><button
+            type="button"
+            class="primary"
+            [disabled]="busy"
+            (click)="completeSelectedOffer(offer)"
+          >
+            Finaliser la réservation
+          </button>
+        </div>
       </ng-container>
       <a
         *ngIf="offer.reservationId"

@@ -9,6 +9,7 @@ import {
   MaterialOrderView,
 } from '../../../data-access/material-orders.service';
 import { MaterialOrdersRealtimeService } from '../../../data-access/material-orders-realtime.service';
+import { MATERIAL_ORDER_STATUS_LABELS, materialOrderStatusLabel } from '../../../../../shared/utils/order-status-labels';
 
 @Component({
   selector: 'app-material-orders-inbox-page',
@@ -27,18 +28,9 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
   protected readonly searchQuery = signal('');
   protected readonly statusFilter = signal('ALL');
   protected readonly activeFilter = signal<'ALL' | 'TO_REVIEW' | 'IN_PROGRESS' | 'DELIVERED'>('ALL');
-  protected readonly statusOptions = [
-    { value: 'EN_ATTENTE_QUINCAILLERIE', label: 'Vérification en attente' },
-    { value: 'EN_ATTENTE_PAIEMENT', label: 'Tout le matériel est disponible' },
-    { value: 'PARTIELLEMENT_DISPONIBLE', label: 'Matériel partiellement disponible' },
-    { value: 'INDISPONIBLE', label: 'Matériel indisponible' },
-    { value: 'PAYEE_QUINCAILLERIE', label: 'Commande payée' },
-    { value: 'EN_ATTENTE_TRANSPORTEUR', label: 'Recherche d’un livreur' },
-    { value: 'TRANSPORTEUR_ASSIGNE', label: 'Livreur assigné' },
-    { value: 'EN_LIVRAISON', label: 'En livraison' },
-    { value: 'LIVREE', label: 'Matériel livré' },
-    { value: 'ANNULEE', label: 'Commande annulée' },
-  ];
+  protected readonly statusOptions = Object.entries(MATERIAL_ORDER_STATUS_LABELS).map(
+    ([value, label]) => ({ value, label }),
+  );
   private requestInFlight = false;
   protected readonly pendingCount = computed(
     () => this.orders().filter((order) => order.status === 'EN_ATTENTE_QUINCAILLERIE').length,
@@ -149,18 +141,6 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
   }
 
   protected statusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      EN_ATTENTE_QUINCAILLERIE: 'Vérification en attente',
-      EN_ATTENTE_PAIEMENT: 'Tout le matériel est disponible',
-      PARTIELLEMENT_DISPONIBLE: 'Matériel partiellement disponible',
-      INDISPONIBLE: 'Matériel indisponible',
-      PAYEE_QUINCAILLERIE: 'Commande payée',
-      EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
-      TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
-      EN_LIVRAISON: 'En livraison',
-      LIVREE: 'Matériel livré',
-      ANNULEE: 'Commande annulée',
-    };
-    return labels[status] ?? status;
+    return materialOrderStatusLabel(status);
   }
 }

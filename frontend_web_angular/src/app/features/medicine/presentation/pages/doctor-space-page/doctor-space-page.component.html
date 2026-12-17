@@ -233,7 +233,7 @@
               class="doctor-space__blocked-summary"
               *ngIf="blockedCalendarDateLabels().length > 0"
             >
-              <span>{{ blockedCalendarDateLabels().length }} jour(s) bloque(s)</span>
+              <span>{{ blockedCalendarDateLabels().length }} jour{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }} bloqué{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }}</span>
               <div>
                 <button
                   type="button"
@@ -250,7 +250,7 @@
               <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--today" aria-hidden="true"></i>Aujourd’hui</span>
               <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--available" aria-hidden="true"></i>Disponible</span>
               <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--closed" aria-hidden="true"></i>Fermé</span>
-              <small>{{ blockedCalendarDateLabels().length }} jour(s) bloqué(s)</small>
+              <small>{{ blockedCalendarDateLabels().length }} jour{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }} bloqué{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }}</small>
             </div>
           </div>
         </article>
@@ -812,7 +812,7 @@
                 <span>{{
                   isProviderSpace()
                     ? 'Mis en avant sur votre fiche'
-                    : 'Coche automatiquement lors du RDV'
+                    : 'Coche automatiquement lors du rendez-vous'
                 }}</span>
               </div>
               <button
@@ -947,7 +947,7 @@
                   <span>{{
                     isProviderSpace()
                       ? 'Mis en avant sur votre fiche'
-                      : 'Coche automatiquement lors du RDV'
+                      : 'Coche automatiquement lors du rendez-vous'
                   }}</span>
                 </div>
                 <button
@@ -1131,7 +1131,7 @@
             [class.doctor-space__agenda-chip--active]="agendaFilter() === 'ALL'"
             (click)="selectAgendaFilter('ALL')"
           >
-            Tous les RDV
+            Tous les rendez-vous
           </button>
           <button
             *ngFor="let filter of agendaStatusFilterOptions"
@@ -1240,14 +1240,14 @@
         </div>
 
         <aside *ngIf="!selectedAgendaReservation() && !isAgendaReservationLoading() && !agendaReservationError()" class="doctor-space__agenda-upcoming">
-          <h3>Prochains RDV</h3>
+          <h3>Prochains rendez-vous</h3>
           <p *ngIf="agendaUpcoming().length === 0">Aucun rendez-vous à venir.</p>
           <div *ngFor="let reservation of agendaUpcoming()" class="doctor-space__agenda-upcoming-item">
             <button type="button" class="doctor-space__agenda-upcoming-open" (click)="openAgendaReservationById(reservation.id)">
               <time>{{ reservation.dateHeure | date: 'EEE d MMM, HH:mm' : undefined : 'fr' }}</time>
               <span><strong>{{ agendaReservationServiceName(reservation) }}</strong><small>{{ clientLabel(reservation) }}</small></span>
             </button>
-            <button type="button" class="doctor-space__agenda-upcoming-cancel" (click)="openAgendaCancel(reservation)" [disabled]="!canCancelAgendaReservation(reservation)" [attr.title]="agendaCancelUnavailableReason(reservation) || 'Annuler ce RDV'" [attr.aria-label]="'Annuler le rendez-vous de ' + clientLabel(reservation)">Annuler</button>
+            <button type="button" class="doctor-space__agenda-upcoming-cancel" (click)="openAgendaCancel(reservation)" [disabled]="!canCancelAgendaReservation(reservation)" [attr.title]="agendaCancelUnavailableReason(reservation) || 'Annuler ce rendez-vous'" [attr.aria-label]="'Annuler le rendez-vous de ' + clientLabel(reservation)">Annuler</button>
           </div>
         </aside>
 
@@ -1321,7 +1321,7 @@
               </div>
 
               <div *ngIf="isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'; else agendaRegularLocation" class="doctor-space__agenda-parcel-route">
-                <div><span class="doctor-space__agenda-route-point">A</span><div><small>Retrait</small><strong>{{ agendaParcelNoteValue(reservation, 'Départ colis') || 'Adresse de retrait à consulter sur le RDV' }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')">Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span></div></div>
+                <div><span class="doctor-space__agenda-route-point">A</span><div><small>Retrait</small><strong>{{ agendaParcelNoteValue(reservation, 'Départ colis') || 'Adresse de retrait à consulter sur le rendez-vous' }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')">Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span></div></div>
                 <div><span class="doctor-space__agenda-route-point doctor-space__agenda-route-point--end">B</span><div><small>Dépôt</small><strong>{{ agendaParcelNoteValue(reservation, 'Arrivée destinataire') || reservationLocationLabel(reservation) }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Destinataire')">Destinataire : {{ agendaParcelNoteValue(reservation, 'Destinataire') }}</span></div></div>
                 <p *ngIf="agendaParcelSummary(reservation)">Colis : {{ agendaParcelSummary(reservation) }}</p>
               </div>
@@ -1348,8 +1348,8 @@
                 Déplacer le rendez-vous
               </button>
 
-              <button type="button" class="doctor-space__agenda-open-page" (click)="openReservationDetail(reservation.id)">Voir la page du RDV</button>
-              <button type="button" class="doctor-space__agenda-cancel-trigger" (click)="openAgendaCancel(reservation)" [disabled]="!canCancelAgendaReservation(reservation)">Annuler le RDV</button>
+              <button type="button" class="doctor-space__agenda-open-page" (click)="openReservationDetail(reservation.id)">Voir le rendez-vous</button>
+              <button type="button" class="doctor-space__agenda-cancel-trigger" (click)="openAgendaCancel(reservation)" [disabled]="!canCancelAgendaReservation(reservation)">Annuler le rendez-vous</button>
               <p *ngIf="agendaCancelUnavailableReason(reservation) as reason" class="doctor-space__agenda-cancel-unavailable">{{ reason }}</p>
             </ng-container>
           </article>
@@ -1359,7 +1359,7 @@
         <section *ngIf="isAgendaCancelExpanded() && selectedAgendaReservation() as reservation" class="doctor-space__agenda-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="agenda-cancel-title">
           <div class="doctor-space__agenda-cancel-backdrop" (click)="isAgendaCancelExpanded.set(false)"></div>
           <form class="doctor-space__agenda-cancel-card" (ngSubmit)="cancelAgendaReservation(reservation)">
-            <h3 id="agenda-cancel-title">Annuler le RDV</h3>
+            <h3 id="agenda-cancel-title">Annuler le rendez-vous</h3>
             <p>{{ agendaReservationServiceName(reservation) }} · {{ clientLabel(reservation) }}</p>
             <label for="agenda-cancel-reason">Motif d'annulation</label>
             <select id="agenda-cancel-reason" name="agendaCancelReason" [(ngModel)]="agendaCancelForm.reason" [disabled]="isAgendaReservationCancelling()">
@@ -1370,10 +1370,10 @@
             </select>
             <label for="agenda-cancel-details">Précisions facultatives</label>
             <textarea id="agenda-cancel-details" name="agendaCancelDetails" rows="3" maxlength="800" placeholder="Ajoutez des précisions pour le client..." [(ngModel)]="agendaCancelForm.details" [disabled]="isAgendaReservationCancelling()"></textarea>
-            <p class="doctor-space__agenda-cancel-notice">Le client ou patient sera notifié. Si le RDV est payé, le remboursement sera demandé automatiquement sur son moyen de paiement initial avant l'annulation.</p>
+            <p class="doctor-space__agenda-cancel-notice">Le client ou patient sera notifié. Si le rendez-vous est payé, le remboursement sera demandé automatiquement sur son moyen de paiement initial avant l'annulation.</p>
             <p *ngIf="agendaReservationError()" class="doctor-space__agenda-move-conflict">{{ agendaReservationError() }}</p>
             <div class="doctor-space__agenda-cancel-actions">
-              <button type="button" (click)="isAgendaCancelExpanded.set(false)" [disabled]="isAgendaReservationCancelling()">Garder le RDV</button>
+              <button type="button" (click)="isAgendaCancelExpanded.set(false)" [disabled]="isAgendaReservationCancelling()">Garder le rendez-vous</button>
               <button type="submit" [disabled]="!canCancelAgendaReservation(reservation) || isAgendaReservationCancelling()">{{ isAgendaReservationCancelling() ? 'Annulation…' : 'Confirmer l’annulation' }}</button>
             </div>
           </form>
@@ -1816,7 +1816,7 @@
           </header>
           <strong>{{ walletPendingEscrowTotal() | number: '1.0-0' }} <small>FCFA</small></strong>
           <p>
-            {{ walletPendingEscrow().length }} réservation(s) en attente de libération
+            {{ walletPendingEscrow().length }} réservation{{ walletPendingEscrow().length === 1 ? '' : 's' }} en attente de libération
           </p>
         </article>
       </section>
@@ -1828,7 +1828,7 @@
             <span>Suivi des fonds séquestrés</span>
           </div>
           <span class="doctor-space__wallet-escrow-count">
-            {{ walletPendingEscrow().length }} réservation(s)
+            {{ walletPendingEscrow().length }} réservation{{ walletPendingEscrow().length === 1 ? '' : 's' }}
           </span>
         </header>
 
@@ -1871,7 +1871,7 @@
             <h2>Historique des transactions</h2>
             <p>Recherchez et filtrez les mouvements de votre portefeuille.</p>
           </div>
-          <span>{{ filteredWalletTransactions().length }} résultat(s)</span>
+          <span>{{ filteredWalletTransactions().length }} résultat{{ filteredWalletTransactions().length === 1 ? '' : 's' }}</span>
         </header>
 
         <div class="doctor-space__wallet-tools" role="search">
@@ -2004,7 +2004,7 @@
 
           <div class="doctor-space__withdraw-actions">
             <button type="submit" [disabled]="isSaving() || withdrawalForm.amount <= 0">
-              Confirme le retrait
+              Confirmer le retrait
             </button>
             <button type="button" (click)="closeWithdrawalModal()" [disabled]="isSaving()">
               Annuler

@@ -143,8 +143,8 @@ export class AppointmentPaymentPageComponent implements OnInit {
   );
   protected readonly confirmedNotificationNote = computed(() =>
     this.isProfessionalViewer()
-      ? 'Le client a reçu le récapitulatif par SMS et email'
-      : 'Un récapitulatif vous a été envoyé par SMS et email',
+      ? 'Le client a reçu le récapitulatif par SMS et e-mail'
+      : 'Un récapitulatif vous a été envoyé par SMS et e-mail',
   );
   protected readonly paymentCommissionLabel = computed(() => {
     const total = this.toPositiveAmount(this.appointment()?.agreedPrice) ?? 0;
@@ -322,7 +322,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
             return;
           }
           this.isPaying.set(false);
-          this.feedback.success('Paiement initialise avec succès.');
+          this.feedback.success('Paiement initialisé avec succès.');
 
           if (this.canRedirectToPaymentUrl(payment.paymentUrl)) {
             window.location.href = payment.paymentUrl;

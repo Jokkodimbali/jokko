@@ -173,7 +173,7 @@ import { FormsModule } from '@angular/forms';
 })
 export class TenderPriceControlComponent {
   @Input() amount = 10000;
-  @Input() label = 'Votre offre de prix';
+  @Input() label = 'Votre prix proposé';
   @Input() showLabel = true;
   @Input() compact = false;
   @Input() disabled = false;

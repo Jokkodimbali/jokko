@@ -125,7 +125,7 @@ export class MaterialOrdersController {
       ),
       dto.deliveryRequested
         ? 'Livraison ajoutée.'
-        : 'Retrait en quincaillerie selectionne.',
+        : 'Retrait en quincaillerie sélectionné.',
     );
   }
 
@@ -138,7 +138,7 @@ export class MaterialOrdersController {
   ) {
     return createApiResponse(
       await this.payments.initiate(user, id, { ...dto, idempotencyKey }),
-      'Paiement du matériel initialise.',
+      'Paiement du matériel initialisé.',
     );
   }
 
@@ -149,7 +149,7 @@ export class MaterialOrdersController {
   ) {
     return createApiResponse(
       await this.payments.confirmMock(user, id),
-      'Paiement du matériel confirme.',
+      'Paiement du matériel confirmé.',
     );
   }
 }

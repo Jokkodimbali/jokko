@@ -289,10 +289,10 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
     const total = this.selectedCalendarAppointmentCount();
     if (total === 0) {
-      return `Aucun élément trouve pour le ${label}.`;
+      return `Aucun élément trouvé pour le ${label}.`;
     }
 
-    return `${total} élément${total > 1 ? 's' : ''} trouve${total > 1 ? 's' : ''} pour le ${label}.`;
+    return `${total} élément${total > 1 ? 's' : ''} trouvé${total > 1 ? 's' : ''} pour le ${label}.`;
   });
 
   protected readonly upcomingDates = computed(() =>

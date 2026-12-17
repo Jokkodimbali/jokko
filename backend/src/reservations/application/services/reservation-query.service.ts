@@ -105,7 +105,7 @@ export class ReservationQueryService extends ReservationAppService {
     if (!withinAvailability) {
       return {
         available: false,
-        reason: 'Le prestataire nest pas disponible sur cette plage horaire.',
+        reason: 'Le prestataire n’est pas disponible sur cette plage horaire.',
         professionalId: professional.id,
         dateHeure: scheduledAt.toISOString(),
         dureeMinutes: durationMinutes,

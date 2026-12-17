@@ -17,7 +17,7 @@ import { API_DOCS } from '../../../core/messages/api-docs.messages';
 export class CancelReservationDto {
   @ApiPropertyOptional({
     description: API_DOCS.reservations.cancelReasonField,
-    example: 'Le client nest plus disponible à cette heure.',
+    example: 'Le client n’est plus disponible à cette heure.',
   })
   @IsOptional()
   @IsString()

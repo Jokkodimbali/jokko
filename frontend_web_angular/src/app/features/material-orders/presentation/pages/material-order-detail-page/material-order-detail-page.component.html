@@ -91,7 +91,7 @@
                 <h2>Articles demandés</h2>
               </div>
             </div>
-            <strong>{{ editableItems().length }} article(s)</strong>
+            <strong>{{ editableItems().length }} article{{ editableItems().length === 1 ? '' : 's' }}</strong>
           </header>
 
           <section class="material-sheet__items">

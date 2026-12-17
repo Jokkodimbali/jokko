@@ -65,7 +65,7 @@ export class MaterialOrderPaymentService {
         paiement: true,
       },
     });
-    if (!order) throw new NotFoundException('Commande matériel introuvable.');
+    if (!order) throw new NotFoundException('Commande de matériel introuvable.');
     if (
       (order.statut !== StatutCommandeMateriel.EN_ATTENTE_PAIEMENT &&
         order.statut !== StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE) ||
@@ -158,7 +158,7 @@ export class MaterialOrderPaymentService {
     const payment = await this.prisma.paiementCommandeMateriel.findFirst({
       where: { commandeMaterielId: orderId, clientId: requestUser.sub },
     });
-    if (!payment) throw new NotFoundException('Paiement matériel introuvable.');
+    if (!payment) throw new NotFoundException('Paiement introuvable.');
     return this.complete(
       payment.referenceFournisseur ?? payment.referenceTransaction,
     );
@@ -180,7 +180,7 @@ export class MaterialOrderPaymentService {
         where: { id: payment.id, statut: StatutPaiement.EN_ATTENTE },
         data: {
           statut: StatutPaiement.ECHEC,
-          erreur: 'Paiement refuse ou annule par la passerelle.',
+          erreur: 'Paiement refusé ou annulé par la passerelle de paiement.',
           traiteLe: new Date(),
         },
       });
@@ -206,7 +206,7 @@ export class MaterialOrderPaymentService {
         },
       },
     });
-    if (!payment) throw new NotFoundException('Paiement matériel introuvable.');
+    if (!payment) throw new NotFoundException('Paiement introuvable.');
     if (payment.statut === StatutPaiement.SUCCES) return this.toView(payment);
 
     const completed = await this.prisma.$transaction(async (tx) => {

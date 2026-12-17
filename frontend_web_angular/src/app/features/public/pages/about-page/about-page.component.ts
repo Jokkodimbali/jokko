@@ -16,7 +16,7 @@ export class AboutPageComponent {
     {
       icon: 'shield-check',
       title: 'Confiance',
-      text: 'Des profils structures pour mieux comprendre le service, la spécialité et les avis.',
+      text: 'Des profils structurés pour mieux comprendre le service, la spécialité et les avis.',
     },
     {
       icon: 'handshake',
@@ -25,7 +25,7 @@ export class AboutPageComponent {
     },
     {
       icon: 'sparkles',
-      title: 'Clarite',
+      title: 'Clarté',
       text: 'Des parcours courts, des informations visibles et des actions faciles à trouver.',
     },
   ];
@@ -56,16 +56,16 @@ export class AboutPageComponent {
     'Recherche centralisée pour médecins et prestataires',
     'Spécialité visible directement sur les cartes',
     'Favoris pour retrouver les professionnels importants',
-    'Messagerie avec pièces jointes, images et vocal',
+    'Messagerie avec pièces jointes, images et messages vocaux',
     'Rendez-vous médicaux séparés des négociations de service',
-    'Parcours pense pour le client comme pour le professionnel',
+    'Parcours pensé pour les clients et les professionnels',
   ];
 
   protected readonly detailedProcesses = [
     {
       icon: 'wallet-cards',
       title: 'Négociation avec un prestataire',
-      text: 'Pour les services non médicaux, le client peut lancer une proposition de prix. La discussion garde le contexte du prestataire, du service demande et des échanges afin de clarifier le besoin avant de confirmer.',
+      text: 'Pour les services non médicaux, le client peut proposer un prix. La discussion conserve le contexte du prestataire, du service demandé et des échanges afin de clarifier le besoin avant la confirmation.',
     },
     {
       icon: 'scale',
@@ -75,7 +75,7 @@ export class AboutPageComponent {
     {
       icon: 'user-round-cog',
       title: 'Suivi des prestataires',
-      text: 'Les prestataires disposent d’un espace pour suivre leurs demandes, leurs négociations, leurs clients, leur profil et les informations importantes liées a leur activité.',
+      text: 'Les prestataires disposent d’un espace pour suivre leurs demandes, leurs négociations, leurs clients, leur profil et les informations importantes liées à leur activité.',
     },
     {
       icon: 'calendar-check',

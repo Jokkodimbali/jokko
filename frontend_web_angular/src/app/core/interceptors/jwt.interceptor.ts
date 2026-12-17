@@ -22,7 +22,7 @@ let refreshInProgress = false;
 type RefreshTokenSignalValue = string | 'EXPIRED' | 'RETRYABLE_FAILED';
 const refreshTokenSignal = new BehaviorSubject<RefreshTokenSignalValue | null>(null);
 let lastRefreshFailure: unknown = null;
-const SESSION_EXPIRED_MESSAGE = 'Votre session a expire. Reconnectez-vous pour continuer.';
+const SESSION_EXPIRED_MESSAGE = 'Votre session a expiré. Reconnectez-vous pour continuer.';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authSession = inject(AuthSessionService);

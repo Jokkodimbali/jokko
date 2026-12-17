@@ -542,7 +542,7 @@ export class AppointmentsService {
       updatedAt: reservation.misAJourLe,
       scheduledAt: reservation.dateHeure,
       durationMinutes: reservation.dureeMinutes,
-      eyebrow: this.isDone(status) ? 'RENDEZ-VOUS TERMINE' : 'PROCHAIN RENDEZ-VOUS',
+      eyebrow: this.isDone(status) ? 'RENDEZ-VOUS TERMINÉ' : 'PROCHAIN RENDEZ-VOUS',
       dateLabel: this.formatDate(date),
       shortDateLabel: this.formatShortDate(date),
       fullDateLabel: this.formatFullDate(date),

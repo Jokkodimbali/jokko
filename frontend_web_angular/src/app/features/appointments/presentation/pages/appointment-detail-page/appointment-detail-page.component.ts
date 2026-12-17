@@ -1973,7 +1973,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           : this.currentMedicalTreatment());
     const normalized = draft.trim();
     if (normalized.length < 2) {
-      this.feedback.info('Renseignez un libelle médical valide.');
+      this.feedback.info('Saisissez un libellé médical valide.');
       return;
     }
 
@@ -1998,10 +1998,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.persistMedicalPrescriptionDraft();
     this.feedback.success(
       kind === 'act'
-        ? 'Acte médical ajoute.'
+        ? 'Acte médical ajouté.'
         : kind === 'vaccine'
-          ? 'Vaccin ajoute.'
-          : 'Traitement ajoute.',
+          ? 'Vaccin ajouté.'
+          : 'Traitement ajouté.',
     );
   }
 
@@ -2014,7 +2014,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           : this.medicalTreatments;
     target.update((items) => items.filter((_, itemIndex) => itemIndex !== index));
     this.persistMedicalPrescriptionDraft();
-    this.feedback.info('Élément retire du dossier médical.');
+    this.feedback.info('Élément retiré du dossier médical.');
   }
 
   protected openPrescriptionPreview(): void {
@@ -2176,7 +2176,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       next: (order) => {
         void this.orderCompletionDocument
           .download({ kind: 'MATERIEL', orderId: order.id }).then((downloaded) => {
-            if (downloaded) this.feedback.success('Facture de livraison généré.');
+            if (downloaded) this.feedback.success('Facture de livraison générée.');
           });
       },
       error: () => this.feedback.error('Impossible de charger la facture détaillée de cette livraison.'),
@@ -2361,7 +2361,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         }
         this.synchronizeLiveNavigation(updated);
         this.isUpdatingStatus.set(false);
-        this.feedback.success('Signalement envoyé. Le rendez-vous est passe en litige.');
+        this.feedback.success('Signalement envoyé. Le rendez-vous est passé en litige.');
       },
       error: (error) => {
         this.isUpdatingStatus.set(false);
@@ -2603,7 +2603,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           this.mergeAppointment(current ?? appointment, updated),
         );
         this.isHandlingPriceAdjustment.set(false);
-        this.feedback.success('Ajustement du prix accepte.');
+        this.feedback.success('Ajustement du prix accepté.');
       },
       error: () => {
         this.isHandlingPriceAdjustment.set(false);
@@ -2622,7 +2622,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           this.mergeAppointment(current ?? appointment, updated),
         );
         this.isHandlingPriceAdjustment.set(false);
-        this.feedback.success('Ajustement du prix refuse.');
+        this.feedback.success('Ajustement du prix refusé.');
       },
       error: () => {
         this.isHandlingPriceAdjustment.set(false);
@@ -2633,7 +2633,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected submitNegotiation(appointment: AppointmentView, proposedPrice: number): void {
     this.priceAdjustmentForm.proposedPrice = proposedPrice;
-    this.priceAdjustmentForm.reason = 'Ajustement propose depuis la négociation de réservation.';
+    this.priceAdjustmentForm.reason = 'Ajustement proposé depuis la négociation de la réservation.';
     this.submitPriceAdjustment(appointment);
   }
 
@@ -2668,7 +2668,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           this.synchronizeLiveNavigation(updated);
           this.isUpdatingStatus.set(false);
           this.isRescheduleModalOpen.set(false);
-          this.feedback.success('Rendez-vous reprogramme.');
+          this.feedback.success('Rendez-vous reprogrammé.');
         },
         error: () => {
           this.isUpdatingStatus.set(false);
@@ -2720,7 +2720,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const proposedPrice = Math.trunc(Number(this.priceAdjustmentForm.proposedPrice));
     const reason = this.priceAdjustmentForm.reason.trim();
     if (!Number.isFinite(proposedPrice) || proposedPrice < 500) {
-      this.feedback.info('Renseignez un montant valide à partir de 500 FCFA.');
+      this.feedback.info('Saisissez un montant valide à partir de 500 FCFA.');
       return;
     }
     if (reason.length < 8) {

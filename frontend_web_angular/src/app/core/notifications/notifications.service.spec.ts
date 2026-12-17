@@ -168,9 +168,9 @@ describe('shared notification presentation', () => {
       type: 'RETRAIT_EFFECTUE',
       data: { amount: 10000, walletDebit: true },
     };
-    expect(formatNotificationTitle(withdrawal)).toBe('Votre wallet est débité de - 10 000 FCFA');
+    expect(formatNotificationTitle(withdrawal)).toBe('Votre portefeuille est débité de - 10 000 FCFA');
     expect(notificationIcon(withdrawal)).toBe('wallet-cards');
-    expect(notificationSubtitle(withdrawal)).toBe('Voir le wallet');
+    expect(notificationSubtitle(withdrawal)).toBe('Voir le portefeuille');
   });
   it('shows a wallet credit amount and the reservation motive', () => {
     const credit = {
@@ -178,7 +178,7 @@ describe('shared notification presentation', () => {
       type: 'PAIEMENT_LIBERE',
       data: { amount: 10000, walletCredit: true, serviceName: "Réparation fuite d'eau" },
     };
-    expect(formatNotificationTitle(credit)).toBe('Votre wallet est crédité de + 10 000 FCFA');
+    expect(formatNotificationTitle(credit)).toBe('Votre portefeuille est crédité de + 10 000 FCFA');
     expect(notificationSubtitle(credit)).toBe("Réparation fuite d'eau");
   });
   it('always shows the reservation motive below a resolved dispute', () => {

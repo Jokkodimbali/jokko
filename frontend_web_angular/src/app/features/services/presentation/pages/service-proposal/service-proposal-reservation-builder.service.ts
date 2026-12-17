@@ -55,7 +55,7 @@ export class ServiceProposalReservationBuilderService {
       : this.extractParcelMessageFromProposal(input.proposal);
     const lines = [
       requestedServiceName ? `Motif reserve: ${requestedServiceName}.` : '',
-      `Réservation créée après acceptation du prix propose: ${input.acceptedAmountLabel} FCFA.`,
+      `Réservation créée après acceptation du prix proposé : ${input.acceptedAmountLabel} FCFA.`,
       ...(hasCompleteLocalContacts ? input.parcelNotes : []),
       recoveredParcelMessage,
     ];

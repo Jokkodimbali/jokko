@@ -243,7 +243,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
         this.isFavorite.set(!wasFavorite);
         this.isTogglingFavorite.set(false);
         this.feedback.success(
-          wasFavorite ? 'Médecin retire des favoris.' : 'Médecin ajoute aux favoris.',
+          wasFavorite ? 'Médecin retiré des favoris.' : 'Médecin ajouté aux favoris.',
         );
       },
       error: () => {

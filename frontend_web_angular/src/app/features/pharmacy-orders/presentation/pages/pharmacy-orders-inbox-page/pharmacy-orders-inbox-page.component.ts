@@ -11,6 +11,7 @@ import {
   PharmacyOrderView,
   PharmacyOrdersService,
 } from '../../../data-access/pharmacy-orders.service';
+import { pharmacyOrderStatusLabel } from '../../../../../shared/utils/order-status-labels';
 
 @Component({
   selector: 'app-pharmacy-orders-inbox-page',
@@ -128,21 +129,7 @@ export class PharmacyOrdersInboxPageComponent implements OnInit {
   }
 
   protected statusLabel(status: string): string {
-    return (
-      (
-        {
-          EN_ATTENTE_PHARMACIE: 'À vérifier',
-          EN_ATTENTE_PAIEMENT: 'Acceptée',
-          PARTIELLEMENT_DISPONIBLE: 'Partielle',
-          INDISPONIBLE: 'Indisponible',
-          PAYEE_PHARMACIE: 'Payée',
-          EN_ATTENTE_TRANSPORTEUR: 'Livraison à organiser',
-          TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
-          EN_LIVRAISON: 'En livraison',
-          LIVREE: 'Livrée',
-        } as Record<string, string>
-      )[status] ?? status
-    );
+    return pharmacyOrderStatusLabel(status);
   }
 
   protected statusTone(status: string): 'pending' | 'success' | 'warning' | 'danger' | 'neutral' {

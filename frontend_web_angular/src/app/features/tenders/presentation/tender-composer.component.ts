@@ -46,6 +46,7 @@ export type TenderAudience = {
 })
 export class TenderComposerComponent {
   @Input() busy = false;
+  @Input() availableProviderCount: number | null = null;
   @Output() readonly publish = new EventEmitter<CreateTender>();
   @Output() readonly audienceChange = new EventEmitter<TenderAudience | null>();
   private readonly tenders = inject(TendersService);
@@ -54,6 +55,7 @@ export class TenderComposerComponent {
   private readonly geolocation = inject(SenegalGeolocationService);
   private readonly maps = inject(MapsApiService);
   protected locating = false;
+  protected audienceLoading = false;
   protected mapExpanded = false;
   private readonly catalog = inject(ServicesService);
   protected readonly categories = signal<CategoryStructure[]>([]);
@@ -110,6 +112,7 @@ export class TenderComposerComponent {
   }
   protected search(value: string) {
     this.previewRequest++;
+    this.audienceLoading = false;
     this.query.set(value);
     this.selected = null;
     this.validation.job = '';
@@ -182,6 +185,7 @@ export class TenderComposerComponent {
   protected addressEdited(address: string) {
     if (address !== this.address) {
       this.previewRequest++;
+      this.audienceLoading = false;
       this.coordinate = null;
       this.audienceChange.emit(null);
     }
@@ -190,7 +194,11 @@ export class TenderComposerComponent {
   }
   private loadAudience() {
     const requestId = ++this.previewRequest;
-    if (!this.selected || !this.coordinate) return;
+    if (!this.selected || !this.coordinate) {
+      this.audienceLoading = false;
+      return;
+    }
+    this.audienceLoading = true;
     this.tenders
       .preview({
         categoryId: this.selected.categoryId,
@@ -201,10 +209,16 @@ export class TenderComposerComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (audience) => {
-          if (requestId === this.previewRequest) this.audienceChange.emit(audience);
+          if (requestId === this.previewRequest) {
+            this.audienceLoading = false;
+            this.audienceChange.emit(audience);
+          }
         },
         error: () => {
-          if (requestId === this.previewRequest) this.audienceChange.emit(null);
+          if (requestId === this.previewRequest) {
+            this.audienceLoading = false;
+            this.audienceChange.emit(null);
+          }
         },
       });
   }
@@ -230,8 +244,18 @@ export class TenderComposerComponent {
   protected submit() {
     this.error = '';
     if (this.busy) return;
+    if (this.audienceLoading) {
+      this.error = 'Nous vérifions les prestataires disponibles. Réessayez dans un instant.';
+      return;
+    }
+    if (this.availableProviderCount === 0) {
+      this.error =
+        'Aucun prestataire ne correspond à ce métier dans ce secteur. Essayez une autre adresse ou un autre métier.';
+      return;
+    }
     this.validation = { job: '', address: '', date: '', time: '', price: '' };
-    if (!this.selected) this.validation.job = 'Sélectionnez un métier dans les résultats de recherche.';
+    if (!this.selected)
+      this.validation.job = 'Sélectionnez un métier dans les résultats de recherche.';
     if (!this.coordinate || this.address.trim().length < 3 || this.address.trim().length > 180)
       this.validation.address = 'Choisissez une adresse sur la carte (180 caractères maximum).';
     if (!this.date) this.validation.date = 'Choisissez une date.';
@@ -243,9 +267,19 @@ export class TenderComposerComponent {
       this.validation.date = 'Choisissez une date valide.';
     if (this.time && (!scheduledAt || !Number.isFinite(scheduledAt.getTime())))
       this.validation.time = 'Choisissez une heure valide.';
-    if (scheduledAt && Number.isFinite(scheduledAt.getTime()) && scheduledAt.getTime() <= Date.now())
+    if (
+      scheduledAt &&
+      Number.isFinite(scheduledAt.getTime()) &&
+      scheduledAt.getTime() <= Date.now()
+    )
       this.validation.time = 'Choisissez une date et une heure futures.';
-    if (Object.values(this.validation).some(Boolean) || !this.selected || !this.coordinate || !scheduledAt) return;
+    if (
+      Object.values(this.validation).some(Boolean) ||
+      !this.selected ||
+      !this.coordinate ||
+      !scheduledAt
+    )
+      return;
     this.publish.emit({
       categoryId: this.selected.categoryId,
       subCategoryId: this.selected.subCategoryId,

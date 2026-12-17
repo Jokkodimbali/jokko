@@ -1059,7 +1059,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     const errors: Partial<Record<PatientFormField, string>> = {};
 
     if (patient.fullName.length < 2) {
-      errors.fullName = 'Renseignez le nom complet du patient.';
+      errors.fullName = 'Saisissez le nom complet du patient.';
     }
 
     if (patient.relationship.length < 2) {
@@ -1067,7 +1067,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     }
 
     if (this.consultationType() !== 'TELECONSULTATION' && this.doctorTravelsToPatient() && patient.address.length < 5) {
-      errors.address = 'Renseignez une adresse complète pour le rendez-vous.';
+      errors.address = 'Saisissez une adresse complète pour le rendez-vous.';
     }
 
     if (patient.notes.length > 500) {

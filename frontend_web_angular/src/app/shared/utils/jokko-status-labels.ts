@@ -1,4 +1,5 @@
 export type JokkoReservationStatus =
+  | 'EN_ATTENTE'
   | 'CONFIRMEE'
   | 'PAYEE_SEQUESTRE'
   | 'EN_COURS'
@@ -21,16 +22,19 @@ export type JokkoStatusIcon = 'circle-check' | 'handshake' | 'more-horizontal' |
 export function reservationStatusLabel(status: string | null | undefined): string {
   switch (status) {
     case 'CONFIRMEE':
-      return 'Confirmé';
+      return 'Confirmée';
+    case 'EN_ATTENTE':
+      return 'En attente';
     case 'PAYEE_SEQUESTRE':
+      return 'En séquestre';
     case 'EN_COURS':
       return 'En cours';
     case 'TERMINEE':
-      return 'Terminé';
+      return 'Terminée';
     case 'ANNULEE':
       return 'Annulée';
     case 'NO_SHOW':
-      return 'Absent';
+      return 'Absence client';
     case 'LITIGE':
       return 'Litige';
     default:
@@ -43,6 +47,8 @@ export function reservationStatusTone(status: string | null | undefined): JokkoS
     case 'PAYEE_SEQUESTRE':
     case 'EN_COURS':
       return 'blue';
+    case 'EN_ATTENTE':
+      return 'neutral';
     case 'CONFIRMEE':
       return 'green';
     case 'TERMINEE':
@@ -75,7 +81,7 @@ export function negotiationStatusLabel(status: string | null | undefined): strin
     case 'ACCEPTEE':
       return 'Acceptée';
     case 'CONVERTIE_EN_RESERVATION':
-      return 'Confirmé';
+      return 'Réservation créée';
     case 'REFUSEE':
       return 'Refusée';
     case 'ANNULEE':
@@ -90,65 +96,9 @@ export function negotiationStatusLabel(status: string | null | undefined): strin
 }
 
 export function negotiationStatusIcon(status: string | null | undefined): JokkoStatusIcon {
-  i_debug_node-chunk.mjs:11046 Angular is running in development mode.
-installHook.js:1 ERROR Error: The "credit-card" icon has not been provided by any available icon providers.
-    at LucideAngularComponent.ngOnChanges (lucide-angular.mjs:47501:17)
-    at LucideAngularComponent.rememberChangeHistoryAndInvokeOnChangesHook (_debug_node-chunk.mjs:375:10)
-    at callHookInternal (_debug_node-chunk.mjs:555:10)
-    at callHook (_debug_node-chunk.mjs:573:5)
-    at callHooks (_debug_node-chunk.mjs:544:9)
-    at executeInitAndCheckHooks (_debug_node-chunk.mjs:513:5)
-    at selectIndexInternal (_debug_node-chunk.mjs:4015:9)
-    at Module.ɵɵadvance (_debug_node-chunk.mjs:4001:3)
-    at SettingsPageComponent_ng_container_1_section_29_Template (settings-page.component.ts:776:11)
-    at executeTemplate (_debug_node-chunk.mjs:5104:5)
-overrideMethod @ installHook.js:1
-handleError @ _effect-chunk2.mjs:2643
-(anonymous) @ _effect-chunk2.mjs:2659
-runOutsideAngular @ _effect-chunk2.mjs:2618
-(anonymous) @ _effect-chunk2.mjs:2652
-tick @ _debug_node-chunk.mjs:18355
-(anonymous) @ _debug_node-chunk.mjs:18322
-(anonymous) @ _effect-chunk2.mjs:2379
-requestAnimationFrame
-scheduleCallbackWithRafRace @ _effect-chunk2.mjs:2378
-(anonymous) @ _debug_node-chunk.mjs:18322
-runOutsideAngular @ _effect-chunk2.mjs:2618
-notify @ _debug_node-chunk.mjs:18322
-markViewDirty @ _debug_node-chunk.mjs:5969
-wrapListenerIn_markDirtyAndPreventDefault @ _debug_node-chunk.mjs:8232
-(anonymous) @ _dom_renderer-chunk.mjs:566
-f (status === 'EN_ATTENTE_PRESTATAIRE' || status === 'EN_ATTENTE_CLIENT') return 'handshake';
+  if (status === 'EN_ATTENTE_PRESTATAIRE' || status === 'EN_ATTENTE_CLIENT') return 'handshake';
   if (status === 'ACCEPTEE' || status === 'CONVERTIE_EN_RESERVATION') return 'circle-check';
-  r_debug_node-chunk.mjs:11046 Angular is running in development mode.
-installHook.js:1 ERROR Error: The "credit-card" icon has not been provided by any available icon providers.
-    at LucideAngularComponent.ngOnChanges (lucide-angular.mjs:47501:17)
-    at LucideAngularComponent.rememberChangeHistoryAndInvokeOnChangesHook (_debug_node-chunk.mjs:375:10)
-    at callHookInternal (_debug_node-chunk.mjs:555:10)
-    at callHook (_debug_node-chunk.mjs:573:5)
-    at callHooks (_debug_node-chunk.mjs:544:9)
-    at executeInitAndCheckHooks (_debug_node-chunk.mjs:513:5)
-    at selectIndexInternal (_debug_node-chunk.mjs:4015:9)
-    at Module.ɵɵadvance (_debug_node-chunk.mjs:4001:3)
-    at SettingsPageComponent_ng_container_1_section_29_Template (settings-page.component.ts:776:11)
-    at executeTemplate (_debug_node-chunk.mjs:5104:5)
-overrideMethod @ installHook.js:1
-handleError @ _effect-chunk2.mjs:2643
-(anonymous) @ _effect-chunk2.mjs:2659
-runOutsideAngular @ _effect-chunk2.mjs:2618
-(anonymous) @ _effect-chunk2.mjs:2652
-tick @ _debug_node-chunk.mjs:18355
-(anonymous) @ _debug_node-chunk.mjs:18322
-(anonymous) @ _effect-chunk2.mjs:2379
-requestAnimationFrame
-scheduleCallbackWithRafRace @ _effect-chunk2.mjs:2378
-(anonymous) @ _debug_node-chunk.mjs:18322
-runOutsideAngular @ _effect-chunk2.mjs:2618
-notify @ _debug_node-chunk.mjs:18322
-markViewDirty @ _debug_node-chunk.mjs:5969
-wrapListenerIn_markDirtyAndPreventDefault @ _debug_node-chunk.mjs:8232
-(anonymous) @ _dom_renderer-chunk.mjs:566
-eturn null;
+  return null;
 }
 
 export function isNegotiationInProgressStatus(status: string | null | undefined): boolean {

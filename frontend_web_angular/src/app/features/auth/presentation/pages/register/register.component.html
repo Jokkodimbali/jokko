@@ -68,14 +68,14 @@
               id="name"
               type="text"
               formControlName="name"
-              [placeholder]="selectedRole() === 'MEDECIN' ? 'Dr. Nom et Prenom' : 'Nom et Prenom'"
+              [placeholder]="selectedRole() === 'MEDECIN' ? 'Dr. Nom et prénom' : 'Nom et prénom'"
             />
             <small *ngIf="isFieldInvalid('name')">{{ messages.nameInvalid }}</small>
           </label>
 
           <label class="register-field" [class.register-field--invalid]="isFieldInvalid('email')">
             <span>{{
-              selectedRole() === 'MEDECIN' ? 'Adresse email professionnelle' : 'Email'
+              selectedRole() === 'MEDECIN' ? 'Adresse e-mail professionnelle' : 'Adresse e-mail'
             }}</span>
             <input
               id="email"
@@ -130,7 +130,7 @@
                 }}
               </p>
             </div>
-            <span>{{ selectedCategoryIds().length }} selectionnee(s)</span>
+            <span>{{ selectedCategoryIds().length }} catégorie{{ selectedCategoryIds().length === 1 ? '' : 's' }} sélectionnée{{ selectedCategoryIds().length === 1 ? '' : 's' }}</span>
           </header>
 
           <div class="specialty-picker__empty" *ngIf="availableCategories().length === 0">
@@ -170,7 +170,7 @@
             </div>
 
             <div class="specialty-picker__field">
-              <span>Sous-categorie</span>
+              <span>Sous-catégorie</span>
               <button
                 class="specialty-picker__trigger"
                 type="button"
@@ -195,7 +195,7 @@
                 *ngIf="subCategoryMenuOpen()"
                 class="specialty-picker__menu"
                 role="listbox"
-                aria-label="Sous-categories de services"
+                aria-label="Sous-catégories de services"
               >
                 <button
                   *ngFor="let subCategory of availableSubCategoriesForSelectedCategories()"
@@ -225,7 +225,7 @@
             </div>
 
             <div *ngIf="selectedSubCategories().length > 0">
-              <span>Sous-categories choisies</span>
+              <span>Sous-catégories choisies</span>
               <button
                 *ngFor="let subCategory of selectedSubCategories()"
                 type="button"
@@ -260,8 +260,8 @@
                   <path d="M12 3 7 8h3v6h4V8h3l-5-5ZM5 19h14v-5h2v7H3v-7h2v5Z" />
                 </svg>
               </span>
-              <strong>Cliquez pour uploader vos documents</strong>
-              <em>Formats acceptes : PDF, JPG, PNG (Max 10MB)</em>
+              <strong>Sélectionnez vos documents</strong>
+              <em>Formats acceptés : PDF, JPG ou PNG (10 Mo maximum)</em>
             </label>
             <ul *ngIf="selectedMedicalDocuments().length">
               <li *ngFor="let document of selectedMedicalDocuments()">{{ document }}</li>
@@ -337,7 +337,7 @@
         <label class="terms-check">
           <input type="checkbox" formControlName="acceptTerms" />
           <span>
-            En créant un compte, j'accepte les Conditions générales et la
+            En créant un compte, j’accepte les conditions générales et la
             <a routerLink="/privacy">Politique de confidentialité</a>.
           </span>
         </label>

@@ -214,7 +214,7 @@ export class MaterialOrdersService {
     }
     if (reservation.devisMateriel.length === 0) {
       throw new BadRequestException(
-        'Aucun matériel valide par le client ne doit être recherche.',
+        'Aucun article de matériel n’a été validé par le client.',
       );
     }
     const store = await this.prisma.profilProfessionnel.findFirst({
@@ -313,7 +313,8 @@ export class MaterialOrdersService {
       },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande matériel introuvable.');
+    if (!order)
+      throw new NotFoundException('Commande de matériel introuvable.');
     return this.toView(order, {
       hideReservationDetails: order.quincaillerieId === professional?.id,
     });
@@ -463,7 +464,7 @@ export class MaterialOrdersService {
             `Distance estimee: ${deliveryDistanceKm.toFixed(1)} km`,
             `Tarif kilometrique: ${pricing.pricePerKm} FCFA`,
             `Prix calcule: ${deliveryAmount} FCFA`,
-            'Frais déjà inclus dans le paiement de la commande matériel',
+            'Note livraison: Frais de livraison déjà inclus dans le paiement de la commande de matériel.',
           ].join('. '),
         },
       });
@@ -571,14 +572,15 @@ export class MaterialOrdersService {
       where: { id: orderId, quincaillerieId: store.id },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande matériel introuvable.');
+    if (!order)
+      throw new NotFoundException('Commande de matériel introuvable.');
     if (order.statut !== StatutCommandeMateriel.EN_ATTENTE_QUINCAILLERIE) {
       throw new BadRequestException('Cette demande a déjà été traitée.');
     }
     const requested = this.parseItems(order.detailsMateriel);
     if (dto.items.length !== requested.length) {
       throw new BadRequestException(
-        'Chaque matériel demande doit être marque disponible ou indisponible.',
+        'Indiquez si chaque article demandé est disponible ou indisponible.',
       );
     }
     const byPosition = new Map(dto.items.map((item) => [item.position, item]));
@@ -595,7 +597,7 @@ export class MaterialOrdersService {
         (!Number.isFinite(unitPrice) || unitPrice <= 0)
       ) {
         throw new BadRequestException(
-          `Renseignez le prix de ${item.name}, marque comme disponible.`,
+          `Indiquez le prix de l’article ${item.name} marqué comme disponible.`,
         );
       }
       return {
@@ -664,7 +666,8 @@ export class MaterialOrdersService {
       where: { id: orderId, clientId: requestUser.sub },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande matériel introuvable.');
+    if (!order)
+      throw new NotFoundException('Commande de matériel introuvable.');
     if (
       order.statut !== StatutCommandeMateriel.EN_ATTENTE_PAIEMENT &&
       order.statut !== StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE

@@ -129,12 +129,12 @@ export class AdminServiceStructurePanelComponent {
       token: 'lucide:stethoscope',
       icon: 'stethoscope',
       label: 'Santé',
-      keywords: ['sante', 'medecine', 'medical', 'medecin', 'veterinaire', 'pharmacie'],
+      keywords: ['sante', 'medecine', 'medical', 'veterinaire', 'pharmacie'],
     },
     {
       token: 'lucide:heart-pulse',
       icon: 'heart-pulse',
-      label: 'Bien-etre',
+      label: 'Bien-être',
       keywords: ['beaute', 'bien-etre', 'sport', 'fitness', 'massage'],
     },
     {

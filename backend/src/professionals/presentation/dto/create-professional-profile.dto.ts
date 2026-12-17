@@ -92,7 +92,7 @@ export class CreateProfessionalProfileDto {
   longitude?: number | null;
 
   @ApiProperty({
-    description: 'Type de véhicule utilise pour les déplacements.',
+    description: 'Type de véhicule utilisé pour les déplacements.',
     example: 'VOITURE',
     required: false,
     enum: ['MOTO_SCOOTER', 'VOITURE', 'CAMIONNETTE'],

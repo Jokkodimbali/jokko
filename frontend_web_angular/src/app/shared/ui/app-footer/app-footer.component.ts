@@ -20,7 +20,7 @@ export class AppFooterComponent {
     event.preventDefault();
 
     if (!email.trim()) {
-      this.newsletterMessage.set('Entrez votre email pour recevoir les nouveautes Jokko.');
+      this.newsletterMessage.set('Entrez votre adresse e-mail pour recevoir les nouveautés Jokko.');
       return;
     }
 

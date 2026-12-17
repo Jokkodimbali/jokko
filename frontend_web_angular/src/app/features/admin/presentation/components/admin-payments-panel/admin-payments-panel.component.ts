@@ -11,6 +11,10 @@ import {
   AdminPendingEscrowPayment,
 } from '../../../data-access/admin.models';
 import { AdminPaymentsService } from '../../../data-access/admin-payments.service';
+import {
+  paymentMethodLabel as getPaymentMethodLabel,
+  paymentStatusLabel as getPaymentStatusLabel,
+} from '../../../../../shared/utils/payment-status-labels';
 
 @Component({
   selector: 'app-admin-payments-panel',
@@ -179,14 +183,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
   }
 
   protected statusLabel(status: string): string {
-    return {
-      SUCCESS: 'Succès',
-      PENDING: 'En attente',
-      PROCESSING: 'En traitement',
-      FAILED: 'Échec',
-      CANCELLED: 'Annulé',
-      REFUNDED: 'Rembourse',
-    }[status] ?? status;
+    return getPaymentStatusLabel(status);
   }
 
   protected statusTone(status: string): string {
@@ -215,11 +212,7 @@ export class AdminPaymentsPanelComponent implements OnInit {
   }
 
   protected methodLabel(method: string): string {
-    return {
-      WAVE: 'Wave',
-      ORANGE_MONEY: 'Orange Money',
-      CARD: 'Carte bancaire',
-    }[method] ?? method;
+    return getPaymentMethodLabel(method);
   }
 
   protected money(value: number): string {

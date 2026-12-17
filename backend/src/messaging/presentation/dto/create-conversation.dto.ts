@@ -42,7 +42,7 @@ export class CreateConversationDto {
 
   @ApiProperty({
     description:
-      "Identifiant utilisateur du prestataire/medecin pour ouvrir une discussion directe lorsqu'il est déjà connu cote client.",
+      'Identifiant de l’utilisateur prestataire ou médecin permettant d’ouvrir une discussion directe lorsqu’il est déjà connu du client.',
     format: 'uuid',
     example: '950e8400-e29b-41d4-a716-446655440099',
     required: false,

@@ -34,13 +34,13 @@ export class PharmacyOrderEntryComponent implements OnChanges {
   protected label(order: PharmacyOrderView | null): string {
     if (!order) return 'Rechercher une pharmacie';
     switch (order.status) {
-      case 'EN_ATTENTE_PHARMACIE': return 'Ordonnance en cours de vérification';
+      case 'EN_ATTENTE_PHARMACIE': return 'Vérifier l’ordonnance';
       case 'EN_ATTENTE_PAIEMENT':
       case 'PARTIELLEMENT_DISPONIBLE': return 'Voir l’ordonnance et payer';
       case 'EN_ATTENTE_TRANSPORTEUR': return 'Recherche d’un livreur en cours';
       case 'TRANSPORTEUR_ASSIGNE':
       case 'EN_LIVRAISON': return 'Suivre la livraison de médicaments';
-      case 'LIVREE': return 'Voir la livraison terminée';
+      case 'LIVREE': return 'Voir la commande';
       case 'INDISPONIBLE': return 'Voir les médicaments indisponibles';
       case 'ANNULEE': return 'Voir la commande annulée';
       default: return order.deliveryRequested ? 'Suivre la livraison de médicaments' : 'Voir ma commande de médicaments';

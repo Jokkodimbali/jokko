@@ -26,7 +26,7 @@
     <section class="pharmacy-inbox__overview" aria-label="Résumé des ordonnances">
       <article class="pharmacy-inbox__metric pharmacy-inbox__metric--pending">
         <span class="pharmacy-inbox__metric-icon"><lucide-icon name="clipboard" size="19"></lucide-icon></span>
-        <div><small>À traiter</small><strong>{{ pendingCount() }}</strong></div>
+        <div><small>À vérifier</small><strong>{{ pendingCount() }}</strong></div>
         <span class="pharmacy-inbox__metric-note">En attente de vérification</span>
       </article>
       <article class="pharmacy-inbox__metric">
@@ -47,7 +47,7 @@
           <h2>Votre boîte de réception</h2>
           <p>Retrouvez une ordonnance par patient, prescripteur, médicament ou statut.</p>
         </div>
-        <span class="pharmacy-inbox__result-count">{{ visibleOrders().length }} résultat(s)</span>
+        <span class="pharmacy-inbox__result-count">{{ visibleOrders().length }} résultat{{ visibleOrders().length === 1 ? '' : 's' }}</span>
       </div>
 
       <div class="pharmacy-inbox__toolbar">
@@ -76,7 +76,7 @@
             [class.is-active]="activeFilter() === 'pending'"
             (click)="activeFilter.set('pending')"
           >
-            À traiter <span>{{ pendingCount() }}</span>
+            À vérifier <span>{{ pendingCount() }}</span>
           </button>
           <button
             type="button"
@@ -113,7 +113,7 @@
             searchQuery()
               ? 'Aucun résultat pour cette recherche'
               : activeFilter() === 'pending'
-                ? 'Aucune ordonnance à traiter'
+                ? 'Aucune ordonnance à vérifier'
                 : 'Votre historique est vide'
           }}
         </h3>
@@ -155,7 +155,7 @@
           </div>
 
           <div class="pharmacy-inbox__card-side">
-            <strong>{{ medicines(order).length }}<small> article(s)</small></strong>
+            <strong>{{ medicines(order).length }}<small> article{{ medicines(order).length === 1 ? '' : 's' }}</small></strong>
             <span *ngIf="order.medicineAmount !== null">{{ order.medicineAmount | number: '1.0-0' }} FCFA</span>
           </div>
           <span class="pharmacy-inbox__arrow"><lucide-icon name="arrow-up-right" size="18"></lucide-icon></span>

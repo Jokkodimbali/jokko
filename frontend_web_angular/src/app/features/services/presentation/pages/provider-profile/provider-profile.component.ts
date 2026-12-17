@@ -427,7 +427,7 @@ export class ProviderProfileComponent implements OnInit {
       next: () => {
         const isNowFavorite = !this.isFavorite();
         this.isFavorite.set(isNowFavorite);
-        this.feedback.success(isNowFavorite ? 'Ajoute aux favoris.' : 'Retire des favoris.');
+        this.feedback.success(isNowFavorite ? 'Ajouté aux favoris.' : 'Retiré des favoris.');
       },
       error: () => {
         this.feedback.error('Impossible de mettre à jour vos favoris pour le moment.');

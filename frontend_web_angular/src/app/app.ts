@@ -77,20 +77,21 @@ export class App {
   );
   protected readonly navbarMobilePageTitle = computed(() => {
     const path = this.normalizedPath(this.currentUrl());
-    if (path === '/appointments') return 'Rendez-vous';
+    if (path === '/appointments') return 'Rendez-vous et négociations';
     if (path === '/messages') return 'Messages';
     if (path.startsWith('/appels-offres')) return 'Appels d’offres';
+    if (path === '/medecine/espace/rdv-patients') return 'Gestion des patients';
     if (path.startsWith('/prestataire/espace')) return 'Espace prestataire';
     if (path.startsWith('/medecine/espace')) return 'Espace médecin';
     if (this.authSession.currentUser()?.role === 'PRESTATAIRE') {
-      if (path.startsWith('/pharmacy-orders')) return 'Pharmacie';
-      if (path.startsWith('/material-orders')) return 'Quincaillerie';
+      if (path.startsWith('/pharmacy-orders')) return 'Ordonnances';
+      if (path.startsWith('/material-orders')) return 'Matériel';
     }
     return '';
   });
   protected readonly navbarMobilePageSubtitle = computed(() => {
     const path = this.normalizedPath(this.currentUrl());
-    if (path === '/appointments') return 'Gérez vos consultations';
+    if (path === '/appointments') return 'Suivez vos rendez-vous et vos négociations';
     if (path === '/messages') return 'Échangez avec vos contacts';
     return '';
   });

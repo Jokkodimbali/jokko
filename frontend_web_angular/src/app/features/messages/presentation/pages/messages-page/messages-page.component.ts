@@ -1250,7 +1250,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         return 'Aucun micro détecté sur cet appareil.';
       case 'NotReadableError':
       case 'TrackStartError':
-        return 'Le micro est autorise, mais il est déjà utilise ou bloque par Windows.';
+        return 'Le micro est autorisé, mais il est déjà utilisé ou bloqué par Windows.';
       case 'AbortError':
         return "Le micro n'a pas pu démarrer. Fermez les autres applications audio puis réessayez.";
       case 'NotSupportedError':
@@ -1382,7 +1382,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         dateHeure: draft.appointmentDate,
         adresseClient: draft.address,
         dureeMinutes: draft.durationMinutes,
-        notes: `Réservation créée après acceptation du prix propose: ${this.formatAmount(proposal.amount)} FCFA.`,
+        notes: `Réservation créée après acceptation du prix proposé : ${this.formatAmount(proposal.amount)} FCFA.`,
       })
       .subscribe({
         next: (reservation) => {
@@ -2575,7 +2575,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
     if (amount === Math.round(proposal.amount)) {
       this.errorMessage.set(
-        'La contre-proposition doit être differente du prix propose par le client.',
+        'La contre-proposition doit être différente du prix proposé par le client.',
       );
       return false;
     }

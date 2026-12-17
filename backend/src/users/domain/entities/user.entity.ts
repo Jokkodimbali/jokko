@@ -188,7 +188,7 @@ export class User {
   }
 
   anonymize(): void {
-    this._name = 'Utilisateur supprime';
+    this._name = 'Utilisateur supprimé';
     this._email = null;
     this._address = null;
     this._avatarUrl = null;

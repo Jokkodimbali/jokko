@@ -1,11 +1,17 @@
-<main class="tender-page" [class.tender-page--provider]="!isClient() && !detailId()" [class.tender-page--client-detail]="isClient() && !!detailId()">
-  <header class="page-heading">
-    <div>
-      <a *ngIf="detailId()" class="back-link" routerLink="/appels-offres"
-        ><lucide-icon name="arrow-left" size="17" />
-        {{ isClient() ? 'Nouvel appel d’offre' : 'Retour aux demandes' }}</a
-      ><span class="eyebrow">{{
-        isClient() && (!detailId() || selected()?.status === 'OPEN' || selected()?.status === 'SELECTED')
+<main
+  class="tender-page"
+  [class.tender-page--provider]="!isClient() && !detailId()"
+  [class.tender-page--client-detail]="isClient() && !!detailId()"
+>
+  <header class="tender-hero">
+    <div class="tender-hero__copy">
+      <a *ngIf="detailId()" class="back-link" routerLink="/appels-offres">
+        <lucide-icon name="arrow-left" size="16" />
+        {{ isClient() ? 'Mes appels d’offres' : 'Appels d’offres' }}
+      </a>
+      <span class="eyebrow">{{
+        isClient() &&
+        (!detailId() || selected()?.status === 'OPEN')
           ? 'Nouvelle demande'
           : isClient()
             ? 'Appels d’offres · Espace client'
@@ -17,28 +23,45 @@
             ? isClient() && selected()?.status === 'OPEN'
               ? 'Recherche de'
               : isClient() && selected()?.status === 'SELECTED'
-                ? 'Proposez'
-                : selected()?.job || 'Votre appel d’offres'
+                ? 'Offre acceptée'
+                : selected()?.job || 'Votre demande'
             : isClient()
-              ? 'Proposez'
+              ? 'Publiez'
               : 'Demandes'
         }}
-        <span *ngIf="!detailId() || (isClient() && (selected()?.status === 'OPEN' || selected()?.status === 'SELECTED'))">{{
-          isClient() ? (detailId() && selected()?.status === 'OPEN' ? selected()?.job?.toLowerCase() || 'prestataires' : 'votre prix') : 'à proximité'
-        }}</span>
+        <span
+          *ngIf="!detailId() || (isClient() && selected()?.status === 'OPEN')"
+          >{{
+            isClient()
+              ? detailId() && selected()?.status === 'OPEN'
+                ? selected()?.job?.toLowerCase() || 'prestataires'
+                : 'votre demande'
+              : 'à proximité'
+          }}</span
+        >
       </h1>
+      <p
+        class="tender-hero__description"
+        *ngIf="!detailId() || !isClient() || selected()?.status === 'OPEN'"
+      >
+        {{
+          isClient()
+            ? 'Expliquez votre besoin, recevez des offres de prestataires proches et choisissez celle qui vous convient.'
+            : 'Les demandes adaptées à vos services et à votre zone apparaissent ici.'
+        }}
+      </p>
     </div>
-    <div *ngIf="!isClient() && !detailId(); else headingDescription" class="provider-status" role="status">
-      <div><strong>{{ providerOnline ? 'En ligne' : 'Hors ligne' }}</strong><small>{{ providerSubtitle() }}</small></div>
-      <span class="provider-status__switch" [class.active]="providerOnline" aria-hidden="true"></span>
+    <div *ngIf="!isClient() && !detailId()" class="provider-status" role="status">
+      <span
+        class="provider-status__indicator"
+        [class.active]="providerOnline"
+        aria-hidden="true"
+      ></span>
+      <div>
+        <strong>{{ providerOnline ? 'Vous êtes disponible' : 'Mode hors ligne' }}</strong>
+        <small>{{ providerSubtitle() }}</small>
+      </div>
     </div>
-    <ng-template #headingDescription><p *ngIf="!isClient() || !detailId() || selected()?.status === 'OPEN'">
-      {{
-        isClient()
-          ? 'Les prestataires à proximité acceptent votre prix ou vous font une contre-offre. Vous choisissez.'
-          : 'Répondez aux demandes correspondant à vos services et suivez les décisions des clients.'
-      }}
-    </p></ng-template>
   </header>
   <div *ngIf="error()" class="notice error" role="alert">
     {{ error() }} <button type="button" class="secondary" (click)="retry()">Réessayer</button>
@@ -54,111 +77,264 @@
     (finalize)="finalizeTenderOffer(tender, $event)"
   />
   <ng-container *ngIf="!detailId()">
-    <div class="two-columns" *ngIf="isClient(); else professionalInbox">
+    <div class="client-workspace" *ngIf="isClient(); else professionalInbox">
+      <aside class="client-history" aria-label="Comment fonctionne votre appel d’offres">
+        <section class="client-history__audience">
+          <div class="client-history__audience-icon">
+            <lucide-icon name="users-round" size="20" />
+          </div>
+          <div class="client-history__audience-copy">
+            <span class="client-history__label">Votre zone</span>
+            <strong>{{ audience() ? audience()!.count : '—' }}</strong>
+            <span class="client-history__audience-title">prestataires disponibles</span>
+            <small>{{
+              audience()
+                ? 'Prestataires adaptés dans un rayon de 25 km.'
+                : 'Choisissez un métier et une adresse pour voir les prestataires proches.'
+            }}</small>
+          </div>
+          <div class="client-history__avatars" aria-hidden="true" *ngIf="audience() as preview">
+            <i *ngFor="let person of preview.avatars">
+              <img *ngIf="person.avatarUrl; else initials" [src]="person.avatarUrl" alt="" />
+              <ng-template #initials>{{ person.name.slice(0, 2).toUpperCase() }}</ng-template>
+            </i>
+          </div>
+        </section>
+        <section class="client-history__trust">
+          <lucide-icon name="shield-check" size="18" />
+          <span
+            ><strong>Vous gardez le contrôle</strong
+            ><small>Vous choisissez le prestataire et le prix final.</small></span
+          >
+        </section>
+      </aside>
       <app-tender-composer
         [busy]="busy()"
+        [availableProviderCount]="audience()?.count ?? null"
         (publish)="publish($event)"
         (audienceChange)="audience.set($event)"
       />
-      <section class="client-history" aria-label="Prestataires disponibles">
-        <div class="client-history__audience">
-          <span class="client-history__avatars" aria-hidden="true"
-            ><ng-container *ngIf="audience() as preview"
-              ><i *ngFor="let person of preview.avatars"
-                ><img
-                  *ngIf="person.avatarUrl; else initials"
-                  [src]="person.avatarUrl"
-                  alt=""
-                /><ng-template #initials>{{
-                  person.name.slice(0, 2).toUpperCase()
-                }}</ng-template></i
-              ></ng-container
-            ><lucide-icon *ngIf="!audience()" name="users-round" size="28" /></span
-          ><span
-            ><strong>{{
-              audience()
-                ? audience()!.count + ' prestataires disponibles'
-                : 'Prestataires à proximité'
-            }}</strong
-            ><small>{{
-              audience()
-                ? 'Professionnels correspondant au métier dans un rayon de 25 km.'
-                : 'Choisissez un métier et une adresse pour voir les professionnels disponibles.'
-            }}</small></span
-          >
-        </div>
-      </section>
     </div>
     <ng-template #professionalInbox>
-      <div class="two-columns provider-inbox">
-        <section class="history">
-          <div class="section-heading">
-            <h2>Nouvelles demandes</h2>
-            <span class="count">{{ pending().length }}</span>
-          </div>
-          <div class="panel empty" *ngIf="!loading() && !pending().length">
-            <lucide-icon name="search" size="34" />
-            <h3>Aucune nouvelle demande</h3>
-            <p>
-              Les demandes correspondant à vos services à domicile et à votre localisation
-              apparaîtront ici.
-            </p>
-          </div>
-          <ng-container *ngFor="let tender of pending()">
-            <ng-container *ngTemplateOutlet="providerCard; context: { $implicit: tender }" />
+      <section class="provider-board">
+        <div class="provider-board__toolbar" role="tablist" aria-label="Filtrer les demandes">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="providerTab() === 'pending'"
+            [class.active]="providerTab() === 'pending'"
+            (click)="providerTab.set('pending')"
+          >
+            À traiter <span>{{ pending().length }}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="providerTab() === 'sent'"
+            [class.active]="providerTab() === 'sent'"
+            (click)="providerTab.set('sent')"
+          >
+            Historique <span>{{ sent().length }}</span>
+          </button>
+        </div>
+        <div class="provider-board__content" role="tabpanel">
+          <ng-container *ngIf="providerTab() === 'pending'; else sentOffers">
+            <div class="provider-board__heading">
+              <h2>Demandes à traiter</h2>
+              <p>Répondez aux clients qui recherchent vos services.</p>
+            </div>
+            <div class="panel empty provider-empty" *ngIf="!loading() && !pending().length">
+              <lucide-icon name="search" size="30" />
+              <h3>Aucune demande à traiter</h3>
+              <p>
+                Les demandes correspondant à vos services et à votre localisation apparaîtront ici.
+              </p>
+            </div>
+            <div class="provider-board__grid" *ngIf="pending().length">
+              <ng-container *ngFor="let tender of pending()">
+                <ng-container *ngTemplateOutlet="providerCard; context: { $implicit: tender }" />
+              </ng-container>
+            </div>
           </ng-container>
-        </section>
-        <section class="history">
-          <div class="section-heading">
-            <h2>Mes offres envoyées</h2>
-            <span class="count">{{ sent().length }}</span>
-          </div>
-          <div class="panel empty provider-empty" *ngIf="!loading() && !sent().length">
-            <lucide-icon name="send" size="29" />
-            <h3>Aucune offre envoyée</h3>
-            <p>Acceptez le prix d’un client ou proposez le vôtre. Sa réponse s’affichera ici.</p>
-          </div>
-          <ng-container *ngFor="let tender of sent()">
-            <ng-container *ngTemplateOutlet="providerCard; context: { $implicit: tender }" />
-          </ng-container>
-        </section>
-      </div>
+          <ng-template #sentOffers>
+            <div class="provider-board__heading">
+              <h2>Historique des demandes</h2>
+              <p>Retrouvez les offres envoyées et les demandes ignorées.</p>
+            </div>
+            <div class="panel empty provider-empty" *ngIf="!loading() && !sent().length">
+              <lucide-icon name="send" size="30" />
+              <h3>Aucune demande dans l’historique</h3>
+              <p>Les demandes traitées ou ignorées apparaîtront ici.</p>
+            </div>
+            <div class="provider-board__grid" *ngIf="sent().length">
+              <ng-container *ngFor="let tender of sent()">
+                <ng-container *ngTemplateOutlet="providerCard; context: { $implicit: tender }" />
+              </ng-container>
+            </div>
+          </ng-template>
+        </div>
+      </section>
       <ng-template #providerCard let-tender>
         <article class="panel provider-request">
           <div class="provider-request__head">
-            <img *ngIf="asset(tender.clientAvatarUrl) as avatar; else clientInitials" [src]="avatar" [alt]="tender.clientName" />
-            <ng-template #clientInitials><span class="avatar">{{ initials(tender.clientName) }}</span></ng-template>
+            <img
+              *ngIf="asset(tender.clientAvatarUrl) as avatar; else clientInitials"
+              [src]="avatar"
+              [alt]="tender.clientName"
+            />
+            <ng-template #clientInitials
+              ><span class="avatar">{{ initials(tender.clientName) }}</span></ng-template
+            >
             <div class="provider-request__identity">
               <strong>{{ tender.clientName }}</strong>
-              <span *ngIf="tender.responses[0]?.status === 'INVITED'" class="provider-request__new">Nouvelle</span>
-              <span *ngIf="tender.responses[0]?.status !== 'INVITED'" class="provider-request__state" [class.provider-request__state--selected]="tender.responses[0]?.status === 'SELECTED'">{{ providerStatusLabel(tender) }}</span>
-              <small>{{ relativeTime(tender.createdAt) }}<ng-container *ngIf="tender.responses[0]?.distanceKm != null"> · à {{ tender.responses[0].distanceKm | number: '1.1-1' }} km</ng-container></small>
+              <span *ngIf="tender.responses[0]?.status === 'INVITED'" class="provider-request__new"
+                >Nouvelle</span
+              >
+              <span
+                *ngIf="tender.responses[0]?.status !== 'INVITED'"
+                class="provider-request__state"
+                [class.provider-request__state--selected]="
+                  tender.responses[0]?.status === 'SELECTED'
+                "
+                >{{ providerStatusLabel(tender) }}</span
+              >
+              <small
+                >{{ relativeTime(tender.createdAt)
+                }}<ng-container *ngIf="tender.responses[0]?.distanceKm != null">
+                  · à {{ tender.responses[0].distanceKm | number: '1.1-1' }} km</ng-container
+                ></small
+              >
             </div>
-            <div class="provider-request__price"><small>Prix proposé</small><strong>{{ tender.proposedPrice | number: '1.0-0' }} <span>FCFA</span></strong></div>
+            <div class="provider-request__price">
+              <small>Prix proposé</small
+              ><strong>{{ tender.proposedPrice | number: '1.0-0' }} <span>FCFA</span></strong>
+            </div>
           </div>
-          <div class="provider-request__tags"><span><lucide-icon name="briefcase-business" size="14" />{{ tender.job }}</span><span><lucide-icon name="map-pin" size="14" />{{ tender.address }}</span></div>
+          <div class="provider-request__tags">
+            <span><lucide-icon name="briefcase-business" size="14" />{{ tender.job }}</span
+            ><span><lucide-icon name="map-pin" size="14" />{{ tender.address }}</span
+            ><span
+              ><lucide-icon name="calendar-days" size="14" />{{
+                tender.scheduledAt ? (tender.scheduledAt | date: 'd MMM, HH:mm') : 'Date à convenir'
+              }}</span
+            >
+          </div>
           <p class="description">{{ tender.description || 'Aucune description fournie.' }}</p>
-          <div class="provider-request__actions" *ngIf="counterTenderId !== tender.id && tender.status === 'OPEN' && tender.responses[0]?.status === 'INVITED'">
-            <button type="button" class="secondary" (click)="actFor(tender, { kind: 'ignore' })" [disabled]="busy()">Ignorer</button>
-            <button type="button" class="secondary provider-request__counter" (click)="openCounter(tender)" [disabled]="busy() || !serviceFor(tender)">Contre-offre</button>
-            <button type="button" class="primary" (click)="respondTo(tender, tender.proposedPrice)" [disabled]="busy() || !serviceFor(tender)">Accepter {{ tender.proposedPrice | number: '1.0-0' }}</button>
+          <div
+            class="provider-request__actions"
+            *ngIf="
+              counterTenderId !== tender.id &&
+              tender.status === 'OPEN' &&
+              tender.responses[0]?.status === 'INVITED'
+            "
+          >
+            <button
+              type="button"
+              class="secondary"
+              (click)="actFor(tender, { kind: 'ignore' })"
+              [disabled]="busy()"
+            >
+              Ignorer
+            </button>
+            <button
+              type="button"
+              class="secondary provider-request__counter"
+              (click)="openCounter(tender)"
+              [disabled]="busy() || !serviceFor(tender)"
+            >
+              Contre-offre
+            </button>
+            <button
+              type="button"
+              class="primary"
+              (click)="respondTo(tender, tender.proposedPrice)"
+              [disabled]="busy() || !serviceFor(tender)"
+            >
+              Répondre à {{ tender.proposedPrice | number: '1.0-0' }} FCFA
+            </button>
           </div>
-          <div class="provider-request__actions provider-request__actions--retry" *ngIf="counterTenderId !== tender.id && tender.status === 'OPEN' && tender.responses[0]?.status === 'REJECTED'">
-            <button type="button" class="secondary provider-request__counter" (click)="openCounter(tender)" [disabled]="busy() || !serviceFor(tender)">Faire une nouvelle contre-offre</button>
-            <button type="button" class="primary" (click)="respondTo(tender, tender.proposedPrice)" [disabled]="busy() || !serviceFor(tender)">Accepter {{ tender.proposedPrice | number: '1.0-0' }}</button>
+          <div
+            class="provider-request__actions provider-request__actions--retry"
+            *ngIf="
+              counterTenderId !== tender.id &&
+              tender.status === 'OPEN' &&
+              tender.responses[0]?.status === 'REJECTED'
+            "
+          >
+            <button
+              type="button"
+              class="secondary provider-request__counter"
+              (click)="openCounter(tender)"
+              [disabled]="busy() || !serviceFor(tender)"
+            >
+              Faire une nouvelle contre-offre
+            </button>
+            <button
+              type="button"
+              class="primary"
+              (click)="respondTo(tender, tender.proposedPrice)"
+              [disabled]="busy() || !serviceFor(tender)"
+            >
+              Répondre à {{ tender.proposedPrice | number: '1.0-0' }} FCFA
+            </button>
           </div>
-          <p class="provider-request__result" *ngIf="counterTenderId !== tender.id && tender.responses[0]?.status === 'OFFERED'">Votre offre de {{ tender.responses[0].amount | number: '1.0-0' }} FCFA a été envoyée. En attente du client.</p>
-          <p class="provider-request__result" *ngIf="counterTenderId !== tender.id && tender.responses[0]?.status === 'SELECTED'">{{ tender.responses[0].reservationId ? 'Réservation créée par le client.' : 'Le client finalise sa réservation.' }}</p>
-          <a *ngIf="tender.responses[0]?.reservationId" class="provider-request__appointment" [routerLink]="['/appointments', tender.responses[0].reservationId]">Voir le rendez-vous</a>
+          <p
+            class="provider-request__result"
+            *ngIf="counterTenderId !== tender.id && tender.responses[0]?.status === 'OFFERED'"
+          >
+            Votre offre de {{ tender.responses[0].amount | number: '1.0-0' }} FCFA a été envoyée. En
+            attente du client.
+          </p>
+          <p
+            class="provider-request__result"
+            *ngIf="counterTenderId !== tender.id && tender.responses[0]?.status === 'SELECTED'"
+          >
+            {{
+              tender.responses[0].reservationId
+                ? 'Réservation créée par le client.'
+                : 'Le client finalise sa réservation.'
+            }}
+          </p>
+          <a
+            *ngIf="tender.responses[0]?.reservationId"
+            class="provider-request__appointment"
+            [routerLink]="['/appointments', tender.responses[0].reservationId]"
+            >Voir le rendez-vous</a
+          >
           <ng-container *ngTemplateOutlet="providerCounterEditor; context: { $implicit: tender }" />
         </article>
       </ng-template>
       <ng-template #providerCounterEditor let-tender>
         <div *ngIf="counterTenderId === tender.id" class="provider-request__counter-panel">
           <h3>Votre contre-offre</h3>
-          <span class="provider-request__delta" [class.lower]="counterPrice < tender.proposedPrice">{{ counterPrice >= tender.proposedPrice ? '+' : '−' }}{{ (counterPrice >= tender.proposedPrice ? counterPrice - tender.proposedPrice : tender.proposedPrice - counterPrice) | number: '1.0-0' }} FCFA vs client</span>
-          <app-tender-price-control [(amount)]="counterPrice" [showLabel]="false" [compact]="true" [disabled]="busy()" />
-          <div class="actions provider-request__counter-actions"><button type="button" class="secondary" (click)="closeCounter()">Annuler</button><button type="button" class="primary" (click)="respondTo(tender, counterPrice, counterServiceId)" [disabled]="busy() || !counterServiceId"><lucide-icon name="send" size="16" /> Envoyer {{ counterPrice | number: '1.0-0' }} FCFA</button></div>
+          <span class="provider-request__delta" [class.lower]="counterPrice < tender.proposedPrice"
+            >{{ counterPrice >= tender.proposedPrice ? '+' : '−'
+            }}{{
+              (counterPrice >= tender.proposedPrice
+                ? counterPrice - tender.proposedPrice
+                : tender.proposedPrice - counterPrice
+              ) | number: '1.0-0'
+            }}
+            FCFA vs client</span
+          >
+          <app-tender-price-control
+            [(amount)]="counterPrice"
+            [showLabel]="false"
+            [compact]="true"
+            [disabled]="busy()"
+          />
+          <div class="actions provider-request__counter-actions">
+            <button type="button" class="secondary" (click)="closeCounter()">Annuler</button
+            ><button
+              type="button"
+              class="primary"
+              (click)="respondTo(tender, counterPrice, counterServiceId)"
+              [disabled]="busy() || !counterServiceId"
+            >
+              <lucide-icon name="send" size="16" /> Envoyer
+              {{ counterPrice | number: '1.0-0' }} FCFA
+            </button>
+          </div>
         </div>
       </ng-template>
     </ng-template>

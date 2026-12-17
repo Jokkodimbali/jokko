@@ -114,7 +114,7 @@ export abstract class BaseHttpPaymentGatewayAdapter implements PaymentGatewayAda
         ...json,
         success: false,
         refunded: false,
-        error: `${this.providerName} a refuse la requete paiement.`,
+        error: `${this.providerName} a refusé la requête de paiement.`,
       };
     }
 

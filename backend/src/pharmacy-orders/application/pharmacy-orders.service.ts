@@ -246,7 +246,7 @@ export class PharmacyOrdersService {
       },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande pharmacie introuvable.');
+    if (!order) throw new NotFoundException('Ordonnance introuvable.');
     return this.toView(order);
   }
 
@@ -351,7 +351,7 @@ export class PharmacyOrdersService {
       !orderForPricing.adresseLivraison
     ) {
       throw new BadRequestException(
-        "Cette commande n'a pas demande de livraison.",
+        'Aucune livraison n’a été demandée pour cette commande.',
       );
     }
     const pickupAddress = this.pharmacyAddress(orderForPricing);
@@ -409,7 +409,7 @@ export class PharmacyOrdersService {
             `Distance estimee: ${deliveryDistanceKm.toFixed(1)} km`,
             `Tarif kilometrique: ${pricing.pricePerKm} FCFA`,
             `Prix calcule: ${deliveryAmount} FCFA`,
-            'Note livraison: Frais deja inclus dans le paiement de la commande pharmacie',
+            'Note livraison: Frais de livraison déjà inclus dans le paiement de la commande de médicaments.',
           ].join('. '),
         },
       });
@@ -512,7 +512,7 @@ export class PharmacyOrdersService {
       where: { id: orderId, clientId: requestUser.sub },
       include: ORDER_INCLUDE,
     });
-    if (!order) throw new NotFoundException('Commande pharmacie introuvable.');
+    if (!order) throw new NotFoundException('Ordonnance introuvable.');
     if (
       order.statut !== StatutCommandePharmacie.EN_ATTENTE_PAIEMENT &&
       order.statut !== StatutCommandePharmacie.PARTIELLEMENT_DISPONIBLE
@@ -603,7 +603,7 @@ export class PharmacyOrdersService {
         },
       },
     });
-    if (!order) throw new NotFoundException('Commande pharmacie introuvable.');
+    if (!order) throw new NotFoundException('Ordonnance introuvable.');
     if (order.statut !== StatutCommandePharmacie.EN_ATTENTE_PHARMACIE) {
       throw new BadRequestException('Cette commande a déjà été traitée.');
     }
@@ -635,7 +635,7 @@ export class PharmacyOrdersService {
         item.name !== prescribedMedicines[position]
       ) {
         throw new BadRequestException(
-          "La liste des médicaments ne correspond pas a l'ordonnance.",
+          'La liste des médicaments ne correspond pas à l’ordonnance.',
         );
       }
       if (
@@ -656,7 +656,7 @@ export class PharmacyOrdersService {
       .map((item) => item.name);
     if (dto.status === 'EN_ATTENTE_PAIEMENT' && unavailableItems.length > 0) {
       throw new BadRequestException(
-        'Tous les médicaments doivent être disponibles pour accepter toute la commande.',
+        'La commande ne peut passer à l’étape de paiement que si tous les médicaments sont disponibles.',
       );
     }
     if (
@@ -664,12 +664,12 @@ export class PharmacyOrdersService {
       (availableItems.length === 0 || unavailableItems.length === 0)
     ) {
       throw new BadRequestException(
-        'Une disponibilité partielle doit contenir au moins un médicament disponible et un indisponible.',
+        'Indiquez au moins un médicament disponible et un indisponible pour choisir la disponibilité partielle.',
       );
     }
     if (dto.status === 'INDISPONIBLE' && availableItems.length > 0) {
       throw new BadRequestException(
-        'Aucun médicament ne peut être marque disponible pour une commande indisponible.',
+        'Aucun médicament ne doit être indiqué comme disponible si la commande est indisponible.',
       );
     }
 
@@ -700,7 +700,7 @@ export class PharmacyOrdersService {
       include: ORDER_INCLUDE,
     });
     if (!updated) {
-      throw new NotFoundException('Commande pharmacie introuvable.');
+      throw new NotFoundException('Ordonnance introuvable.');
     }
     await this.notifications.createInAppNotification({
       userId: updated.client.id,
@@ -822,12 +822,12 @@ export class PharmacyOrdersService {
 
   private clientNotificationBody(order: PharmacyOrderRecord): string {
     if (order.statut === StatutCommandePharmacie.EN_ATTENTE_PAIEMENT) {
-      return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} a valide votre ordonnance. Prix fixe : ${Number(order.montantMedicaments).toLocaleString('fr-FR')} FCFA.`;
+      return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} a validé votre ordonnance. Prix fixé : ${Number(order.montantMedicaments).toLocaleString('fr-FR')} FCFA.`;
     }
     if (order.statut === StatutCommandePharmacie.PARTIELLEMENT_DISPONIBLE) {
       return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} peut fournir une partie des médicaments prescrits pour ${Number(order.montantMedicaments).toLocaleString('fr-FR')} FCFA.`;
     }
-    return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} ne peut pas fournir les médicaments demandes pour le moment.`;
+    return `${order.pharmacie.nomEntreprise || order.pharmacie.utilisateur.nom} ne peut pas fournir les médicaments demandés pour le moment.`;
   }
 
   private toView(order: PharmacyOrderRecord) {

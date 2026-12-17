@@ -72,7 +72,7 @@ export class CreateReservationFromNegotiationDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.reservations.notesField,
-    example: 'Prix négocie valide avec le professionnel.',
+    example: 'Prix négocié validé par le professionnel.',
   })
   @IsOptional()
   @IsString()

@@ -87,7 +87,7 @@ export class ReservationMaterialListComponent implements OnChanges {
           row.quantity > 1000,
       )
     ) {
-      this.error.set('Renseignez chaque article et une quantité entière entre 1 et 1 000.');
+      this.error.set('Saisissez chaque article et une quantité entière comprise entre 1 et 1 000.');
       return;
     }
     this.saving.set(true);

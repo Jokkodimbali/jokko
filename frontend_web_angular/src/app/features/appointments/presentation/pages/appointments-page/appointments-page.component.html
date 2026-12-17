@@ -1,6 +1,6 @@
 <main class="appointments-page">
   <section class="appointments-page__shell">
-    <aside class="appointments-page__sidebar" aria-label="Calendrier des réservations">
+    <aside class="appointments-page__sidebar" aria-label="Calendrier des rendez-vous">
       <section class="mini-calendar">
         <div class="mini-calendar__head">
           <strong>{{ monthLabel() }}</strong>
@@ -29,7 +29,7 @@
             [disabled]="day.day === 0"
             [attr.aria-pressed]="selectedCalendarDate() === day.dateKey"
             [attr.aria-label]="
-              day.day === 0 ? null : 'Filtrer les réservations du ' + day.day + ' ' + monthLabel()
+              day.day === 0 ? null : 'Filtrer les rendez-vous du ' + day.day + ' ' + monthLabel()
             "
             (click)="selectCalendarDay(day)"
           >
@@ -52,14 +52,14 @@
 
     <section class="appointments-page__workspace">
       <div class="appointments-toolbar">
-        <div class="appointments-tabs" role="tablist" aria-label="Réservations">
+        <div class="appointments-tabs" role="tablist" aria-label="Rendez-vous et négociations">
           <button
             type="button"
             [class.appointments-tabs__button--active]="activeTab() === 'active'"
             class="appointments-tabs__button"
             (click)="setTab('active')"
           >
-            RDV et Négociation clients <span>{{ activeItemsCount() }}</span>
+            Rendez-vous et négociations <span>{{ activeItemsCount() }}</span>
           </button>
           <button
             type="button"
@@ -125,10 +125,12 @@
         {{ cancellationMessage() }}
       </p>
 
-      <section class="appointments-list" aria-label="Liste des réservations">
-        <p *ngIf="isLoading()" class="appointments-state">Chargement de vos réservations...</p>
+      <section class="appointments-list" aria-label="Liste des rendez-vous et négociations">
+        <p *ngIf="isLoading()" class="appointments-state">
+          Chargement de vos rendez-vous et négociations…
+        </p>
         <p *ngIf="!isLoading() && !currentUser()" class="appointments-state">
-          Connectez-vous pour retrouver vos réservations.
+          Connectez-vous pour retrouver vos rendez-vous et négociations.
         </p>
         <p
           *ngIf="!isLoading() && currentUser() && loadErrorMessage()"
@@ -147,12 +149,12 @@
         >
           {{
             selectedCalendarDateLabel()
-              ? 'Aucune réservation ne correspond aux filtres actifs pour le ' +
+              ? 'Aucun rendez-vous ni aucune négociation ne correspond aux filtres actifs pour le ' +
                 selectedCalendarDateLabel() +
                 '.'
               : activeTab() === 'done'
-                ? 'Aucune réservation terminée, annulée ou en litige.'
-                : 'Aucune réservation ou négociation ne correspond à ces critères.'
+                ? 'Il n’y a aucun rendez-vous terminé, annulé, non honoré ou en litige, ni aucune négociation refusée ou annulée.'
+                : 'Aucun rendez-vous ni aucune négociation ne correspond à ces critères.'
           }}
         </p>
 

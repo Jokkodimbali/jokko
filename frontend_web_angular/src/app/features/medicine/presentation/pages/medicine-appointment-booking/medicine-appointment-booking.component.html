@@ -76,7 +76,7 @@
                 <span>
                   <strong>Téléconsultation</strong>
                   <small>
-                    Consultation vidéo · {{ teleconsultationServices().length }} motif(s) disponible(s)
+                    Consultation vidéo · {{ teleconsultationServices().length }} motif{{ teleconsultationServices().length === 1 ? '' : 's' }} disponible{{ teleconsultationServices().length === 1 ? '' : 's' }}
                   </small>
                 </span>
               </button>
@@ -158,7 +158,7 @@
                     ></lucide-icon>
                   </span>
                   <div>
-                    <small>Motif du RDV médical</small>
+                    <small>Motif du rendez-vous médical</small>
                     <strong [class.medicine-booking__field-placeholder]="!selectedService()">
                       {{
                         selectedService()
@@ -323,7 +323,7 @@
             <section class="medicine-booking__fixed-price" aria-label="Prix fixe du rendez-vous médical">
               <header class="medicine-booking__price-heading">
                 <div>
-                  <h2>Prix du RDV médical</h2>
+                  <h2>Prix du rendez-vous médical</h2>
                   <p>{{ selectedService()?.nom || 'Première consultation' }}</p>
                 </div>
                 <span class="medicine-booking__price-badge">Prix fixe</span>

@@ -23,6 +23,7 @@ import {
 } from '../../../data-access/pharmacy-orders.service';
 import { ParcelPickupQrCardComponent } from '../../../../appointments/presentation/components/parcel-pickup-qr-card/parcel-pickup-qr-card.component';
 import { OrderCompletionDocumentService } from '../../../../../shared/documents/order-completion-document.service';
+import { pharmacyOrderStatusLabel } from '../../../../../shared/utils/order-status-labels';
 
 @Component({
   selector: 'app-pharmacy-order-detail-page',
@@ -77,7 +78,7 @@ export class PharmacyOrderDetailPageComponent implements OnInit {
   ngOnInit(): void {
     const orderId = this.route.snapshot.paramMap.get('id');
     if (!orderId) {
-      this.errorMessage.set('Commande pharmacie introuvable.');
+      this.errorMessage.set('Ordonnance introuvable.');
       this.isLoading.set(false);
       return;
     }
@@ -227,7 +228,7 @@ export class PharmacyOrderDetailPageComponent implements OnInit {
           ? 'INDISPONIBLE'
           : 'PARTIELLEMENT_DISPONIBLE';
     if (availableItems.some((item) => !Number.isFinite(item.price) || (item.price ?? 0) <= 0)) {
-      this.decisionError.set('Renseignez le prix de chaque médicament disponible.');
+      this.decisionError.set('Saisissez le prix de chaque médicament disponible.');
       return;
     }
     if (normalizedStatus === 'INDISPONIBLE' && !this.pharmacyNote.trim()) {
@@ -263,21 +264,7 @@ export class PharmacyOrderDetailPageComponent implements OnInit {
   }
 
   protected statusLabel(status: string): string {
-    return (
-      (
-        {
-          EN_ATTENTE_PHARMACIE: 'À vérifier',
-          EN_ATTENTE_PAIEMENT: 'Acceptée — paiement attendu',
-          PARTIELLEMENT_DISPONIBLE: 'Partiellement disponible',
-          INDISPONIBLE: 'Indisponible',
-          PAYEE_PHARMACIE: 'Payée',
-          EN_ATTENTE_TRANSPORTEUR: 'En attente de livraison',
-          TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
-          EN_LIVRAISON: 'En livraison',
-          LIVREE: 'Livrée',
-        } as Record<string, string>
-      )[status] ?? status
-    );
+    return pharmacyOrderStatusLabel(status);
   }
 
   protected proceedToPayment(order: PharmacyOrderView): void {

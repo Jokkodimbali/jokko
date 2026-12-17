@@ -208,7 +208,7 @@ export class WalletLedgerRepository implements WalletLedgerPort {
           type: TypeTransactionPortefeuille.REMBOURSEMENT,
           montant: params.amount,
           soldeApres: profile.soldePortefeuille,
-          description: 'Retrait echoue : montant restitue au portefeuille.',
+          description: 'Retrait échoué : montant restitué au portefeuille.',
           reference,
         },
       });

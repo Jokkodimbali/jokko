@@ -150,7 +150,7 @@
         <section *ngIf="isDoctorSettings()" class="settings-page__documents">
           <header>
             <h3>Documents et justificatifs</h3>
-            <span>{{ validatedDocumentsCount() }} document(s)</span>
+            <span>{{ validatedDocumentsCount() }} document{{ validatedDocumentsCount() === 1 ? '' : 's' }}</span>
           </header>
           <article *ngFor="let document of professionalDocuments(); let index = index">
             <i>{{ document.label.split('.').pop()?.toUpperCase() || 'DOC' }}</i>
@@ -209,7 +209,7 @@
               upload.status === 'pending'
                 ? 'envoi en cours'
                 : upload.status === 'success'
-                  ? 'ajoute'
+                  ? 'ajouté'
                   : 'erreur upload'
             }}
           </p>
@@ -371,7 +371,7 @@
           </div>
         </div>
         <ng-template #noMedicalHistory>
-          <p class="settings-page__empty-line">Aucun rendez-vous ou acte récent a afficher.</p>
+          <p class="settings-page__empty-line">Aucun rendez-vous ou acte récent à afficher.</p>
         </ng-template>
       </article>
     </section>
@@ -411,7 +411,7 @@
             <strong>Non renseignée</strong>
           </div>
           <div>
-            <span>Adresse email</span>
+            <span>Adresse e-mail</span>
             <strong>{{ profile.email || 'Non renseignée' }}</strong>
           </div>
           <div>
@@ -435,7 +435,7 @@
               <input type="text" name="lastName" [(ngModel)]="profileForm.lastName" />
             </label>
             <label>
-              <span>Adresse email</span>
+              <span>Adresse e-mail</span>
               <input type="email" name="email" [(ngModel)]="profileForm.email" />
             </label>
             <label>
@@ -482,7 +482,7 @@
           </header>
           <p *ngIf="!hasLocalPassword()" class="settings-page__empty-line">
             Votre compte a été créé avec Google. Définissez un mot de passe local pour vous
-            connecter aussi par email ou téléphone.
+            connecter aussi par e-mail ou téléphone.
           </p>
           <form class="settings-page__password" (ngSubmit)="savePassword()">
             <input

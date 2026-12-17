@@ -206,7 +206,7 @@ export class FavoritesService {
         primaryService?.nom ||
         'Prestataire',
       location:
-        professional.utilisateur.adresse || professional.ville || 'Senegal',
+        professional.utilisateur.adresse || professional.ville || 'Sénégal',
       vehicleType: professional.typeVehicule,
       avatarUrl: professional.utilisateur.urlAvatar,
       rating: professional.noteGlobale.toNumber(),

@@ -50,7 +50,7 @@
       <article *ngIf="result() as sent">
         <h2>Dernier envoi</h2>
         <strong>{{ sent.recipientCount }}</strong>
-        <p>destinataire(s) touches pour {{ sent.target }}.</p>
+        <p>destinataire{{ sent.recipientCount === 1 ? '' : 's' }} ciblé{{ sent.recipientCount === 1 ? '' : 's' }} pour {{ sent.target }}.</p>
       </article>
       <p class="admin-notifications__error" *ngIf="error()">{{ error() }}</p>
     </aside>

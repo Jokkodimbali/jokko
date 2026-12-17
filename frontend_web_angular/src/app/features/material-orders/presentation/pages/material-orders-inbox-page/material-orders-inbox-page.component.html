@@ -47,7 +47,7 @@
           <h2>Votre boîte de réception</h2>
           <p>Retrouvez une demande par client, article, prestation ou référence.</p>
         </div>
-        <span class="material-content__count">{{ visibleOrders().length }} résultat(s)</span>
+        <span class="material-content__count">{{ visibleOrders().length }} résultat{{ visibleOrders().length === 1 ? '' : 's' }}</span>
       </div>
 
       <div class="material-toolbar">
@@ -84,7 +84,7 @@
         </button>
       </div>
 
-      <nav class="material-tabs" aria-label="Filtrer les commandes">
+      <nav class="material-tabs" aria-label="Filtrer les demandes de matériel">
         <button type="button" [class.is-active]="activeFilter() === 'ALL'" (click)="activeFilter.set('ALL')">
           Toutes <span>{{ orders().length }}</span>
         </button>
@@ -126,7 +126,7 @@
           {{ searchQuery() || statusFilter() !== 'ALL' ? 'Essayez une autre recherche ou modifiez les filtres.' : 'Les nouvelles demandes apparaîtront ici dès leur réception.' }}
         </p>
         <button *ngIf="searchQuery() || statusFilter() !== 'ALL' || activeFilter() !== 'ALL'" type="button" (click)="clearFilters()">
-          Réinitialiser les filtres
+          Effacer les filtres
         </button>
       </section>
 
@@ -166,7 +166,7 @@
           <div class="material-card__side">
             <span class="material-card__reference">N° {{ orderReference(order) }}</span>
             <strong *ngIf="order.totalAmount > 0">{{ order.totalAmount | number: '1.0-0' }} <small>FCFA</small></strong>
-            <span class="material-card__quantity">{{ order.items.length }} article(s)</span>
+            <span class="material-card__quantity">{{ order.items.length }} article{{ order.items.length === 1 ? '' : 's' }}</span>
           </div>
           <span class="material-card__arrow" aria-hidden="true"><lucide-icon name="arrow-up-right" size="19"></lucide-icon></span>
         </a>

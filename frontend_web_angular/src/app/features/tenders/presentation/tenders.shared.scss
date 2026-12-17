@@ -160,7 +160,9 @@ select:focus-visible {
   font-weight: 600;
   line-height: 1.35;
 }
-[aria-invalid='true'] { border-color: #c32828 !important; }
+[aria-invalid='true'] {
+  border-color: #c32828 !important;
+}
 .primary,
 .secondary {
   display: inline-flex;
@@ -384,12 +386,7 @@ select:focus-visible {
     flex-basis: 112px;
   }
 }
-.composer > .chip {
-  margin-top: 12px;
-}
-.composer h3 {
-  margin-top: 24px;
-}
+
 .agreed-price {
   display: grid;
   gap: 7px;
@@ -585,214 +582,386 @@ select:focus-visible {
     transition: none;
   }
 }
+.composer,
+.map-card,
+.price-card {
+  border: 1px solid #e9e6df;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 6px 20px -17px rgba(33, 33, 28, 0.35);
+}
 
-app-tender-composer {
-  display: grid;
-  gap: 20px;
-  min-width: 0;
-}
 .composer {
-  padding: 18px;
+  display: grid;
+  gap: 15px;
+  padding: 21px;
 }
+.composer__intro {
+  padding-bottom: 15px;
+  border-bottom: 1px solid #efede8;
+}
+.composer__intro .eyebrow {
+  color: #865221;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+}
+.composer__intro .eyebrow i {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 5px 3px;
+  border-radius: 50%;
+  background: #b8a38e;
+}
+.composer__intro h2 {
+  margin: 7px 0 4px;
+  color: #252720;
+  font-size: 1.28rem;
+  font-weight: 740;
+  letter-spacing: -0.035em;
+}
+.composer__intro p {
+  margin: 0;
+  color: #74766e;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 .composer .job-search {
+  margin: 0;
   border: 0;
-  margin-bottom: 18px;
 }
 .composer .job-search__row {
-  padding: 12px;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+}
+.composer .job-search__field {
+  min-height: 48px;
+  border: 1px solid #e5e2da;
+  border-radius: 11px;
+  background: #fbfaf7;
+}
+.composer .job-search__field:focus-within {
+  border-color: #b99876;
+  box-shadow: 0 0 0 3px rgba(134, 82, 33, 0.08);
+}
+.composer .job-search__field > lucide-icon {
+  color: #8d8d82;
+}
+.composer .job-search__field input {
+  min-width: 0;
+  color: #252720;
+  font-size: 0.84rem;
+}
+.composer .job-search__field input::placeholder {
+  color: #92938a;
+}
+.composer .job-search__submit {
+  min-width: 84px;
+  border: 0;
+  border-radius: 10px;
+  background: #865221;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.composer .job-search__suggestions {
+  top: calc(100% + 5px);
+  z-index: 5;
+  border: 1px solid #e9e6df;
+  border-radius: 12px;
+  box-shadow: 0 14px 30px -18px #24231f;
+}
+.composer .job-search__suggestion {
+  padding: 11px 13px;
+  color: #33342e;
+}
+.composer .job-search__suggestion:hover,
+.composer .job-search__suggestion--active {
+  background: #f8f4ef;
+  color: #78481e;
+}
+.composer > .chip {
+  width: fit-content;
+  margin: -7px 0 0;
+  padding: 6px 10px;
+  border: 1px solid #eadbca;
+  background: #faf5ef;
+  color: #78481e;
+  font-size: 0.7rem;
 }
 .composer .field {
-  margin: 12px 0;
+  gap: 7px;
+  margin: 0;
+  color: #35362f;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.composer .field small {
+  color: #85867d;
+  font-size: 0.68rem;
+  font-weight: 500;
 }
 .composer .field textarea {
-  min-height: 110px;
-  border-color: #e5ded6;
+  min-height: 88px;
+  padding: 11px 12px;
+  border-color: #e5e2da;
+  border-radius: 10px;
+  background: #fff;
+  color: #282923;
+  font-size: 0.81rem;
+}
+.composer .field textarea:focus {
+  border-color: #b99876;
+  box-shadow: 0 0 0 3px rgba(134, 82, 33, 0.08);
+  outline: 0;
+}
+.composer__section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 3px;
+}
+.composer__step {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  border: 1px solid #e9dfd3;
+  border-radius: 50%;
+  background: #faf7f3;
+  color: #865221;
+  font-size: 0.66rem;
+  font-weight: 750;
+}
+.composer__section-heading > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+.composer__section-heading strong {
+  color: #2e302a;
+  font-size: 0.81rem;
+}
+.composer__section-heading small {
+  color: #777970;
+  font-size: 0.7rem;
 }
 .composer .schedule-fields {
-  margin-bottom: 0;
+  gap: 9px;
+  margin: 0;
 }
-.map-card {
+.composer .schedule-fields label {
   display: grid;
-  overflow: hidden;
-  min-width: 0;
-  border: 1px solid #dce6ec;
-  border-radius: 22px;
-  background: #f0f6fc;
-  box-shadow: 0 8px 24px -12px rgba(14, 15, 21, 0.14);
+  gap: 6px;
+}
+.composer .schedule-fields label > span {
+  color: #4a4b44;
+  font-size: 0.71rem;
+  font-weight: 650;
+}
+.composer .schedule-fields input {
+  min-height: 43px;
+  padding: 9px 10px;
+  border: 1px solid #e5e2da;
+  border-radius: 9px;
+  background: #fff;
+  color: #33342e;
+  font-size: 0.78rem;
+}
+.composer .schedule-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: -5px 0 0;
+  color: #777970;
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+.composer .schedule-status lucide-icon {
+  flex: 0 0 auto;
+  color: #8b765d;
+}
+.composer .field-error {
+  color: #a63f32;
+}
+
+.map-card {
+  gap: 0;
+  padding: 17px;
+  background: #fff;
+}
+.map-card > .composer__section-heading {
+  margin: 0 0 12px;
 }
 .map-position {
+  z-index: 1;
   justify-self: end;
-  margin: 10px 12px 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 35px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 11px;
+  margin: 0 0 8px;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid #e7e3dc;
+  border-radius: 9px;
   background: #fff;
-  color: #172433;
-  font-size: 12px;
-  font-weight: 700;
-  box-shadow: 0 8px 20px #263e4b2b;
+  color: #5b5d54;
+  font-size: 0.71rem;
+  box-shadow: none;
 }
-.map-card app-service-proposal-interactive-map {
-  display: block;
-}
-.map-card ::ng-deep .interactive-map {
-  gap: 0;
+.map-position:hover:not(:disabled) {
+  border-color: #ccb49a;
+  background: #fbf8f4;
 }
 .map-card ::ng-deep .interactive-map__toolbar {
-  padding: 8px 110px 8px 10px;
-  background: #94d9e9;
-}
-.map-card ::ng-deep .interactive-map__search {
-  background: #fff;
+  background: #f2f1ed;
 }
 .map-card ::ng-deep .interactive-map__canvas-wrap {
-  height: 280px;
-  border: 0;
-  border-radius: 0;
-  background: #94d9e9;
-}
-.map-card ::ng-deep .interactive-map__expand {
-  top: auto;
-  right: auto;
-  bottom: 12px;
-  left: 12px;
+  height: 240px;
+  border-radius: 10px;
+  background: #efeee9;
 }
 .map-card ::ng-deep .interactive-map__status {
-  border-radius: 0;
-  background: #eef5fa;
+  background: #f7f6f2;
+  color: #686a62;
 }
 .map-address {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  margin: 0;
-  padding: 10px 16px;
-  color: #8a5526;
-  background: #f0f6fc;
-}
-.map-address span {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
+  min-height: auto;
+  margin: 10px 0 0;
+  padding: 10px 11px;
+  border: 1px solid #eeece6;
+  border-radius: 10px;
+  background: #faf9f6;
+  color: #865221;
 }
 .map-address small {
-  color: #8ca2ba;
-  font-size: 11px;
+  color: #777970;
+  font-size: 0.66rem;
 }
 .map-address strong {
-  color: #182236;
-  font-size: 13px;
-  overflow-wrap: anywhere;
+  color: #33342e;
+  font-size: 0.75rem;
 }
+
 .price-card {
-  padding: 22px;
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  grid-column: 1 / -1;
 }
 .price-card__heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr);
+  justify-content: initial;
   gap: 10px;
+}
+.price-card__heading > div {
+  min-width: 0;
 }
 .price-card__heading h2 {
   margin: 0;
-  color: #19191f;
-  font-size: clamp(24px, 3vw, 30px);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  color: #292a24;
+  font-size: 1rem;
+  font-weight: 740;
+  letter-spacing: -0.025em;
+  text-transform: none;
 }
-.price-card > p {
-  margin: 2px 0 12px;
-  font-size: 14px;
+.price-card__heading p {
+  margin: 4px 0 0;
+  color: #777970;
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
-.negotiable {
-  flex: 0 0 auto;
-  padding: 6px 11px;
-  border: 1px solid #eaebeb;
-  border-radius: 99px;
-  background: #f7f7f6;
-  color: #3d4952;
-  font-size: 12px;
+.price-card .negotiable {
+  position: absolute;
+  top: 17px;
+  right: 17px;
+  padding: 5px 8px;
+  border-color: #e8e5de;
+  background: #faf9f6;
+  color: #63655c;
+  font-size: 0.62rem;
 }
-.negotiable::before {
-  content: '●';
-  color: #2a9e51;
-  margin-right: 6px;
+.price-card .negotiable::before {
+  color: #678756;
 }
 .price-card__assurance {
-  color: #465661;
-  margin: 20px 0 8px !important;
-}
-.price-card .primary {
-  background: #557f3e;
-  border-color: #557f3e;
-  border-radius: 15px;
-  min-height: 54px;
-  text-transform: uppercase;
-}
-.price-card .primary:hover:not(:disabled) {
-  background: #436b31;
-}
-.client-history__audience {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 61px;
-  padding: 10px 16px;
-  border-radius: 20px;
-  color: #fff;
-  background: #8d5527;
+  gap: 7px;
+  margin: 0 !important;
+  color: #62685c;
+  font-size: 0.7rem;
 }
-.client-history__audience strong,
-.client-history__audience small {
-  display: block;
+.price-card__assurance lucide-icon {
+  color: #557447;
 }
-.client-history__audience strong {
-  font-size: 14px;
+.price-card__checking {
+  margin: 0;
+  color: #74766e;
+  font-size: 0.7rem;
+  line-height: 1.45;
 }
-.client-history__audience small {
-  font-size: 12px;
-  opacity: 0.9;
-  line-height: 1.35;
+.price-card__no-providers {
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid #eadfd0;
+  border-radius: 9px;
+  background: #faf6f0;
+  color: #76532f;
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
-.client-history__avatars {
-  display: flex;
-  padding-left: 10px;
+.price-card > .error {
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid #ecd5ce;
+  border-radius: 9px;
+  background: #fff8f5;
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
-.client-history__avatars i {
-  display: grid;
-  place-items: center;
-  width: 33px;
-  height: 33px;
-  margin-left: -10px;
-  border: 2px solid #8d5527;
-  border-radius: 50%;
-  background: #e8eff4;
-  color: #243b54;
-  font-size: 10px;
-  font-style: normal;
-  font-weight: 700;
+.price-card .primary {
+  min-height: 48px;
+  margin: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #865221;
+  font-size: 0.81rem;
+  font-weight: 720;
+  text-transform: none;
 }
-.client-history__avatars img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
+.price-card .primary:hover:not(:disabled) {
+  background: #70431d;
 }
-.client-history .empty {
-  border: 1px dashed #c8dcee;
-  box-shadow: none;
+.price-card .primary:disabled {
+  background: #b5a593;
+  opacity: 1;
 }
-@media (max-width: 480px) {
-  .price-card__heading {
-    flex-wrap: wrap;
-  }
+
+@media (max-width: 560px) {
+  .composer,
   .price-card {
-    padding: 18px;
+    padding: 16px;
+  }
+  .map-card {
+    padding: 13px;
+  }
+  .composer .job-search__row {
+    flex-direction: column;
+  }
+  .composer .job-search__submit {
+    min-height: 43px;
+  }
+  .composer .schedule-fields {
+    grid-template-columns: 1fr;
+  }
+  .map-card ::ng-deep .interactive-map__canvas-wrap {
+    height: 210px;
+  }
+  .price-card .negotiable {
+    position: static;
+    width: fit-content;
+    margin-left: 39px;
   }
 }

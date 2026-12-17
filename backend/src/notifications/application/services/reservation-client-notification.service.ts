@@ -242,14 +242,14 @@ export class ReservationClientNotificationService {
     });
     const consultationLabel =
       input.typeConsultation === 'TELECONSULTATION'
-        ? ' en teleconsultation'
+        ? ' en téléconsultation'
         : '';
 
     await this.notificationsService.createInAppNotification({
       userId: input.professionalUserId,
       type: NOTIFICATION_TYPES.NOUVELLE_RESERVATION,
       title: `${input.clientName} - Nouvelle réservation confirmée pour « ${input.serviceName} ».`,
-      body: `${input.clientName} a confirme une réservation${consultationLabel} pour ${input.serviceName}, prévue le ${formattedDate}.`,
+      body: `${input.clientName} a confirmé une réservation${consultationLabel} pour ${input.serviceName}, prévue le ${formattedDate}.`,
       data: {
         reservationId: input.reservationId,
         serviceName: input.serviceName,
@@ -388,7 +388,7 @@ export class ReservationClientNotificationService {
       userId: input.professionalUserId,
       type: NOTIFICATION_TYPES.RESERVATION_ANNULEE,
       title: `${input.clientName} - Réservation annulée pour « ${input.serviceName} ».`,
-      body: `${input.clientName} a annule la réservation pour ${input.serviceName} prévue le ${formattedDate}.${reason ? ` Motif : ${reason}` : ''}`,
+      body: `${input.clientName} a annulé la réservation pour ${input.serviceName} prévue le ${formattedDate}.${reason ? ` Motif : ${reason}` : ''}`,
       data: {
         reservationId: input.reservationId,
         serviceName: input.serviceName,

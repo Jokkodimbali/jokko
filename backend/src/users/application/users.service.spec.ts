@@ -197,7 +197,7 @@ describe('UsersService', () => {
     usersRepository.anonymizeAndRevokeById.mockResolvedValue({
       id: 'u1',
       numeroTelephone: 'del-u1-1234',
-      nom: 'Utilisateur supprime',
+      nom: 'Utilisateur supprimé',
       email: null,
       adresse: null,
       role: RoleUtilisateur.CLIENT,

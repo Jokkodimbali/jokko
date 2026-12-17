@@ -19,7 +19,7 @@ export class LiveKitMediaRoomAdapter implements MediaRoomProviderPort {
     const apiSecret = this.config.get<string>('LIVEKIT_API_SECRET');
     if (!serverUrl || !apiKey || !apiSecret) {
       throw new ServiceUnavailableException(
-        'Le service d appel nest pas configure.',
+        'Le service d’appel n’est pas configuré.',
       );
     }
     const accessToken = new AccessToken(apiKey, apiSecret, {

@@ -6,36 +6,37 @@ export const DOMAIN_MESSAGE_CATALOG = {
     `Le mot de passe ne doit pas dépasser 64 caractères (actuellement ${length})`,
   PHONE_INVALID: ({ phoneNumber }: { phoneNumber: string }) =>
     `Le numéro de téléphone ${phoneNumber} est invalide`,
-  OTP_INVALID_OR_EXPIRED: 'Le code OTP est invalide ou a expire',
+  OTP_INVALID_OR_EXPIRED: 'Le code OTP est invalide ou a expiré.',
   OTP_TOO_MANY_REQUESTS:
     'Trop de tentatives OTP. Veuillez réessayer plus tard.',
-  OTP_RESEND_TOO_EARLY: 'Veuillez attendre avant de redemander un code OTP.',
+  OTP_RESEND_TOO_EARLY:
+    'Veuillez patienter avant de demander un nouveau code OTP.',
   INVALID_CATEGORY_NAME_LENGTH: ({ length }: { length: number }) =>
-    `Le nom de catégorie doit contenir entre 2 et 100 caractères. Longueur reçue: ${length}.`,
+    `Le nom de la catégorie doit contenir entre 2 et 100 caractères. Longueur reçue : ${length}.`,
   INVALID_CATEGORY_ICON_URL: ({ url }: { url: string }) =>
     `L'URL d'icône de catégorie est invalide: ${url}.`,
   INVALID_BIO_LENGTH: ({ length }: { length: number }) =>
-    `Bio length must be between 1 and 1000 characters. Got: ${length}`,
+    `La biographie doit contenir entre 1 et 1 000 caractères. Longueur reçue : ${length}.`,
   INVALID_COMPANY_NAME_LENGTH: ({ length }: { length: number }) =>
-    `Company name length must be between 1 and 150 characters. Got: ${length}`,
+    `Le nom de l’entreprise doit contenir entre 1 et 150 caractères. Longueur reçue : ${length}.`,
   INVALID_CITY_LENGTH: ({ length }: { length: number }) =>
-    `City length must be between 1 and 100 characters. Got: ${length}`,
+    `Le nom de la ville doit contenir entre 1 et 100 caractères. Longueur reçue : ${length}.`,
   INVALID_KYC_URL: ({ url }: { url: string }) =>
-    `Invalid KYC ID card URL format: ${url}`,
+    `Le format de l’URL de la pièce d’identité est invalide : ${url}`,
   INVALID_TIME_FORMAT: ({ time }: { time: string }) =>
-    `Invalid time format, expected HH:mm: ${time}`,
+    `Le format de l’heure est invalide. Format attendu : HH:mm (${time}).`,
   INVALID_DAY_OF_WEEK: ({ day }: { day: number }) =>
-    `Day of week must be between 0 and 6. Got: ${day}`,
+    `Le jour de la semaine doit être compris entre 0 et 6. Valeur reçue : ${day}.`,
   PROFILE_NOT_FOUND: ({ profileId }: { profileId: string }) =>
-    `Profile not found: ${profileId}`,
+    `Profil professionnel introuvable : ${profileId}`,
   PROFILE_ALREADY_EXISTS: ({ userId }: { userId: string }) =>
-    `Profile already exists for user: ${userId}`,
+    `Un profil existe déjà pour cet utilisateur : ${userId}`,
   INVALID_RATING: ({ rating }: { rating: number }) =>
-    `Rating must be between 0 and 5. Got: ${rating}`,
+    `La note doit être comprise entre 0 et 5. Valeur reçue : ${rating}.`,
   KYC_ALREADY_SUBMITTED:
-    'KYC has already been submitted and is pending or verified',
+    'Les documents de vérification ont déjà été transmis ; le dossier est en attente ou déjà vérifié.',
   KYC_NOT_SUBMITTED:
-    'KYC must be submitted before it can be approved or rejected',
+    'Les documents de vérification doivent être transmis avant l’approbation ou le rejet du dossier.',
   REJECT_REASON_EMPTY: 'Le motif de rejet ne peut pas être vide',
   INVALID_ROLE: ({ role }: { role: string }) => `Rôle invalide : ${role}`,
   RESERVATION_CLIENT_REQUIRED: 'Le client est obligatoire.',
@@ -53,12 +54,12 @@ export const DOMAIN_MESSAGE_CATALOG = {
   RESERVATION_CANNOT_RESCHEDULE:
     'Impossible de reprogrammer cette réservation.',
   RESERVATION_CANNOT_CANCEL:
-    'Impossible d annuler cette réservation dans son statut actuel.',
+    'Impossible d’annuler cette réservation dans son statut actuel.',
   RESERVATION_NOT_FOUND: 'Réservation introuvable.',
   RESERVATION_UNAUTHORIZED:
-    "Vous n'etes pas autorise a modifier cette réservation.",
+    'Vous n’êtes pas autorisé à modifier cette réservation.',
   RESERVATION_TIME_SLOT_UNAVAILABLE:
-    'Ce créneau vient detre réservé par un autre client. Choisissez un autre horaire.',
+    'Ce créneau vient d’être réservé par un autre client. Choisissez un autre horaire.',
   RESERVATION_CANNOT_MARK_AS_PAID:
     'Impossible de marquer cette réservation comme payée.',
   RESERVATION_CANNOT_START: 'Impossible de démarrer cette réservation.',
@@ -71,9 +72,9 @@ export const DOMAIN_MESSAGE_CATALOG = {
   RESERVATION_PRICE_ADJUSTMENT_NOT_PENDING:
     "Aucune demande d'ajustement de prix n'est en attente pour cette réservation.",
   RESERVATION_PRICE_ADJUSTMENT_AMOUNT_INVALID:
-    "Le montant propose pour l'ajustement de prix est invalide.",
+    'Le montant proposé pour l’ajustement de prix est invalide.',
   RESERVATION_PRICE_ADJUSTMENT_AMOUNT_UNCHANGED:
-    'Le nouveau prix propose doit être différent du prix convenu actuel.',
+    'Le nouveau prix proposé doit être différent du prix convenu actuel.',
   RESERVATION_PRICE_ADJUSTMENT_PAYMENT_ALREADY_EXISTS:
     "Impossible d'ajuster le prix après le démarrage du paiement de cette réservation.",
   RESERVATION_CANNOT_OPEN_DISPUTE:
@@ -103,12 +104,12 @@ export const DOMAIN_MESSAGE_CATALOG = {
   DISPUTE_WALLET_RECOVERY_DESCRIPTION:
     'Remboursement client après litige Jokko',
   DISPUTE_WALLET_RECOVERY_CANCELLED_DESCRIPTION:
-    'Remboursement non abouti : montant restitue',
+    'Remboursement non abouti : montant restitué',
   DISPUTE_WALLET_TRANSACTION_DESCRIPTION: 'Résolution de litige Jokko',
   LIVE_TRACKING_INVALID_ON_THE_WAY_STATUS:
     'La réservation doit être payée et en attente de démarrage pour activer le suivi en route.',
   LIVE_TRACKING_ACTIVE_SESSION_REQUIRED:
-    'Aucune session de suivi en cours nest disponible pour cette réservation.',
+    'Aucune session de suivi en cours n’est disponible pour cette réservation.',
   LIVE_TRACKING_ANOTHER_TRIP_ACTIVE:
     'Vous avez déjà un trajet en cours. Vous ne pouvez pas en démarrer un autre avant de l’avoir terminé ou annulé.',
   LIVE_TRACKING_INVALID_LOCATION:
@@ -123,9 +124,9 @@ export const DOMAIN_MESSAGE_CATALOG = {
   USER_NOT_ACTIVE: 'Le compte utilisateur est désactivé',
   USER_ALREADY_DEACTIVATED: 'Le compte utilisateur est déjà désactivé',
   INVALID_EMAIL: ({ email }: { email: string }) =>
-    `L'email ${email} est invalide`,
+    `L’adresse e-mail ${email} est invalide.`,
   EMAIL_ALREADY_USED: ({ email }: { email: string }) =>
-    `L'email ${email} est déjà utilise`,
+    `L’adresse e-mail ${email} est déjà utilisée.`,
   INVALID_NAME: ({ name }: { name: string }) =>
     `Le nom "${name}" est trop court (minimum 2 caractères)`,
   INVALID_ADDRESS: "L'adresse est trop longue (maximum 255 caractères)",
@@ -136,7 +137,7 @@ export const DOMAIN_MESSAGE_CATALOG = {
     `Montant invalide : ${reason}`,
   PAYMENT_AMOUNT_NOT_NUMERIC: 'Valeur non numérique',
   PAYMENT_AMOUNT_NEGATIVE: 'Montant négatif non autorisé',
-  PAYMENT_AMOUNT_TOO_HIGH: 'Montant trop eleve',
+  PAYMENT_AMOUNT_TOO_HIGH: 'Le montant est trop élevé.',
   PAYMENT_AMOUNT_RESULT_NEGATIVE: 'Résultat négatif non autorisé',
   PAYMENT_AMOUNT_DIVISION_BY_ZERO: 'Division par zéro',
   PAYMENT_INVALID_REFERENCE: ({ reason }: { reason: string }) =>
@@ -150,32 +151,33 @@ export const DOMAIN_MESSAGE_CATALOG = {
   }: {
     requested: number;
     available: number;
-  }) => `Fonds insuffisants. Demande: ${requested}, Disponible: ${available}`,
+  }) =>
+    `Fonds insuffisants. Montant demandé : ${requested} ; solde disponible : ${available}.`,
   PAYMENT_INVALID_METHOD: ({ method }: { method: string }) =>
     `Méthode de paiement invalide : ${method}`,
   PAYMENT_ALREADY_PROCESSED: 'Ce paiement a déjà été traité',
   PAYMENT_IDEMPOTENCY_KEY_REQUIRED:
     "La clé d'idempotence est obligatoire pour initier un paiement.",
   PAYMENT_IDEMPOTENCY_CONFLICT:
-    "Cette clé d'idempotence a déjà été utilisée avec une requete différente.",
+    'Cette clé d’idempotence a déjà été utilisée avec une requête différente.',
   PAYMENT_IDEMPOTENCY_IN_PROGRESS:
     'Une demande de paiement identique est déjà en cours de traitement.',
   PAYMENT_IN_PROGRESS:
     'Un paiement est déjà en cours pour cette réservation. Terminez-le ou patientez avant de réessayer.',
   PAYMENT_CONCURRENT_UPDATE:
-    'Ce paiement vient d être modifie par une autre opération. Réessayez.',
+    'Ce paiement vient d’être modifié par une autre opération. Réessayez.',
   PAYMENT_AMOUNT_NOT_WHOLE_XOF:
     'Le montant doit être un nombre entier de FCFA.',
   ESCROW_RELEASE_WINDOW_NOT_ELAPSED:
     'Le délai de contestation du client n’est pas encore écoulé. Les fonds seront libérés automatiquement.',
   WITHDRAWAL_PROVIDER_NOT_CONFIGURED:
     'Les retraits ne sont pas encore disponibles : aucun opérateur de versement n’est configuré.',
-  ESCROW_ALREADY_RELEASED: 'Les fonds sous séquestre ont déjà été libérés',
+  ESCROW_ALREADY_RELEASED: 'Les fonds sous séquestre ont déjà été libérés.',
   ESCROW_ALREADY_DISPUTED: 'Ces fonds sont déjà en litige',
   ESCROW_RELEASE_PROFESSIONAL_ONLY:
     'Seul le client, le prestataire (après le délai de contestation) ou un administrateur peut libérer les fonds.',
   ESCROW_RELEASE_REQUIRES_COMPLETED_RESERVATION:
-    'Les fonds ne peuvent être libérés qu après une prestation terminée.',
+    'Les fonds ne peuvent être libérés qu’après la fin de la prestation.',
   ESCROW_RELEASE_FORBIDDEN_DURING_DISPUTE:
     'Les fonds ne peuvent pas être libérés pendant un litige.',
   WITHDRAWAL_TOO_SOON: ({ hoursRemaining }: { hoursRemaining: number }) =>
@@ -186,25 +188,28 @@ export const DOMAIN_MESSAGE_CATALOG = {
   }: {
     minimum: number;
     requested: number;
-  }) => `Montant trop faible. Minimum: ${minimum}, Demande: ${requested}`,
+  }) =>
+    `Le montant est trop faible. Minimum : ${minimum} ; montant demandé : ${requested}.`,
   WITHDRAWAL_AMOUNT_TOO_HIGH: ({
     maximum,
     requested,
   }: {
     maximum: number;
     requested: number;
-  }) => `Montant trop eleve. Maximum: ${maximum}, Demande: ${requested}`,
+  }) =>
+    `Le montant est trop élevé. Maximum : ${maximum} ; montant demandé : ${requested}.`,
   PAYMENT_NOT_FOUND: ({ paymentId }: { paymentId: string }) =>
     `Paiement introuvable: ${paymentId}`,
   ESCROW_NOT_FOUND: ({ paymentId }: { paymentId: string }) =>
     `Paiement sous séquestre introuvable: ${paymentId}`,
   PAYMENT_GATEWAY_ERROR: ({ details }: { details: string }) =>
     `Erreur du prestataire de paiement: ${details}`,
-  PAYMENT_GATEWAY_UNKNOWN_ERROR: 'Erreur gateway inconnue',
-  PAYMENT_FAILED_BY_PROVIDER: 'Paiement refuse par le prestataire',
+  PAYMENT_GATEWAY_UNKNOWN_ERROR:
+    'Une erreur inconnue est survenue auprès du prestataire de paiement.',
+  PAYMENT_FAILED_BY_PROVIDER: 'Paiement refusé par le prestataire de paiement.',
   PAYMENT_INVALID_WEBHOOK_SIGNATURE: 'Signature webhook invalide',
   PAYMENT_WEBHOOK_REPLAY_IGNORED:
-    'Ce webhook paiement a déjà été reçu et ne sera pas rejoue.',
+    'Ce webhook de paiement a déjà été reçu et ne sera pas traité à nouveau.',
   // No identifier: callers pass account ids as often as payment ids.
   PAYMENT_UNAUTHORIZED_ACCESS: () => 'Accès non autorisé à ce paiement.',
   WITHDRAWAL_NOT_FOUND: ({ withdrawalId }: { withdrawalId: string }) =>

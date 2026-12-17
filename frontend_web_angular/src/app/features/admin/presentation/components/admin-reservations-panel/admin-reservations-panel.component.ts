@@ -9,6 +9,7 @@ import {
   AdminReservationStatistics,
 } from '../../../data-access/admin.models';
 import { AdminReservationsService } from '../../../data-access/admin-reservations.service';
+import { reservationStatusLabel as getReservationStatusLabel } from '../../../../../shared/utils/jokko-status-labels';
 
 @Component({
   selector: 'app-admin-reservations-panel',
@@ -124,8 +125,15 @@ export class AdminReservationsPanelComponent implements OnInit {
 
   protected statusEntries(
     stats: AdminReservationStatistics | null,
-  ): Array<{ key: string; value: number }> {
-    return Object.entries(stats?.byStatus ?? {}).map(([key, value]) => ({ key, value }));
+  ): Array<{ label: string; value: number }> {
+    return Object.entries(stats?.byStatus ?? {}).map(([key, value]) => ({
+      label: getReservationStatusLabel(key),
+      value,
+    }));
+  }
+
+  protected reservationStatusLabel(status: string | null | undefined): string {
+    return getReservationStatusLabel(status);
   }
 
   protected money(value: number | null): string {

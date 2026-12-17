@@ -395,7 +395,7 @@ export class UsersRepository implements UsersRepositoryPort {
           where: { id: userId },
           data: {
             numeroTelephone: replacementPhoneNumber,
-            nom: 'Utilisateur supprime',
+            nom: 'Utilisateur supprimé',
             adresse: null,
             email: null,
             motDePasseHash: null,

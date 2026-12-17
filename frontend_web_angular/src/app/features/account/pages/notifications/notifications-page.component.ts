@@ -14,6 +14,7 @@ import {
   notificationAvatarUrl,
   notificationActorName,
   notificationSubtitle,
+  notificationTypeLabel as sharedNotificationTypeLabel,
   notificationWalletAmountTone,
   notificationWalletAmount,
   notificationWalletTitlePrefix,
@@ -77,7 +78,7 @@ export class NotificationsPageComponent implements OnInit {
   );
   protected readonly readCount = computed(() => this.notifications().length - this.unreadCount());
   protected readonly categories = computed(() =>
-    [...new Set(this.notifications().map((item) => this.typeLabel(item.type)))].sort((a, b) =>
+    [...new Set(this.notifications().map((item) => this.typeLabel(item.type, item)))].sort((a, b) =>
       a.localeCompare(b, 'fr'),
     ),
   );
@@ -87,14 +88,14 @@ export class NotificationsPageComponent implements OnInit {
       const read = this.isRead(notification);
       if (this.activeFilter() === 'UNREAD' && read) return false;
       if (this.activeFilter() === 'READ' && !read) return false;
-      if (this.categoryFilter() !== 'ALL' && this.typeLabel(notification.type) !== this.categoryFilter())
+      if (this.categoryFilter() !== 'ALL' && this.typeLabel(notification.type, notification) !== this.categoryFilter())
         return false;
       if (!query) return true;
       return [
         this.title(notification),
         this.body(notification),
         this.actorName(notification),
-        this.typeLabel(notification.type),
+        this.typeLabel(notification.type, notification),
       ].some((value) => this.normalizeSearch(value || '').includes(query));
     });
   });
@@ -221,7 +222,7 @@ export class NotificationsPageComponent implements OnInit {
   }
 
   protected title(notification: UserNotificationView): string {
-    return formatNotificationTitle(notification, this.typeLabel(notification.type));
+    return formatNotificationTitle(notification, this.typeLabel(notification.type, notification));
   }
 
   protected body(notification: UserNotificationView): string {
@@ -236,19 +237,8 @@ export class NotificationsPageComponent implements OnInit {
     return Boolean(notification.isRead ?? notification.estLue);
   }
 
-  protected typeLabel(type: string): string {
-    const normalized = (type || '').toLowerCase();
-    if (normalized.includes('ajustement')) return 'Ajustement du prix';
-    if (normalized.includes('en_route')) return 'Prestataire en route';
-    if (normalized.includes('reservation')) return 'Réservation';
-    if (normalized.includes('payment') || normalized.includes('paiement')) return 'Paiement';
-    if (normalized.includes('message')) return 'Message';
-    if (normalized.includes('kyc')) return 'Validation du profil';
-    if (normalized.includes('litige')) return 'Litige';
-    if (normalized.includes('ordonnance')) return 'Ordonnance';
-    if (normalized.includes('appel')) return 'Appel';
-    if (normalized.includes('annonce')) return 'Information Jokko';
-    return 'Notification';
+  protected typeLabel(type: string, notification?: UserNotificationView): string {
+    return sharedNotificationTypeLabel(type, notification);
   }
 
   private resolveNotificationTarget(notification: UserNotificationView): {

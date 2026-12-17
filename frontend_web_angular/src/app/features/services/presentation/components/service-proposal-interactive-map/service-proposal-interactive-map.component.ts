@@ -450,7 +450,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
     return null;
   }
 
-  private placeMarker(lat: number, lng: number, label = 'Adresse selectionnee'): void {
+  private placeMarker(lat: number, lng: number, label = 'Adresse sélectionnée'): void {
     const AdvancedMarkerElement = this.google?.maps.marker?.AdvancedMarkerElement;
     if (!AdvancedMarkerElement || !this.map) return;
     const position = { lat, lng };
@@ -643,7 +643,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
   }
 
   private statusLabel(value: string): string {
-    return value ? `Adresse selectionnee: ${this.humanAddressLabel(value)}` : '';
+    return value ? `Adresse sélectionnée: ${this.humanAddressLabel(value)}` : '';
   }
 
   private humanAddressLabel(value: string): string {
@@ -663,7 +663,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
       .split(',')
       .map((part) => part.trim())
       .filter(Boolean);
-    return parts.join(', ') || 'Adresse selectionnee';
+    return parts.join(', ') || 'Adresse sélectionnée';
   }
 
   private escapeHtml(value: string): string {

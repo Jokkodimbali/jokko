@@ -9,7 +9,7 @@
     <div>
       <h3>Matériel de la prestation</h3>
       <p>
-        {{ state.materialCount }} article(s) indiqué(s) par votre prestataire pour le rendez-vous.
+        {{ state.materialCount }} article{{ state.materialCount === 1 ? '' : 's' }} indiqué{{ state.materialCount === 1 ? '' : 's' }} par votre prestataire pour le rendez-vous.
       </p>
     </div>
   </header>

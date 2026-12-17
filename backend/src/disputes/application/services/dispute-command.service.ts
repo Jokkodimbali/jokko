@@ -446,7 +446,7 @@ export class DisputeCommandService {
       input.decisionResolution &&
       DISPUTE_NOTIFICATION_MESSAGES.DECISION_LABELS[input.decisionResolution];
     const body = DISPUTE_NOTIFICATION_MESSAGES.DISPUTE_RESOLVED_BODY(
-      decision ?? 'dossier traite',
+      decision ?? 'Dossier traité',
     );
 
     await this.notificationsService.createManyInAppNotifications([

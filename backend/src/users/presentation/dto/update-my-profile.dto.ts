@@ -69,7 +69,7 @@ export class UpdateMyProfileDto {
 
   @ApiPropertyOptional({
     description: API_DOCS.users.physicalAddressField,
-    example: 'Dakar, Senegal',
+    example: 'Dakar, Sénégal',
     maxLength: 255,
   })
   @Transform(({ value }: { value: unknown }) =>

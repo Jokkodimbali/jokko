@@ -148,7 +148,7 @@ export class AdminServiceStructureController {
   @Patch('categories/:categoryId/subcategories/space')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Appliquer le type d’espace a toute une catégorie' })
+  @ApiOperation({ summary: 'Appliquer le type d’espace à toute une catégorie' })
   async applyCategorySpace(
     @CurrentUser() user: AuthUser,
     @Param('categoryId') categoryId: string,
@@ -161,7 +161,7 @@ export class AdminServiceStructureController {
     );
     return createApiResponse(
       result,
-      'Type d’espace applique a toute la catégorie.',
+      'Type d’espace appliqué à toute la catégorie.',
     );
   }
 

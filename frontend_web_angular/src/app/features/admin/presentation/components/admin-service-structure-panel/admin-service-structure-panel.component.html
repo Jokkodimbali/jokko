@@ -23,10 +23,10 @@
 
   <section class="service-structure-filters" aria-label="Filtres de structure des services">
     <div>
-      <span>{{ filteredCategoryCount(data) }} categorie(s) affichee(s)</span>
+      <span>{{ filteredCategoryCount(data) }} catégorie{{ filteredCategoryCount(data) === 1 ? '' : 's' }} affichée{{ filteredCategoryCount(data) === 1 ? '' : 's' }}</span>
       <small>
-        {{ data.categories.length }} categorie(s) au total -
-        {{ data.availableSubCategories.length }} sous-categorie(s) libre(s)
+        {{ data.categories.length }} catégorie{{ data.categories.length === 1 ? '' : 's' }} au total ·
+        {{ data.availableSubCategories.length }} sous-catégorie{{ data.availableSubCategories.length === 1 ? '' : 's' }} libre{{ data.availableSubCategories.length === 1 ? '' : 's' }}
       </small>
     </div>
 
@@ -125,8 +125,8 @@
   >
     <header>
       <div>
-        <strong>Sous-categories libres</strong>
-        <span>{{ filteredAvailableSubCategories(data).length }} élément(s) à affecter</span>
+        <strong>Sous-catégories libres</strong>
+        <span>{{ filteredAvailableSubCategories(data).length }} sous-catégorie{{ filteredAvailableSubCategories(data).length === 1 ? '' : 's' }} à affecter</span>
       </div>
       <button type="button" (click)="openBulkSubCategoryForm()">
         <lucide-icon name="plus" size="14" [strokeWidth]="2.3"></lucide-icon>
@@ -302,13 +302,13 @@
                 [strokeWidth]="2.2"
               ></lucide-icon>
               {{ subCategory.name }}
-              <small>{{ subCategory.registeredUsers }} utilisateur(s) inscrit(s)</small>
+              <small>{{ subCategory.registeredUsers }} utilisateur{{ subCategory.registeredUsers === 1 ? '' : 's' }} inscrit{{ subCategory.registeredUsers === 1 ? '' : 's' }}</small>
               <select
                 [ngModel]="subCategory.professionalSpaceType || 'HERITER'"
                 [ngModelOptions]="{ standalone: true }"
                 (ngModelChange)="changeSubCategorySpaceType(subCategory, $event)"
                 (click)="$event.stopPropagation()"
-                aria-label="Type d'espace de la sous-categorie"
+                aria-label="Type d’espace de la sous-catégorie"
               >
                 <option value="HERITER">Hériter de la catégorie</option>
                 <option value="PRESTATAIRE">Espace prestataire</option>
@@ -329,7 +329,7 @@
               <li *ngFor="let option of branch.options">
                 <span>{{ option.label }}</span>
                 <small>
-                  {{ option.offerCount }} offre(s) -
+                  {{ option.offerCount }} offre{{ option.offerCount === 1 ? '' : 's' }} ·
                   {{ formatDuration(option.minDurationMinutes, option.maxDurationMinutes) }} -
                   {{ formatPriceRange(option.minPrice, option.maxPrice) }}
                 </small>
@@ -344,7 +344,7 @@
           (click)="openSubCategoryForm(category)"
         >
           <lucide-icon name="plus" size="14" [strokeWidth]="2.3"></lucide-icon>
-          Créer une sous-categorie
+          Créer une sous-catégorie
         </button>
 
         <button
@@ -411,7 +411,7 @@
               >Sélectionnez uniquement ce qui doit apparaître dans cette catégorie.</small
             >
             <small *ngIf="modalMode === 'confirm-disable-category'"
-              >Cette action retire la catégorie de la structure active.</small
+              >Cette action retirera la catégorie de la structure active.</small
             >
             <small *ngIf="modalMode === 'confirm-activate-category'"
               >Cette action remet la catégorie dans la structure active.</small
@@ -534,7 +534,7 @@
 
       <ng-container *ngIf="modalMode === 'bulk-subcategories'">
         <p>
-          Une sous-catégorie par ligne. Tu peux ajouter une description avec le format : nom |
+          Saisissez une sous-catégorie par ligne. Vous pouvez ajouter une description au format : nom |
           description.
         </p>
         <textarea
@@ -550,14 +550,14 @@
             Catégorie : <b>{{ assignmentCategory?.name }}</b>
           </p>
           <div>
-            <span>{{ selectedSubCategoryIds.size }} selectionnee(s)</span>
-            <span>{{ filteredAssignmentOptions(currentReport).length }} visible(s)</span>
-            <span>{{ assignmentOptions(currentReport).length }} disponible(s)</span>
+            <span>{{ selectedSubCategoryIds.size }} sous-catégorie{{ selectedSubCategoryIds.size === 1 ? '' : 's' }} sélectionnée{{ selectedSubCategoryIds.size === 1 ? '' : 's' }}</span>
+            <span>{{ filteredAssignmentOptions(currentReport).length }} option{{ filteredAssignmentOptions(currentReport).length === 1 ? '' : 's' }} affichée{{ filteredAssignmentOptions(currentReport).length === 1 ? '' : 's' }}</span>
+            <span>{{ assignmentOptions(currentReport).length }} option{{ assignmentOptions(currentReport).length === 1 ? '' : 's' }} disponible{{ assignmentOptions(currentReport).length === 1 ? '' : 's' }}</span>
           </div>
         </div>
         <div class="service-assignment-toolbar">
           <p>
-            Sélectionnez les sous-catégories libres a afficher. Les sous-catégories déjà affectées
+            Sélectionnez les sous-catégories libres à afficher. Les sous-catégories déjà affectées
             ailleurs ne sont pas proposées.
           </p>
           <div>
@@ -576,7 +576,7 @@
               (click)="clearAssignmentSelection()"
               [disabled]="selectedSubCategoryIds.size === 0"
             >
-              Tout deselectionner
+              Tout désélectionner
             </button>
           </div>
         </div>
@@ -626,7 +626,7 @@
           nouvelles offres.
         </p>
         <p>
-          Confirme uniquement si cette catégorie doit vraiment être retirée de la structure active.
+          Confirmez uniquement si cette catégorie doit vraiment être retirée de la structure active.
         </p>
       </ng-container>
 
@@ -636,7 +636,7 @@
           utilisable dans la plateforme.
         </p>
         <p>
-          Confirme pour permettre à nouveau son utilisation dans les services et les recherches
+          Confirmez pour permettre à nouveau son utilisation dans les services et les recherches
           publiques.
         </p>
       </ng-container>

@@ -546,7 +546,7 @@ describe('ReservationCommandService', () => {
         dureeMinutes: 30,
         typeConsultation: 'TELECONSULTATION',
       }),
-    ).rejects.toThrow("Ce motif n'est pas disponible en teleconsultation");
+    ).rejects.toThrow("Ce motif n'est pas disponible en téléconsultation");
   });
 
   it('rejects a physical consultation for a teleconsultation-only motif', async () => {

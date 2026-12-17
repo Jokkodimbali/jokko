@@ -407,7 +407,7 @@ export class AuthRepository implements AuthRepositoryPort {
 
     return sections.length
       ? sections.join('\n')
-      : 'Profil medecin en attente de verification.';
+      : 'Profil médecin en attente de vérification.';
   }
 
   private async createProfessionalSpecialties(

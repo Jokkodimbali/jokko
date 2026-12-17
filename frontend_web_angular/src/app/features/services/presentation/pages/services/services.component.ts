@@ -1652,7 +1652,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     action.subscribe({
       next: () => {
         this.feedback.success(
-          wasFavorite ? 'Prestataire retire des favoris.' : 'Prestataire ajoute aux favoris.',
+          wasFavorite ? 'Prestataire retiré des favoris.' : 'Prestataire ajouté aux favoris.',
         );
       },
       error: () => {

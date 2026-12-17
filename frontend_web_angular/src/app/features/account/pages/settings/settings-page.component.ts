@@ -201,7 +201,7 @@ export class SettingsPageComponent implements OnInit {
         normalized.includes('senegal') ||
         normalized.includes('senegal') ||
         normalized.includes('sénégal')
-          ? 'Senegal'
+          ? 'Sénégal'
           : 'Non renseigné',
       city:
         segments.find((part) => /dakar|thies|thiès|saint-louis|kaolack|ziguinchor/i.test(part)) ||
@@ -325,19 +325,19 @@ export class SettingsPageComponent implements OnInit {
   protected readonly professionalTitle = computed(() => {
     const specialty = this.professionalSpecialty();
     return specialty && specialty !== this.roleLabel()
-      ? `${specialty} passionne par l'excellence`
-      : 'Professionnel Jokko certifie';
+      ? `Spécialité : ${specialty}`
+      : 'Profil professionnel';
   });
   protected readonly professionalAbout = computed(() => {
     const rawBiography = this.professionalProfile()?.biographie || '';
     const cleaned = rawBiography
       .split('\n')
-      .filter((line) => !/^(Specialite|Expertises|Documents):/i.test(line.trim()))
+      .filter((line) => !/^(?:Spécialité|Specialite|Expertises|Documents):/i.test(line.trim()))
       .join(' ')
       .trim();
 
-    if (cleaned && !cleaned.includes('Profil medecin en attente')) return cleaned;
-    return `Bienvenue sur mon profil. Je suis ${this.displayName()}, ${this.professionalSpecialty().toLowerCase()}, et je propose un accompagnement professionnel valide par Jokko Dimbali.`;
+    if (cleaned && !/Profil médecin en attente|Profil medecin en attente/i.test(cleaned)) return cleaned;
+    return 'Bienvenue sur mon profil. Je présente mon activité, mes services et mon expérience sur Jokko Dimbali.';
   });
   protected readonly professionalExpertises = computed(
     () => this.professionalBiographyLines().expertises,
@@ -489,7 +489,7 @@ export class SettingsPageComponent implements OnInit {
     }
     const phoneNumber = this.profileForm.phoneNumber.trim();
     if (phoneNumber && !displaySenegalPhoneNumber(phoneNumber)) {
-      const message = 'Renseignez un numéro sénégalais valide.';
+      const message = 'Saisissez un numéro de téléphone sénégalais valide.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -698,7 +698,7 @@ export class SettingsPageComponent implements OnInit {
       .subscribe({
         next: (profile) => {
           this.lastProfessionalDocumentUpload.set({ name: file.name, status: 'success' });
-          this.applyUpdatedProfile(profile, 'Document professionnel ajoute.');
+          this.applyUpdatedProfile(profile, 'Document professionnel ajouté.');
         },
         error: (error) => {
           const message = getHttpErrorMessage(error, "Impossible d'ajouter ce document.");
@@ -824,7 +824,7 @@ export class SettingsPageComponent implements OnInit {
     if (this.isSavingProfessionalExpertise()) return;
     const name = this.professionalExpertiseForm.name.trim();
     if (name.length < 2) {
-      const message = 'Renseignez une expertise valide.';
+      const message = 'Saisissez une expertise valide.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -857,7 +857,7 @@ export class SettingsPageComponent implements OnInit {
     }
 
     if (document.id.startsWith('bio-document-')) {
-      this.feedback.error('Ce document déclaré ne peut pas être supprime depuis cette action.');
+      this.feedback.error('Ce document déclaré ne peut pas être supprimé depuis cette action.');
       return;
     }
 
@@ -868,7 +868,7 @@ export class SettingsPageComponent implements OnInit {
       tone: 'danger',
       action: () => {
         this.authService.deleteMyProfessionalCredential(document.id).subscribe({
-          next: (profile) => this.applyUpdatedProfile(profile, 'Document professionnel supprime.'),
+          next: (profile) => this.applyUpdatedProfile(profile, 'Document professionnel supprimé.'),
           error: (error) => {
             const message = getHttpErrorMessage(error, 'Impossible de supprimer ce document.');
             this.errorMessage.set(message);
@@ -929,7 +929,7 @@ export class SettingsPageComponent implements OnInit {
     request.pipe(finalize(() => this.isSavingPaymentMethod.set(false))).subscribe({
       next: () => {
         this.feedback.success(
-          editingId ? 'Moyen de paiement modifie.' : 'Moyen de paiement enregistré.',
+          editingId ? 'Moyen de paiement modifié.' : 'Moyen de paiement enregistré.',
         );
         this.editingPaymentMethodId.set(null);
         this.resetPaymentForms();
@@ -980,7 +980,7 @@ export class SettingsPageComponent implements OnInit {
     }
 
     if (this.cardForm.holderName.trim().length < 2) {
-      const message = 'Renseignez le nom du titulaire de la carte.';
+      const message = 'Saisissez le nom du titulaire de la carte.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return false;
@@ -999,7 +999,7 @@ export class SettingsPageComponent implements OnInit {
       year < currentYear ||
       year > 2100
     ) {
-      const message = 'Renseignez une date d’expiration valide.';
+      const message = 'Saisissez une date d’expiration valide.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return false;
@@ -1017,7 +1017,7 @@ export class SettingsPageComponent implements OnInit {
 
   private getCardValidationError(digits: string): string | null {
     if (!digits) {
-      return 'Renseignez le numéro de carte.';
+      return 'Saisissez le numéro de carte.';
     }
     if (digits.length < 13 || digits.length > 19) {
       return 'Le numéro de carte doit contenir entre 13 et 19 chiffres.';
@@ -1059,13 +1059,13 @@ export class SettingsPageComponent implements OnInit {
   protected deletePaymentMethod(method: SavedPaymentMethodView): void {
     this.openConfirmation({
       title: 'Supprimer ce moyen de paiement ?',
-      message: `Le moyen "${method.label || method.type}" ne sera plus propose au paiement.`,
+      message: `Le moyen « ${method.label || method.type} » ne sera plus proposé pour les paiements.`,
       confirmLabel: 'Supprimer',
       tone: 'danger',
       action: () => {
         this.authService.deleteSavedPaymentMethod(method.id).subscribe({
           next: () => {
-            this.feedback.success('Moyen de paiement supprime.');
+            this.feedback.success('Moyen de paiement supprimé.');
             this.loadPaymentMethods();
           },
           error: (error) => {
@@ -1244,7 +1244,7 @@ export class SettingsPageComponent implements OnInit {
       next: (profile) => {
         this.medicalProfile.set(profile);
         this.closeTreatmentModal();
-        this.feedback.success(editingId ? 'Traitement modifie.' : 'Traitement ajoute.');
+        this.feedback.success(editingId ? 'Traitement modifié.' : 'Traitement ajouté.');
       },
       error: (error) => {
         this.errorMessage.set(
@@ -1264,7 +1264,7 @@ export class SettingsPageComponent implements OnInit {
         this.authService.deleteMyMedicalTreatment(treatment.id).subscribe({
           next: (profile) => {
             this.medicalProfile.set(profile);
-            this.feedback.success('Traitement supprime.');
+            this.feedback.success('Traitement supprimé.');
           },
           error: (error) => {
             this.errorMessage.set(
@@ -1300,7 +1300,7 @@ export class SettingsPageComponent implements OnInit {
     const newPassword = this.passwordForm.newPassword.trim();
 
     if (this.hasLocalPassword() && currentPassword.length < 8) {
-      const message = 'Renseignez votre mot de passe actuel.';
+      const message = 'Saisissez votre mot de passe actuel.';
       this.errorMessage.set(message);
       this.feedback.error(message);
       return;
@@ -1358,7 +1358,7 @@ export class SettingsPageComponent implements OnInit {
           .subscribe({
             next: () => {
               this.authSession.clear();
-              this.feedback.success('Compte supprime avec succès.');
+              this.feedback.success('Compte supprimé avec succès.');
               this.router.navigate(['/auth/login']);
             },
             error: (error) => {
@@ -1581,10 +1581,10 @@ export class SettingsPageComponent implements OnInit {
     documents: string[];
   } {
     const biography = this.professionalProfile()?.biographie || '';
-    const readLine = (label: string): string => {
-      const line = biography
-        .split('\n')
-        .find((item) => item.toLowerCase().startsWith(`${label.toLowerCase()}:`));
+    const readLine = (labels: readonly string[]): string => {
+      const line = biography.split('\n').find((item) =>
+        labels.some((label) => item.toLowerCase().startsWith(`${label.toLowerCase()}:`)),
+      );
       return line?.split(':').slice(1).join(':').trim() || '';
     };
     const splitList = (value: string): string[] =>
@@ -1594,9 +1594,9 @@ export class SettingsPageComponent implements OnInit {
         .filter(Boolean);
 
     return {
-      specialty: readLine('Spécialité'),
-      expertises: splitList(readLine('Expertises')),
-      documents: splitList(readLine('Documents')),
+      specialty: readLine(['Spécialité', 'Specialite']),
+      expertises: splitList(readLine(['Expertises'])),
+      documents: splitList(readLine(['Documents'])),
     };
   }
 }

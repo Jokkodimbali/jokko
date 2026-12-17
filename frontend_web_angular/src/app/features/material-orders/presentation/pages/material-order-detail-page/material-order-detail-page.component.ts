@@ -21,6 +21,7 @@ import { MaterialOrdersRealtimeService } from '../../../data-access/material-ord
 import { ParcelPickupQrCardComponent } from '../../../../appointments/presentation/components/parcel-pickup-qr-card/parcel-pickup-qr-card.component';
 import { AppFeedbackService } from '../../../../../core/feedback/app-feedback.service';
 import { OrderCompletionDocumentService } from '../../../../../shared/documents/order-completion-document.service';
+import { materialOrderStatusLabel } from '../../../../../shared/utils/order-status-labels';
 
 @Component({
   selector: 'app-material-order-detail-page',
@@ -97,7 +98,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
   ngOnInit(): void {
     const orderId = this.route.snapshot.paramMap.get('id');
     if (!orderId) {
-      this.error.set('Commande matériel introuvable.');
+      this.error.set('Commande de matériel introuvable.');
       this.loading.set(false);
       return;
     }
@@ -247,17 +248,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
   }
 
   protected statusLabel(status: string): string {
-    const labels: Record<string, string> = {
-      EN_ATTENTE_QUINCAILLERIE: 'Vérification en attente',
-      EN_ATTENTE_PAIEMENT: 'Tout le matériel est disponible',
-      PARTIELLEMENT_DISPONIBLE: 'Matériel partiellement disponible',
-      INDISPONIBLE: 'Matériel indisponible',
-      PAYEE_QUINCAILLERIE: 'Commande payée',
-      EN_ATTENTE_TRANSPORTEUR: 'Recherche d’un livreur',
-      TRANSPORTEUR_ASSIGNE: 'Livreur assigné',
-      LIVREE: 'Matériel livre',
-    };
-    return labels[status] ?? status;
+    return materialOrderStatusLabel(status);
   }
 
   protected downloadCompletedOrder(order: MaterialOrderView): void {

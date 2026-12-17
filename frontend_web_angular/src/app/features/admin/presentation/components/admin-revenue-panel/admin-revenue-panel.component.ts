@@ -6,6 +6,10 @@ import {
   AdminRevenueReport,
   AdminRevenueSeriesPoint,
 } from '../../../data-access/admin.models';
+import {
+  paymentMethodLabel as getPaymentMethodLabel,
+  paymentStatusLabel as getPaymentStatusLabel,
+} from '../../../../../shared/utils/payment-status-labels';
 
 @Component({
   selector: 'app-admin-revenue-panel',
@@ -32,6 +36,14 @@ export class AdminRevenuePanelComponent {
     if (period === this.report?.period || this.isLoading) return;
     this.recentPaymentsPage = 1;
     this.periodChange.emit(period);
+  }
+
+  protected paymentMethodLabel(method: string): string {
+    return getPaymentMethodLabel(method);
+  }
+
+  protected paymentStatusLabel(status: string): string {
+    return getPaymentStatusLabel(status);
   }
 
   protected chartMax(report: AdminRevenueReport): number {

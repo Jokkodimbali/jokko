@@ -160,7 +160,7 @@ export class CreateProfessionalServiceDto {
 
   @ApiProperty({
     description:
-      'Autorise la prise de rendez-vous en teleconsultation pour ce motif médical',
+      'Autorise la prise de rendez-vous en téléconsultation pour ce motif médical',
     example: true,
     required: false,
   })

@@ -84,121 +84,124 @@ export class WalletQueryService {
       pendingWithdrawals,
       lockedEscrowPayments,
       resolvedDisputes,
-    ] = await this.prisma.$transaction([
-      this.prisma.paiement.findMany({
-        where: {
-          professionalId: profile.id,
-          statut: StatutPaiement.SUCCES,
-          escrowStatus: {
-            in: [EscrowStatus.LOCKED, EscrowStatus.RELEASED],
-          },
-          creeLe: {
-            gte: currentMonthStart,
-            lt: nextMonthStart,
-          },
-        },
-        include: {
-          reservation: {
-            include: {
-              service: {
-                include: { categorie: true },
-              },
+    ] = await this.prisma.$transaction(
+      [
+        this.prisma.paiement.findMany({
+          where: {
+            professionalId: profile.id,
+            statut: StatutPaiement.SUCCES,
+            escrowStatus: {
+              in: [EscrowStatus.LOCKED, EscrowStatus.RELEASED],
+            },
+            creeLe: {
+              gte: currentMonthStart,
+              lt: nextMonthStart,
             },
           },
-        },
-      }),
-      this.prisma.paiement.findMany({
-        where: {
-          professionalId: profile.id,
-          statut: StatutPaiement.SUCCES,
-          escrowStatus: {
-            in: [EscrowStatus.LOCKED, EscrowStatus.RELEASED],
-          },
-          creeLe: {
-            gte: previousMonthStart,
-            lt: currentMonthStart,
-          },
-        },
-        select: { montantNet: true },
-      }),
-      this.prisma.paiement.findMany({
-        where: {
-          professionalId: profile.id,
-          statut: StatutPaiement.REMBOURSE,
-          misAJourLe: {
-            gte: currentMonthStart,
-            lt: nextMonthStart,
-          },
-        },
-        select: { id: true },
-      }),
-      this.prisma.paiement.aggregate({
-        where: {
-          professionalId: profile.id,
-          statut: StatutPaiement.SUCCES,
-          escrowStatus: {
-            in: [EscrowStatus.LOCKED, EscrowStatus.RELEASED],
-          },
-        },
-        _sum: { montantNet: true },
-      }),
-      this.prisma.transactionPortefeuille.findMany({
-        where: { profilProfessionnelId: profile.id },
-        orderBy: { creeLe: 'desc' },
-        take: 20,
-        include: {
-          paiement: {
-            include: {
-              reservation: {
-                include: {
-                  client: true,
-                  service: true,
+          include: {
+            reservation: {
+              include: {
+                service: {
+                  include: { categorie: true },
                 },
               },
             },
           },
-        },
-      }),
-      this.prisma.demandeRetrait.findMany({
-        where: {
-          profilProfessionnelId: profile.id,
-          statut: StatutRetrait.EN_ATTENTE,
-        },
-        orderBy: { demandeLe: 'desc' },
-        take: 5,
-      }),
-      this.prisma.paiement.findMany({
-        where: {
-          professionalId: profile.id,
-          statut: StatutPaiement.SUCCES,
-          escrowStatus: EscrowStatus.LOCKED,
-        },
-        orderBy: { creeLe: 'desc' },
-        include: {
-          reservation: {
-            include: {
-              client: true,
-              service: true,
-            },
-          },
-        },
-      }),
-      // A partial refund leaves the payment captured: only the share kept by
-      // the professional is revenue.
-      this.prisma.litige.findMany({
-        where: {
-          statut: 'RESOLU',
-          paiement: {
+        }),
+        this.prisma.paiement.findMany({
+          where: {
             professionalId: profile.id,
             statut: StatutPaiement.SUCCES,
+            escrowStatus: {
+              in: [EscrowStatus.LOCKED, EscrowStatus.RELEASED],
+            },
+            creeLe: {
+              gte: previousMonthStart,
+              lt: currentMonthStart,
+            },
           },
-        },
-        select: {
-          montantPrestataire: true,
-          paiement: { select: { montantNet: true, creeLe: true } },
-        },
-      }),
-    ]);
+          select: { montantNet: true },
+        }),
+        this.prisma.paiement.findMany({
+          where: {
+            professionalId: profile.id,
+            statut: StatutPaiement.REMBOURSE,
+            misAJourLe: {
+              gte: currentMonthStart,
+              lt: nextMonthStart,
+            },
+          },
+          select: { id: true },
+        }),
+        this.prisma.paiement.aggregate({
+          where: {
+            professionalId: profile.id,
+            statut: StatutPaiement.SUCCES,
+            escrowStatus: {
+              in: [EscrowStatus.LOCKED, EscrowStatus.RELEASED],
+            },
+          },
+          _sum: { montantNet: true },
+        }),
+        this.prisma.transactionPortefeuille.findMany({
+          where: { profilProfessionnelId: profile.id },
+          orderBy: { creeLe: 'desc' },
+          take: 20,
+          include: {
+            paiement: {
+              include: {
+                reservation: {
+                  include: {
+                    client: true,
+                    service: true,
+                  },
+                },
+              },
+            },
+          },
+        }),
+        this.prisma.demandeRetrait.findMany({
+          where: {
+            profilProfessionnelId: profile.id,
+            statut: StatutRetrait.EN_ATTENTE,
+          },
+          orderBy: { demandeLe: 'desc' },
+          take: 5,
+        }),
+        this.prisma.paiement.findMany({
+          where: {
+            professionalId: profile.id,
+            statut: StatutPaiement.SUCCES,
+            escrowStatus: EscrowStatus.LOCKED,
+          },
+          orderBy: { creeLe: 'desc' },
+          include: {
+            reservation: {
+              include: {
+                client: true,
+                service: true,
+              },
+            },
+          },
+        }),
+        // A partial refund leaves the payment captured: only the share kept by
+        // the professional is revenue.
+        this.prisma.litige.findMany({
+          where: {
+            statut: 'RESOLU',
+            paiement: {
+              professionalId: profile.id,
+              statut: StatutPaiement.SUCCES,
+            },
+          },
+          select: {
+            montantPrestataire: true,
+            paiement: { select: { montantNet: true, creeLe: true } },
+          },
+        }),
+      ],
+      { timeout: 15_000 },
+    );
 
     const withdrawalIds = ledgerTransactions
       .filter(
@@ -357,7 +360,7 @@ export class WalletQueryService {
     }
 
     if (type === TypeTransactionPortefeuille.REMBOURSEMENT) {
-      return 'Retrait echoue : montant restitue';
+      return 'Retrait échoué : montant restitué';
     }
 
     if (type === TypeTransactionPortefeuille.AJUSTEMENT) {

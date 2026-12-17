@@ -121,7 +121,7 @@ export class PharmacyOrdersController {
       ),
       dto.deliveryRequested
         ? 'Livraison ajoutée.'
-        : 'Retrait en pharmacie selectionne.',
+        : 'Retrait en pharmacie sélectionné.',
     );
   }
 
@@ -135,7 +135,7 @@ export class PharmacyOrdersController {
   ) {
     return createApiResponse(
       await this.payments.initiate(user, id, { ...dto, idempotencyKey }),
-      'Paiement des médicaments initialise.',
+      'Paiement des médicaments initié.',
     );
   }
 
@@ -146,7 +146,7 @@ export class PharmacyOrdersController {
   ) {
     return createApiResponse(
       await this.payments.confirmMock(user, id),
-      'Paiement des médicaments confirme.',
+      'Paiement des médicaments confirmé.',
     );
   }
 }

@@ -33,6 +33,7 @@ import {
   notificationIcon,
   notificationAvatarUrl,
   notificationSubtitle,
+  notificationTypeLabel as sharedNotificationTypeLabel,
   notificationWalletAmountTone,
   notificationWalletAmount,
   notificationWalletTitlePrefix,
@@ -231,12 +232,12 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       route: '/services',
     },
     {
-      label: 'RDV et Négociation',
+      label: 'Rendez-vous et négociations',
       icon: 'calendar-days',
       route: '/appointments',
     },
     {
-      label: 'Message',
+      label: 'Messages',
       icon: 'message-circle',
       route: '/messages',
     },
@@ -264,7 +265,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       });
     }
     items.push({
-      label: 'Disponibilités et services',
+      label: role === 'MEDECIN' ? 'Motifs et disponibilités' : 'Disponibilités et services',
       icon: 'calendar-days',
       route,
       section: 'consultation',
@@ -276,13 +277,13 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       if (this.hasHardwareAccess())
         items.push({ label: 'Matériel', icon: 'package-search', route: '/material-orders' });
     }
-    items.push({ label: 'Wallet', icon: 'wallet-cards', route, section: 'wallet' });
+    items.push({ label: 'Portefeuille', icon: 'wallet-cards', route, section: 'wallet' });
     return items;
   });
   protected readonly navItems = computed<AppNavItem[]>(() => {
     const professional = this.professionalNavItems();
     if (!professional.length) return this.clientNavItems;
-    return [...professional, { label: 'Message', icon: 'message-circle', route: '/messages' }];
+    return [...professional, { label: 'Messages', icon: 'message-circle', route: '/messages' }];
   });
   protected readonly infoNavItems = signal<AppInfoNavItem[]>([
     {
@@ -557,23 +558,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   }
 
   protected notificationTypeLabel(type: string, notification?: UserNotificationView): string {
-    const normalized = (type || '').toLowerCase();
-    const metadata = notification?.data || notification?.donnees || {};
-    if (normalized.includes('ajustement')) return 'Ajustement du prix';
-    if (metadata['tripStatus'] === 'SUR_PLACE') return 'Sur place';
-    if (normalized.includes('en_route')) {
-      if (metadata['recipientIsTraveller'] === true) return 'Trajet en cours';
-      return metadata['travellerRole'] === 'CLIENT' ? 'Client en route' : 'Prestataire en route';
-    }
-    if (normalized.includes('reservation')) return 'Réservation';
-    if (normalized.includes('payment') || normalized.includes('paiement')) return 'Paiement';
-    if (normalized.includes('message')) return 'Message';
-    if (normalized.includes('kyc')) return 'Validation du profil';
-    if (normalized.includes('litige')) return 'Litige';
-    if (normalized.includes('ordonnance')) return 'Ordonnance';
-    if (normalized.includes('appel')) return 'Appel';
-    if (normalized.includes('annonce')) return 'Information Jokko';
-    return 'Notification';
+    return sharedNotificationTypeLabel(type, notification);
   }
 
   ngOnInit(): void {

@@ -581,7 +581,7 @@ export class ReservationsController {
   }
 
   @Patch(':reservationId/teleconsultation/complete')
-  @ApiOperation({ summary: 'Confirmer la fin de la teleconsultation' })
+  @ApiOperation({ summary: 'Confirmer la fin de la téléconsultation' })
   async confirmTeleconsultationCompleted(
     @CurrentUser() user: AuthUser,
     @Param('reservationId') reservationId: string,

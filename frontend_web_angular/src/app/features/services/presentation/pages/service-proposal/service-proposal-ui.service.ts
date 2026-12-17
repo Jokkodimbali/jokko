@@ -31,7 +31,7 @@ export class ServiceProposalUiService {
   }
 
   summaryPriceLabel(isFixedPriceService: boolean): string {
-    return isFixedPriceService ? 'PRIX FIXE' : 'PRIX PROPOSE';
+    return isFixedPriceService ? 'PRIX FIXE' : 'PRIX PROPOSÉ';
   }
 
   checkoutTotalLabel(isFixedPriceService: boolean): string {

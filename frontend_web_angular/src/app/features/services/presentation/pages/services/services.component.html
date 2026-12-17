@@ -211,7 +211,7 @@
             <path d="m21 21-4.3-4.3" />
           </svg>
         </div>
-        <h3>Aucun service trouve</h3>
+        <h3>Aucun service trouvé</h3>
         <p>
           Il semble que nous n'ayons pas encore de prestataires actifs dans votre secteur ou pour
           ces catégories.
@@ -253,7 +253,7 @@
           class="services-pagination"
           aria-label="Pagination des prestataires"
         >
-          <span>{{ pagination.total }} professionnel(s)</span>
+          <span>{{ pagination.total }} professionnel{{ pagination.total === 1 ? '' : 's' }}</span>
           <nav aria-label="Pages des prestataires">
             <button
               type="button"

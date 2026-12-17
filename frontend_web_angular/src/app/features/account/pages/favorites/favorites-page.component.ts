@@ -119,7 +119,7 @@ export class FavoritesPageComponent {
     }
 
     this.favoritesService.remove(professionalId).subscribe({
-      next: () => this.feedback.success('Favori retire de votre liste.'),
+      next: () => this.feedback.success('Favori retiré de votre liste.'),
       error: () => {
         this.feedback.error('Impossible de retirer ce favori pour le moment.');
       },

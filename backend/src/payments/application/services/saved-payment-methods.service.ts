@@ -165,7 +165,7 @@ export class SavedPaymentMethodsService {
     return {
       type: dto.type,
       label: dto.label?.trim() || 'Autre moyen',
-      maskedValue: 'Moyen enregistre',
+      maskedValue: 'Moyen enregistré',
       holderName: null,
       expiryMonth: null,
       expiryYear: null,

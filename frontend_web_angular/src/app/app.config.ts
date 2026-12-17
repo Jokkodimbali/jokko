@@ -5,7 +5,7 @@ import {
   isDevMode,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
+import { NoPreloading, PreloadAllModules, provideRouter, withPreloading } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { IMAGE_CONFIG, registerLocaleData } from '@angular/common';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -175,7 +175,10 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'fr-FR' },
-    provideRouter(routes, withPreloading(PreloadAllModules)),
+    provideRouter(
+      routes,
+      withPreloading(isDevMode() ? NoPreloading : PreloadAllModules),
+    ),
     provideHttpClient(withInterceptors([jwtInterceptor, httpCacheInterceptor])),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

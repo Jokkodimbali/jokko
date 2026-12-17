@@ -87,6 +87,22 @@ antérieur n’a pas été modifié : pour la validation isolée, le schéma Pri
 cette fonctionnalité a servi de base, puis la nouvelle migration a été appliquée.
 Ne pas utiliser ce contournement pour réinitialiser une base contenant des données.
 
+## Comptes de démonstration prestataires
+
+Sur une base de développement ou de test, depuis `backend/`, créez huit comptes
+prestataires vérifiés avec un service disponible chacun, répartis entre plomberie,
+électricité, peinture, menuiserie, climatisation, maçonnerie, nettoyage et serrurerie :
+
+```sh
+npm run prisma:seed:tender-providers
+```
+
+Le seeder est réexécutable sans créer de doublons et refuse `NODE_ENV=production`.
+Les comptes utilisent le mot de passe commun `JokkoTest2026!` et les numéros
+`+221780000301` à `+221780000308` (la liste détaillée est affichée à la fin de
+l’exécution). Leurs positions sont à Dakar pour tester la diffusion géographique
+des demandes dans le rayon de 25 km.
+
 ## Vérifications
 
 - Tests Jest dans `src/tenders` : validation, correspondance avec la recherche,

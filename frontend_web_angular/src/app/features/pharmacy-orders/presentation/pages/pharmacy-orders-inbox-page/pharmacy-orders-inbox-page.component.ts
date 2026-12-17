@@ -30,6 +30,7 @@ export class PharmacyOrdersInboxPageComponent implements OnInit {
   protected readonly loading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly activeFilter = signal<'pending' | 'processed'>('pending');
+  protected readonly searchQuery = signal('');
   protected readonly pharmacyOrders = computed(() => {
     const userId = this.authSession.currentUser()?.id;
     return this.orders().filter((order) => order.pharmacy.userId === userId);
@@ -37,13 +38,41 @@ export class PharmacyOrdersInboxPageComponent implements OnInit {
   protected readonly pendingCount = computed(
     () => this.pharmacyOrders().filter((order) => order.status === 'EN_ATTENTE_PHARMACIE').length,
   );
-  protected readonly visibleOrders = computed(() =>
-    this.pharmacyOrders().filter((order) =>
-      this.activeFilter() === 'pending'
-        ? order.status === 'EN_ATTENTE_PHARMACIE'
-        : order.status !== 'EN_ATTENTE_PHARMACIE',
-    ),
+  protected readonly processedCount = computed(
+    () => this.pharmacyOrders().filter((order) => order.status !== 'EN_ATTENTE_PHARMACIE').length,
   );
+  protected readonly visibleOrders = computed(() => {
+    const query = this.normalizeSearch(this.searchQuery());
+    return this.pharmacyOrders().filter((order) => {
+      const matchesFilter =
+        this.activeFilter() === 'pending'
+          ? order.status === 'EN_ATTENTE_PHARMACIE'
+          : order.status !== 'EN_ATTENTE_PHARMACIE';
+      if (!matchesFilter) return false;
+      if (!query) return true;
+      const searchable = [
+        order.client.nom,
+        order.id,
+        order.medicalReservation.prescriber.name,
+        this.statusLabel(order.status),
+        ...this.medicines(order),
+        ...order.medicineItems.map((item) => item.name),
+      ];
+      return searchable.some((value) => this.normalizeSearch(value).includes(query));
+    });
+  });
+
+  protected setSearchFromEvent(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  private normalizeSearch(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase()
+      .trim();
+  }
 
   ngOnInit(): void {
     this.load();
@@ -114,5 +143,14 @@ export class PharmacyOrdersInboxPageComponent implements OnInit {
         } as Record<string, string>
       )[status] ?? status
     );
+  }
+
+  protected statusTone(status: string): 'pending' | 'success' | 'warning' | 'danger' | 'neutral' {
+    if (status === 'EN_ATTENTE_PHARMACIE') return 'pending';
+    if (status === 'EN_ATTENTE_PAIEMENT') return 'success';
+    if (status === 'PARTIELLEMENT_DISPONIBLE') return 'warning';
+    if (status === 'INDISPONIBLE') return 'danger';
+    if (status === 'PAYEE_PHARMACIE' || status === 'LIVREE') return 'success';
+    return 'neutral';
   }
 }

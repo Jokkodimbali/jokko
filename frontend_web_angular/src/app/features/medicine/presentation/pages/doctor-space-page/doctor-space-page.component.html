@@ -129,6 +129,7 @@
         (click)="selectManagementTab('availability')"
       ><span class="doctor-space__management-step">1</span><span><strong>Horaires et créneaux</strong><small>Quand travaillez-vous ?</small></span><span class="doctor-space__management-count">{{ weeklyAppointmentCapacity() }} / sem</span></button>
       <button
+        *ngIf="!isMerchantAccount()"
         id="doctor-space-travel-tab"
         type="button"
         role="tab"
@@ -470,7 +471,7 @@
     </section>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && activeSection() === 'consultation' && managementTab() === 'travel'"
+      *ngIf="!isLoading() && !errorMessage() && !isMerchantAccount() && activeSection() === 'consultation' && managementTab() === 'travel'"
       id="doctor-space-travel-panel"
       class="doctor-space__management-section doctor-space__management-section--travel"
       role="tabpanel"
@@ -1071,7 +1072,7 @@
           <span class="doctor-space__agenda-filter-label">Mode</span>
           <button type="button" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'ALL'" (click)="selectAgendaTravelFilter('ALL')">Tout</button>
           <button type="button" class="doctor-space__agenda-travel--client" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'CLIENT_SE_DEPLACE'" (click)="selectAgendaTravelFilter('CLIENT_SE_DEPLACE')"><lucide-icon [name]="agendaTravelModeIcon('CLIENT_SE_DEPLACE')" size="16"></lucide-icon>Client se déplace</button>
-          <button type="button" class="doctor-space__agenda-travel--parcel" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'TRANSPORT_COLIS'" (click)="selectAgendaTravelFilter('TRANSPORT_COLIS')"><lucide-icon [name]="agendaTravelModeIcon('TRANSPORT_COLIS')" size="16"></lucide-icon>Transport de colis</button>
+          <button *ngIf="isProviderSpace()" type="button" class="doctor-space__agenda-travel--parcel" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'TRANSPORT_COLIS'" (click)="selectAgendaTravelFilter('TRANSPORT_COLIS')"><lucide-icon [name]="agendaTravelModeIcon('TRANSPORT_COLIS')" size="16"></lucide-icon>Transport de colis</button>
           <button type="button" class="doctor-space__agenda-travel--provider" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'PRESTATAIRE_SE_DEPLACE'" (click)="selectAgendaTravelFilter('PRESTATAIRE_SE_DEPLACE')"><lucide-icon [name]="agendaTravelModeIcon('PRESTATAIRE_SE_DEPLACE')" size="16"></lucide-icon>Prestataire se déplace</button>
           <div class="doctor-space__agenda-view-controls" aria-label="Vue du calendrier">
             <button
@@ -1133,36 +1134,12 @@
             Tous les RDV
           </button>
           <button
+            *ngFor="let filter of agendaStatusFilterOptions"
             type="button"
-            class="doctor-space__agenda-chip--confirmed"
-            [class.doctor-space__agenda-chip--active]="agendaFilter() === 'ACTIVE'"
-            (click)="selectAgendaFilter('ACTIVE')"
+            [class.doctor-space__agenda-chip--active]="agendaFilter() === filter.value"
+            (click)="selectAgendaFilter(filter.value)"
           >
-            Actifs
-          </button>
-          <button
-            type="button"
-            class="doctor-space__agenda-chip--done"
-            [class.doctor-space__agenda-chip--active]="agendaFilter() === 'DONE'"
-            (click)="selectAgendaFilter('DONE')"
-          >
-            Termin&eacute;s
-          </button>
-          <button
-            type="button"
-            class="doctor-space__agenda-chip--cancelled"
-            [class.doctor-space__agenda-chip--active]="agendaFilter() === 'CANCELLED'"
-            (click)="selectAgendaFilter('CANCELLED')"
-          >
-            Annul&eacute;s / absents
-          </button>
-          <button
-            type="button"
-            class="doctor-space__agenda-chip--dispute"
-            [class.doctor-space__agenda-chip--active]="agendaFilter() === 'DISPUTE'"
-            (click)="selectAgendaFilter('DISPUTE')"
-          >
-            Litiges
+            {{ reservationFilterLabel(filter.value) }}
           </button>
           <div class="doctor-space__agenda-period">
             <span>P&eacute;riode :</span>
@@ -1343,7 +1320,7 @@
                 <div><strong>{{ clientLabel(reservation) }}</strong><small>{{ reservation.client?.numeroTelephone || 'Téléphone non renseigné' }}</small></div>
               </div>
 
-              <div *ngIf="reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'; else agendaRegularLocation" class="doctor-space__agenda-parcel-route">
+              <div *ngIf="isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'; else agendaRegularLocation" class="doctor-space__agenda-parcel-route">
                 <div><span class="doctor-space__agenda-route-point">A</span><div><small>Retrait</small><strong>{{ agendaParcelNoteValue(reservation, 'Départ colis') || 'Adresse de retrait à consulter sur le RDV' }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')">Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span></div></div>
                 <div><span class="doctor-space__agenda-route-point doctor-space__agenda-route-point--end">B</span><div><small>Dépôt</small><strong>{{ agendaParcelNoteValue(reservation, 'Arrivée destinataire') || reservationLocationLabel(reservation) }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Destinataire')">Destinataire : {{ agendaParcelNoteValue(reservation, 'Destinataire') }}</span></div></div>
                 <p *ngIf="agendaParcelSummary(reservation)">Colis : {{ agendaParcelSummary(reservation) }}</p>
@@ -1441,12 +1418,53 @@
       </header>
       <section class="doctor-space__negotiation-overview">
         <nav
+          *ngIf="activeSection() === 'patient-appointments'"
           class="doctor-space__negotiation-filters"
-          [attr.aria-label]="
-            activeSection() === 'patient-appointments'
-              ? 'Filtres des rendez-vous patients'
-              : 'Filtres des negotiations clients'
-          "
+          aria-label="Filtres des rendez-vous patients"
+        >
+          <button
+            type="button"
+            [class.is-active]="patientReservationFilter() === 'ALL'"
+            (click)="selectPatientReservationFilter('ALL')"
+          >
+            <span>Toutes</span>
+            <strong>{{ patientReservationFilterCount('ALL') }}</strong>
+          </button>
+          <button
+            *ngFor="let filter of patientReservationFilterOptions"
+            type="button"
+            [class.is-active]="patientReservationFilter() === filter.value"
+            (click)="selectPatientReservationFilter(filter.value)"
+          >
+            <span>{{ reservationFilterLabel(filter.value) }}</span>
+            <strong>{{ patientReservationFilterCount(filter.value) }}</strong>
+          </button>
+        </nav>
+        <label
+          *ngIf="activeSection() === 'patient-appointments'"
+          class="doctor-space__patient-search"
+        >
+          <lucide-icon name="search" size="19" [strokeWidth]="2"></lucide-icon>
+          <input
+            type="search"
+            [ngModel]="patientReservationSearchQuery()"
+            (ngModelChange)="patientReservationSearchQuery.set($event)"
+            placeholder="Rechercher un patient, téléphone ou service"
+            aria-label="Rechercher dans les rendez-vous patients"
+          />
+          <button
+            *ngIf="patientReservationSearchQuery()"
+            type="button"
+            aria-label="Effacer la recherche"
+            (click)="clearPatientReservationSearch()"
+          >
+            <lucide-icon name="x" size="16" [strokeWidth]="2.2"></lucide-icon>
+          </button>
+        </label>
+        <nav
+          *ngIf="activeSection() !== 'patient-appointments'"
+          class="doctor-space__negotiation-filters"
+          aria-label="Filtres des négociations clients"
         >
           <button
             type="button"
@@ -1469,15 +1487,23 @@
             [class.is-active]="negotiationFilter() === 'WAITING_CLIENT'"
             (click)="selectNegotiationFilter('WAITING_CLIENT')"
           >
-            <span>En négociation</span>
+            <span>En attente du client</span>
             <strong>{{ negotiationWaitingClientCount() }}</strong>
+          </button>
+          <button
+            type="button"
+            [class.is-active]="negotiationFilter() === 'ACCEPTED'"
+            (click)="selectNegotiationFilter('ACCEPTED')"
+          >
+            <span>Acceptées</span>
+            <strong>{{ negotiationAcceptedCount() }}</strong>
           </button>
           <button
             type="button"
             [class.is-active]="negotiationFilter() === 'CONFIRMED'"
             (click)="selectNegotiationFilter('CONFIRMED')"
           >
-            <span>Confirmées</span>
+            <span>Rendez-vous</span>
             <strong>{{ negotiationConfirmedCount() }}</strong>
           </button>
           <button
@@ -1723,14 +1749,27 @@
       *ngIf="!isLoading() && !errorMessage() && activeSection() === 'wallet'"
       class="doctor-space__wallet"
     >
+      <header class="doctor-space__wallet-heading">
+        <div>
+          <span>PORTEFEUILLE</span>
+          <h2>Votre activité financière</h2>
+          <p>Retrouvez vos revenus, vos fonds en attente et le détail de vos transactions.</p>
+        </div>
+        <span class="doctor-space__wallet-heading-icon">
+          <lucide-icon name="wallet-cards" size="23" [strokeWidth]="2"></lucide-icon>
+        </span>
+      </header>
+
       <section class="doctor-space__wallet-summary">
         <article class="doctor-space__wallet-balance">
           <div>
             <lucide-icon name="wallet-cards" size="24" [strokeWidth]="2.2"></lucide-icon>
-            <span>Total encaissé</span>
+            <span>Solde disponible</span>
           </div>
-          <strong>{{ walletTotalBalance() | number: '1.0-0' }} FCFA</strong>
-          <small>Disponible : {{ walletBalance() | number: '1.0-0' }} FCFA</small>
+          <strong>{{ walletBalance() | number: '1.0-0' }} <small>FCFA</small></strong>
+          <small class="doctor-space__wallet-balance-caption">
+            Total encaissé : {{ walletTotalBalance() | number: '1.0-0' }} FCFA
+          </small>
 
           <button
             type="button"
@@ -1767,15 +1806,30 @@
             </div>
           </dl>
         </article>
+
+        <article class="doctor-space__wallet-secured">
+          <header>
+            <span class="doctor-space__wallet-secured-icon">
+              <lucide-icon name="shield-check" size="20" [strokeWidth]="2"></lucide-icon>
+            </span>
+            <span>En séquestre</span>
+          </header>
+          <strong>{{ walletPendingEscrowTotal() | number: '1.0-0' }} <small>FCFA</small></strong>
+          <p>
+            {{ walletPendingEscrow().length }} réservation(s) en attente de libération
+          </p>
+        </article>
       </section>
 
       <section class="doctor-space__wallet-escrow">
         <header>
           <div>
             <lucide-icon name="shield-check" size="24" [strokeWidth]="2.2"></lucide-icon>
-            <span>Fonds s&eacute;questr&eacute;s</span>
+            <span>Suivi des fonds séquestrés</span>
           </div>
-          <strong>{{ walletPendingEscrowTotal() | number: '1.0-0' }} FCFA</strong>
+          <span class="doctor-space__wallet-escrow-count">
+            {{ walletPendingEscrow().length }} réservation(s)
+          </span>
         </header>
 
         <p *ngIf="walletPendingEscrow().length === 0" class="doctor-space__wallet-empty">
@@ -1812,14 +1866,52 @@
       </section>
 
       <section class="doctor-space__wallet-history">
-        <h2>Historique des transactions</h2>
+        <header class="doctor-space__wallet-history-heading">
+          <div>
+            <h2>Historique des transactions</h2>
+            <p>Recherchez et filtrez les mouvements de votre portefeuille.</p>
+          </div>
+          <span>{{ filteredWalletTransactions().length }} résultat(s)</span>
+        </header>
+
+        <div class="doctor-space__wallet-tools" role="search">
+          <label class="doctor-space__wallet-search">
+            <lucide-icon name="search" size="18" [strokeWidth]="2"></lucide-icon>
+            <input
+              type="search"
+              [value]="walletSearchQuery()"
+              (input)="setWalletSearchFromEvent($event)"
+              placeholder="Rechercher une transaction ou une référence..."
+              aria-label="Rechercher dans les transactions"
+            />
+          </label>
+          <label class="doctor-space__wallet-filter">
+            <lucide-icon name="sliders-horizontal" size="17" [strokeWidth]="2"></lucide-icon>
+            <select
+              [value]="walletTransactionFilter()"
+              (change)="setWalletTransactionFilterFromEvent($event)"
+              aria-label="Filtrer les transactions"
+            >
+              <option value="ALL">Toutes les transactions</option>
+              <option value="IN">Entrées</option>
+              <option value="OUT">Sorties</option>
+              <option value="PENDING">En attente</option>
+            </select>
+          </label>
+        </div>
 
         <p *ngIf="walletTransactions().length === 0" class="doctor-space__wallet-empty">
           Aucune transaction wallet pour le moment.
         </p>
+        <p
+          *ngIf="walletTransactions().length > 0 && filteredWalletTransactions().length === 0"
+          class="doctor-space__wallet-empty"
+        >
+          Aucune transaction ne correspond à votre recherche ou à ce filtre.
+        </p>
 
         <article
-          *ngFor="let transaction of walletTransactions()"
+          *ngFor="let transaction of filteredWalletTransactions()"
           class="doctor-space__wallet-transaction"
           [class.doctor-space__wallet-transaction--out]="transaction.direction === 'OUT'"
         >
@@ -1832,7 +1924,10 @@
           </span>
           <div>
             <strong>{{ transaction.title }}</strong>
-            <small>{{ transaction.date | date: 'd MMMM y' : undefined : 'fr-FR' }}</small>
+            <small>
+              {{ transaction.date | date: 'd MMMM y' : undefined : 'fr-FR' }}
+              <span>{{ walletTransactionStatusLabel(transaction.status) }}</span>
+            </small>
           </div>
           <em>
             {{ transaction.amount > 0 ? '+' : '-' }}

@@ -267,11 +267,7 @@
 
 .provider-card__service-image-fallback {
   aspect-ratio: 16 / 9;
-  background: linear-gradient(
-    135deg,
-    var(--service-gallery-placeholder-start),
-    var(--service-gallery-placeholder-end)
-  );
+  background: #f3e8dc;
   color: var(--service-gallery-placeholder-text);
   flex-direction: column;
   gap: 10px;

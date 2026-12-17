@@ -619,13 +619,7 @@
 }
 
 .doctor-space__agenda-grid {
-  background: repeating-linear-gradient(
-    to bottom,
-    #fff 0,
-    #fff var(--agenda-row-height, 27px),
-    #fffaf4 var(--agenda-row-height, 27px),
-    #fffaf4 calc(var(--agenda-row-height, 27px) * 2)
-  );
+  background: #fffaf4;
   grid-template-columns: 56px repeat(7, minmax(112px, 1fr));
   grid-template-rows: 55px;
 }
@@ -1691,13 +1685,7 @@
 }
 
 .doctor-space--agenda-visible .doctor-space__agenda-grid::after {
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(var(--agenda-row-height, 38px) - 1px),
-    rgba(179, 195, 211, .55) calc(var(--agenda-row-height, 38px) - 1px),
-    rgba(179, 195, 211, .55) var(--agenda-row-height, 38px)
-  );
+  background: transparent;
   bottom: 0;
   content: '';
   left: 64px;

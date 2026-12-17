@@ -1,7 +1,6 @@
 <header
   class="app-navbar"
   [class.app-navbar--notification-featured]="!!featuredNotification()"
-  [class.app-navbar--notification-expanded]="deliveryNotificationVisible() || (!!featuredNotification() && notificationAnimationPhase() !== 'leaving')"
   [class.app-navbar--mobile-page-heading]="!!mobilePageTitle"
   [class.app-navbar--professional]="professionalNavItems().length > 0"
 >

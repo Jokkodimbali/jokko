@@ -163,7 +163,11 @@ export class MaterialOrderDetailPageComponent implements OnInit {
   }
 
   protected goBack(): void {
-    this.backNavigation.back(null, this.isHardwareStore() ? '/material-orders' : '/appointments');
+    this.backNavigation.back(
+      this.route.snapshot.queryParamMap.get('returnUrl'),
+      this.isHardwareStore() ? '/material-orders' : '/appointments',
+      { preferReturnUrl: true },
+    );
   }
 
   protected setAvailability(position: number, isAvailable: boolean): void {

@@ -62,6 +62,34 @@
       </button>
     </section>
 
+    <header class="settings-page__section-heading">
+      <div>
+        <span>ESPACE PERSONNEL</span>
+        <h2>
+          {{
+            activeSection() === 'account'
+              ? 'Compte et sécurité'
+              : isProfessionalSettings()
+                ? 'Profil professionnel'
+                : 'Dossier médical'
+          }}
+        </h2>
+        <p>
+          {{
+            activeSection() === 'account'
+              ? 'Gérez vos informations, vos moyens de paiement et la sécurité de votre compte.'
+              : isProfessionalSettings()
+                ? 'Présentez votre activité et maintenez vos informations professionnelles à jour.'
+                : 'Consultez et mettez à jour les informations utiles à votre suivi de santé.'
+          }}
+        </p>
+      </div>
+      <span class="settings-page__sync-badge">
+        <lucide-icon name="shield-check" size="16"></lucide-icon>
+        Données personnelles
+      </span>
+    </header>
+
     <p *ngIf="isLoading()" class="settings-page__state">Synchronisation du profil...</p>
     <p *ngIf="errorMessage()" class="settings-page__state settings-page__state--error">
       {{ errorMessage() }}
@@ -501,10 +529,17 @@
               class="settings-page__payment-edit"
               (click)="selectAccountPayment('CARD')"
             >
-              Modifier la carte
+              {{ defaultCard() ? 'Gérer la carte' : 'Ajouter une carte' }}
             </button>
-            <span>{{ visibleCardLabel() }}</span>
-            <img src="/logo%20vissa.avif" alt="Visa" />
+            <div class="settings-page__bank-card-details">
+              <span>{{ visibleCardLabel() }}</span>
+              <strong>{{ defaultCard()?.holderName || 'Aucune carte enregistrée' }}</strong>
+              <small *ngIf="defaultCard()">
+                Expire le {{ defaultCard()?.expiryMonth | number: '2.0' }}/{{ defaultCard()?.expiryYear }}
+              </small>
+              <small *ngIf="!defaultCard()">Ajoutez une carte pour retrouver ses informations ici.</small>
+            </div>
+            <lucide-icon class="settings-page__bank-card-icon" name="wallet-cards" size="36"></lucide-icon>
           </article>
           <article class="settings-page__wave-card">
             <img src="/wave.png" alt="Wave" />
@@ -634,6 +669,10 @@
                 />
               </label>
             </div>
+            <p class="settings-page__card-security-note">
+              Le code de sécurité (CVV) n’est jamais enregistré ni réaffiché. Il doit être saisi
+              uniquement lors d’un paiement sécurisé.
+            </p>
           </ng-container>
           <ng-template #waveFormTpl>
             <label class="settings-page__form-wide">

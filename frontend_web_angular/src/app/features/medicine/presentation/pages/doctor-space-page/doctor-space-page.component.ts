@@ -7,6 +7,8 @@ import { Observable, Subscription, forkJoin, of, timer } from 'rxjs';
 import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { AppFeedbackService } from '../../../../../core/feedback/app-feedback.service';
 import { getHttpErrorMessage } from '../../../../../core/http/api-response.utils';
+import { PharmacyOrdersService } from '../../../../pharmacy-orders/data-access/pharmacy-orders.service';
+import { MaterialOrdersService } from '../../../../material-orders/data-access/material-orders.service';
 import {
   isNegotiationInProgressStatus,
   negotiationStatusIcon as sharedNegotiationStatusIcon,
@@ -143,10 +145,19 @@ type VehicleOption = {
   imageUrl: string;
 };
 
-type AgendaFilter = 'ALL' | 'ACTIVE' | 'DONE' | 'CANCELLED' | 'DISPUTE';
+type ReservationStatusFilter =
+  | 'ALL'
+  | 'CONFIRMEE'
+  | 'IN_PROGRESS'
+  | 'TERMINEE'
+  | 'ANNULEE'
+  | 'NO_SHOW'
+  | 'LITIGE';
+type AgendaFilter = ReservationStatusFilter;
 type AgendaTravelFilter = 'ALL' | ServiceTravelMode;
 type AgendaViewMode = 'day' | 'week' | 'month' | 'year';
-type ProviderNegotiationFilter = 'ALL' | 'PENDING' | 'WAITING_CLIENT' | 'CONFIRMED' | 'CLOSED';
+type ProviderNegotiationFilter = 'ALL' | 'PENDING' | 'WAITING_CLIENT' | 'ACCEPTED' | 'CONFIRMED' | 'CLOSED';
+type WalletTransactionFilter = 'ALL' | 'IN' | 'OUT' | 'PENDING';
 
 type ProviderNegotiationGroup = {
   key: string;
@@ -274,6 +285,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   private readonly doctorSpaceService = inject(DoctorSpaceService);
   private readonly sectionLoader = inject(DoctorSpaceSectionLoaderService);
   private readonly proposalService = inject(ServiceProposalService);
+  private readonly pharmacyOrdersService = inject(PharmacyOrdersService);
+  private readonly materialOrdersService = inject(MaterialOrdersService);
   private readonly negotiationsRealtime = inject(NegotiationsRealtimeService);
   private readonly reservationsRealtime = inject(ReservationsRealtimeService);
   private readonly feedback = inject(AppFeedbackService);
@@ -284,6 +297,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   private professionalRealtimeFallbackSubscription?: Subscription;
   private agendaClockSubscription?: Subscription;
   private routeSectionSubscription?: Subscription;
+  private pharmacyAccessSubscription?: Subscription;
   private isReservationsRefreshInProgress = false;
   private readonly loadedSections = new Set<DoctorSpaceSection>();
 
@@ -312,6 +326,25 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly invoicesError = signal<string | null>(null);
   protected readonly negotiations = signal<NegotiationView[]>([]);
   protected readonly wallet = signal<DoctorWalletView | null>(null);
+  protected readonly walletSearchQuery = signal('');
+  protected readonly walletTransactionFilter = signal<WalletTransactionFilter>('ALL');
+  protected readonly filteredWalletTransactions = computed(() => {
+    const query = this.normalizeWalletSearch(this.walletSearchQuery());
+    return this.walletTransactions().filter((transaction) => {
+      const filter = this.walletTransactionFilter();
+      if (filter === 'IN' && transaction.direction !== 'IN') return false;
+      if (filter === 'OUT' && transaction.direction !== 'OUT') return false;
+      if (filter === 'PENDING' && transaction.status !== 'EN_ATTENTE') return false;
+      if (!query) return true;
+      return [
+        transaction.title,
+        transaction.reference,
+        transaction.type,
+        this.walletTransactionStatusLabel(transaction.status),
+        transaction.date,
+      ].some((value) => this.normalizeWalletSearch(value).includes(query));
+    });
+  });
   protected readonly releasingEscrowId = signal<string | null>(null);
   protected readonly appointmentDuration = signal(0);
   protected readonly appointmentPause = signal(0);
@@ -326,6 +359,17 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly agendaCursor = signal(this.startOfDay(new Date()));
   protected readonly agendaFilter = signal<AgendaFilter>('ALL');
   protected readonly agendaTravelFilter = signal<AgendaTravelFilter>('ALL');
+  protected readonly patientReservationFilter = signal<ReservationStatusFilter>('ALL');
+  protected readonly patientReservationSearchQuery = signal('');
+  protected readonly patientReservationFilterOptions = [
+    { value: 'CONFIRMEE', status: 'CONFIRMEE' },
+    { value: 'IN_PROGRESS', status: 'PAYEE_SEQUESTRE' },
+    { value: 'TERMINEE', status: 'TERMINEE' },
+    { value: 'ANNULEE', status: 'ANNULEE' },
+    { value: 'NO_SHOW', status: 'NO_SHOW' },
+    { value: 'LITIGE', status: 'LITIGE' },
+  ] as const;
+  protected readonly agendaStatusFilterOptions = this.patientReservationFilterOptions;
   protected readonly agendaViewMode = signal<AgendaViewMode>('week');
   protected readonly negotiationMonth = signal(this.monthInputValue(new Date()));
   protected readonly negotiationFilter = signal<ProviderNegotiationFilter>('ALL');
@@ -516,6 +560,11 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly isProviderSpace = computed(() =>
     this.router.url.startsWith('/prestataire/espace'),
   );
+  protected readonly isPharmacyAccount = signal(false);
+  protected readonly isHardwareStoreAccount = signal(false);
+  protected readonly isMerchantAccount = computed(
+    () => this.isPharmacyAccount() || this.isHardwareStoreAccount(),
+  );
   protected readonly serviceSectionLabel = computed(() =>
     this.isProviderSpace() ? 'Mes services' : 'Services / motifs',
   );
@@ -698,7 +747,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         (!endBoundary || at <= endBoundary) &&
         this.matchesAgendaFilter(reservation.statut) &&
         (this.agendaTravelFilter() === 'ALL' ||
-          reservation.service?.modeDeplacement === this.agendaTravelFilter());
+          this.normalizeTravelModeForSpace(
+            reservation.service?.modeDeplacement ?? 'PRESTATAIRE_SE_DEPLACE',
+          ) === this.agendaTravelFilter());
     });
   });
   protected readonly agendaMonthDays = computed(() => {
@@ -773,8 +824,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       const filter = this.negotiationFilter();
       if (filter === 'ALL') return true;
       if (filter === 'PENDING') return negotiation.statut === 'EN_ATTENTE_PRESTATAIRE';
-      if (filter === 'WAITING_CLIENT')
-        return negotiation.statut === 'EN_ATTENTE_CLIENT' || negotiation.statut === 'ACCEPTEE';
+      if (filter === 'WAITING_CLIENT') return negotiation.statut === 'EN_ATTENTE_CLIENT';
+      if (filter === 'ACCEPTED') return negotiation.statut === 'ACCEPTEE';
       if (filter === 'CLOSED')
         return negotiation.statut === 'REFUSEE' || negotiation.statut === 'ANNULEE';
       return false;
@@ -842,6 +893,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       const selectedDate = this.selectedNegotiationDate();
       if (selectedDate && this.dateInputValue(new Date(reservation.dateHeure)) !== selectedDate)
         return false;
+      if (this.activeSection() === 'patient-appointments') {
+        return this.matchesReservationStatusFilter(
+          reservation.statut,
+          this.patientReservationFilter(),
+        ) && this.matchesPatientReservationSearch(reservation, this.patientReservationSearchQuery());
+      }
       const filter = this.negotiationFilter();
       if (filter === 'ALL') return true;
       if (filter === 'CONFIRMED') {
@@ -998,7 +1055,13 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       this.negotiationMonthRows().filter(
         (negotiation) =>
           !negotiation.reservationId &&
-          (negotiation.statut === 'EN_ATTENTE_CLIENT' || negotiation.statut === 'ACCEPTEE'),
+          negotiation.statut === 'EN_ATTENTE_CLIENT',
+      ).length,
+  );
+  protected readonly negotiationAcceptedCount = computed(
+    () =>
+      this.negotiationMonthRows().filter(
+        (negotiation) => !negotiation.reservationId && negotiation.statut === 'ACCEPTEE',
       ).length,
   );
   protected readonly negotiationConfirmedCount = computed(
@@ -1070,6 +1133,27 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.requestsTab.set(this.resolveRequestsTabFromRoute());
     this.activeSection.set(this.resolveSectionFromRoute());
     this.managementTab.set(this.resolveManagementTabFromRoute());
+    if (this.isProviderSpace()) {
+      this.pharmacyAccessSubscription = forkJoin({
+        pharmacy: this.pharmacyOrdersService
+          .getAccess()
+          .pipe(catchError(() => of({ isPharmacy: false }))),
+        hardware: this.materialOrdersService
+          .getAccess()
+          .pipe(catchError(() => of({ isHardwareStore: false }))),
+      }).subscribe(({ pharmacy, hardware }) => {
+          this.isPharmacyAccount.set(pharmacy.isPharmacy);
+          this.isHardwareStoreAccount.set(hardware.isHardwareStore);
+          if (pharmacy.isPharmacy || hardware.isHardwareStore) {
+            if (this.activeSection() === 'negotiations') {
+              this.setActiveSection('consultation');
+            }
+            if (this.managementTab() === 'travel') {
+              this.selectManagementTab('services');
+            }
+          }
+        });
+    }
     this.routeSectionSubscription = this.route.queryParamMap.subscribe(() => {
       this.managementTab.set(this.resolveManagementTabFromRoute());
       if (this.managementTab() === 'invoices' && this.professionalProfileId() && !this.invoicesLoaded()) {
@@ -1088,6 +1172,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     if (this.agendaNoticeTimeout) clearTimeout(this.agendaNoticeTimeout);
     this.agendaClockSubscription?.unsubscribe();
     this.routeSectionSubscription?.unsubscribe();
+    this.pharmacyAccessSubscription?.unsubscribe();
     this.negotiationsRealtimeSubscription?.unsubscribe();
     this.reservationsRealtimeSubscription?.unsubscribe();
     this.professionalRealtimeFallbackSubscription?.unsubscribe();
@@ -1101,6 +1186,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     }
 
     const section = this.route.snapshot.queryParamMap.get('section');
+    if (this.isMerchantAccount() && (section === 'negotiations' || !section)) {
+      return 'consultation';
+    }
     if (section === 'profile') return this.defaultSectionForSpace();
     if (section === 'availability') return 'consultation';
     if (section === 'agenda' && this.isProviderSpace()) {
@@ -1156,11 +1244,13 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const view = query.get('view');
     if (view === 'prescription') return this.isProviderSpace() ? 'services' : view;
     if (view === 'invoices') return this.isProviderSpace() ? view : 'services';
-    if (view === 'services' || view === 'availability' || view === 'travel') return view;
+    if (view === 'travel') return this.isMerchantAccount() ? 'services' : view;
+    if (view === 'services' || view === 'availability') return view;
     return query.get('section') === 'availability' ? 'availability' : 'services';
   }
 
   protected selectManagementTab(tab: ManagementTab): void {
+    if (tab === 'travel' && this.isMerchantAccount()) return;
     if (this.managementTab() === tab) return;
     this.managementTab.set(tab);
     if (tab === 'invoices') this.reloadInvoices();
@@ -1196,6 +1286,56 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected selectAgendaFilter(filter: AgendaFilter): void {
     this.agendaFilter.set(filter);
+  }
+
+  protected selectPatientReservationFilter(filter: ReservationStatusFilter): void {
+    this.patientReservationFilter.set(filter);
+  }
+
+  protected reservationFilterLabel(filter: ReservationStatusFilter): string {
+    if (filter === 'ALL') return 'Toutes';
+    const option = this.patientReservationFilterOptions.find((item) => item.value === filter);
+    return option ? reservationStatusLabel(option.status) : 'Réservation';
+  }
+
+  protected patientReservationFilterCount(filter: ReservationStatusFilter): number {
+    return this.negotiationReservationMonthRows().filter((reservation) =>
+      this.matchesReservationStatusFilter(reservation.statut, filter),
+    ).length;
+  }
+
+  protected clearPatientReservationSearch(): void {
+    this.patientReservationSearchQuery.set('');
+  }
+
+  private matchesPatientReservationSearch(
+    reservation: BackendReservation,
+    query: string,
+  ): boolean {
+    const normalizedQuery = this.normalizePatientSearchText(query);
+    if (!normalizedQuery) return true;
+
+    const searchableText = [
+      this.negotiationReservationClientName(reservation),
+      reservation.client?.numeroTelephone,
+      reservation.client?.adresse,
+      this.agendaReservationServiceName(reservation),
+      reservation.service?.categorie?.nom,
+      reservationStatusLabel(reservation.statut),
+    ]
+      .filter((value): value is string => !!value)
+      .map((value) => this.normalizePatientSearchText(value))
+      .join(' ');
+
+    return searchableText.includes(normalizedQuery);
+  }
+
+  private normalizePatientSearchText(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fr-FR')
+      .trim();
   }
 
   protected selectAgendaViewMode(mode: AgendaViewMode): void {
@@ -1657,6 +1797,26 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     return this.wallet()?.transactions ?? [];
   }
 
+  protected setWalletSearchFromEvent(event: Event): void {
+    this.walletSearchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  protected setWalletTransactionFilterFromEvent(event: Event): void {
+    this.walletTransactionFilter.set((event.target as HTMLSelectElement).value as WalletTransactionFilter);
+  }
+
+  protected walletTransactionStatusLabel(status: DoctorWalletTransaction['status']): string {
+    return status === 'EN_ATTENTE' ? 'En attente' : 'Terminée';
+  }
+
+  private normalizeWalletSearch(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase()
+      .trim();
+  }
+
   protected walletPendingEscrow(): DoctorWalletPendingEscrow[] {
     return this.wallet()?.pendingEscrow ?? [];
   }
@@ -1760,6 +1920,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected selectAgendaTravelFilter(value: AgendaTravelFilter): void {
+    if (!this.isProviderSpace() && value === 'TRANSPORT_COLIS') {
+      this.agendaTravelFilter.set('ALL');
+      return;
+    }
     this.agendaTravelFilter.set(value);
   }
 
@@ -2147,15 +2311,19 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected agendaTravelModeLabel(reservation: BackendReservation): string {
-    switch (reservation.service?.modeDeplacement) {
+    switch (
+      this.normalizeTravelModeForSpace(
+        reservation.service?.modeDeplacement ?? 'PRESTATAIRE_SE_DEPLACE',
+      )
+    ) {
       case 'CLIENT_SE_DEPLACE': return 'Client se déplace';
-      case 'TRANSPORT_COLIS': return 'Transport de colis';
       default: return 'Prestataire se déplace';
     }
   }
 
   protected agendaTravelModeIcon(mode: ServiceTravelMode | null | undefined): string {
-    return this.travelModeOptions.find((option) => option.value === mode)?.icon ?? 'wrench';
+    const visibleMode = this.normalizeTravelModeForSpace(mode ?? 'PRESTATAIRE_SE_DEPLACE');
+    return this.travelModeOptions.find((option) => option.value === visibleMode)?.icon ?? 'wrench';
   }
 
   protected agendaClientInitials(reservation: BackendReservation): string {
@@ -3196,8 +3364,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         if (startBoundary && scheduledAt < startBoundary) return null;
         if (endBoundary && scheduledAt > endBoundary) return null;
         if (!this.matchesAgendaFilter(reservation.statut)) return null;
-        if (this.agendaTravelFilter() !== 'ALL' &&
-            reservation.service?.modeDeplacement !== this.agendaTravelFilter()) return null;
+        if (
+          this.agendaTravelFilter() !== 'ALL' &&
+          this.normalizeTravelModeForSpace(
+            reservation.service?.modeDeplacement ?? 'PRESTATAIRE_SE_DEPLACE',
+          ) !== this.agendaTravelFilter()
+        ) return null;
 
         const dayIndex = weekDays.findIndex((day) => this.isSameDay(day.date, scheduledAt));
         if (dayIndex < 0) return null;
@@ -3231,7 +3403,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
             new Date(scheduledAt.getTime() + duration * 60 * 1000),
           )}`,
           startLabel: this.formatAgendaTime(scheduledAt),
-          travelMode: reservation.service?.modeDeplacement ?? null,
+          travelMode: reservation.service?.modeDeplacement
+            ? this.normalizeTravelModeForSpace(reservation.service.modeDeplacement)
+            : null,
           clientLabel: this.clientLabel(reservation),
           price,
           status: reservation.statut,
@@ -3250,22 +3424,27 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
 
   private matchesAgendaFilter(status: AppointmentStatus): boolean {
-    const filter = this.agendaFilter();
-    if (filter === 'ALL') return true;
-    if (filter === 'ACTIVE') return this.isAgendaActiveStatus(status);
-    if (filter === 'DONE') return status === 'TERMINEE';
-    if (filter === 'CANCELLED') return this.isCancelledStatus(status);
-    return status === 'LITIGE';
+    return this.matchesReservationStatusFilter(status, this.agendaFilter());
+  }
+
+  private matchesReservationStatusFilter(
+    status: AppointmentStatus,
+    filter: ReservationStatusFilter,
+  ): boolean {
+    switch (filter) {
+      case 'ALL': return true;
+      case 'CONFIRMEE': return status === 'CONFIRMEE';
+      case 'IN_PROGRESS': return status === 'PAYEE_SEQUESTRE' || status === 'EN_COURS';
+      case 'TERMINEE': return status === 'TERMINEE';
+      case 'ANNULEE': return status === 'ANNULEE';
+      case 'NO_SHOW': return status === 'NO_SHOW';
+      case 'LITIGE': return status === 'LITIGE';
+    }
   }
 
   protected isCancelledStatus(status: AppointmentStatus): boolean {
     return status === 'ANNULEE' || status === 'NO_SHOW';
   }
-
-  private isAgendaActiveStatus(status: AppointmentStatus): boolean {
-    return status === 'CONFIRMEE' || status === 'PAYEE_SEQUESTRE' || status === 'EN_COURS';
-  }
-
 
   private agendaEventVariant(status: AppointmentStatus): AgendaEvent['variant'] {
     const tone = reservationStatusTone(status);

@@ -25,6 +25,8 @@ import { getHttpErrorMessage } from '../../../../core/http/api-response.utils';
 import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
 import { AppointmentsService } from '../../../appointments/data-access/appointments.service';
 
+type NotificationFilter = 'ALL' | 'UNREAD' | 'READ';
+
 @Component({
   selector: 'app-notifications-page',
   standalone: true,
@@ -64,6 +66,9 @@ export class NotificationsPageComponent implements OnInit {
   }
 
   protected readonly notifications = signal<UserNotificationView[]>([]);
+  protected readonly searchQuery = signal('');
+  protected readonly activeFilter = signal<NotificationFilter>('ALL');
+  protected readonly categoryFilter = signal('ALL');
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
@@ -71,6 +76,50 @@ export class NotificationsPageComponent implements OnInit {
     () => this.notifications().filter((item) => !this.isRead(item)).length,
   );
   protected readonly readCount = computed(() => this.notifications().length - this.unreadCount());
+  protected readonly categories = computed(() =>
+    [...new Set(this.notifications().map((item) => this.typeLabel(item.type)))].sort((a, b) =>
+      a.localeCompare(b, 'fr'),
+    ),
+  );
+  protected readonly visibleNotifications = computed(() => {
+    const query = this.normalizeSearch(this.searchQuery());
+    return this.notifications().filter((notification) => {
+      const read = this.isRead(notification);
+      if (this.activeFilter() === 'UNREAD' && read) return false;
+      if (this.activeFilter() === 'READ' && !read) return false;
+      if (this.categoryFilter() !== 'ALL' && this.typeLabel(notification.type) !== this.categoryFilter())
+        return false;
+      if (!query) return true;
+      return [
+        this.title(notification),
+        this.body(notification),
+        this.actorName(notification),
+        this.typeLabel(notification.type),
+      ].some((value) => this.normalizeSearch(value || '').includes(query));
+    });
+  });
+
+  protected setSearchFromEvent(event: Event): void {
+    this.searchQuery.set((event.target as HTMLInputElement).value);
+  }
+
+  protected setCategoryFromEvent(event: Event): void {
+    this.categoryFilter.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected clearFilters(): void {
+    this.searchQuery.set('');
+    this.categoryFilter.set('ALL');
+    this.activeFilter.set('ALL');
+  }
+
+  private normalizeSearch(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase()
+      .trim();
+  }
 
   ngOnInit(): void {
     this.isLoading.set(true);
@@ -93,6 +142,8 @@ export class NotificationsPageComponent implements OnInit {
   }
 
   protected loadNotifications(): void {
+    this.errorMessage.set(null);
+    this.isLoading.set(true);
     this.refresh.next();
   }
 

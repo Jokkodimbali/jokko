@@ -1,5 +1,10 @@
 <main class="material-order-space" [class.material-order-space--hardware]="isHardwareStore()">
   <section class="material-order">
+    <button *ngIf="isHardwareStore()" type="button" class="material-order__back" (click)="goBack()">
+      <lucide-icon name="arrow-left" size="17"></lucide-icon>
+      Retour aux demandes
+    </button>
+
     <app-appointment-tracking-stepper
       *ngIf="!isHardwareStore()"
       [steps]="steps()"

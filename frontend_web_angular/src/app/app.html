@@ -14,14 +14,12 @@
 </div>
 
 @if (showNavbar()) {
-  @defer (on immediate) {
-    <app-navbar
-      [mobileLocationLabel]="navbarPresentation.mobileLocationLabel()"
-      [mobileLocationStatic]="navbarMobileLocationStatic()"
-      [mobilePageTitle]="navbarMobilePageTitle()"
-      [mobilePageSubtitle]="navbarMobilePageSubtitle()"
-    />
-  }
+  <app-navbar
+    [mobileLocationLabel]="navbarPresentation.mobileLocationLabel()"
+    [mobileLocationStatic]="navbarMobileLocationStatic()"
+    [mobilePageTitle]="navbarMobilePageTitle()"
+    [mobilePageSubtitle]="navbarMobilePageSubtitle()"
+  />
 }
 <router-outlet></router-outlet>
 @if (showProfessionalFooter()) {

@@ -368,15 +368,7 @@
 
 .parcel-qr__camera {
   align-items: center;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.4),
-      transparent 22%,
-      transparent 78%,
-      rgba(0, 0, 0, 0.4)
-    ),
-    #111;
+  background: #111;
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.32);
   display: flex;

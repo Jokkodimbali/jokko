@@ -3,7 +3,7 @@
 }
 
 .info-page {
-  background: linear-gradient(180deg, #fffaf4 0%, #f7fbfc 42%, #fff 100%);
+  background: #fffaf4;
   color: #17212b;
   font-family: var(--font-app, system-ui, sans-serif);
   min-height: 100vh;
@@ -281,7 +281,7 @@
   min-height: 368px;
   padding: 22px;
   position: relative;
-  background: linear-gradient(145deg, rgba(17, 25, 35, 0.96), rgba(22, 38, 45, 0.96)), #15191d;
+  background: #15191d;
 }
 
 .contact-console__top {
@@ -323,7 +323,7 @@
 
 .contact-console__route i {
   animation: route-pulse 1.8s ease-in-out infinite alternate;
-  background: linear-gradient(90deg, #43d17a, #8bd3ff);
+  background: #43d17a;
   border-radius: 999px;
   display: block;
   height: 4px;
@@ -453,10 +453,7 @@
   border-radius: 26px;
   min-height: 386px;
   position: relative;
-  background:
-    radial-gradient(circle at 20% 18%, rgba(17, 109, 255, 0.08), transparent 28%),
-    radial-gradient(circle at 82% 78%, rgba(134, 82, 33, 0.12), transparent 31%),
-    rgba(255, 255, 255, 0.88);
+  background: #fff;
 }
 
 .about-map__node {

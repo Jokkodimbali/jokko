@@ -16,8 +16,10 @@ type CacheEntry = {
   response: HttpResponse<unknown>;
 };
 
-const DEFAULT_TTL_MS = 12_000;
-const LONG_TTL_MS = 60_000;
+// Réutilise les données de référence pendant la navigation afin que les pages
+// reviennent immédiatement. Les écritures invalident le cache global ci-dessous.
+const DEFAULT_TTL_MS = 60_000;
+const LONG_TTL_MS = 5 * 60_000;
 const MAX_CACHE_ENTRIES = 120;
 const cache = new Map<string, CacheEntry>();
 
@@ -74,6 +76,9 @@ function isCacheableRequest(req: HttpRequest<unknown>): boolean {
     '/conversations',
     '/messages',
     '/notifications',
+    '/reservations',
+    '/orders',
+    '/tenders',
     '/live-tracking',
     '/tracking',
     '/presence',

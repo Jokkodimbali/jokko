@@ -1,102 +1,198 @@
 <main class="notifications-page">
-  <section class="notifications-page__hero">
+  <div class="notifications-page__shell">
     <a routerLink="/services" class="notifications-page__back">
-      <lucide-icon name="arrow-left" size="18" [strokeWidth]="2.5"></lucide-icon>
-      Retour
+      <lucide-icon name="arrow-left" size="17" [strokeWidth]="2.2"></lucide-icon>
+      Retour à l’accueil
     </a>
-    <div>
-      <span>Centre de notifications</span>
-      <h1>Vos alertes Jokko</h1>
-      <p>
-        Retrouvez ici les informations importantes de vos réservations, paiements, messages et
-        validations de profil.
-      </p>
-    </div>
-    <aside>
-      <strong>{{ unreadCount() }}</strong>
-      <span>Non lues</span>
-    </aside>
-  </section>
 
-  <section class="notifications-page__content">
-    <header class="notifications-page__toolbar">
+    <header class="notifications-page__heading">
       <div>
-        <h2>Notifications récentes</h2>
-        <p>{{ notifications().length }} notification(s), {{ readCount() }} déjà lue(s).</p>
+        <span class="notifications-page__eyebrow">
+          <lucide-icon name="bell" size="15"></lucide-icon>
+          Centre de notifications
+        </span>
+        <h1>Vos notifications</h1>
+        <p>Les informations importantes de votre activité, réunies au même endroit.</p>
       </div>
       <button
         type="button"
+        class="notifications-page__mark-all"
         [disabled]="isSaving() || unreadCount() === 0"
         (click)="markAllAsRead()"
       >
-        <lucide-icon name="check" size="18" [strokeWidth]="2.4"></lucide-icon>
-        Tout marquer comme lu
+        <lucide-icon name="circle-check" size="17" [strokeWidth]="2.1"></lucide-icon>
+        {{ isSaving() ? 'Mise à jour…' : 'Tout marquer comme lu' }}
       </button>
     </header>
 
-    <p *ngIf="isLoading()" class="notifications-page__state">Chargement de vos notifications...</p>
-    <p *ngIf="errorMessage()" class="notifications-page__state notifications-page__state--error">
-      {{ errorMessage() }}
-    </p>
+    <section class="notifications-page__summary" aria-label="Résumé des notifications">
+      <article class="notifications-page__summary-card">
+        <span class="notifications-page__summary-icon"><lucide-icon name="bell" size="18"></lucide-icon></span>
+        <div><small>Total</small><strong>{{ notifications().length }}</strong></div>
+      </article>
+      <article class="notifications-page__summary-card notifications-page__summary-card--unread">
+        <span class="notifications-page__summary-icon"><lucide-icon name="bell" size="18"></lucide-icon></span>
+        <div><small>Non lues</small><strong>{{ unreadCount() }}</strong></div>
+      </article>
+      <article class="notifications-page__summary-card">
+        <span class="notifications-page__summary-icon"><lucide-icon name="circle-check" size="18"></lucide-icon></span>
+        <div><small>Déjà lues</small><strong>{{ readCount() }}</strong></div>
+      </article>
+    </section>
 
-    <div
-      *ngIf="!isLoading() && notifications().length > 0; else emptyNotifications"
-      class="notifications-page__list"
-    >
-      <article
-        *ngFor="let notification of notifications()"
-        class="notifications-page__item"
-        [class.notifications-page__item--unread]="!isRead(notification)"
-        role="button"
-        tabindex="0"
-        (click)="openNotification(notification)"
-        (keydown.enter)="openNotification(notification)"
-        (keydown.space)="openNotification(notification)"
-      >
-        <i class="notifications-page__avatar" aria-hidden="true">
-          <img *ngIf="avatarUrl(notification) as avatar; else avatarFallback"
-            [src]="avatar" alt="" referrerpolicy="no-referrer" (error)="hideAvatar(notification)" />
-          <ng-template #avatarFallback>
-            <b *ngIf="actorName(notification); else eventFallback">{{ initials(notification) }}</b>
-            <ng-template #eventFallback>
-              <lucide-icon [name]="icon(notification)" size="22" [strokeWidth]="2.2"></lucide-icon>
-            </ng-template>
-          </ng-template>
-        </i>
+    <section class="notifications-page__panel" aria-labelledby="notifications-list-title">
+      <header class="notifications-page__panel-heading">
         <div>
-          <span>{{ typeLabel(notification.type) }}</span>
-          <h3>
-            <lucide-icon [name]="icon(notification)" size="18" aria-hidden="true"></lucide-icon>
-            @if (walletAmount(notification); as amount) {
-              <span>{{ walletTitlePrefix(notification) }} <b class="notifications-page__wallet-amount" [class.notifications-page__wallet-amount--credit]="walletAmountTone(notification) === 'credit'" [class.notifications-page__wallet-amount--debit]="walletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
-            } @else { <span>{{ title(notification) }}</span> }
-          </h3>
-          <p>{{ body(notification) }}</p>
-          <time *ngIf="date(notification)">{{
-            date(notification) | date: 'd MMM yyyy, HH:mm'
-          }}</time>
+          <h2 id="notifications-list-title">Votre activité récente</h2>
+          <p>Recherchez un événement ou affichez uniquement les notifications qui vous intéressent.</p>
         </div>
         <button
           type="button"
-          [disabled]="isRead(notification)"
-          (click)="$event.stopPropagation(); markAsRead(notification)"
+          class="notifications-page__refresh"
+          (click)="loadNotifications()"
+          [disabled]="isLoading()"
+          aria-label="Actualiser les notifications"
         >
-          {{ isRead(notification) ? 'Lue' : 'Marquer comme lue' }}
+          <lucide-icon name="refresh-cw" size="17" [class.is-spinning]="isLoading()"></lucide-icon>
+          Actualiser
         </button>
-      </article>
-    </div>
+      </header>
 
-    <ng-template #emptyNotifications>
-      <section *ngIf="!isLoading()" class="notifications-page__empty">
-        <lucide-icon name="bell-off" size="38" [strokeWidth]="2.2"></lucide-icon>
-        <h2>Aucune notification pour le moment</h2>
-        <p>
-          Quand une réservation, un paiement, un message ou une validation évolue, vous le verrez
-          clairement ici.
-        </p>
+      <div class="notifications-page__controls">
+        <label class="notifications-page__search">
+          <lucide-icon name="search" size="18"></lucide-icon>
+          <input
+            type="search"
+            [value]="searchQuery()"
+            (input)="setSearchFromEvent($event)"
+            placeholder="Rechercher un message, un nom ou un événement..."
+            aria-label="Rechercher dans les notifications"
+          />
+          <button
+            *ngIf="searchQuery()"
+            type="button"
+            aria-label="Effacer la recherche"
+            (click)="searchQuery.set('')"
+          ><lucide-icon name="x" size="15"></lucide-icon></button>
+        </label>
+
+        <label class="notifications-page__category">
+          <lucide-icon name="sliders-horizontal" size="17"></lucide-icon>
+          <select [value]="categoryFilter()" (change)="setCategoryFromEvent($event)" aria-label="Filtrer par catégorie">
+            <option value="ALL">Toutes les catégories</option>
+            <option *ngFor="let category of categories()" [value]="category">{{ category }}</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="notifications-page__list-toolbar">
+        <nav class="notifications-page__filters" aria-label="État des notifications">
+          <button type="button" [class.is-active]="activeFilter() === 'ALL'" (click)="activeFilter.set('ALL')">
+            Toutes <span>{{ notifications().length }}</span>
+          </button>
+          <button type="button" [class.is-active]="activeFilter() === 'UNREAD'" (click)="activeFilter.set('UNREAD')">
+            Non lues <span>{{ unreadCount() }}</span>
+          </button>
+          <button type="button" [class.is-active]="activeFilter() === 'READ'" (click)="activeFilter.set('READ')">
+            Lues <span>{{ readCount() }}</span>
+          </button>
+        </nav>
+        <span class="notifications-page__result-count">{{ visibleNotifications().length }} résultat(s)</span>
+      </div>
+
+      <section *ngIf="isLoading() && notifications().length === 0" class="notifications-page__state" aria-live="polite">
+        <span class="notifications-page__spinner" aria-hidden="true"></span>
+        <strong>Chargement de vos notifications</strong>
+        <p>Nous récupérons vos dernières informations.</p>
       </section>
-    </ng-template>
-  </section>
+
+      <section *ngIf="errorMessage()" class="notifications-page__state notifications-page__state--error" role="alert">
+        <span class="notifications-page__state-icon"><lucide-icon name="circle-alert" size="23"></lucide-icon></span>
+        <h3>Les notifications ne sont pas disponibles</h3>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="loadNotifications()">Réessayer</button>
+      </section>
+
+      <section *ngIf="!isLoading() && !errorMessage() && visibleNotifications().length === 0" class="notifications-page__state notifications-page__state--empty">
+        <span class="notifications-page__state-icon">
+          <lucide-icon [name]="notifications().length ? 'search' : 'bell-off'" size="24"></lucide-icon>
+        </span>
+        <h3>
+          {{ notifications().length === 0 ? 'Aucune notification pour le moment' : 'Aucune notification ne correspond' }}
+        </h3>
+        <p>
+          {{ notifications().length === 0
+            ? 'Vos réservations, paiements et messages importants apparaîtront ici.'
+            : 'Essayez de modifier votre recherche ou vos filtres.' }}
+        </p>
+        <button *ngIf="notifications().length > 0" type="button" (click)="clearFilters()">
+          Effacer les filtres
+        </button>
+      </section>
+
+      <div *ngIf="!isLoading() && !errorMessage() && visibleNotifications().length > 0" class="notifications-page__list">
+        <article
+          *ngFor="let notification of visibleNotifications()"
+          class="notifications-page__item"
+          [class.notifications-page__item--unread]="!isRead(notification)"
+        >
+          <button
+            type="button"
+            class="notifications-page__item-main"
+            (click)="openNotification(notification)"
+            [attr.aria-label]="title(notification) + (isRead(notification) ? ', lue' : ', non lue')"
+          >
+            <span class="notifications-page__avatar" aria-hidden="true">
+              <img
+                *ngIf="avatarUrl(notification) as avatar; else avatarFallback"
+                [src]="avatar"
+                alt=""
+                referrerpolicy="no-referrer"
+                (error)="hideAvatar(notification)"
+              />
+              <ng-template #avatarFallback>
+                <b *ngIf="actorName(notification); else eventFallback">{{ initials(notification) }}</b>
+                <ng-template #eventFallback>
+                  <lucide-icon [name]="icon(notification)" size="20" [strokeWidth]="2"></lucide-icon>
+                </ng-template>
+              </ng-template>
+            </span>
+
+            <span class="notifications-page__item-copy">
+              <span class="notifications-page__item-meta">
+                <span class="notifications-page__type">{{ typeLabel(notification.type) }}</span>
+                <time *ngIf="date(notification)">{{ date(notification) | date: 'd MMM yyyy, HH:mm' }}</time>
+              </span>
+              <strong class="notifications-page__item-title">
+                <lucide-icon [name]="icon(notification)" size="17" aria-hidden="true"></lucide-icon>
+                @if (walletAmount(notification); as amount) {
+                  <span>{{ walletTitlePrefix(notification) }} <b class="notifications-page__wallet-amount" [class.notifications-page__wallet-amount--credit]="walletAmountTone(notification) === 'credit'" [class.notifications-page__wallet-amount--debit]="walletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
+                } @else {
+                  <span>{{ title(notification) }}</span>
+                }
+              </strong>
+              <span class="notifications-page__item-description">{{ body(notification) }}</span>
+            </span>
+          </button>
+
+          <div class="notifications-page__item-actions">
+            <span *ngIf="!isRead(notification)" class="notifications-page__unread-label">
+              <i></i> Nouvelle
+            </span>
+            <button
+              type="button"
+              [disabled]="isRead(notification)"
+              (click)="markAsRead(notification)"
+              [attr.aria-label]="isRead(notification) ? 'Notification déjà lue' : 'Marquer comme lue'"
+            >
+              <lucide-icon [name]="isRead(notification) ? 'check' : 'circle-check'" size="16"></lucide-icon>
+              {{ isRead(notification) ? 'Lue' : 'Marquer comme lue' }}
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
 
   <app-footer />
 </main>

@@ -982,7 +982,7 @@
 
 .appointment-detail__map-empty {
   align-items: center;
-  background: linear-gradient(135deg, rgba(219, 231, 239, 0.92), rgba(242, 247, 249, 0.9));
+  background: #edf2f4;
   color: #425466;
   display: grid;
   font-weight: 900;
@@ -1276,7 +1276,7 @@
 
 .appointment-detail__navigation-guidance {
   align-items: center;
-  background: linear-gradient(180deg, #076653 0%, #044a3d 100%);
+  background: #045344;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 14px;
   box-shadow: 0 18px 40px rgba(15, 23, 42, 0.26);

@@ -36,6 +36,39 @@
   margin-bottom: 30px;
 }
 
+.material-order__back {
+  align-items: center;
+  background: #fffdf9;
+  border: 1px solid #e4d9ca;
+  border-radius: 11px;
+  color: #70451e;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  gap: 8px;
+  margin: 0 auto 8px;
+  min-height: 42px;
+  padding: 0 13px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.material-order__back:hover {
+  background: #f8f0e5;
+  border-color: #c9ad8b;
+}
+
+.material-order__back:focus-visible {
+  outline: 3px solid rgb(149 91 34 / 24%);
+  outline-offset: 2px;
+}
+
+.material-order-space--hardware .material-order__back {
+  display: flex;
+  margin-left: max(calc((100% - 1040px) / 2), 0px);
+}
+
 .material-order__hero {
   align-items: flex-end;
   display: flex;
@@ -104,7 +137,7 @@
 }
 
 .material-order__meta {
-  background: linear-gradient(120deg, #fff, #fdfaf7);
+  background: #fdfaf7;
   border: 1px solid #e9e3dc;
   border-radius: 16px;
   box-shadow: 0 10px 35px rgb(46 35 24 / 5%);
@@ -179,7 +212,7 @@
 }
 .material-sheet__header {
   align-items: center;
-  background: linear-gradient(135deg, #fff 45%, #fcf7f1);
+  background: #fcf7f1;
   border-bottom: 1px solid #eceef0;
   display: flex;
   justify-content: space-between;
@@ -240,10 +273,10 @@
   transition: background 160ms ease;
 }
 .material-item.is-available {
-  background: linear-gradient(90deg, rgb(240 250 245 / 55%), transparent 45%);
+  background: #f3faf5;
 }
 .material-item.is-unavailable {
-  background: linear-gradient(90deg, rgb(255 243 241 / 70%), transparent 45%);
+  background: #fff5f3;
 }
 .material-item__identity {
   align-items: center;
@@ -548,7 +581,7 @@
   text-decoration: none;
 }
 .material-summary__primary {
-  background: linear-gradient(135deg, #a5682b, #824912);
+  background: #824912;
   border: 0;
   box-shadow: 0 8px 20px rgb(130 73 18 / 20%);
   color: #fff;

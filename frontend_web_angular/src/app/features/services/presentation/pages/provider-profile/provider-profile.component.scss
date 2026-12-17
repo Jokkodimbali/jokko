@@ -67,7 +67,7 @@
 }
 
 .provider-profile__hero-card::after {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.12));
+  background: rgba(0, 0, 0, 0.08);
   border-radius: inherit;
   content: '';
   inset: 0;
@@ -389,11 +389,7 @@
 
 .provider-profile__gallery-fallback {
   align-items: center;
-  background: linear-gradient(
-    135deg,
-    var(--service-gallery-placeholder-start),
-    var(--service-gallery-placeholder-end)
-  );
+  background: #f3e8dc;
   color: var(--service-gallery-placeholder-text);
   display: inline-flex;
   font-size: 28px;

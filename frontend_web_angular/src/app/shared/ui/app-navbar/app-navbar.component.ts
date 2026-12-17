@@ -18,9 +18,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { EMPTY, Subscription, catchError, finalize, forkJoin, of } from 'rxjs';
+import { EMPTY, Subscription, catchError, filter, finalize, forkJoin, of } from 'rxjs';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { professionalHomeRoute } from '../../../core/auth/professional-space-role.utils';
 import { AppFeedbackService } from '../../../core/feedback/app-feedback.service';
@@ -106,6 +106,8 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   private notificationsCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private notificationPreviewRequest: Subscription | null = null;
   private readonly subscriptions = new Subscription();
+  private readonly activeUrl = signal('/');
+  private destroyed = false;
 
   protected readonly logo = '/logojokko.png';
   protected readonly currentUser = this.authSession.currentUser;
@@ -120,6 +122,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected readonly isNotificationsOpen = signal(false);
   protected readonly hasPharmacyAccess = signal(false);
   protected readonly hasHardwareAccess = signal(false);
+  private readonly professionalAccessLoaded = signal(false);
   private professionalAccessUserId: string | null = null;
   private readonly syncProfessionalAccess = effect(() => {
     const user = this.currentUser();
@@ -129,25 +132,21 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     untracked(() => {
       this.hasPharmacyAccess.set(false);
       this.hasHardwareAccess.set(false);
+      this.professionalAccessLoaded.set(false);
     });
     if (!providerId) return;
     this.subscriptions.add(
-      this.pharmacyOrders
-        .getAccess()
-        .pipe(catchError(() => of({ isPharmacy: false })))
-        .subscribe((access) => {
-          if (this.professionalAccessUserId === providerId)
-            this.hasPharmacyAccess.set(access.isPharmacy);
-        }),
-    );
-    this.subscriptions.add(
-      this.materialOrders
-        .getAccess()
-        .pipe(catchError(() => of({ isHardwareStore: false })))
-        .subscribe((access) => {
-          if (this.professionalAccessUserId === providerId)
-            this.hasHardwareAccess.set(access.isHardwareStore);
-        }),
+      forkJoin({
+        pharmacy: this.pharmacyOrders.getAccess().pipe(catchError(() => of({ isPharmacy: false }))),
+        hardware: this.materialOrders
+          .getAccess()
+          .pipe(catchError(() => of({ isHardwareStore: false }))),
+      }).subscribe(({ pharmacy, hardware }) => {
+        if (this.professionalAccessUserId !== providerId) return;
+        this.hasPharmacyAccess.set(pharmacy.isPharmacy);
+        this.hasHardwareAccess.set(hardware.isHardwareStore);
+        this.professionalAccessLoaded.set(true);
+      }),
     );
   });
   protected readonly isInfoMenuOpen = signal(false);
@@ -246,15 +245,18 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     const role = this.currentUser()?.role;
     if (role !== 'PRESTATAIRE' && role !== 'MEDECIN') return [];
     const route = role === 'MEDECIN' ? '/medecine/espace' : '/prestataire/espace';
-    const items: AppNavItem[] = role === 'PRESTATAIRE' ? [this.tenderNavItem] : [];
-    if (role === 'PRESTATAIRE') {
+    const isSpecializedMerchant = this.hasPharmacyAccess() || this.hasHardwareAccess();
+    const canAccessStandardProviderFeatures =
+      role === 'PRESTATAIRE' && this.professionalAccessLoaded() && !isSpecializedMerchant;
+    const items: AppNavItem[] = canAccessStandardProviderFeatures ? [this.tenderNavItem] : [];
+    if (canAccessStandardProviderFeatures) {
       items.push({
         label: 'Gestion des clients',
         icon: 'calendar-check',
         route,
         section: 'negotiations',
       });
-    } else {
+    } else if (role === 'MEDECIN') {
       items.push({
         label: 'Gestion des patients',
         icon: 'calendar-check',
@@ -310,11 +312,11 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   }
 
   protected isActive(route: string): boolean {
-    return this.router.url.startsWith(route);
+    return this.activeUrl().startsWith(route);
   }
 
   protected isNavItemActive(item: AppNavItem): boolean {
-    const current = this.router.parseUrl(this.router.url);
+    const current = this.router.parseUrl(this.activeUrl());
     const path =
       current.root.children['primary']?.segments.map((segment) => segment.path).join('/') ?? '';
     const currentPath = `/${path}`;
@@ -575,9 +577,28 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.subscriptions.add(
+      this.router.events
+        .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+        .subscribe((event) => {
+          // RouterOutlet peut terminer la navigation après que le navbar a déjà
+          // été vérifié dans le même cycle Angular.
+          setTimeout(() => {
+            if (!this.destroyed) this.activeUrl.set(event.urlAfterRedirects);
+          }, 0);
+        }),
+    );
+    setTimeout(() => {
+      if (!this.destroyed) this.activeUrl.set(this.router.url);
+    }, 0);
+
     if (!this.authSession.getAccessToken()) return;
 
-    this.restoreFeaturedNotification();
+    // Restaure l'état après le premier cycle pour ne pas modifier le header
+    // pendant que ses liaisons de classes sont vérifiées.
+    setTimeout(() => {
+      if (!this.destroyed && this.currentUser()) this.restoreFeaturedNotification();
+    });
     this.loadUnreadNotificationsCount();
     this.loadNotificationPreview();
     this.loadUnreadMessagesCount();
@@ -627,6 +648,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.notificationPreviewRequest?.unsubscribe();
     this.clearInfoMenuCloseTimer();
     this.clearNotificationsCloseTimer();
@@ -658,15 +680,10 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   }
 
   private applyRealtimeNotification(notification: UserNotificationView): void {
-    const history = sortNotificationsNewestFirst(
-      this.mergeNotificationHistory([
-        notification,
-        ...this.notificationHistory().filter((item) => item.id !== notification.id),
-      ]),
-    );
-    this.notificationHistory.set(history);
-    this.notificationPreview.set(history.slice(0, 6));
-    this.syncFeaturedNotificationCache(history);
+    this.publishNotificationHistory([
+      notification,
+      ...this.notificationHistory().filter((item) => item.id !== notification.id),
+    ]);
   }
 
   private loadNotificationPreview(showLoading: boolean = true): void {
@@ -681,11 +698,18 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
         }),
       )
       .subscribe((notifications) => {
-        const history = sortNotificationsNewestFirst(this.mergeNotificationHistory(notifications));
-        this.notificationHistory.set(history);
-        this.notificationPreview.set(history.slice(0, 6));
-        this.syncFeaturedNotificationCache(history);
+        this.publishNotificationHistory(notifications);
       });
+  }
+
+  private publishNotificationHistory(notifications: UserNotificationView[]): void {
+    const history = sortNotificationsNewestFirst(this.mergeNotificationHistory(notifications));
+    setTimeout(() => {
+      if (this.destroyed) return;
+      this.notificationHistory.set(history);
+      this.notificationPreview.set(history.slice(0, 6));
+      this.syncFeaturedNotificationCache(history);
+    }, 0);
   }
 
   private restoreFeaturedNotification(): void {

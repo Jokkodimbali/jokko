@@ -18,7 +18,7 @@
         <p>Sélectionnez la pharmacie qui recevra votre ordonnance et préparera votre commande.</p>
       </header>
 
-      <p *ngIf="loading()" class="pharmacy-selection__status">Recherche des pharmacies...</p>
+      <p *ngIf="loading()" class="pharmacy-selection__status">Recherche des pharmacies…</p>
       <p *ngIf="!loading() && pharmacies().length === 0 && !error()" class="pharmacy-selection__status">
         Aucune pharmacie disponible à proximité.
       </p>
@@ -55,7 +55,7 @@
         (click)="send()"
       >
         <ng-container *ngIf="selected() as pharmacy; else noSelection">
-          {{ sending() ? 'Envoi en cours...' : 'Envoyer mon ordonnance à ' + pharmacy.name }}
+          {{ sending() ? 'Envoi en cours…' : 'Envoyer mon ordonnance à ' + pharmacy.name }}
         </ng-container>
         <ng-template #noSelection>Sélectionnez une pharmacie</ng-template>
       </button>

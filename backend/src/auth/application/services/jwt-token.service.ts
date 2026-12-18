@@ -46,7 +46,7 @@ export class JwtTokenService {
 
   async issueTokens(payload: JwtPayload) {
     const accessTtl = ttlToSeconds(
-      this.configService.get<string>('JWT_ACCESS_TTL') ?? '15m',
+      this.configService.get<string>('JWT_ACCESS_TTL') ?? '7d',
     );
     const refreshTtl = ttlToSeconds(
       this.configService.get<string>('JWT_REFRESH_TTL') ?? '30d',
@@ -80,7 +80,7 @@ export class JwtTokenService {
 
   getAccessTokenMaxAgeMs(): number {
     const accessTtl = ttlToSeconds(
-      this.configService.get<string>('JWT_ACCESS_TTL') ?? '15m',
+      this.configService.get<string>('JWT_ACCESS_TTL') ?? '7d',
     );
     return accessTtl * 1000;
   }

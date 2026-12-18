@@ -125,9 +125,6 @@
         <p>
           {{ searchQuery() || statusFilter() !== 'ALL' ? 'Essayez une autre recherche ou modifiez les filtres.' : 'Les nouvelles demandes apparaîtront ici dès leur réception.' }}
         </p>
-        <button *ngIf="searchQuery() || statusFilter() !== 'ALL' || activeFilter() !== 'ALL'" type="button" (click)="clearFilters()">
-          Effacer les filtres
-        </button>
       </section>
 
       <section *ngIf="!loading() && !error() && visibleOrders().length > 0" class="material-list" aria-label="Demandes de matériel">

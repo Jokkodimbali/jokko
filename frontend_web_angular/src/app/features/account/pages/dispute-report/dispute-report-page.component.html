@@ -88,7 +88,7 @@
       <section class="dispute-report__step">
         <header>
           <span>3</span>
-          <h2>Ajoutez des preuves (photo, facture, etc...)</h2>
+          <h2>Ajoutez des preuves (photo, facture, etc.).</h2>
         </header>
 
         <div class="dispute-report__evidence">
@@ -141,7 +141,7 @@
 
   <ng-template #loadingOrEmpty>
     <section class="dispute-report__empty">
-      <p *ngIf="isLoading(); else emptyState">Chargement de la réservation...</p>
+      <p *ngIf="isLoading(); else emptyState">Chargement de la réservation…</p>
       <ng-template #emptyState>
         <h1>Réservation introuvable</h1>
         <p>{{ errorMessage() || 'Cette réservation ne peut pas être chargée.' }}</p>

@@ -827,12 +827,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.activeTrackingScenario().trackedTravelerRoleLabel(),
   );
   protected readonly statusLabel = computed(() => {
+    const status = this.appointment()?.status;
+    if (status === 'NO_SHOW') return 'Absence du client';
+    if (status === 'ANNULEE') return 'Rendez-vous annulé';
     if (this.isAppointmentCompleted()) return 'Prestation terminée';
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
     if (this.isProviderWorking()) return 'Prestation en cours';
     if (this.isProviderOnTheWay()) return 'Prestation en route';
-    const status = this.appointment()?.status;
-    return status === 'ANNULEE' ? 'Rendez-vous annulé' : 'Prestation prévus';
+    return 'Prestation prévue';
   });
   protected readonly trackingLatitude = computed(
     () => this.tracking()?.lastLatitude ?? null,
@@ -1413,13 +1415,13 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly routeMapStatusLabel = computed(() => {
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
     if (this.isParcelDropoffNavigationActive() && this.routeCoordinates.length < 2) {
-      return 'Préparation du trajet vers le destinataire...';
+      return 'Préparation du trajet vers le destinataire…';
     }
     if (!this.hasTrackingCoordinates()) return 'Position GPS prestataire en attente';
-    if (this.destinationStatus() === 'resolving') return "Localisation de l'adresse...";
+    if (this.destinationStatus() === 'resolving') return "Localisation de l'adresse…";
     if (this.destinationStatus() === 'unavailable') return 'Adresse introuvable sur la carte';
     if (this.routeStatus() === 'unavailable') return 'Itinéraire indisponible pour le moment';
-    if (this.routeStatus() === 'calculating') return "Calcul de l'itinéraire...";
+    if (this.routeStatus() === 'calculating') return "Calcul de l'itinéraire…";
     if (this.routeStatus() === 'ready') {
       const minutes = this.estimatedArrivalMinutes();
       return minutes > 0 ? `Itinéraire réel - ${minutes} min` : 'Itinéraire réel prêt';
@@ -1465,7 +1467,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       : {
           instruction:
             this.routeStatus() === 'calculating'
-              ? 'Calcul des indications de conduite...'
+              ? 'Calcul des indications de conduite…'
               : "Continuez sur l'itinéraire affiche.",
           maneuver: null,
           distanceMeters: null,
@@ -1838,7 +1840,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     if (appointment.status === 'NO_SHOW') {
-      return 'Rendez-vous non honore';
+      return 'Rendez-vous non honoré';
     }
 
     return 'Rendez-vous annulé';
@@ -2764,7 +2766,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         );
         this.synchronizeLiveNavigation(updated);
         this.isUpdatingStatus.set(false);
-        this.feedback.success('Absence client signalée sur ce rendez-vous.');
+        this.feedback.success('Absence du client signalée pour ce rendez-vous.');
       },
       error: () => {
         this.isUpdatingStatus.set(false);
@@ -5541,7 +5543,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (appointment.travelMode === 'PRESTATAIRE_SE_DEPLACE') {
       label = `En route vers ${this.clientRouteName(appointment)}`;
     } else if (appointment.travelMode === 'CLIENT_SE_DEPLACE') {
-      label = `${this.clientRouteName(appointment)} en route vers le lieu du RDV`;
+      label = `${this.clientRouteName(appointment)} en route vers le lieu du rendez-vous`;
     } else {
       label = `En route vers ${this.routeVehiclePersonLabel()}`;
     }

@@ -68,12 +68,20 @@ type MaterialOrderRecord = Prisma.CommandeMaterielGetPayload<{
   include: typeof ORDER_INCLUDE;
 }>;
 
+type MaterialNameChange = {
+  originalName: string;
+  modifiedBy: 'QUINCAILLERIE';
+  modifiedByName: string;
+  modifiedAt: string;
+};
+
 type MaterialItem = {
   position: number;
   name: string;
   quantity: number;
   isAvailable: boolean;
   unitPrice: number | null;
+  nameChange?: MaterialNameChange;
 };
 
 @Injectable()
@@ -586,9 +594,11 @@ export class MaterialOrdersService {
     const byPosition = new Map(dto.items.map((item) => [item.position, item]));
     const items = requested.map((item) => {
       const answer = byPosition.get(item.position);
-      if (!answer || answer.name.trim() !== item.name) {
+      const updatedName =
+        typeof answer?.name === 'string' ? answer.name.trim() : '';
+      if (!answer || !updatedName || updatedName.length > 180) {
         throw new BadRequestException(
-          'La liste du matériel ne correspond pas au devis.',
+          'Saisissez un nom de matériel valide pour chaque article.',
         );
       }
       const unitPrice = Number(answer.unitPrice);
@@ -602,6 +612,17 @@ export class MaterialOrdersService {
       }
       return {
         ...item,
+        name: updatedName,
+        ...(updatedName !== item.name
+          ? {
+              nameChange: {
+                originalName: item.name,
+                modifiedBy: 'QUINCAILLERIE' as const,
+                modifiedByName: this.storeName(order),
+                modifiedAt: new Date().toISOString(),
+              },
+            }
+          : {}),
         isAvailable: answer.isAvailable,
         unitPrice: answer.isAvailable ? Math.round(unitPrice) : null,
       };
@@ -637,6 +658,16 @@ export class MaterialOrdersService {
       },
       include: ORDER_INCLUDE,
     });
+    const renamedItems = items.filter((item) => item.nameChange);
+    const renameSummary = renamedItems
+      .slice(0, 2)
+      .map(
+        (item) =>
+          `« ${item.nameChange!.originalName} » devient « ${item.name} »`,
+      )
+      .join(' ; ');
+    const remainingRenames =
+      renamedItems.length - Math.min(renamedItems.length, 2);
     await this.notifications.createInAppNotification({
       userId: updated.client.id,
       type: NOTIFICATION_TYPES.RESERVATION_CONFIRMEE,
@@ -646,7 +677,9 @@ export class MaterialOrdersService {
           : expectedStatus === StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE
             ? 'Matériel partiellement disponible'
             : 'Matériel disponible',
-      body: `${this.storeName(updated)} a vérifié votre liste. Consultez le détail avant le début de la prestation.`,
+      body: renamedItems.length
+        ? `La quincaillerie « ${this.storeName(updated)} » a modifié le nom de ${renamedItems.length} article${renamedItems.length === 1 ? '' : 's'} : ${renameSummary}${remainingRenames > 0 ? ` ; ${remainingRenames} autre${remainingRenames === 1 ? '' : 's'}` : ''}. Vérifiez la liste avant le paiement.`
+        : `${this.storeName(updated)} a vérifié votre liste. Consultez le détail avant le début de la prestation.`,
       data: {
         materialOrderId: updated.id,
         reservationId: updated.reservationSource.id,
@@ -729,6 +762,37 @@ export class MaterialOrdersService {
       const name = typeof item['name'] === 'string' ? item['name'].trim() : '';
       if (!name) return [];
       const unitPrice = Number(item['unitPrice']);
+      const rawNameChange = item['nameChange'];
+      let nameChange: MaterialNameChange | undefined;
+      if (
+        rawNameChange &&
+        typeof rawNameChange === 'object' &&
+        !Array.isArray(rawNameChange)
+      ) {
+        const change = rawNameChange as Record<string, Prisma.JsonValue>;
+        const originalName =
+          typeof change['originalName'] === 'string'
+            ? change['originalName'].trim()
+            : '';
+        const modifiedByName =
+          typeof change['modifiedByName'] === 'string'
+            ? change['modifiedByName'].trim()
+            : '';
+        const modifiedAt =
+          typeof change['modifiedAt'] === 'string' ? change['modifiedAt'] : '';
+        if (
+          originalName &&
+          change['modifiedBy'] === 'QUINCAILLERIE' &&
+          modifiedByName
+        ) {
+          nameChange = {
+            originalName,
+            modifiedBy: 'QUINCAILLERIE',
+            modifiedByName,
+            modifiedAt,
+          };
+        }
+      }
       return [
         {
           position:
@@ -740,6 +804,7 @@ export class MaterialOrdersService {
           isAvailable: item['isAvailable'] === true,
           unitPrice:
             Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice : null,
+          ...(nameChange ? { nameChange } : {}),
         },
       ];
     });

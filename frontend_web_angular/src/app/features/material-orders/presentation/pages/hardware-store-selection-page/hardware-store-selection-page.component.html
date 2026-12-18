@@ -19,7 +19,7 @@
     <div #map class="hardware-selection__map" aria-label="Carte des quincailleries proches"></div>
 
     <section class="hardware-selection__panel" aria-label="Quincailleries disponibles">
-      <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours...</p>
+      <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours…</p>
       <p *ngIf="!loading() && stores().length === 0" class="hardware-selection__state">
         Aucune quincaillerie vérifiée à proximité.
       </p>
@@ -47,7 +47,7 @@
         [disabled]="!selected() || sending()"
         (click)="send()"
       >
-        {{ sending() ? 'Envoi en cours...' : 'Demander la disponibilité' }}
+        {{ sending() ? 'Envoi en cours…' : 'Demander la disponibilité' }}
         <lucide-icon name="arrow-right" size="17"></lucide-icon>
       </button>
     </section>

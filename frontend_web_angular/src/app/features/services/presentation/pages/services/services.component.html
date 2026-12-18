@@ -18,7 +18,7 @@
           [value]="searchTerm()"
           locationTitle="Filtre"
           [locationValue]="locationValue()"
-          placeholder="Rechercher un service ou un prestataire..."
+          placeholder="Rechercher un service ou un prestataire…"
           [locationOptions]="locationOptions()"
           [categorySuggestions]="searchCategorySuggestions()"
           [textSuggestions]="searchTextSuggestions()"
@@ -196,7 +196,7 @@
     <div class="service-feed">
       <div *ngIf="isLoading() && sections().length === 0" class="loading-state">
         <div class="spinner"></div>
-        <p>Chargement des services en cours...</p>
+        <p>Chargement des services en cours…</p>
       </div>
 
       <div *ngIf="errorMessage()" class="error-state" role="status">

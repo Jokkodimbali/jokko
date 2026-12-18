@@ -244,7 +244,8 @@ export const routes: Routes = [
   },
   {
     path: 'appointments',
-    canActivate: [authGuard],
+    canActivate: [roleGuard],
+    data: { roles: ['CLIENT', 'PRESTATAIRE', 'MEDECIN'] },
     loadComponent: () =>
       import('./features/appointments/presentation/pages/appointments-page/appointments-page.component').then(
         (m) => m.AppointmentsPageComponent,

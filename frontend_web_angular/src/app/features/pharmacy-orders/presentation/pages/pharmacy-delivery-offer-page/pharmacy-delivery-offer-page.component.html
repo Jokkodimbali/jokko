@@ -6,7 +6,7 @@
 
   <section *ngIf="loading()" class="delivery-offer__state">
     <span class="delivery-offer__spinner"></span>
-    <p>Chargement de la livraison...</p>
+    <p>Chargement de la livraison…</p>
   </section>
 
   <p *ngIf="errorMessage()" class="delivery-offer__error" role="alert">
@@ -60,7 +60,7 @@
         *ngIf="accepting()"
         class="delivery-offer__spinner delivery-offer__spinner--button"
       ></span>
-      {{ accepting() ? 'Attribution en cours...' : 'Accepter la livraison' }}
+      {{ accepting() ? 'Acceptation en cours…' : 'Accepter la livraison' }}
       <lucide-icon *ngIf="!accepting()" name="chevron-right" size="17"></lucide-icon>
     </button>
   </section>

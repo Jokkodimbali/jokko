@@ -41,7 +41,7 @@
     <section *ngIf="isLoading()" class="doctor-space__loading" role="status" aria-live="polite">
       <p>
         <span class="doctor-space__loading-spinner" aria-hidden="true"></span>
-        Chargement de l'espace professionnel...
+        Chargement de l'espace professionnel…
       </p>
       <div class="doctor-space__loading-cards" aria-hidden="true">
         <span></span>
@@ -83,7 +83,7 @@
             </ng-container>
             <ng-template #kycFrontPlaceholder>
               <lucide-icon name="upload-cloud" size="24"></lucide-icon>
-              <strong>{{ uploadingProfessionalAsset() === 'kyc-front' ? 'Envoi en cours...' : 'Ajouter le recto' }}</strong>
+              <strong>{{ uploadingProfessionalAsset() === 'kyc-front' ? 'Envoi en cours…' : 'Ajouter le recto' }}</strong>
               <small>Image ou PDF</small>
             </ng-template>
             <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" [disabled]="uploadingProfessionalAsset() !== null" (change)="selectProfessionalAsset($event, 'kyc-front')" />
@@ -99,7 +99,7 @@
             </ng-container>
             <ng-template #kycBackPlaceholder>
               <lucide-icon name="upload-cloud" size="24"></lucide-icon>
-              <strong>{{ uploadingProfessionalAsset() === 'kyc-back' ? 'Envoi en cours...' : 'Ajouter le verso' }}</strong>
+              <strong>{{ uploadingProfessionalAsset() === 'kyc-back' ? 'Envoi en cours…' : 'Ajouter le verso' }}</strong>
               <small>Optionnel selon le document</small>
             </ng-template>
             <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" [disabled]="uploadingProfessionalAsset() !== null" (change)="selectProfessionalAsset($event, 'kyc-back')" />
@@ -107,7 +107,7 @@
         </label>
           <button type="submit" [disabled]="isKycSubmitting() || !kycFrontPreview()">
             <lucide-icon name="send" size="17"></lucide-icon>
-            {{ isKycSubmitting() ? 'Envoi...' : 'Envoyer pour vérification' }}
+            {{ isKycSubmitting() ? 'Envoi…' : 'Envoyer pour vérification' }}
           </button>
         </form>
       </ng-template>
@@ -127,9 +127,9 @@
         [attr.aria-selected]="managementTab() === 'availability'"
         [class.doctor-space__management-tab--active]="managementTab() === 'availability'"
         (click)="selectManagementTab('availability')"
-      ><span class="doctor-space__management-step">1</span><span><strong>Horaires et créneaux</strong><small>Quand travaillez-vous ?</small></span><span class="doctor-space__management-count">{{ weeklyAppointmentCapacity() }} / sem</span></button>
+      ><span class="doctor-space__management-step">1</span><span><strong>Horaires et créneaux</strong><small>Quand travaillez-vous ?</small></span><span *ngIf="showStandardSchedulingOptions()" class="doctor-space__management-count">{{ weeklyAppointmentCapacity() }} / sem</span></button>
       <button
-        *ngIf="!isMerchantAccount()"
+        *ngIf="showStandardSchedulingOptions()"
         id="doctor-space-travel-tab"
         type="button"
         role="tab"
@@ -255,7 +255,7 @@
           </div>
         </article>
 
-        <article class="doctor-space__params-card">
+        <article *ngIf="showStandardSchedulingOptions()" class="doctor-space__params-card">
           <header>
             <lucide-icon name="clock-3" size="18" [strokeWidth]="2.2"></lucide-icon>
             <span>{{ isProviderSpace() ? 'Paramètres des prestations' : 'Paramètres des rendez-vous' }}</span>
@@ -338,7 +338,7 @@
             <h2>Horaires hebdomadaires</h2>
             <p>Activez les jours travaill&eacute;s et d&eacute;finissez vos plages horaires</p>
           </div>
-          <span class="doctor-space__schedule-badge">
+          <span *ngIf="showStandardSchedulingOptions()" class="doctor-space__schedule-badge">
             <lucide-icon name="calendar-days" size="15" [strokeWidth]="2.2"></lucide-icon>
             {{ weeklyAppointmentCapacity() }}
             {{ weeklyAppointmentCapacity() === 1 ? 'créneau' : 'créneaux' }} par semaine
@@ -434,7 +434,7 @@
         </article>
       </section>
 
-      <article class="doctor-space__available-slots">
+      <article *ngIf="showStandardSchedulingOptions()" class="doctor-space__available-slots">
         <header>
           <div>
             <h3>Aperçu des créneaux</h3>
@@ -472,7 +472,7 @@
     </section>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && !isMerchantAccount() && activeSection() === 'consultation' && managementTab() === 'travel'"
+      *ngIf="!isLoading() && !errorMessage() && showStandardSchedulingOptions() && activeSection() === 'consultation' && managementTab() === 'travel'"
       id="doctor-space-travel-panel"
       class="doctor-space__management-section doctor-space__management-section--travel"
       role="tabpanel"
@@ -801,7 +801,7 @@
             </div>
             <small>{{
               uploadingProfessionalAsset() === 'service-image'
-                ? 'Upload en cours...'
+                ? 'Envoi en cours…'
                 : 'Cette image sera affichée sur la fiche publique.'
             }}</small>
           </label>
@@ -813,7 +813,7 @@
                 <span>{{
                   isProviderSpace()
                     ? 'Mis en avant sur votre fiche'
-                    : 'Coche automatiquement lors du rendez-vous'
+                    : 'Sélectionné automatiquement lors de la prise de rendez-vous.'
                 }}</span>
               </div>
               <button
@@ -821,7 +821,16 @@
                 class="doctor-space__motif-switch"
                 [class.doctor-space__motif-switch--active]="motifForm.isRequired"
                 (click)="motifForm.isRequired = !motifForm.isRequired"
-                aria-label="Changer le statut obligatoire"
+                [attr.aria-label]="
+                  isProviderSpace()
+                    ? motifForm.isRequired
+                      ? 'Retirer ce service de la mise en avant'
+                      : 'Mettre ce service en avant'
+                    : motifForm.isRequired
+                      ? 'Rendre ce motif facultatif'
+                      : 'Rendre ce motif obligatoire'
+                "
+                [attr.aria-pressed]="motifForm.isRequired"
               >
                 <span></span>
               </button>
@@ -829,14 +838,19 @@
             <div *ngIf="!isProviderSpace()" class="doctor-space__motif-required-card">
               <div>
                 <strong>Téléconsultation</strong>
-                <span>Proposer ce motif en consultation vidéo au client</span>
+                <span>Permettre au client de choisir la consultation vidéo pour ce motif.</span>
               </div>
               <button
                 type="button"
                 class="doctor-space__motif-switch"
                 [class.doctor-space__motif-switch--active]="motifForm.teleconsultationEnabled"
                 (click)="motifForm.teleconsultationEnabled = !motifForm.teleconsultationEnabled"
-                aria-label="Activer ou désactiver la téléconsultation"
+                [attr.aria-label]="
+                  motifForm.teleconsultationEnabled
+                    ? 'Désactiver la consultation vidéo pour ce motif'
+                    : 'Activer la consultation vidéo pour ce motif'
+                "
+                [attr.aria-pressed]="motifForm.teleconsultationEnabled"
               >
                 <span></span>
               </button>
@@ -933,7 +947,7 @@
               </div>
               <small>{{
                 uploadingProfessionalAsset() === 'service-edit-image'
-                  ? 'Upload en cours...'
+                  ? 'Envoi en cours…'
                   : 'Remplace le visuel public de ce service.'
               }}</small>
             </label>
@@ -948,7 +962,7 @@
                   <span>{{
                     isProviderSpace()
                       ? 'Mis en avant sur votre fiche'
-                      : 'Coche automatiquement lors du rendez-vous'
+                      : 'Sélectionné automatiquement lors de la prise de rendez-vous.'
                   }}</span>
                 </div>
                 <button
@@ -956,7 +970,16 @@
                   class="doctor-space__motif-switch"
                   [class.doctor-space__motif-switch--active]="motifEditForm.isRequired"
                   (click)="motifEditForm.isRequired = !motifEditForm.isRequired"
-                  aria-label="Changer le statut obligatoire"
+                  [attr.aria-label]="
+                    isProviderSpace()
+                      ? motifEditForm.isRequired
+                        ? 'Retirer ce service de la mise en avant'
+                        : 'Mettre ce service en avant'
+                      : motifEditForm.isRequired
+                        ? 'Rendre ce motif facultatif'
+                        : 'Rendre ce motif obligatoire'
+                  "
+                  [attr.aria-pressed]="motifEditForm.isRequired"
                 >
                   <span></span>
                 </button>
@@ -964,7 +987,7 @@
               <div *ngIf="!isProviderSpace()" class="doctor-space__motif-required-card">
                 <div>
                   <strong>Téléconsultation</strong>
-                  <span>Afficher l'option vidéo au client pour ce motif</span>
+                  <span>Permettre au client de choisir la consultation vidéo pour ce motif.</span>
                 </div>
                 <button
                   type="button"
@@ -973,7 +996,12 @@
                   (click)="
                     motifEditForm.teleconsultationEnabled = !motifEditForm.teleconsultationEnabled
                   "
-                  aria-label="Activer ou désactiver la téléconsultation"
+                  [attr.aria-label]="
+                    motifEditForm.teleconsultationEnabled
+                      ? 'Désactiver la consultation vidéo pour ce motif'
+                      : 'Activer la consultation vidéo pour ce motif'
+                  "
+                  [attr.aria-pressed]="motifEditForm.teleconsultationEnabled"
                 >
                   <span></span>
                 </button>
@@ -983,7 +1011,7 @@
 
           <footer class="doctor-space__motif-modal-actions">
             <button type="submit" [disabled]="isSaving()">
-              {{ isSaving() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+              {{ isSaving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
             </button>
             <button type="button" (click)="closeMotifEditModal()" [disabled]="isSaving()">
               Annuler
@@ -1232,12 +1260,12 @@
           <div *ngFor="let day of agendaMonthDays()" class="doctor-space__agenda-month-day" [class.doctor-space__agenda-month-day--outside]="!day.inMonth" [class.doctor-space__agenda-month-day--today]="isSameAgendaDay(day.date, todayDate())" (dragover)="allowAgendaMonthDrop($event)" (drop)="dropAgendaReservationOnMonth($event, day.date)">
             <button type="button" class="doctor-space__agenda-month-date" (click)="showAgendaDay(day.date)" [attr.aria-label]="'Afficher le ' + (day.date | date: 'fullDate' : undefined : 'fr')">{{ day.date | date: 'd' }}</button>
             <button *ngFor="let reservation of day.reservations | slice: 0 : 3" type="button" class="doctor-space__agenda-month-event" [class.doctor-space__agenda-month-event--client]="reservation.service?.modeDeplacement === 'CLIENT_SE_DEPLACE'" [class.doctor-space__agenda-month-event--provider]="reservation.service?.modeDeplacement === 'PRESTATAIRE_SE_DEPLACE'" [draggable]="true" (dragstart)="startAgendaDrag($event, reservation.id)" (dragend)="endAgendaDrag()" (click)="openAgendaReservationById(reservation.id)" [attr.title]="agendaReservationServiceName(reservation) + ' · ' + agendaReservationStatusLabel(reservation.statut)">{{ reservation.dateHeure | date: 'HH:mm' : undefined : 'fr' }} {{ agendaReservationServiceName(reservation) }}</button>
-            <small *ngIf="day.reservations.length > 3">+{{ day.reservations.length - 3 }} RDV</small>
+            <small *ngIf="day.reservations.length > 3">+{{ day.reservations.length - 3 }} rendez-vous</small>
           </div>
         </div>
 
         <div *ngIf="agendaViewMode() === 'year'" class="doctor-space__agenda-year" aria-label="Agenda annuel">
-          <button *ngFor="let month of agendaYearMonths()" type="button" (click)="showAgendaMonth(month.month)"><strong>{{ month.label }}</strong><span>{{ month.count }} RDV</span></button>
+          <button *ngFor="let month of agendaYearMonths()" type="button" (click)="showAgendaMonth(month.month)"><strong>{{ month.label }}</strong><span>{{ month.count }} rendez-vous</span></button>
         </div>
 
         <aside *ngIf="!selectedAgendaReservation() && !isAgendaReservationLoading() && !agendaReservationError()" class="doctor-space__agenda-upcoming">
@@ -1256,7 +1284,7 @@
           <div class="doctor-space__agenda-move-backdrop" (click)="cancelAgendaMove()"></div>
           <div class="doctor-space__agenda-move-card">
             <h3 id="agenda-move-title">Reprogrammer le rendez-vous</h3>
-            <p>Vérifiez le nouveau créneau. Le client ou patient sera notifié après confirmation.</p>
+            <p>Vérifiez le nouveau créneau. La personne concernée sera notifiée après confirmation.</p>
             <label for="agenda-new-date">Nouvelle date et heure</label>
             <input id="agenda-new-date" type="datetime-local" [ngModel]="move.newDateTime" (ngModelChange)="updateAgendaMoveDateTime($event)" [disabled]="isAgendaRescheduling()" />
             <p *ngIf="agendaMoveConflict()" class="doctor-space__agenda-move-conflict">Un autre rendez-vous occupe déjà cette date et cette heure.</p>
@@ -1291,7 +1319,7 @@
             </button>
 
             <p *ngIf="isAgendaReservationLoading() && !selectedAgendaReservation()" class="doctor-space__agenda-detail-state">
-              Chargement du détail de la réservation...
+              Chargement du détail de la réservation…
             </p>
 
             <p
@@ -1336,7 +1364,13 @@
                 <summary>Informations complémentaires</summary>
                 <p>Catégorie : {{ agendaReservationCategoryName(reservation) }}</p>
                 <p>Durée : {{ reservation.dureeMinutes }} min</p>
-                <p *ngIf="reservation.notes">Notes : {{ reservation.notes }}</p>
+                <p *ngIf="agendaReservationNotes(reservation) as extraNotes">
+                  {{
+                    isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'
+                      ? 'Consigne de livraison'
+                      : 'Notes'
+                  }} : {{ extraNotes }}
+                </p>
               </details>
 
               <button
@@ -1370,8 +1404,8 @@
               <option value="Autre">Autre</option>
             </select>
             <label for="agenda-cancel-details">Précisions facultatives</label>
-            <textarea id="agenda-cancel-details" name="agendaCancelDetails" rows="3" maxlength="800" placeholder="Ajoutez des précisions pour le client..." [(ngModel)]="agendaCancelForm.details" [disabled]="isAgendaReservationCancelling()"></textarea>
-            <p class="doctor-space__agenda-cancel-notice">Le client ou patient sera notifié. Si le rendez-vous est payé, le remboursement sera demandé automatiquement sur son moyen de paiement initial avant l'annulation.</p>
+            <textarea id="agenda-cancel-details" name="agendaCancelDetails" rows="3" maxlength="800" placeholder="Ajoutez des précisions pour le client…" [(ngModel)]="agendaCancelForm.details" [disabled]="isAgendaReservationCancelling()"></textarea>
+            <p class="doctor-space__agenda-cancel-notice">La personne concernée sera notifiée. Si le rendez-vous est payé, le remboursement sera demandé automatiquement sur son moyen de paiement initial avant l’annulation.</p>
             <p *ngIf="agendaReservationError()" class="doctor-space__agenda-move-conflict">{{ agendaReservationError() }}</p>
             <div class="doctor-space__agenda-cancel-actions">
               <button type="button" (click)="isAgendaCancelExpanded.set(false)" [disabled]="isAgendaReservationCancelling()">Garder le rendez-vous</button>
@@ -1860,7 +1894,7 @@
             [disabled]="!canRequestEscrowRelease(escrow)"
           >
             {{
-              releasingEscrowId() === escrow.paymentId ? 'Libération...' : 'Demander la libération'
+              releasingEscrowId() === escrow.paymentId ? 'Libération…' : 'Demander la libération'
             }}
           </button>
         </article>
@@ -1882,7 +1916,7 @@
               type="search"
               [value]="walletSearchQuery()"
               (input)="setWalletSearchFromEvent($event)"
-              placeholder="Rechercher une transaction ou une référence..."
+              placeholder="Rechercher une transaction ou une référence…"
               aria-label="Rechercher dans les transactions"
             />
           </label>

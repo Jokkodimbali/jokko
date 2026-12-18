@@ -69,6 +69,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
   private readonly fallbackMapContainer?: ElementRef<HTMLDivElement>;
 
   @Input() address = '';
+  @Input() selectedCoordinate: MapCoordinate | null = null;
   @Input() expanded = false;
   @Output() readonly addressSelected = new EventEmitter<string>();
   @Output() readonly addressResolved = new EventEmitter<ServiceProposalMapAddressSelection>();
@@ -131,6 +132,11 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['address'] && changes['address'].currentValue !== this.searchQuery) {
       this.searchQuery = changes['address'].currentValue || '';
+    }
+
+    if (changes['selectedCoordinate']) {
+      if (this.selectedCoordinate) this.focusSelectedCoordinate();
+      else this.clearSelectedCoordinate();
     }
 
     if (changes['expanded']) {
@@ -298,6 +304,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
       this.leafletMap = map;
       this.leafletRuntime = leaflet;
       this.hasLeafletMap = true;
+      this.focusSelectedCoordinate();
       this.cdr.markForCheck();
       setTimeout(() => map.invalidateSize(), 0);
     } catch {
@@ -363,6 +370,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
       }) as GoogleMapInstance;
 
       this.map = map;
+      this.focusSelectedCoordinate();
       map.addListener('click', (event) => {
         const lat = event.latLng?.lat();
         const lng = event.latLng?.lng();
@@ -468,6 +476,36 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
       title: label,
       content,
     });
+  }
+
+  private focusSelectedCoordinate(): void {
+    const coordinate = this.selectedCoordinate;
+    if (
+      !coordinate ||
+      !Number.isFinite(coordinate.latitude) ||
+      !Number.isFinite(coordinate.longitude) ||
+      Math.abs(coordinate.latitude) > 90 ||
+      Math.abs(coordinate.longitude) > 180
+    ) {
+      return;
+    }
+
+    const point = { lat: coordinate.latitude, lng: coordinate.longitude };
+    const markerLabel = this.markerAddressLabel(this.address.trim() || 'Position actuelle');
+    this.placeMarker(point.lat, point.lng, markerLabel);
+    this.placeFallbackMarker(point.lat, point.lng);
+    this.map?.setCenter(point);
+    this.map?.setZoom(16);
+    this.leafletMap?.setView([point.lat, point.lng], 16);
+  }
+
+  private clearSelectedCoordinate(): void {
+    if (this.marker) {
+      this.marker.map = null;
+      this.marker = null;
+    }
+    this.leafletMarker?.remove();
+    this.leafletMarker = null;
   }
 
   private createMarkerContent(label: string): HTMLElement {
@@ -611,11 +649,11 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
     const fallbackAddress = this.coordinateAreaLabel(lat, lng);
     const requestId = ++this.reverseGeocodeRequestId;
 
-    this.placeMarker(lat, lng, 'Recherche de l’adresse...');
+    this.placeMarker(lat, lng, 'Recherche de l’adresse…');
     this.placeFallbackMarker(lat, lng);
     this.searchQuery = fallbackAddress;
     this.applyAddress(fallbackAddress, coordinate);
-    this.geocodingStatus = 'Recherche de l’adresse...';
+    this.geocodingStatus = 'Recherche de l’adresse…';
 
     this.mapsApi.reverseGeocode(coordinate).subscribe({
       next: (result) => {

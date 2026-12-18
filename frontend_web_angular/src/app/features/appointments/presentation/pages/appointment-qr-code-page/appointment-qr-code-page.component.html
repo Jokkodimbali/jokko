@@ -31,7 +31,7 @@
     <span aria-hidden="true"></span>
   </header>
 
-  <section *ngIf="isLoading()" class="parcel-qr__state">Chargement du QR code...</section>
+  <section *ngIf="isLoading()" class="parcel-qr__state">Chargement du QR code…</section>
 
   <section *ngIf="!isLoading() && errorMessage()" class="parcel-qr__state parcel-qr__state--error">
     {{ errorMessage() }}
@@ -83,7 +83,7 @@
               isCameraActive()
                 ? 'Désactiver la caméra'
                 : isCameraStarting()
-                  ? 'Activation...'
+                  ? 'Activation…'
                   : 'Activer la caméra'
             }}
           </button>
@@ -180,7 +180,7 @@
         <textarea
           [value]="manualScanValue()"
           (input)="updateScannedPayload($any($event.target).value)"
-          placeholder="Saisissez manuellement la référence si la caméra ne fonctionne pas..."
+          placeholder="Saisissez manuellement la référence si la caméra ne fonctionne pas…"
         ></textarea>
         <button type="button" class="parcel-qr__scan" (click)="validateScannedQr()">
           <lucide-icon name="maximize-2" size="17" [strokeWidth]="2.4"></lucide-icon>

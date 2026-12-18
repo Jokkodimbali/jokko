@@ -118,7 +118,7 @@ export class MedicineService {
         'Médecin',
       rating: professional.rating || 0,
       reviewCount: professional.totalReviews || 0,
-      location: (professional.city || 'Localisation non renseignee').toUpperCase(),
+      location: (professional.city || 'Localisation non renseignée').toUpperCase(),
       latitude: professional.latitude,
       longitude: professional.longitude,
       imageUrl: this.absoluteAssetUrl(professional.avatarUrl) || '',

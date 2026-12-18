@@ -458,15 +458,15 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   protected readonly acceptedPaymentActionLabel = computed(() => {
     if (this.isPreparingPayment()) {
-      return 'Preparation...';
+      return 'Préparation…';
     }
 
-    return this.visibleProposalStep()?.reservationId ? 'Payez maintenant' : 'Préparer le paiement';
+    return this.visibleProposalStep()?.reservationId ? 'Payer maintenant' : 'Préparer le paiement';
   });
 
   protected readonly acceptedCancelActionLabel = computed(() => {
     if (this.isCancellingAcceptedProposal()) {
-      return 'Annulation...';
+      return 'Annulation…';
     }
 
     return this.visibleProposalStep()?.reservationId ? 'Annuler la réservation' : "Annuler l'offre";
@@ -2626,12 +2626,12 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     }
 
     if (!proposal.negotiationId) {
-      this.errorMessage.set('Impossible de créer la réservation: proposition introuvable.');
+      this.errorMessage.set('Impossible de créer la réservation : proposition introuvable.');
       return null;
     }
 
     if (!Number.isFinite(proposal.amount) || proposal.amount <= 0) {
-      this.errorMessage.set('Impossible de créer la réservation: montant invalide.');
+      this.errorMessage.set('Impossible de créer la réservation : montant invalide.');
       return null;
     }
 
@@ -2639,7 +2639,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     const appointmentDate = draft.appointmentDate;
     const scheduledAt = appointmentDate ? new Date(appointmentDate) : null;
     if (!appointmentDate || !scheduledAt || Number.isNaN(scheduledAt.getTime())) {
-      this.errorMessage.set('Impossible de créer la réservation: date du rendez-vous manquante.');
+      this.errorMessage.set('Impossible de créer la réservation : date du rendez-vous manquante.');
       return null;
     }
 
@@ -2652,13 +2652,13 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
     const address = draft.address?.trim().replace(/\s+/g, ' ') ?? '';
     if (address.length < 5 || address.length > 180) {
-      this.errorMessage.set('Impossible de créer la réservation: adresse du rendez-vous invalide.');
+      this.errorMessage.set('Impossible de créer la réservation : adresse du rendez-vous invalide.');
       return null;
     }
 
     const durationMinutes = Math.trunc(Number(draft.durationMinutes));
     if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 1440) {
-      this.errorMessage.set('Impossible de créer la réservation: durée du rendez-vous invalide.');
+      this.errorMessage.set('Impossible de créer la réservation : durée du rendez-vous invalide.');
       return null;
     }
 

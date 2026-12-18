@@ -33,8 +33,8 @@
           (input)="updateAdminSearch($event)"
           [placeholder]="
             activeSection() === 'structure'
-              ? 'Rechercher catégorie, sous-catégorie, service...'
-              : 'Recherche dans la section active...'
+              ? 'Rechercher catégorie, sous-catégorie, service…'
+              : 'Recherche dans la section active…'
           "
         />
       </label>
@@ -172,7 +172,7 @@
                 [disabled]="isAppBannersLoading()"
               >
                 <lucide-icon name="save" size="18"></lucide-icon
-                >{{ isAppBannersLoading() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+                >{{ isAppBannersLoading() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
               </button>
             </footer>
           </ng-container>
@@ -219,7 +219,7 @@
                 >
                   <lucide-icon name="save" size="17"></lucide-icon
                   >{{
-                    isDeliveryPricingLoading() ? 'Enregistrement...' : 'Enregistrer la tarification'
+                    isDeliveryPricingLoading() ? 'Enregistrement…' : 'Enregistrer la tarification'
                   }}
                 </button>
               </footer>
@@ -360,7 +360,7 @@
       </ng-template>
 
       <ng-template #medicalLoading>
-        <section class="admin-validation-empty">Chargement des diplômes médecins...</section>
+        <section class="admin-validation-empty">Chargement des diplômes des médecins…</section>
       </ng-template>
 
       <ng-template #overviewContent>

@@ -332,7 +332,7 @@ export class ProviderProfileComponent implements OnInit {
   protected readonly scheduleSummary = computed(() => {
     const daysCount = this.schedule().length;
     const slotsCount = this.scheduleSlotsCount();
-    if (daysCount === 0) return 'Aucun horaire publie';
+    if (daysCount === 0) return 'Aucun horaire publié';
     return `${daysCount} jour${daysCount > 1 ? 's' : ''} actif${daysCount > 1 ? 's' : ''} · ${slotsCount} plage${slotsCount > 1 ? 's' : ''}`;
   });
   protected readonly mapCoordinates = computed(() => this.resolveMapCoordinates(this.detail()));

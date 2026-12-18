@@ -462,7 +462,7 @@ export class ServicesService {
         primarySpecialty?.name ||
         primaryService?.categoryName ||
         primarySpecialty?.categoryName ||
-        'Profession non renseignee',
+        'Profession non renseignée',
       speciality:
         primaryService?.name ||
         primaryService?.categoryName ||
@@ -599,7 +599,7 @@ export class ServicesService {
   private humanLocationLabel(value: string | null): string {
     const label = value?.trim();
     if (!label) {
-      return 'Localisation non renseignee';
+      return 'Localisation non renseignée';
     }
 
     if (this.looksLikeCoordinates(label)) {

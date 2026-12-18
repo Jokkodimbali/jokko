@@ -7,7 +7,7 @@
     <p>Médiation entre prestataires et clients - {{ averageResponseLabel() }}</p>
   </header>
 
-  <section class="admin-validation-empty" *ngIf="isLoading">Chargement des litiges...</section>
+  <section class="admin-validation-empty" *ngIf="isLoading">Chargement des litiges…</section>
 
   <div class="admin-disputes-layout" *ngIf="!isLoading && disputes.length > 0; else noDisputes">
     <aside class="admin-disputes-list" aria-label="Liste des litiges">
@@ -126,7 +126,7 @@
           [value]="resolutionNote()"
           (input)="updateNote($event)"
           [disabled]="isClosed(dispute)"
-          placeholder="Message officiel de la modération..."
+          placeholder="Message officiel de la modération…"
           rows="2"
         ></textarea>
 

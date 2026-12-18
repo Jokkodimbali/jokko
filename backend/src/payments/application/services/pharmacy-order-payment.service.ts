@@ -101,7 +101,7 @@ export class PharmacyOrderPaymentService {
       (order.livraisonDemandee ? Number(order.montantLivraison ?? 0) : 0);
     if (order.livraisonDemandee && Number(order.montantLivraison ?? 0) <= 0) {
       throw new BadRequestException(
-        'Le devis de livraison doit être calcule avant le paiement.',
+        'Le devis de livraison doit être calculé avant le paiement.',
       );
     }
 

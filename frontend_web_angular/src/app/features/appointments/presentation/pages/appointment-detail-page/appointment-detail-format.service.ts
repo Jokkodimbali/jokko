@@ -45,7 +45,7 @@ export class AppointmentDetailFormatService {
       minute: '2-digit',
     })
       .format(date)
-      .replace(',', ' a')
+      .replace(',', ' à')
       .replace(':', 'h');
   }
 

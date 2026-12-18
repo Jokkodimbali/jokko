@@ -3,7 +3,7 @@
     <div>
       <span>
         <lucide-icon name="git-fork" size="20" [strokeWidth]="2.3"></lucide-icon>
-        Structure des Services
+        Structure des services
       </span>
       <p>
         Gère les catégories visibles sur la plateforme et contrôle les services déclarés par les
@@ -425,7 +425,7 @@
             >
           </div>
         </div>
-        <button type="button" (click)="closeModal()">
+        <button type="button" aria-label="Fermer la fenêtre" (click)="closeModal()">
           <lucide-icon name="x" size="20" [strokeWidth]="2.2"></lucide-icon>
         </button>
       </header>
@@ -439,7 +439,7 @@
               [(ngModel)]="form.name"
               required
               maxlength="100"
-              placeholder="Ex : Plomberie & Sanitaires"
+              placeholder="Ex. : plomberie et sanitaires"
             />
           </label>
 
@@ -506,7 +506,7 @@
         <textarea
           name="bulkCategories"
           [(ngModel)]="bulkCategoriesText"
-          placeholder="Plomberie & Sanitaires&#10;Électricité&#10;Automobile & Mécanique"
+          placeholder="Plomberie et sanitaires&#10;Électricité&#10;Automobile et mécanique"
         ></textarea>
       </ng-container>
 
@@ -518,7 +518,7 @@
             [(ngModel)]="subCategoryForm.name"
             required
             maxlength="120"
-            placeholder="Ex : Installation"
+            placeholder="Ex. : Installation"
           />
         </label>
         <label>

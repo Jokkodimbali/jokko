@@ -138,7 +138,7 @@ export class ServiceProposalPricingViewService {
     servicePrice: number | null,
     acceptedAmount: number | null,
   ): string {
-    if (!servicePrice) return 'A confirmer';
+    if (!servicePrice) return 'À confirmer';
     if (!acceptedAmount || servicePrice === acceptedAmount) return '0 FCFA';
 
     const difference = Math.abs(servicePrice - acceptedAmount);

@@ -102,7 +102,7 @@ export class CompleteReservationPrescriptionDto {
 
 export class CompleteReservationDto {
   @ApiPropertyOptional({
-    description: 'Ordonnance médicale a synchroniser avec le client.',
+    description: 'Ordonnance médicale à synchroniser avec le client.',
     type: CompleteReservationPrescriptionDto,
   })
   @IsOptional()

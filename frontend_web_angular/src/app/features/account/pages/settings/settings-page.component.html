@@ -7,7 +7,7 @@
       </button>
       <label *ngIf="isProfessionalSettings()" class="settings-page__banner-action">
         <lucide-icon name="pencil" size="18" [strokeWidth]="2.4"></lucide-icon>
-        {{ isSavingBanner() ? 'Envoi...' : 'Changer la bannière' }}
+        {{ isSavingBanner() ? 'Envoi…' : 'Changer la bannière' }}
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp"
@@ -90,7 +90,7 @@
       </span>
     </header>
 
-    <p *ngIf="isLoading()" class="settings-page__state">Synchronisation du profil...</p>
+    <p *ngIf="isLoading()" class="settings-page__state">Synchronisation du profil…</p>
     <p *ngIf="errorMessage()" class="settings-page__state settings-page__state--error">
       {{ errorMessage() }}
     </p>
@@ -189,7 +189,7 @@
           >
             <lucide-icon name="file-up" size="28" [strokeWidth]="2.4"></lucide-icon>
             <strong>{{
-              isUploadingProfessionalDocument() ? 'Upload en cours...' : 'Ajouter un justificatif'
+              isUploadingProfessionalDocument() ? 'Envoi en cours…' : 'Ajouter un justificatif'
             }}</strong>
             <span>PDF, image ou Word - 10 Mo maximum</span>
             <input
@@ -403,7 +403,7 @@
 
         <div class="settings-page__identity-grid" *ngIf="!isEditingProfile(); else editProfile">
           <div>
-            <span>Prénom & nom</span>
+            <span>Prénom et nom</span>
             <strong>{{ profile.nom || 'Non renseigné' }}</strong>
           </div>
           <div>
@@ -859,7 +859,7 @@
             <textarea
               name="treatmentNotes"
               [(ngModel)]="treatmentForm.notes"
-              placeholder="Consignes, horaire, remarque du médecin..."
+              placeholder="Consignes, horaire, remarque du médecin…"
             ></textarea>
           </label>
           <button type="submit" [disabled]="isSavingTreatment()">

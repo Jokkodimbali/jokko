@@ -48,7 +48,7 @@
         </button>
       </nav>
 
-      <p *ngIf="isLoading()" class="disputes-page__state">Chargement de vos réservations...</p>
+      <p *ngIf="isLoading()" class="disputes-page__state">Chargement de vos réservations…</p>
       <p *ngIf="errorMessage()" class="disputes-page__state disputes-page__state--error">
         {{ errorMessage() }}
       </p>
@@ -170,7 +170,7 @@
                   multiple
                   (change)="onEvidenceSelected($event)"
                 />
-                {{ isUploading() ? 'Ajout en cours...' : 'Ajouter une pièce' }}
+                {{ isUploading() ? 'Ajout en cours…' : 'Ajouter une pièce' }}
               </label>
             </div>
 
@@ -227,7 +227,7 @@
                 [strokeWidth]="2"
               ></lucide-icon>
               <strong>{{
-                isLoadingDispute() ? 'Chargement du litige...' : 'Sélectionnez un litige'
+                isLoadingDispute() ? 'Chargement du litige…' : 'Sélectionnez un litige'
               }}</strong>
               <p>
                 {{

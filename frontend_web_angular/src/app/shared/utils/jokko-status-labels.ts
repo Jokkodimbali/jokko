@@ -34,7 +34,7 @@ export function reservationStatusLabel(status: string | null | undefined): strin
     case 'ANNULEE':
       return 'Annulée';
     case 'NO_SHOW':
-      return 'Absence client';
+      return 'Absence du client';
     case 'LITIGE':
       return 'Litige';
     default:

@@ -5,7 +5,7 @@
         <lucide-icon name="archive" size="34" [strokeWidth]="2.4"></lucide-icon>
       </span>
       <div>
-        <h1>Archives & Historiques</h1>
+        <h1>Archives</h1>
         <p>Litiges clos, factures générées automatiquement et transactions financières</p>
       </div>
     </div>
@@ -17,7 +17,7 @@
           type="search"
           [(ngModel)]="searchTerm"
           (ngModelChange)="resetPage()"
-          placeholder="Recherche dans les archives..."
+          placeholder="Recherche dans les archives…"
         />
       </label>
       <button type="button" (click)="exportRows(data)">
@@ -121,7 +121,7 @@
       <p>
         {{
           isLoading
-            ? 'Préparation des historiques consolides.'
+            ? 'Préparation de l’historique consolidé…'
             : 'Impossible de charger les archives pour le moment.'
         }}
       </p>

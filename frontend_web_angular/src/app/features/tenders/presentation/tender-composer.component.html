@@ -130,6 +130,7 @@
   </button>
   <app-service-proposal-interactive-map
     [address]="address"
+    [selectedCoordinate]="mapCoordinate"
     [expanded]="mapExpanded"
     (expandedChange)="mapExpanded = $event"
     (addressSelected)="addressEdited($event)"

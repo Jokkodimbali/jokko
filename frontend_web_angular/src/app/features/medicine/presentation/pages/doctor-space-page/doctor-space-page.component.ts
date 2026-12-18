@@ -562,8 +562,17 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   );
   protected readonly isPharmacyAccount = signal(false);
   protected readonly isHardwareStoreAccount = signal(false);
+  protected readonly professionalAccessLoaded = signal(false);
+  protected readonly professionalAccessCheckFailed = signal(false);
   protected readonly isMerchantAccount = computed(
     () => this.isPharmacyAccount() || this.isHardwareStoreAccount(),
+  );
+  protected readonly showStandardSchedulingOptions = computed(
+    () =>
+      !this.isProviderSpace() ||
+      (this.professionalAccessLoaded() &&
+        !this.professionalAccessCheckFailed() &&
+        !this.isMerchantAccount()),
   );
   protected readonly serviceSectionLabel = computed(() =>
     this.isProviderSpace() ? 'Mes services' : 'Services et motifs',
@@ -648,8 +657,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   );
   protected readonly serviceNamePlaceholder = computed(() =>
     this.isProviderSpace()
-      ? 'Ex : Plomberie sanitaire, installation chauffe-eau'
-      : 'Ex : Consultation générale',
+      ? 'Ex. : Plomberie sanitaire, installation chauffe-eau'
+      : 'Ex. : Consultation générale',
   );
   protected readonly servicePriceHelp = computed(() =>
     this.isProviderSpace()
@@ -1149,13 +1158,24 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       this.pharmacyAccessSubscription = forkJoin({
         pharmacy: this.pharmacyOrdersService
           .getAccess()
-          .pipe(catchError(() => of({ isPharmacy: false }))),
+          .pipe(
+            catchError(() => {
+              this.professionalAccessCheckFailed.set(true);
+              return of({ isPharmacy: false });
+            }),
+          ),
         hardware: this.materialOrdersService
           .getAccess()
-          .pipe(catchError(() => of({ isHardwareStore: false }))),
+          .pipe(
+            catchError(() => {
+              this.professionalAccessCheckFailed.set(true);
+              return of({ isHardwareStore: false });
+            }),
+          ),
       }).subscribe(({ pharmacy, hardware }) => {
           this.isPharmacyAccount.set(pharmacy.isPharmacy);
           this.isHardwareStoreAccount.set(hardware.isHardwareStore);
+          this.professionalAccessLoaded.set(true);
           if (pharmacy.isPharmacy || hardware.isHardwareStore) {
             if (this.activeSection() === 'negotiations') {
               this.setActiveSection('consultation');
@@ -1958,7 +1978,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       case 'ANNULEE':
         return 'Ce rendez-vous a été annulé : il ne peut plus être déplacé.';
       case 'NO_SHOW':
-        return 'Ce rendez-vous est marqué absent : il ne peut plus être déplacé.';
+        return 'Ce rendez-vous est marqué comme non honoré : il ne peut plus être déplacé.';
       case 'LITIGE':
         return 'Ce rendez-vous est en litige : il ne peut plus être déplacé.';
       default:
@@ -2008,7 +2028,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.draggedAgendaReservationId = reservationId;
     event.dataTransfer?.setData('text/plain', reservationId);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-    this.showAgendaNotice('info', 'RDV saisi : déposez-le sur un nouveau jour et horaire, puis confirmez le changement.');
+    this.showAgendaNotice('info', 'Rendez-vous sélectionné : déposez-le sur un autre jour et un autre horaire, puis confirmez le changement.');
   }
 
   protected endAgendaDrag(): void {
@@ -2057,7 +2077,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       rowHeight: this.agendaRowHeight(),
     });
     if (!slot) {
-      this.showAgendaNotice('error', 'Déposez le RDV dans une case du calendrier, à droite de la colonne des heures.');
+      this.showAgendaNotice('error', 'Déposez le rendez-vous dans une case du calendrier, à droite de la colonne des heures.');
       return;
     }
     const day = this.agendaVisibleDays()[slot.dayIndex];
@@ -2102,11 +2122,11 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       return;
     }
     if (target.getTime() <= Date.now() || Number.isNaN(target.getTime())) {
-      this.showAgendaNotice('error', 'Choisissez un créneau futur : un RDV ne peut pas être déplacé dans le passé.');
+      this.showAgendaNotice('error', 'Choisissez un créneau futur : un rendez-vous ne peut pas être déplacé dans le passé.');
       return;
     }
     if (target.getTime() === new Date(reservation.dateHeure).getTime()) {
-      this.showAgendaNotice('info', 'Le RDV est déjà à cet horaire. Déposez-le sur un autre créneau.');
+      this.showAgendaNotice('info', 'Le rendez-vous est déjà prévu à cet horaire. Déposez-le sur un autre créneau.');
       return;
     }
     this.agendaPendingMove.set({ id, newDateTime: this.localAgendaDateTime(target) });
@@ -2151,7 +2171,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.agendaMoveConflict()) {
-      this.showAgendaNotice('error', 'Ce créneau chevauche un autre RDV. Choisissez un horaire libre.');
+      this.showAgendaNotice('error', 'Ce créneau chevauche un autre rendez-vous. Choisissez un horaire libre.');
       return;
     }
     if (this.agendaMoveOutsideAvailability()) {
@@ -2170,8 +2190,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           }
           this.agendaCursor.set(this.startOfDay(new Date(updated.dateHeure)));
           this.agendaPendingMove.set(null);
-          this.feedback.success('Rendez-vous reprogrammé. Le client a été notifié.');
-          this.showAgendaNotice('success', 'RDV déplacé avec succès. Le client ou patient a été notifié.');
+          this.showAgendaNotice('success', 'Rendez-vous reprogrammé. La personne concernée a été notifiée.');
         },
         error: (error: unknown) => {
           const message = getHttpErrorMessage(error, 'Ce créneau est indisponible ou ne peut pas être réservé.');
@@ -2234,9 +2253,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected agendaCancelUnavailableReason(reservation: BackendReservation): string | null {
-    if (this.isCancelledStatus(reservation.statut)) return 'Ce RDV est déjà annulé ou marqué absent.';
-    if (reservation.statut === 'TERMINEE') return 'Ce RDV est terminé et ne peut plus être annulé.';
-    if (reservation.statut === 'LITIGE') return 'Ce RDV est en litige et ne peut pas être annulé ici.';
+    if (this.isCancelledStatus(reservation.statut)) return 'Ce rendez-vous est déjà annulé ou marqué comme non honoré.';
+    if (reservation.statut === 'TERMINEE') return 'Ce rendez-vous est terminé et ne peut plus être annulé.';
+    if (reservation.statut === 'LITIGE') return 'Ce rendez-vous est en litige et ne peut pas être annulé ici.';
     return null;
   }
 
@@ -2251,7 +2270,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.agendaCancelForm.details = '';
     this.agendaReservationError.set(null);
     this.isAgendaCancelExpanded.set(true);
-    this.showAgendaNotice('info', 'Choisissez un motif et confirmez. Si le RDV est payé, son remboursement sera demandé automatiquement.');
+    this.showAgendaNotice('info', 'Choisissez un motif et confirmez. Si le rendez-vous est payé, son remboursement sera demandé automatiquement.');
   }
 
   protected cancelAgendaReservation(reservation: BackendReservation): void {
@@ -2268,7 +2287,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       : [selectedReason || 'Indisponibilité du prestataire', details].filter(Boolean).join(' — ');
     this.isAgendaReservationCancelling.set(true);
     this.agendaReservationError.set(null);
-    this.showAgendaNotice('info', 'Annulation en cours… Si le RDV est payé, le remboursement est vérifié avant confirmation.');
+    this.showAgendaNotice('info', 'Annulation en cours… Le remboursement sera vérifié si le rendez-vous est payé.');
 
     this.doctorSpaceService
       .cancelReservation(reservation.id, reason)
@@ -2281,13 +2300,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.agendaCancelForm.details = '';
           this.isAgendaCancelExpanded.set(false);
           const successMessage = reservation.statut === 'PAYEE_SEQUESTRE' || reservation.statut === 'EN_COURS'
-            ? 'RDV annulé. Le remboursement a été accepté par le fournisseur de paiement et le client ou patient a été notifié. Le crédit sur son compte peut prendre du temps.'
-            : 'RDV annulé. Le client ou patient a été notifié.';
-          this.feedback.success(successMessage);
+            ? 'Rendez-vous annulé. Le remboursement a été accepté par le prestataire de paiement et la personne concernée a été notifiée. Le délai de crédit dépend de sa banque.'
+            : 'Rendez-vous annulé. La personne concernée a été notifiée.';
           this.showAgendaNotice('success', successMessage);
         },
         error: (error: unknown) => {
-          const message = getHttpErrorMessage(error, 'Annulation impossible pour ce RDV.');
+          const message = getHttpErrorMessage(error, 'Impossible d’annuler le rendez-vous.');
           this.agendaReservationError.set(message);
           this.showAgendaNotice('error', message);
         },
@@ -2357,6 +2375,22 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const parcels = Array.from(reservation.notes?.matchAll(/Colis\s+\d+\s*\(([^)]*)\):\s*([^.]*)/gi) ?? [])
       .map((match) => `${match[2].trim()} (${match[1].trim()})`);
     return parcels.length ? parcels.join(' · ') : null;
+  }
+
+  protected agendaReservationNotes(reservation: BackendReservation): string | null {
+    const notes = reservation.notes?.trim();
+    if (!notes) return null;
+
+    if (
+      this.isProviderSpace() &&
+      reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'
+    ) {
+      const deliveryNote = this.agendaParcelNoteValue(reservation, 'Note livraison');
+      if (!deliveryNote || /^Frais de livraison déjà inclus\b/i.test(deliveryNote)) return null;
+      return deliveryNote;
+    }
+
+    return notes;
   }
 
   protected agendaReservationServiceName(reservation: BackendReservation): string {
@@ -3291,7 +3325,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.motifs.update((motifs) =>
             motifs.map((motif) => ({ ...motif, durationMinutes, pauseMinutes })),
           );
-          this.feedback.success('Paramètres des rendez-vous synchronises avec les motifs.');
+          this.feedback.success('Paramètres des rendez-vous synchronisés avec les motifs.');
         },
         error: (error) =>
           this.feedback.error(

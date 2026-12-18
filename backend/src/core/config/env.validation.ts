@@ -250,7 +250,7 @@ export function validerEnv(env: Record<string, unknown>): EnvValide {
     DATABASE_URL: databaseUrl,
     JWT_ACCESS_SECRET: jwtAccessSecret,
     JWT_REFRESH_SECRET: jwtRefreshSecret,
-    JWT_ACCESS_TTL: asString(env.JWT_ACCESS_TTL, '15m'),
+    JWT_ACCESS_TTL: asString(env.JWT_ACCESS_TTL, '7d'),
     JWT_REFRESH_TTL: asString(env.JWT_REFRESH_TTL, '30d'),
     GOOGLE_CLIENT_ID: asString(env.GOOGLE_CLIENT_ID).trim(),
     GOOGLE_MAPS_API_KEY: asString(env.GOOGLE_MAPS_API_KEY).trim(),

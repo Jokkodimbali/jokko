@@ -204,7 +204,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     },
     {
       key: 'doctors',
-      label: 'Medecins- Diplômes',
+      label: 'Médecins et diplômes',
       icon: 'stethoscope',
       badge: () => this.medicalCredentialProfiles().length,
     },
@@ -223,10 +223,10 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       badge: () => this.dashboard()?.reservations.inEscrow ?? 0,
     },
     { key: 'notifications', label: 'Notifications', icon: 'bell' },
-    { key: 'settings', label: 'Paramètres application', icon: 'sliders-horizontal' },
+    { key: 'settings', label: 'Paramètres de l’application', icon: 'sliders-horizontal' },
     {
       key: 'traffic',
-      label: 'Trafic & Analytics',
+      label: 'Trafic et statistiques',
       icon: 'chart-no-axes-combined',
       badge: () => this.trafficCount(),
     },
@@ -238,14 +238,14 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     },
     {
       key: 'regions',
-      label: 'Régions Sénégal',
+      label: 'Régions du Sénégal',
       icon: 'globe-2',
       badge: () => this.regionsReport()?.totals.regions ?? 0,
     },
     { key: 'archives', label: 'Archives', icon: 'archive', badge: () => this.closedDisputes() },
     {
       key: 'structure',
-      label: 'Structure des Services',
+      label: 'Structure des services',
       icon: 'git-fork',
       badge: () => this.serviceStructureReport()?.totals.categories ?? this.categoryTotal(),
     },

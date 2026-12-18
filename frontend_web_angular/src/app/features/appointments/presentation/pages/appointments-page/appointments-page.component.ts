@@ -415,7 +415,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       return appointment.workStartedAt ? 'Prestation en cours' : 'Prestation non démarrée';
     }
     if (appointment.status === 'ANNULEE') return 'Rendez-vous annulé';
-    if (appointment.status === 'NO_SHOW') return 'Rendez-vous non honore';
+    if (appointment.status === 'NO_SHOW') return 'Rendez-vous non honoré';
     return 'Prestation prévue';
   }
 
@@ -749,7 +749,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected scheduleItemCancelLabel(item: ScheduleItem): string {
     return item.kind === 'appointment' && this.cancellingAppointmentId() === item.appointment.id
-      ? 'Annulation...'
+      ? 'Annulation…'
       : 'Annuler';
   }
 

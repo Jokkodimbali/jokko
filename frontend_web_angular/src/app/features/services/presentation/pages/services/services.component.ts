@@ -121,12 +121,19 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedCity = signal<string>('Toutes villes');
   currentSearchLocation = signal<ProfessionalSearchLocation | null>(null);
   private readonly resolvedMobileLocationLabel = signal<string | null>(null);
-  protected readonly mobileLocationLabel = computed(
-    () =>
-      this.compactMobileLocationLabel(this.authSession.currentUser()?.address ?? '') ??
-      this.resolvedMobileLocationLabel() ??
-      'Votre localisation',
-  );
+  protected readonly mobileLocationLabel = computed(() => {
+    if (this.isLocating()) return 'Localisation en cours…';
+
+    const resolvedLabel = this.resolvedMobileLocationLabel();
+    if (this.currentSearchLocation()) {
+      return resolvedLabel && resolvedLabel !== 'Votre localisation'
+        ? (this.compactMobileLocationLabel(resolvedLabel) ?? resolvedLabel)
+        : 'Votre position actuelle';
+    }
+
+    if (this.selectedCity() === 'Toutes villes') return 'Toutes les villes';
+    return resolvedLabel ?? this.selectedCity();
+  });
   isLocating = signal<boolean>(false);
   showSearchSuggestions = signal<boolean>(false);
   showLocationMenu = signal<boolean>(false);
@@ -349,6 +356,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   });
   private searchDebounce: ReturnType<typeof setTimeout> | null = null;
   private suggestionRequestVersion = 0;
+  private locationRequestVersion = 0;
   private requestVersion = 0;
   private professionalsRequestSubscription?: Subscription;
   private suggestionsRequestSubscription?: Subscription;
@@ -618,6 +626,8 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectSearchCity(city: string): void {
+    this.locationRequestVersion += 1;
+    this.isLocating.set(false);
     this.currentSearchLocation.set(null);
     this.selectedCity.set(city);
     this.resolvedMobileLocationLabel.set(
@@ -646,12 +656,17 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
+    const requestId = ++this.locationRequestVersion;
+    this.isLocating.set(false);
     const address = filter.text.trim();
     if (!address) {
       this.selectSearchCity('Toutes villes');
       return;
     }
 
+    this.currentSearchLocation.set(null);
+    this.selectedCity.set('Toutes villes');
+    this.resolvedMobileLocationLabel.set(null);
     const cacheKey = this.normalizeLabel(address);
     const cachedLocation = this.writtenLocationCache.get(cacheKey);
     if (cachedLocation) {
@@ -662,9 +677,12 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isLocating.set(true);
     this.mapsApi.geocodeAddress(address + ', Sénégal').subscribe({
       next: (result) => {
+        if (requestId !== this.locationRequestVersion) return;
         this.isLocating.set(false);
         if (!result || !this.senegalGeolocation.isInSenegal(result.latitude, result.longitude)) {
           this.feedback.error('Cette position n’a pas été trouvée au Sénégal.');
+          this.loadProfessionals(1);
+          this.loadSearchSuggestions();
           return;
         }
 
@@ -677,8 +695,11 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.applyWrittenLocation(location);
       },
       error: () => {
+        if (requestId !== this.locationRequestVersion) return;
         this.isLocating.set(false);
-        this.feedback.error('La position écrite n’a pas pu être localisée. Vérifiez l’adresse.');
+        this.feedback.error('L’adresse saisie n’a pas pu être localisée. Vérifiez-la.');
+        this.loadProfessionals(1);
+        this.loadSearchSuggestions();
       },
     });
   }
@@ -727,6 +748,11 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private locateCurrentClient(showFailureFeedback: boolean): void {
+    const requestId = ++this.locationRequestVersion;
+    this.currentSearchLocation.set(null);
+    this.selectedCity.set('Toutes villes');
+    this.resolvedMobileLocationLabel.set(null);
+
     if (!navigator.geolocation) {
       if (showFailureFeedback) {
         this.feedback.error('La géolocalisation n’est pas prise en charge par ce navigateur.');
@@ -738,11 +764,14 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isLocating.set(true);
     this.showLocationMenu.set(false);
     this.senegalGeolocation
-      .getCurrentPosition(8_000, {
-        enableHighAccuracy: false,
-        maximumAgeMs: 5 * 60_000,
+      .getCurrentPosition(12_000, {
+        enableHighAccuracy: true,
+        maximumAgeMs: 0,
+        desiredAccuracyMeters: 150,
+        accuracyWaitMs: 3_000,
       })
       .then((coords) => {
+        if (requestId !== this.locationRequestVersion) return;
         this.currentSearchLocation.set({
           latitude: coords.latitude,
           longitude: coords.longitude,
@@ -753,17 +782,22 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isLocating.set(false);
         this.loadProfessionals(1);
         this.loadSearchSuggestions();
-        this.resolveMobileLocationLabel(coords.latitude, coords.longitude);
+        this.resolveMobileLocationLabel(coords.latitude, coords.longitude, requestId);
       })
       .catch((error: unknown) => {
+        if (requestId !== this.locationRequestVersion) return;
         this.isLocating.set(false);
         this.currentSearchLocation.set(null);
         if (showFailureFeedback) {
           const message = error instanceof Error ? error.message : '';
+          const normalizedMessage = message
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
           this.feedback.error(
-            message.includes('permission denied')
+            /permission denied|autorisation.*refusee|acces.*refuse/.test(normalizedMessage)
               ? 'Autorisez l’accès à votre position pour afficher les prestataires réellement proches.'
-              : message.includes('outside Senegal')
+              : /outside senegal|en dehors du senegal/.test(normalizedMessage)
                 ? 'Aucune position GPS située au Sénégal n’a été reçue. Vérifiez le GPS de l’appareil puis réessayez.'
                 : 'Votre position n’a pas pu être déterminée. Vérifiez que la localisation de l’appareil est activée, puis réessayez.',
           );
@@ -1586,9 +1620,14 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       .join(', ');
   }
 
-  private resolveMobileLocationLabel(latitude: number, longitude: number): void {
+  private resolveMobileLocationLabel(
+    latitude: number,
+    longitude: number,
+    requestId: number,
+  ): void {
     this.mapsApi.reverseGeocode({ latitude, longitude }).subscribe({
       next: (result) => {
+        if (requestId !== this.locationRequestVersion) return;
         const address = this.compactMobileLocationLabel(result?.formattedAddress ?? '');
         if (address) {
           this.resolvedMobileLocationLabel.set(address);

@@ -80,12 +80,12 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_TOKEN_MISSING: {
       code: 'AUTH_TOKEN_MISSING',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.UNAUTHORIZED,
-      message: "Le token d'authentification est manquant.",
+      message: "Le jeton d'authentification est manquant.",
     },
     AUTH_TOKEN_INVALID: {
       code: 'AUTH_TOKEN_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.UNAUTHORIZED,
-      message: "Le token d'authentification est invalide.",
+      message: "Le jeton d'authentification est invalide.",
     },
     AUTH_FORBIDDEN: {
       code: 'AUTH_FORBIDDEN',
@@ -1006,7 +1006,7 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_TIME_SLOT_UNAVAILABLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Ce créneau vient detre réservé par un autre client. Choisissez un autre horaire.',
+        'Ce créneau vient d’être réservé par un autre client. Choisissez un autre horaire.',
     },
     RESERVATIONS_OUTSIDE_AVAILABILITY: {
       code: 'RESERVATIONS_OUTSIDE_AVAILABILITY',

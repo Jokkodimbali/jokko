@@ -175,7 +175,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
     const agreedPrice = this.toPositiveAmount(appointment?.agreedPrice);
 
     if (!servicePrice) {
-      return 'A confirmer';
+      return 'À confirmer';
     }
 
     if (!agreedPrice || servicePrice === agreedPrice) {
@@ -189,7 +189,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected readonly basePriceLabel = computed(() => {
     const appointment = this.appointment();
     const servicePrice = this.toPositiveAmount(appointment?.servicePrice);
-    return servicePrice ? `${this.formatAmountValue(servicePrice)} FCFA` : 'A confirmer';
+    return servicePrice ? `${this.formatAmountValue(servicePrice)} FCFA` : 'À confirmer';
   });
   protected readonly hasNegotiatedDiscount = computed(() => {
     const appointment = this.appointment();
@@ -293,7 +293,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected pay(): void {
     const appointment = this.appointment();
 
-    if (!appointment || this.isPaying()) {
+    if (!appointment || this.isPaying() || this.isCancelling()) {
       return;
     }
     if (!this.availableMethods().includes(this.selectedMethod())) {
@@ -328,7 +328,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
             window.location.href = payment.paymentUrl;
             return;
           }
-          this.errorMessage.set('Le fournisseur de paiement n’a pas fourni de lien sécurisé. Aucun paiement n’a été confirmé.');
+          this.errorMessage.set('Le prestataire de paiement n’a pas fourni de lien sécurisé. Aucun paiement n’a été confirmé.');
         },
         error: (error) => {
           this.handlePaymentInitiationError(error, appointment);
@@ -362,7 +362,7 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected cancelReservation(): void {
     const appointment = this.appointment();
 
-    if (!appointment || this.isCancelling()) {
+    if (!appointment || this.isCancelling() || this.isPaying()) {
       return;
     }
 

@@ -1,6 +1,7 @@
 import { firstValueFrom } from 'rxjs';
 import { SenegalGeolocationService } from '../../../core/location/senegal-geolocation.service';
 import { MapsApiService } from '../../../shared/maps/maps-api.service';
+import { MapCoordinate } from '../../../shared/maps/map.models';
 import { normalizeSearchText } from '../../../shared/utils/normalize-search-text';
 import { CommonModule } from '@angular/common';
 import {
@@ -67,6 +68,11 @@ export class TenderComposerComponent {
   protected description = '';
   protected address = '';
   protected coordinate: { lat: number; lng: number } | null = null;
+  protected get mapCoordinate(): MapCoordinate | null {
+    return this.coordinate
+      ? { latitude: this.coordinate.lat, longitude: this.coordinate.lng }
+      : null;
+  }
   protected price = 10000;
   protected date = '';
   protected time = '';

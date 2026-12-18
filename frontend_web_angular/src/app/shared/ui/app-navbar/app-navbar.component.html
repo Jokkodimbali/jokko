@@ -163,7 +163,7 @@
           </header>
 
           <p *ngIf="isNotificationsLoading()" class="app-navbar__notifications-state">
-            Chargement...
+            Chargement…
           </p>
           <p
             *ngIf="!isNotificationsLoading() && notificationPreview().length === 0"
@@ -413,7 +413,7 @@
       <a routerLink="/notifications" (click)="closeNotificationsMenu()">Tout voir</a>
     </header>
 
-    <p *ngIf="isNotificationsLoading()" class="app-navbar__notifications-state">Chargement...</p>
+    <p *ngIf="isNotificationsLoading()" class="app-navbar__notifications-state">Chargement…</p>
     <p
       *ngIf="!isNotificationsLoading() && notificationPreview().length === 0"
       class="app-navbar__notifications-state"

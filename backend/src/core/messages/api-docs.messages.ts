@@ -388,7 +388,7 @@ export const API_DOCS = {
     rejectPriceAdjustmentSuccess: 'Ajustement de prix refusé avec succès',
     completeSuccess: 'Réservation terminée avec succès',
     submitReviewSuccess: 'Avis client enregistré avec succès',
-    noShowSuccess: 'Absence client enregistrée avec succès',
+    noShowSuccess: 'Absence du client enregistrée avec succès',
     markPaidSuccess: 'Réservation marquée comme payée avec succès',
     startSuccess: 'Réservation démarrée avec succès',
     disputeSuccess: 'Litige ouvert avec succès',

@@ -14,7 +14,7 @@
         <input
           type="search"
           [value]="search()"
-          placeholder="Rechercher un message..."
+          placeholder="Rechercher un message…"
           (input)="updateSearchFromEvent($event)"
         />
       </label>
@@ -47,7 +47,7 @@
       </div>
 
       <p *ngIf="isLoadingConversations()" class="messages-page__state">
-        Chargement des conversations...
+        Chargement des conversations…
       </p>
       <p *ngIf="!isLoadingConversations() && !currentUser()" class="messages-page__state">
         Connectez-vous pour retrouver vos messages.
@@ -261,7 +261,7 @@
         <input
           type="search"
           [value]="threadSearch()"
-          placeholder="Rechercher dans cette discussion..."
+          placeholder="Rechercher dans cette discussion…"
           (input)="updateThreadSearchFromEvent($event)"
         />
         <small *ngIf="threadSearch().trim()">{{ filteredMessages().length }} résultat{{ filteredMessages().length === 1 ? '' : 's' }}</small>
@@ -272,7 +272,7 @@
           {{ errorMessage() }}
         </p>
         <p *ngIf="isLoadingMessages()" class="messages-page__state">
-          Chargement de la discussion...
+          Chargement de la discussion…
         </p>
 
         <article
@@ -589,7 +589,7 @@
           {{ errorMessage() }}
         </p>
         <ng-container *ngIf="isLoadingConversations(); else chooseConversation">
-          <p class="messages-page__state">Chargement de la discussion...</p>
+          <p class="messages-page__state">Chargement de la discussion…</p>
         </ng-container>
         <ng-template #chooseConversation>
           <lucide-icon name="message-circle" size="52" [strokeWidth]="2"></lucide-icon>

@@ -277,7 +277,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
     }
 
     if (this.isLoadingSlots()) {
-      return 'Chargement des heures du médecin...';
+      return 'Chargement des heures du médecin…';
     }
 
     if (this.selectedDateSlots().length === 0) {
@@ -773,7 +773,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
     if (this.appointmentFor() === 'ME') {
       return (
-        this.appointmentAddressOverride() || this.userAddress() || 'Adresse a ajouter au profil'
+        this.appointmentAddressOverride() || this.userAddress() || 'Adresse à ajouter au profil'
       );
     }
     return this.normalizeText(this.relativePatient().address) || 'Adresse du proche a renseigner';
@@ -781,7 +781,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected selectedServiceSummary(): string {
     const service = this.selectedService();
-    if (!service) return 'Sélectionnez un motif de consultation...';
+    if (!service) return 'Sélectionnez un motif de consultation…';
     return `${service.nom} - ${this.serviceDurationMinutes(service)} min`;
   }
 
@@ -1100,7 +1100,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   }
 
   private limitNotes(value: string): string {
-    return value.length <= 1000 ? value : value.slice(0, 997).trimEnd() + '...';
+    return value.length <= 1000 ? value : value.slice(0, 997).trimEnd() + '…';
   }
 
   private formatLocationNote(): string {

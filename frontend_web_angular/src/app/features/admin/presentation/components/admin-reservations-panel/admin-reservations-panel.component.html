@@ -13,7 +13,7 @@
           name="search"
           type="search"
           [(ngModel)]="search"
-          placeholder="Client, service, adresse..."
+          placeholder="Client, service, adresse…"
       /></label>
       <label>
         <select name="status" [(ngModel)]="status">
@@ -78,7 +78,7 @@
         </tbody>
       </table>
       <div class="admin-reservations__state" *ngIf="isLoading()">
-        Chargement des réservations...
+        Chargement des réservations…
       </div>
       <div class="admin-reservations__state" *ngIf="!isLoading() && reservations().length === 0">
         Aucune réservation sur cette période.
@@ -100,7 +100,7 @@
       </footer>
     </article>
     <article class="admin-reservations__detail" *ngIf="selected() as reservation">
-      <button type="button" (click)="selected.set(null)">
+      <button type="button" aria-label="Fermer le détail de la réservation" (click)="selected.set(null)">
         <lucide-icon name="x" size="18"></lucide-icon>
       </button>
       <h2>{{ reservation.service?.nom || 'Réservation' }}</h2>

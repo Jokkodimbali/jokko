@@ -53,7 +53,7 @@ const allowedServiceImageMimeTypes = new Set([
   'image/svg+xml',
 ]);
 
-@ApiTags('Admin - Structure des Services')
+@ApiTags('Administration - Structure des services')
 @ApiBearerAuth()
 @Controller('admin/service-structure')
 @UseGuards(JwtAuthGuard, RolesGuard)

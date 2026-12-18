@@ -149,7 +149,7 @@
   />
 
   <section *ngIf="isLoading()" class="service-proposal__state">
-    Chargement de la proposition...
+    Chargement de la proposition…
   </section>
 
   <section *ngIf="errorMessage()" class="service-proposal__state service-proposal__state--error">
@@ -186,7 +186,7 @@
                 aria-label="Négociation en cours"
               >
                 <div class="service-proposal__waiting-copy">
-                  <h1>N&eacute;gociation en cours...</h1>
+                  <h1>N&eacute;gociation en cours…</h1>
                   <p>
                     Veuillez patienter pendant que {{ proposalClientName() }} examine votre
                     contre-offre sur son application client.
@@ -380,7 +380,7 @@
                       <lucide-icon name="check" size="17" [strokeWidth]="2.6"></lucide-icon>
                       {{
                         isProviderProposalSubmitting()
-                          ? 'Traitement...'
+                          ? 'Traitement…'
                           : providerCounterActionLabel()
                       }}
                     </button>
@@ -607,7 +607,7 @@
                           <div class="service-proposal__parcel-head" role="row">
                             <span>N de colis</span>
                             <span>Aperçu</span>
-                            <span>Description & dimensions</span>
+                            <span>Description et dimensions</span>
                             <span>Action</span>
                           </div>
                           <p *ngIf="parcels().length === 0" class="service-proposal__parcel-empty">
@@ -632,7 +632,7 @@
                               type="text"
                               [ngModel]="parcel.description"
                               (ngModelChange)="updateParcelDescription(parcel.id, $event)"
-                              placeholder="ex : Carton lourd d'imprimantes ..."
+                              placeholder="Ex. : Carton lourd d’imprimantes…"
                             />
                             <button
                               type="button"
@@ -680,7 +680,7 @@
                               ></lucide-icon>
                             </span>
                             <span class="service-proposal__field-copy">
-                              <small>Date & heure de retrait colis</small>
+                              <small>Date et heure de retrait du colis</small>
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
@@ -715,7 +715,7 @@
                               type="text"
                               [ngModel]="parcelNote()"
                               (ngModelChange)="updateParcelNote($event)"
-                              placeholder="Remplissez la note utile pour la livraison..."
+                              placeholder="Remplissez la note utile pour la livraison…"
                             />
                           </span>
                         </label>
@@ -860,7 +860,7 @@
                               ></lucide-icon>
                             </span>
                             <span class="service-proposal__field-copy">
-                              <small>Date &amp; heure d'intervention</small>
+                              <small>Date et heure d’intervention</small>
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
@@ -930,8 +930,8 @@
                   >
                     {{
                       isParcelDeliveryService()
-                        ? 'Continuer vers la finalisation de la livraison'
-                        : 'Continuer vers la finalisation'
+                        ? 'Continuer vers le prix de la livraison'
+                        : 'Continuer vers le prix de la prestation'
                     }}
                     <lucide-icon name="chevron-right" size="17" [strokeWidth]="2.4"></lucide-icon>
                   </button>
@@ -1064,7 +1064,7 @@
                       aria-label="Négociation en cours"
                     >
                       <div class="service-proposal__waiting-copy">
-                        <h1>N&eacute;gociation en cours...</h1>
+                        <h1>N&eacute;gociation en cours…</h1>
                         <p>
                           Veuillez patienter pendant que {{ displayName() }} examine votre
                           proposition sur son application prestataire.
@@ -1113,10 +1113,10 @@
                       <button
                         type="button"
                         class="service-proposal__cancel-offer"
-                        [disabled]="isCancellingProposal()"
+                        [disabled]="proposalAction() !== null"
                         (click)="cancelPendingProposal()"
                       >
-                        {{ isCancellingProposal() ? 'Annulation en cours...' : "Annuler l'offre" }}
+                        {{ proposalAction() === 'cancel' ? 'Annulation en cours…' : "Annuler l'offre" }}
                       </button>
                     </section>
 
@@ -1214,9 +1214,9 @@
                           <lucide-icon name="check" size="17" [strokeWidth]="2.6"></lucide-icon>
                           {{
                             isRespondingToCounterOffer()
-                              ? 'Traitement...'
+                              ? 'Traitement…'
                               : !isMaterialQuoteStateReady()
-                                ? 'Vérification du devis...'
+                                ? 'Vérification du devis…'
                                 : counterActionLabel()
                           }}
                         </button>
@@ -1224,10 +1224,10 @@
                         <button
                           type="button"
                           class="service-proposal__counter-refuse service-proposal__counter-refuse--modern"
-                          [disabled]="isCancellingProposal()"
+                          [disabled]="proposalAction() !== null"
                           (click)="refuseProviderCounterOffer()"
                         >
-                          {{ isCancellingProposal() ? 'Refus en cours...' : 'Refuser la mission' }}
+                          {{ proposalAction() === 'refuse' ? 'Refus en cours…' : 'Refuser la contre-offre' }}
                         </button>
                       </div>
 
@@ -1429,7 +1429,7 @@
           class="service-proposal__booking-detail-row"
           (click)="openDetailsModal('schedule')"
         >
-          <span>Date &amp; heure</span>
+          <span>Date et heure</span>
           <strong>{{ formattedDate() }} à {{ selectedSlotLabel() }}</strong>
         </button>
         <button
@@ -1502,7 +1502,7 @@
         />
 
         <div *ngIf="isMaterialQuotesLoading()" class="service-proposal__materials-empty">
-          <strong>Vérification du devis matériel...</strong>
+          <strong>Vérification du devis matériel…</strong>
           <p>Nous synchronisons les articles ajoutes par le prestataire.</p>
         </div>
 
@@ -1617,6 +1617,7 @@
     [availabilityLabel]="availabilityLabel()"
     [loadingSlots]="isLoadingAvailabilitySlots() || isCheckingAvailability()"
     [address]="activeModalAddress()"
+    [coordinate]="appointmentAddressCoordinate()"
     [parcelContactName]="activeModalContactName()"
     [parcelContactPhone]="activeModalContactPhone()"
     [suggestions]="addressSuggestions()"

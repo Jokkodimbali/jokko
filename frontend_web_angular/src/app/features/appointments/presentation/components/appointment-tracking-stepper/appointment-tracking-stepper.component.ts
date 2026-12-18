@@ -13,14 +13,14 @@ const APPOINTMENT_JOURNEY_LABELS = [
   'Négociation prix',
   'Paiement',
   'Confirmé',
-  'Suivi rendez-vous',
+  'Suivi du rendez-vous',
 ] as const;
 
 const MEDICINE_APPOINTMENT_JOURNEY_LABELS = [
   'Informations patient',
   'Paiement',
   'Confirmé',
-  'Suivi rendez-vous',
+  'Suivi du rendez-vous',
 ] as const;
 
 function journeySteps(

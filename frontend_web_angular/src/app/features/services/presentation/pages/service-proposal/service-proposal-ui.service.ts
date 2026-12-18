@@ -35,7 +35,7 @@ export class ServiceProposalUiService {
   }
 
   checkoutTotalLabel(isFixedPriceService: boolean): string {
-    return isFixedPriceService ? 'TOTAL A PAYER' : 'TOTAL A AUTORISER';
+    return isFixedPriceService ? 'TOTAL À PAYER' : 'TOTAL À AUTORISER';
   }
 
   submitButtonLabel(input: {
@@ -46,12 +46,12 @@ export class ServiceProposalUiService {
   }): string {
     if (input.isSubmitting) {
       if (input.hasCustomServiceName) {
-        return "Envoi de l'offre...";
+        return "Envoi de l'offre…";
       }
 
       return input.isFixedPriceService || !input.isOfferAdjusted
-        ? 'Création de la réservation...'
-        : 'Envoi de la contre-offre...';
+        ? 'Création de la réservation…'
+        : 'Envoi de la contre-offre…';
     }
 
     if (input.hasCustomServiceName) {

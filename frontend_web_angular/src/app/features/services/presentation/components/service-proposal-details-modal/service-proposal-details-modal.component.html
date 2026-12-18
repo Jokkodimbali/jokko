@@ -94,7 +94,7 @@
           maxlength="200"
           required
           autocomplete="off"
-          placeholder="ex : Soudure de portail, Peinture..."
+          placeholder="Ex. : Soudure de portail, peinture…"
           [(ngModel)]="customServiceName"
         />
         <button type="submit">
@@ -156,7 +156,7 @@
             size="15"
             [strokeWidth]="2.5"
           />
-          {{ locatingAddress ? 'Localisation...' : 'Utiliser ma position actuelle' }}
+          {{ locatingAddress ? 'Localisation…' : 'Utiliser ma position actuelle' }}
         </button>
       </div>
 
@@ -187,6 +187,7 @@
         <label>Sélectionner sur la carte</label>
         <app-service-proposal-interactive-map
           [address]="address"
+          [selectedCoordinate]="coordinate"
           [expanded]="isAddressMapExpanded"
           (addressSelected)="addressChanged.emit($event)"
           (addressResolved)="addressResolved.emit($event)"
@@ -201,7 +202,7 @@
 
     <footer *ngIf="mode === 'schedule'">
       <button type="button" *ngIf="mode === 'schedule'" (click)="close.emit()">
-        Appliquer la date & heure
+        Appliquer la date et l’heure
       </button>
     </footer>
   </article>

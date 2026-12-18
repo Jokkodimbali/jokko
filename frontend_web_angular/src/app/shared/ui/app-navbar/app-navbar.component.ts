@@ -281,6 +281,12 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     return items;
   });
   protected readonly navItems = computed<AppNavItem[]>(() => {
+    if (this.currentUser()?.role === 'ADMIN') {
+      return this.clientNavItems.filter(
+        (item) => item !== this.tenderNavItem && item.route !== '/appointments',
+      );
+    }
+
     const professional = this.professionalNavItems();
     if (!professional.length) return this.clientNavItems;
     return [...professional, { label: 'Messages', icon: 'message-circle', route: '/messages' }];

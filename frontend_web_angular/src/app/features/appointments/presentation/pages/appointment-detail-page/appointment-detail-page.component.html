@@ -274,9 +274,9 @@
             <button type="button" aria-label="Options trajet">
               <lucide-icon name="sliders-horizontal" size="17" [strokeWidth]="2.5"></lucide-icon>
             </button>
-            <button type="button" class="appointment-detail__upcoming-map-action--active">
+            <span class="appointment-detail__upcoming-map-action--active" aria-hidden="true">
               <lucide-icon name="clock-3" size="17" [strokeWidth]="2.5"></lucide-icon>
-            </button>
+            </span>
             <span>
               <lucide-icon name="send" size="16" [strokeWidth]="2.3"></lucide-icon>
               GPS inactif
@@ -891,7 +891,7 @@
               <div class="appointment-detail__teleconsultation-composer">
                 <input
                   type="text"
-                  placeholder="Écrivez un message..."
+                  placeholder="Écrivez un message…"
                   aria-label="Message de téléconsultation"
                   [ngModel]="teleconsultationChatDraft()"
                   (ngModelChange)="teleconsultationChatDraft.set($event)"
@@ -925,7 +925,7 @@
                   [disabled]="isUploadingTeleconsultationDocument()"
                   (click)="teleconsultationDocumentInput.click()"
                 >
-                  {{ isUploadingTeleconsultationDocument() ? 'Envoi...' : '+ Ajouter' }}
+                  {{ isUploadingTeleconsultationDocument() ? 'Envoi…' : '+ Ajouter' }}
                 </button>
               </header>
               <p
@@ -981,7 +981,7 @@
               (click)="confirmTeleconsultationCompleted(appointment)"
             >
               <lucide-icon name="circle-check" size="18" />
-              {{ isUpdatingStatus() ? 'Confirmation...' : 'Terminer la téléconsultation' }}
+              {{ isUpdatingStatus() ? 'Confirmation…' : 'Terminer la téléconsultation' }}
             </button>
           </aside>
         </section>
@@ -1158,14 +1158,14 @@
                       (ngModelChange)="updateMedicalDraft('act', $event)"
                       placeholder="Ex. : Auscultation cardiopulmonaire"
                     />
-                    <button type="button" (click)="addMedicalRecord('act')">
+                    <button type="button" aria-label="Ajouter un acte médical" (click)="addMedicalRecord('act')">
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
                     </button>
                   </div>
                   <ul class="appointment-detail__medical-list">
                     <li *ngFor="let act of medicalActs(); let index = index">
                       <span>{{ act }}</span>
-                      <button type="button" (click)="removeMedicalRecord('act', index)">
+                      <button type="button" aria-label="Supprimer cet acte médical" (click)="removeMedicalRecord('act', index)">
                         <lucide-icon name="trash-2" size="14" [strokeWidth]="2.4"></lucide-icon>
                       </button>
                     </li>
@@ -1190,14 +1190,14 @@
                       (ngModelChange)="updateMedicalDraft('vaccine', $event)"
                       placeholder="Ex. : Vaxigrip Tetra"
                     />
-                    <button type="button" (click)="addMedicalRecord('vaccine')">
+                    <button type="button" aria-label="Ajouter un vaccin" (click)="addMedicalRecord('vaccine')">
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
                     </button>
                   </div>
                   <ul class="appointment-detail__medical-list">
                     <li *ngFor="let vaccine of medicalVaccines(); let index = index">
                       <span>{{ vaccine }}</span>
-                      <button type="button" (click)="removeMedicalRecord('vaccine', index)">
+                      <button type="button" aria-label="Supprimer ce vaccin" (click)="removeMedicalRecord('vaccine', index)">
                         <lucide-icon name="trash-2" size="14" [strokeWidth]="2.4"></lucide-icon>
                       </button>
                     </li>
@@ -1224,14 +1224,14 @@
                       (ngModelChange)="updateMedicalDraft('treatment', $event)"
                       placeholder="Ex. : Paracétamol 1g toutes les 6 heures"
                     />
-                    <button type="button" (click)="addMedicalRecord('treatment')">
+                    <button type="button" aria-label="Ajouter un traitement" (click)="addMedicalRecord('treatment')">
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
                     </button>
                   </div>
                   <ul class="appointment-detail__medical-list">
                     <li *ngFor="let treatment of medicalTreatments(); let index = index">
                       <span>{{ treatment }}</span>
-                      <button type="button" (click)="removeMedicalRecord('treatment', index)">
+                      <button type="button" aria-label="Supprimer ce traitement" (click)="removeMedicalRecord('treatment', index)">
                         <lucide-icon name="trash-2" size="14" [strokeWidth]="2.4"></lucide-icon>
                       </button>
                     </li>
@@ -1457,7 +1457,7 @@
               [attr.aria-pressed]="isSatelliteMapEnabled()"
             >
               <lucide-icon name="globe" size="14" [strokeWidth]="2.4"></lucide-icon>
-              {{ isSatelliteMapEnabled() ? 'Plan' : 'Aerial View' }}
+              {{ isSatelliteMapEnabled() ? 'Plan' : 'Vue satellite' }}
             </button>
             <button
               type="button"
@@ -1947,7 +1947,7 @@
               maxlength="500"
               [ngModel]="reviewComment()"
               (ngModelChange)="updateReviewComment($event)"
-              placeholder="Décrivez votre expérience..."
+              placeholder="Décrivez votre expérience…"
               required
             ></textarea>
             <small>{{ reviewCommentLength() }}/500</small>
@@ -1959,7 +1959,7 @@
             Annuler
           </button>
           <button type="submit">
-            {{ isSubmittingReview() ? 'Publication...' : 'Publier mon avis' }}
+            {{ isSubmittingReview() ? 'Publication…' : 'Publier mon avis' }}
           </button>
         </footer>
       </form>
@@ -1970,7 +1970,7 @@
       class="appointment-detail__modal appointment-detail__review-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="Avis publie"
+      aria-label="Avis publié"
     >
       <article class="appointment-detail__review-thanks">
         <span>

@@ -45,10 +45,10 @@ export class MessageComposerComponent {
   }
 
   protected get placeholder(): string {
-    if (this.isDisabled) return 'Tapez votre message...';
-    if (this.isRecordingVoice) return 'Parlez maintenant...';
-    if (this.isUploadingMedia) return 'Préparation du média...';
-    return 'Tapez votre message...';
+    if (this.isDisabled) return 'Tapez votre message…';
+    if (this.isRecordingVoice) return 'Parlez maintenant…';
+    if (this.isUploadingMedia) return 'Préparation du média…';
+    return 'Tapez votre message…';
   }
 
   protected updateDraftFromEvent(event: Event): void {

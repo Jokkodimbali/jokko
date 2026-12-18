@@ -11,7 +11,7 @@
 
   <section *ngIf="isLoading()" class="pharmacy-order__loading" aria-live="polite">
     <span class="pharmacy-order__spinner" aria-hidden="true"></span>
-    <p>Chargement de votre commande...</p>
+    <p>Chargement de votre commande…</p>
   </section>
 
   <p *ngIf="errorMessage()" class="pharmacy-order__error" role="alert">{{ errorMessage() }}</p>
@@ -181,7 +181,7 @@
               name="pharmacyNote"
               rows="3"
               maxlength="1000"
-              placeholder="Ajoutez une précision utile..."
+              placeholder="Ajoutez une précision utile…"
               [(ngModel)]="pharmacyNote"
             ></textarea>
           </label>
@@ -195,7 +195,7 @@
               class="pharmacy-order__spinner pharmacy-order__spinner--button"
               aria-hidden="true"
             ></span>
-            {{ isSubmitting() ? 'Envoi en cours...' : 'Confirmer ma réponse' }}
+            {{ isSubmitting() ? 'Envoi en cours…' : 'Envoyer ma réponse' }}
           </button>
         </form>
 

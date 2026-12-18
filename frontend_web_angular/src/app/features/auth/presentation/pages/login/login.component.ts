@@ -192,7 +192,7 @@ export class LoginComponent implements OnInit {
 
     if (this.isLocalhostGoogleOrigin()) {
       this.errorMessage.set(
-        'Connexion Google indisponible en local : ajoutez http://localhost:4200 dans les origines autorisees du client OAuth Google, puis rechargez la page.',
+        'Connexion Google indisponible en local : ajoutez http://localhost:4200 dans les origines autorisées du client OAuth Google, puis rechargez la page.',
       );
       return;
     }

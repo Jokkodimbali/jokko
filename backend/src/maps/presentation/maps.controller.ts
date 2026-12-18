@@ -79,6 +79,6 @@ export class MapsController {
   @ApiOperation({ summary: 'Calculer un itinéraire.' })
   async computeRoutes(@Body() body: ComputeRoutesDto) {
     const result = await this.computeRoutesUseCase.execute(body);
-    return createApiResponse(result, 'Itinéraire calcule.');
+    return createApiResponse(result, 'Itinéraire calculé.');
   }
 }

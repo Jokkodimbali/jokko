@@ -68,7 +68,7 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
         creeLe: '2026-04-23T10:30:00.000Z',
         service: {
           id: '760e8400-e29b-41d4-a716-446655440021',
-          nom: 'Plomberie a domicile',
+          nom: 'Plomberie à domicile',
           prix: 12000,
           typePrix: 'FIXE',
         },
@@ -110,7 +110,7 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
           creeLe: '2026-04-23T10:30:00.000Z',
           service: {
             id: '760e8400-e29b-41d4-a716-446655440021',
-            nom: 'Plomberie a domicile',
+            nom: 'Plomberie à domicile',
             prix: 12000,
             typePrix: 'FIXE',
           },
@@ -150,7 +150,7 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
     profileData: {
       id: '850e8400-e29b-41d4-a716-446655440003',
       utilisateurId: '850e8400-e29b-41d4-a716-446655440099',
-      biographie: 'Professionnel verifie specialise en plomberie et sanitaire',
+      biographie: 'Professionnel vérifié et spécialisé en plomberie et en sanitaire',
       nomEntreprise: 'Samba Services',
       statutKyc: 'VERIFIE',
       ville: 'Dakar',
@@ -169,16 +169,16 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
       id: '960e8400-e29b-41d4-a716-446655440031',
       profilProfessionnelId: '850e8400-e29b-41d4-a716-446655440003',
       categorieId: '750e8400-e29b-41d4-a716-446655440002',
-      nom: 'Depannage plomberie',
-      description: 'Intervention rapide a domicile',
+      nom: 'Dépannage plomberie',
+      description: 'Intervention rapide à domicile',
       prix: 15000,
       typePrix: 'FIXE',
       estDisponible: true,
     },
     portfolioData: {
       id: 'a60e8400-e29b-41d4-a716-446655440032',
-      titre: 'Renovation salle de bain',
-      description: 'Pose complete de nouveaux equipements sanitaires',
+      titre: 'Rénovation de salle de bains',
+      description: 'Pose complète de nouveaux équipements sanitaires',
       urlImage: 'https://cdn.jokko.sn/portfolio/salle-de-bain.jpg',
     },
     availabilityData: {
@@ -192,13 +192,13 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
       {
         id: 'c60e8400-e29b-41d4-a716-446655440034',
         note: 5,
-        commentaire: 'Tres satisfait de la prestation.',
+        commentaire: 'Très satisfait de la prestation.',
         reviewedAt: '2026-04-27T18:30:00.000Z',
         dateHeure: '2026-04-27T16:00:00.000Z',
         creeLe: '2026-04-25T10:15:00.000Z',
         service: {
           id: '960e8400-e29b-41d4-a716-446655440031',
-          nom: 'Depannage plomberie',
+          nom: 'Dépannage plomberie',
         },
         client: {
           id: '550e8400-e29b-41d4-a716-446655440000',
@@ -212,7 +212,7 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
         id: '850e8400-e29b-41d4-a716-446655440003',
         utilisateurId: '850e8400-e29b-41d4-a716-446655440099',
         biographie:
-          'Professionnel verifie specialise en plomberie et sanitaire',
+          'Professionnel vérifié et spécialisé en plomberie et en sanitaire',
         nomEntreprise: 'Samba Services',
         urlPieceIdentiteRecto: 'https://cdn.jokko.sn/kyc/samba-fall-recto.png',
         urlPieceIdentiteVerso: 'https://cdn.jokko.sn/kyc/samba-fall-verso.png',
@@ -248,7 +248,7 @@ export const SWAGGER_RESPONSE_EXAMPLES = {
         services: [
           {
             id: '960e8400-e29b-41d4-a716-446655440031',
-            name: 'Depannage plomberie',
+            name: 'Dépannage plomberie',
             price: 15000,
             priceType: 'FIXE',
             categoryId: '750e8400-e29b-41d4-a716-446655440002',

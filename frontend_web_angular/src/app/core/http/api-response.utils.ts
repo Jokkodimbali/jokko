@@ -3,7 +3,7 @@ import { ApiErrorResponse, ApiResponse } from './api-response.models';
 
 export function unwrapApiResponse<T>(response: ApiResponse<T>): T {
   if (response.data === undefined) {
-    throw new Error('API response data is missing.');
+    throw new Error('Les données reçues du serveur sont manquantes.');
   }
 
   return response.data;

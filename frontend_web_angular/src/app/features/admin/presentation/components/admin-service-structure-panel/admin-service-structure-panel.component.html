@@ -221,7 +221,7 @@
           >
             <lucide-icon name="users-round" size="16" [strokeWidth]="2.2"></lucide-icon>
             <select
-              aria-label="Type d'espace a appliquer a toutes les sous-categories"
+              aria-label="Type d’espace à appliquer à toutes les sous-catégories"
               [disabled]="actionId === category.id || category.subCategories.length === 0"
               (click)="$event.stopPropagation()"
               (change)="applySpaceTypeToCategory(category, $any($event.target).value, $event)"
@@ -359,7 +359,7 @@
         <ng-template #categoryEmpty>
           <div class="service-category-empty">
             <strong>Aucune sous-catégorie visible avec les filtres actuels.</strong>
-            <span>Modifiez la recherche ou les filtres pour revoir les éléments masques.</span>
+            <span>Modifiez la recherche ou les filtres pour revoir les éléments masqués.</span>
           </div>
         </ng-template>
       </div>
@@ -421,7 +421,7 @@
                 modalMode === 'confirm-delete-category' ||
                 modalMode === 'confirm-delete-subcategory'
               "
-              >Suppression définitive autorisée seulement pour un élément inutilise.</small
+              >La suppression définitive est réservée aux éléments inutilisés.</small
             >
           </div>
         </div>
@@ -597,7 +597,7 @@
             />
             <span>
               <b>{{ subCategory.name }}</b>
-              <small>{{ subCategory.description || 'Sous-categorie disponible' }}</small>
+              <small>{{ subCategory.description || 'Sous-catégorie disponible' }}</small>
             </span>
             <em>{{ isSubCategorySelected(subCategory) ? 'Affectée' : 'Disponible' }}</em>
             <button
@@ -654,7 +654,7 @@
 
       <ng-container *ngIf="modalMode === 'confirm-delete-subcategory'">
         <p class="service-modal-lead">
-          La sous-catégorie <b>{{ subCategoryPendingDelete?.name }}</b> n'est affectée a aucune
+          La sous-catégorie <b>{{ subCategoryPendingDelete?.name }}</b> n’est affectée à aucune
           catégorie.
         </p>
         <p>

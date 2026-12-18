@@ -689,7 +689,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.adminDashboardService
       .createSubCategory(payload)
       .pipe(catchError(() => of(null)))
-      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-categorie créée.'));
+      .subscribe((result) => this.afterCategoryMutation(!!result, 'Sous-catégorie créée.'));
   }
 
   protected bulkCreateSubCategories(payload: AdminSubCategoryPayload[]): void {
@@ -714,7 +714,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       .deleteUnusedSubCategory(subCategoryId)
       .pipe(catchError(() => of(null)))
       .subscribe((result) =>
-        this.afterCategoryMutation(!!result, 'Sous-categorie supprimée définitivement.'),
+        this.afterCategoryMutation(!!result, 'Sous-catégorie supprimée définitivement.'),
       );
   }
 

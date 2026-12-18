@@ -29,7 +29,7 @@ export class SenegalGeolocationService {
     options: SenegalGeolocationOptions = {},
   ): Promise<SenegalGeolocationResult> {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      return Promise.reject(new Error('Geolocation unavailable'));
+      return Promise.reject(new Error('La géolocalisation n’est pas disponible sur cet appareil.'));
     }
 
     return new Promise((resolve, reject) => {
@@ -60,7 +60,13 @@ export class SenegalGeolocationService {
         () =>
           bestPosition
             ? finish(bestPosition)
-            : fail(new Error(outsideSenegalReceived ? 'Geolocation outside Sénégal' : 'Geolocation timeout')),
+            : fail(
+                new Error(
+                  outsideSenegalReceived
+                    ? 'La position détectée se trouve en dehors du Sénégal.'
+                    : 'Le délai de récupération de la position a expiré.',
+                ),
+              ),
         timeoutMs,
       );
 
@@ -98,12 +104,14 @@ export class SenegalGeolocationService {
         },
         (error) => {
           if (error.code === error.PERMISSION_DENIED) {
-            fail(new Error('Geolocation permission denied'));
+            fail(new Error('L’autorisation d’accéder à votre position a été refusée.'));
             return;
           }
           // Un TIMEOUT natif peut concerner une seule mesure du watcher.
           // Le délai global ci-dessus laisse au GPS le temps de fournir la suivante.
-          if (error.code !== error.TIMEOUT) fail(new Error('Geolocation unavailable'));
+          if (error.code !== error.TIMEOUT) {
+            fail(new Error('Impossible de récupérer votre position.'));
+          }
         },
         {
           enableHighAccuracy: options.enableHighAccuracy ?? true,

@@ -10,7 +10,7 @@ import { Roles, RolesGuard } from '../../../shared/guards/roles.guard';
 import { RejectKycDto } from '../../../professionals/presentation/dto/reject-kyc.dto';
 import { AdminMedicalCredentialsService } from '../../application/services/admin-medical-credentials.service';
 
-@ApiTags('Admin - Diplomes médecins')
+@ApiTags('Administration - Diplômes médicaux')
 @ApiBearerAuth()
 @Controller('admin/medical-credentials')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -21,7 +21,7 @@ export class AdminMedicalCredentialsController {
 
   @Get()
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: 'Lister les diplomes médecins a vérifier' })
+  @ApiOperation({ summary: 'Lister les diplômes médicaux à vérifier' })
   async listPending(@CurrentUser() user: AuthUser) {
     const result = await this.medicalCredentials.listPending(user);
     return createApiResponse(
@@ -32,7 +32,7 @@ export class AdminMedicalCredentialsController {
 
   @Patch(':professionalId/certify')
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: 'Certifier les diplomes du médecin' })
+  @ApiOperation({ summary: 'Certifier les diplômes médicaux du médecin' })
   async certify(
     @CurrentUser() user: AuthUser,
     @Param('professionalId') professionalId: string,
@@ -46,7 +46,7 @@ export class AdminMedicalCredentialsController {
 
   @Patch(':professionalId/reject')
   @Roles(RoleUtilisateur.ADMIN)
-  @ApiOperation({ summary: 'Rejeter les diplomes du médecin' })
+  @ApiOperation({ summary: 'Rejeter les diplômes médicaux du médecin' })
   async reject(
     @CurrentUser() user: AuthUser,
     @Param('professionalId') professionalId: string,

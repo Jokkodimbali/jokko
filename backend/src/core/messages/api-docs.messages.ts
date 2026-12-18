@@ -358,9 +358,9 @@ export const API_DOCS = {
     rescheduleConflict:
       'La réservation ne peut pas être reprogrammée dans son statut actuel.',
     priceAdjustmentConflict:
-      'Le prix ne peut plus être ajuste si un paiement existe déjà ou si une demande est déjà en attente.',
+      'Le prix ne peut plus être ajusté si un paiement existe déjà ou si une demande est déjà en attente.',
     completePaymentRequired:
-      'La réservation doit être payée avant d être finalisée.',
+      'La réservation doit être payée avant d’être finalisée.',
     reviewCompletedRequired:
       'La réservation doit être terminée et non encore notée pour accepter un avis client.',
     noShowPaymentRequired:
@@ -502,7 +502,7 @@ export const API_DOCS = {
     broadcastTitleExample: 'Maintenance planifiée',
     broadcastBodyExample:
       'Une maintenance courte est prévue ce soir entre 23h et 23h30.',
-    broadcastSuccess: 'Notification de masse envoyée avec succès',
+    broadcastSuccess: 'Notification groupée envoyée avec succès',
     adminOnly: 'Accès réservé aux administrateurs.',
   },
   sante: {

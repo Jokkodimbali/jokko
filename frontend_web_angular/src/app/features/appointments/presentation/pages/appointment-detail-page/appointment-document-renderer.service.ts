@@ -41,7 +41,7 @@ export class AppointmentDocumentRendererService {
 
     try {
       const frameDocument = frame.contentDocument;
-      if (!frameDocument) throw new Error('PDF frame document unavailable');
+      if (!frameDocument) throw new Error('Le document du cadre PDF est indisponible.');
 
       frameDocument.open();
       frameDocument.write(html);
@@ -130,7 +130,7 @@ export class AppointmentDocumentRendererService {
       pageCanvas.height = sliceHeight;
       const context = pageCanvas.getContext('2d');
       if (!context) {
-        throw new Error('PDF canvas context unavailable');
+        throw new Error('Le contexte du canevas PDF est indisponible.');
       }
 
       context.fillStyle = '#ffffff';

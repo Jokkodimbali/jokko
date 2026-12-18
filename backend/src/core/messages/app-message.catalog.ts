@@ -1177,12 +1177,12 @@ export const APP_MESSAGES_BY_MODULE = {
     NOTIFICATIONS_FCM_TOKEN_UPDATED: {
       code: 'NOTIFICATIONS_FCM_TOKEN_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Token de notification mis à jour avec succès.',
+      message: 'Jeton de notification mis à jour avec succès.',
     },
     NOTIFICATIONS_ADMIN_BROADCAST_SENT: {
       code: 'NOTIFICATIONS_ADMIN_BROADCAST_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Notification de masse envoyée avec succès.',
+      message: 'Notification groupée envoyée avec succès.',
     },
   },
   admin: {
@@ -1194,7 +1194,7 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_ARCHIVES_RETRIEVED: {
       code: 'ADMIN_ARCHIVES_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Archives admin récupérées avec succès.',
+      message: 'Archives administratives récupérées avec succès.',
     },
     ADMIN_MEDICAL_CREDENTIALS_RETRIEVED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_RETRIEVED',
@@ -1209,7 +1209,7 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_MEDICAL_CREDENTIALS_REJECTED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Diplomes médecins rejetés avec succès.',
+      message: 'Diplômes médicaux rejetés avec succès.',
     },
     ADMIN_PROVIDERS_RETRIEVED: {
       code: 'ADMIN_PROVIDERS_RETRIEVED',
@@ -1224,7 +1224,7 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_REGIONS_RETRIEVED: {
       code: 'ADMIN_REGIONS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Couverture régionale admin récupérée avec succès.',
+      message: 'Couverture régionale récupérée avec succès.',
     },
   },
   system: {

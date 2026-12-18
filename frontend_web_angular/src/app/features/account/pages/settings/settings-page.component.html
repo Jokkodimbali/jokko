@@ -18,7 +18,7 @@
     </section>
 
     <section class="settings-page__identity" *ngIf="profile() as profile">
-      <label class="settings-page__avatar" aria-label="Uploader la photo de profil">
+      <label class="settings-page__avatar" aria-label="Modifier la photo de profil">
         <img
           *ngIf="profileAvatarUrl() as avatarUrl; else initialsAvatar"
           [src]="avatarUrl"
@@ -39,7 +39,7 @@
       <div>
         <h1>{{ displayName() }}</h1>
         <p>{{ roleBadge() }}</p>
-        <small *ngIf="isSavingAvatar()">Upload de la photo...</small>
+        <small *ngIf="isSavingAvatar()">Chargement de la photo…</small>
       </div>
     </section>
 
@@ -382,7 +382,7 @@
     >
       <article class="settings-page__card settings-page__account-card">
         <header>
-          <h2>Information personnelles</h2>
+          <h2>Informations personnelles</h2>
           <button
             *ngIf="!isEditingProfile()"
             type="button"
@@ -563,7 +563,7 @@
             >
               Changer numéro
             </button>
-            <span>Numéro lie :</span>
+            <span>Numéro lié :</span>
             <strong>{{ visibleWaveLabel() }}</strong>
           </article>
         </div>
@@ -572,13 +572,13 @@
       <article class="settings-page__card settings-page__security">
         <header>
           <h2>Sécurité et session</h2>
-          <span>Zone de Vigilance</span>
+          <span>Zone de vigilance</span>
         </header>
         <div class="settings-page__security-grid">
           <section>
-            <h3>Gestion d'accès</h3>
-            <strong>Session Active</strong>
-            <p>Deconnectez-vous en toute sécurité pour protéger vos informations privées.</p>
+            <h3>Gestion de la session</h3>
+            <strong>Session active</strong>
+            <p>Déconnectez-vous pour protéger vos informations personnelles.</p>
             <button type="button" (click)="logout()">
               <lucide-icon name="log-out" size="18" [strokeWidth]="2.5"></lucide-icon>
               Déconnexion de la session
@@ -586,8 +586,8 @@
           </section>
           <section>
             <h3>Administration</h3>
-            <strong>Suppression de Compte</strong>
-            <p>Détruisez votre profil définitivement. Les sessions rattachées seront révoquées.</p>
+            <strong>Suppression du compte</strong>
+            <p>Supprimez définitivement votre compte. Les sessions associées seront révoquées.</p>
             <button
               type="button"
               class="danger"
@@ -595,7 +595,7 @@
               [disabled]="isDeleting()"
             >
               <lucide-icon name="trash-2" size="18" [strokeWidth]="2.5"></lucide-icon>
-              Suppression de Compte
+              Supprimer mon compte
             </button>
           </section>
         </div>

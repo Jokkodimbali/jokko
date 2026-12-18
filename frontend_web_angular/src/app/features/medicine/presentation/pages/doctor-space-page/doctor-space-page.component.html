@@ -340,7 +340,8 @@
           </div>
           <span class="doctor-space__schedule-badge">
             <lucide-icon name="calendar-days" size="15" [strokeWidth]="2.2"></lucide-icon>
-            {{ weeklyAppointmentCapacity() }} creneau(x) / semaine
+            {{ weeklyAppointmentCapacity() }}
+            {{ weeklyAppointmentCapacity() === 1 ? 'créneau' : 'créneaux' }} par semaine
           </span>
         </header>
 
@@ -1901,7 +1902,7 @@
         </div>
 
         <p *ngIf="walletTransactions().length === 0" class="doctor-space__wallet-empty">
-          Aucune transaction wallet pour le moment.
+          Aucune transaction de portefeuille pour le moment.
         </p>
         <p
           *ngIf="walletTransactions().length > 0 && filteredWalletTransactions().length === 0"

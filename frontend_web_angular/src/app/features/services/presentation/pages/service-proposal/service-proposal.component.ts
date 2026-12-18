@@ -1733,13 +1733,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (this.clientTravelsToProvider() && !isParcelAddressModal) {
       this.syncAddressForCurrentTravelMode();
       this.feedback.info(
-        'La geolocalisation n’est pas nécessaire: le rendez-vous se fait chez le prestataire.',
+        'La géolocalisation n’est pas nécessaire : le rendez-vous se déroule chez le prestataire.',
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      this.feedback.info('La geolocalisation n’est pas disponible sur cet appareil.');
+      this.feedback.info('La géolocalisation n’est pas disponible sur cet appareil.');
       return;
     }
 

@@ -65,7 +65,8 @@ export class MaterialOrderPaymentService {
         paiement: true,
       },
     });
-    if (!order) throw new NotFoundException('Commande de matériel introuvable.');
+    if (!order)
+      throw new NotFoundException('Commande de matériel introuvable.');
     if (
       (order.statut !== StatutCommandeMateriel.EN_ATTENTE_PAIEMENT &&
         order.statut !== StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE) ||

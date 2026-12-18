@@ -191,7 +191,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
       this.syncMarkerZoom(map);
       map.addListener('zoom_changed', () => this.syncMarkerZoom(map));
     } catch {
-      this.error.set('La carte est momentanement indisponible.');
+      this.error.set('La carte est momentanément indisponible.');
     }
   }
 

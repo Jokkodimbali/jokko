@@ -172,8 +172,7 @@ export class PharmacyOrderPaymentService {
     const payment = await this.prisma.paiementCommandePharmacie.findFirst({
       where: { commandePharmacieId: orderId, clientId: requestUser.sub },
     });
-    if (!payment)
-      throw new NotFoundException('Paiement introuvable.');
+    if (!payment) throw new NotFoundException('Paiement introuvable.');
     return this.complete(
       payment.referenceFournisseur ?? payment.referenceTransaction,
     );
@@ -223,8 +222,7 @@ export class PharmacyOrderPaymentService {
         },
       },
     });
-    if (!payment)
-      throw new NotFoundException('Paiement introuvable.');
+    if (!payment) throw new NotFoundException('Paiement introuvable.');
     if (payment.statut === StatutPaiement.SUCCES) return this.toView(payment);
 
     const completed = await this.prisma.$transaction(async (tx) => {

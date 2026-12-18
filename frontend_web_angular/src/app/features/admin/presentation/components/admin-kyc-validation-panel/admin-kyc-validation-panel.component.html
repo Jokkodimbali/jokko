@@ -16,7 +16,7 @@
       </article>
       <article *ngIf="selectedProfile() as profile">
         <small>Dossier</small>
-        <strong>{{ profile.ville ? 'Complet' : 'A vérifier' }}</strong>
+        <strong>{{ profile.ville ? 'Complet' : 'À vérifier' }}</strong>
       </article>
     </div>
   </header>
@@ -120,7 +120,7 @@
             <strong>Identité du compte</strong>
             <small>{{ profile.utilisateur.nom }} - {{ profile.utilisateur.numeroTelephone }}</small>
           </span>
-          <b>A vérifier</b>
+          <b>À vérifier</b>
         </article>
 
         <article>

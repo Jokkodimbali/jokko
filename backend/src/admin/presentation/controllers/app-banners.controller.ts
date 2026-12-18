@@ -119,7 +119,7 @@ export class AppBannersController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader une image de bannière' })
+  @ApiOperation({ summary: 'Importer une image de bannière' })
   async uploadImage(@UploadedFile() file: UploadedBannerImageFile | undefined) {
     if (!file) throw appHttpException('VALIDATION_REQUEST_INVALID');
     const uploaded = await this.cloudinaryMedia

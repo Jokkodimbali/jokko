@@ -218,7 +218,9 @@ export class UsersService {
     const metadataLines = currentBiography
       .split('\n')
       .map((line) => line.trim())
-      .filter((line) => /^(?:Spécialité|Specialite|Expertises|Documents):/i.test(line));
+      .filter((line) =>
+        /^(?:Spécialité|Specialite|Expertises|Documents):/i.test(line),
+      );
     const nextBiography = [command.about.trim(), ...metadataLines]
       .filter(Boolean)
       .join('\n');

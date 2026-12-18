@@ -549,13 +549,13 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected useCurrentLocationForAppointment(): void {
     if (this.patientTravelsToDoctor()) {
       this.feedback.info(
-        'La geolocalisation n’est pas nécessaire: le rendez-vous se fait au cabinet du médecin.',
+        'La géolocalisation n’est pas nécessaire : le rendez-vous se déroule au cabinet du médecin.',
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      this.feedback.info('La geolocalisation n’est pas disponible sur cet appareil.');
+      this.feedback.info('La géolocalisation n’est pas disponible sur cet appareil.');
       return;
     }
 
@@ -583,7 +583,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
       stopWatching();
       if (!bestPosition) {
         this.isLocatingAddress.set(false);
-        this.feedback.error('Position introuvable. Autorisez la geolocalisation puis réessayez.');
+        this.feedback.error('Position introuvable. Autorisez la géolocalisation, puis réessayez.');
         return;
       }
 
@@ -613,7 +613,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         this.isLocatingAddress.set(false);
         if (error.code === error.PERMISSION_DENIED) {
           this.feedback.error(
-            'Autorisez la geolocalisation dans votre navigateur pour pointer le rendez-vous.',
+            'Autorisez la géolocalisation dans votre navigateur pour indiquer le lieu du rendez-vous.',
           );
           return;
         }

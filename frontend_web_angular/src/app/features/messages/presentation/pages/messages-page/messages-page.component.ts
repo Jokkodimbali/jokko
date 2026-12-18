@@ -2426,7 +2426,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.isLoadingAppointmentPreview.set(false);
       },
       error: () => {
-        this.errorMessage.set('Impossible de charger le resume du rendez-vous.');
+        this.errorMessage.set('Impossible de charger le résumé du rendez-vous.');
         this.isLoadingAppointmentPreview.set(false);
       },
     });
@@ -2569,7 +2569,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     }
 
     if (amount > 100_000_000) {
-      this.errorMessage.set('Le montant de la nouvelle offre est trop eleve.');
+      this.errorMessage.set('Le montant de la nouvelle offre est trop élevé.');
       return false;
     }
 
@@ -2616,7 +2616,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     proposal: PendingProposal,
   ): ReservationPaymentDraft | null {
     if (this.currentUser()?.role !== 'CLIENT') {
-      this.errorMessage.set('Seul le client peut preparer le paiement de cette réservation.');
+      this.errorMessage.set('Seul le client peut préparer le paiement de cette réservation.');
       return null;
     }
 
@@ -2645,7 +2645,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
     if (scheduledAt.getTime() <= Date.now()) {
       this.errorMessage.set(
-        'Impossible de créer la réservation: la date du rendez-vous est déjà passee.',
+        'Impossible de créer la réservation : la date du rendez-vous est déjà passée.',
       );
       return null;
     }

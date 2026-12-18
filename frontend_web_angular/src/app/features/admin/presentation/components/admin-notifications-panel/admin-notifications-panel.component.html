@@ -3,15 +3,15 @@
     <span><lucide-icon name="bell" size="30"></lucide-icon></span>
     <div>
       <h1>Notifications</h1>
-      <p>Diffusez une annonce aux audiences autorisées avec un message clair et trace.</p>
+      <p>Diffusez une annonce aux destinataires autorisés et gardez une trace de chaque envoi.</p>
     </div>
   </header>
   <div class="admin-notifications__grid">
     <form (ngSubmit)="requestBroadcast()">
       <label
-        >Audience
+        >Destinataires
         <select name="target" [(ngModel)]="target">
-          <option value="ALL">Tous</option>
+          <option value="ALL">Tous les comptes</option>
           <option value="CLIENT">Clients</option>
           <option value="PRESTATAIRE">Prestataires</option>
         </select>
@@ -31,7 +31,7 @@
         ></textarea>
       </label>
       <label
-        >Contexte optionnel JSON
+        >Contexte facultatif (JSON)
         <textarea
           name="context"
           [(ngModel)]="contextJson"
@@ -44,13 +44,15 @@
     <aside>
       <article>
         <h2>Cadre d’envoi</h2>
-        <p>Les destinataires sont déterminés par les rôles réels au moment de l’émission.</p>
-        <b>{{ target }}</b>
+        <p>Les comptes visés sont sélectionnés selon leur rôle au moment de l’envoi.</p>
+        <b>{{ audienceLabel(target) }}</b>
       </article>
       <article *ngIf="result() as sent">
         <h2>Dernier envoi</h2>
         <strong>{{ sent.recipientCount }}</strong>
-        <p>destinataire{{ sent.recipientCount === 1 ? '' : 's' }} ciblé{{ sent.recipientCount === 1 ? '' : 's' }} pour {{ sent.target }}.</p>
+        <p>
+          Destinataires visés : {{ audienceLabel(sent.target) }}.
+        </p>
       </article>
       <p class="admin-notifications__error" *ngIf="error()">{{ error() }}</p>
     </aside>
@@ -59,7 +61,7 @@
     <article>
       <h2>Envoyer cette notification ?</h2>
       <p>
-        Audience: {{ target }}. Le message apparaîtra dans les notifications des comptes concernes.
+        Destinataires : {{ audienceLabel(target) }}. Le message apparaîtra dans leurs notifications.
       </p>
       <footer>
         <button type="button" (click)="confirmOpen = false">Annuler</button

@@ -57,14 +57,14 @@
         [class.service-filter-chip--active]="categoryFilter === 'with-subcategories'"
         (click)="setCategoryFilter('with-subcategories')"
       >
-        Avec sous-categories
+        Avec sous-catégories
       </button>
       <button
         type="button"
         [class.service-filter-chip--active]="categoryFilter === 'without-subcategories'"
         (click)="setCategoryFilter('without-subcategories')"
       >
-        Sans sous-categories
+        Sans sous-catégories
       </button>
       <button
         type="button"
@@ -88,7 +88,7 @@
         [class.service-filter-chip--active]="subCategoryFilter === 'all'"
         (click)="setSubCategoryFilter('all')"
       >
-        Toutes les sous-categories
+        Toutes les sous-catégories
       </button>
       <button
         type="button"
@@ -244,8 +244,8 @@
           <button
             type="button"
             class="service-category-action--assign"
-            title="Affecter ou désaffecter les sous-categories"
-            aria-label="Affecter ou désaffecter les sous-categories"
+            title="Affecter ou désaffecter les sous-catégories"
+            aria-label="Affecter ou désaffecter les sous-catégories"
             (click)="openAssignmentForm(category)"
           >
             <lucide-icon name="clipboard" size="16" [strokeWidth]="2.2"></lucide-icon>

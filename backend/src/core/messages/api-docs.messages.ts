@@ -1,6 +1,6 @@
 export const API_DOCS = {
   swagger: {
-    title: 'Jokko Dimbali Backend API',
+    title: 'API Jokko Dimbali',
     description:
       'Jokko Dimbali est une plateforme de services qui met en relation des clients sénégalais et des prestataires locaux vérifiés. Elle permet de rechercher un professionnel, de réserver une prestation, de payer et de recevoir des notifications depuis les applications web et mobiles.',
     version: '1.0.0',
@@ -9,10 +9,9 @@ export const API_DOCS = {
       "Jeton JWT à envoyer dans l'en-tête Authorization au format Bearer.",
     docsPath: 'api/docs',
     localServerUrl: 'http://localhost:3000',
-    localServerDescription:
-      'Serveur local : backend lancé sur la machine de développement',
+    localServerDescription: 'API exécutée sur votre machine de développement',
     renderServerUrl: 'https://jokko-dimbali.onrender.com',
-    renderServerDescription: 'Production Render - Jokko Dimbali',
+    renderServerDescription: 'Environnement de production hébergé sur Render.',
   },
   auth: {
     tag: 'Authentification',
@@ -22,7 +21,8 @@ export const API_DOCS = {
     verifyOtpSuccess: 'Code OTP vérifié et utilisateur authentifié',
     registerSummary: 'Créer un nouveau compte utilisateur',
     registerSuccess: 'Compte utilisateur créé avec succès',
-    registerConflict: 'Ce numéro de téléphone ou cette adresse e-mail est déjà utilisé.',
+    registerConflict:
+      'Ce numéro de téléphone ou cette adresse e-mail est déjà utilisé.',
     loginSummary: 'Se connecter avec numéro de téléphone et mot de passe',
     loginSuccess: 'Connexion effectuée avec succès',
     googleLoginSummary: 'Se connecter avec un jeton Google OAuth',
@@ -31,7 +31,8 @@ export const API_DOCS = {
     appleLoginSummary: 'Se connecter avec un jeton Apple',
     appleLoginSuccess: 'Connexion Apple effectuée avec succès',
     appleLoginFailure: 'Compte Apple invalide',
-    refreshSummary: "Renouveler un jeton d’accès à l’aide du jeton de renouvellement",
+    refreshSummary:
+      'Renouveler un jeton d’accès à l’aide du jeton de renouvellement',
     refreshSuccess: 'Jeton d’accès renouvelé avec succès',
     logoutSummary: 'Se déconnecter et révoquer la session de rafraîchissement',
     meSummary: 'Récupérer le profil public de l’utilisateur connecté',
@@ -41,7 +42,8 @@ export const API_DOCS = {
     passwordField: 'Mot de passe',
     passwordRangeField: 'Mot de passe (8-64 caractères)',
     otpCodeField: 'Code OTP à 6 chiffres',
-    googleIdTokenField: 'Jeton d’identification Google fourni par le SDK Google',
+    googleIdTokenField:
+      'Jeton d’identification Google fourni par le SDK Google',
     appleIdTokenField: 'Jeton d’identité fourni par Sign in with Apple',
     appleNameField: 'Nom fourni par Apple lors de la première connexion',
   },
@@ -250,7 +252,8 @@ export const API_DOCS = {
     limitField: 'Nombre maximal de litiges retournés',
     cursorField: 'Curseur de pagination opaque',
     decisionField: 'Décision de l’administrateur sur le litige',
-    refundPercentageField: 'Pourcentage de remboursement du client (de 0 à 100)',
+    refundPercentageField:
+      'Pourcentage de remboursement du client (de 0 à 100)',
     notesField: 'Notes internes ou justification de l’administrateur',
     limitExample: 20,
     refundPercentageExample: 50,
@@ -411,7 +414,7 @@ export const API_DOCS = {
     escrowReleaseSummary:
       'Libérer les fonds placés en séquestre après validation de la prestation',
     escrowDisputeSummary: 'Contester un paiement et ouvrir un litige',
-    escrowStatusSummary: "Récupérer le statut des fonds placés en séquestre",
+    escrowStatusSummary: 'Récupérer le statut des fonds placés en séquestre',
     paymentIdParam: 'Identifiant du paiement',
     statusFilter: 'Filtrer par statut',
     methodFilter: 'Filtrer par méthode',
@@ -424,14 +427,15 @@ export const API_DOCS = {
     methodDescription: 'Méthode de retrait',
     bookingIdDescription: 'ID de la réservation à payer',
     paymentMethodDescription: 'Méthode de paiement',
-    callbackUrlDescription: 'URL de callback après paiement',
-    successUrlDescription: 'URL de succès pour redirection',
+    callbackUrlDescription: 'URL de retour après le paiement',
+    successUrlDescription: 'URL de redirection après un paiement réussi',
     cancelUrlDescription: 'URL de redirection après l’annulation du paiement',
     webhookGatewayReferenceDescription:
       'Référence de la passerelle ou jeton de facture transmis par webhook',
     webhookInvoiceTokenDescription:
       'Jeton de facture propre au prestataire de paiement',
-    webhookStatusDescription: 'Statut du paiement transmis par le prestataire de paiement',
+    webhookStatusDescription:
+      'Statut du paiement transmis par le prestataire de paiement',
     webhookSignatureDescription:
       'Signature HMAC SHA-256 transmise par le prestataire de paiement',
     webhookTimestampDescription: 'Horodatage Unix de la signature webhook',
@@ -439,7 +443,7 @@ export const API_DOCS = {
       'Métadonnées complémentaires envoyées par le prestataire de paiement',
     reasonDescription: 'Motif de contestation ou de remboursement',
     paymentInitiated: 'Paiement initié avec succès',
-    webhookProcessed: 'Notification webhook traitée avec succès',
+    webhookProcessed: 'Notification de paiement traitée avec succès',
     withdrawalCreated: 'Demande de retrait créée avec succès',
   },
   adminPayments: {
@@ -465,9 +469,9 @@ export const API_DOCS = {
     success: 'Archives administratives récupérées avec succès',
   },
   adminRevenue: {
-    tag: "Administration - Chiffre d’affaires",
+    tag: 'Administration - Chiffre d’affaires',
     summary: "Récupérer l'évolution du chiffre d'affaires",
-    success: "Chiffre d’affaires récupéré avec succès",
+    success: 'Chiffre d’affaires récupéré avec succès',
   },
   adminRegions: {
     tag: 'Administration - Régions du Sénégal',
@@ -495,9 +499,12 @@ export const API_DOCS = {
     broadcastSummary:
       'Envoyer une notification groupée aux clients, aux prestataires ou à toute la plateforme',
     broadcastTargetField: 'Public visé par la diffusion de l’administrateur',
-    broadcastTitleField: 'Titre de la notification envoyée par l’administrateur',
-    broadcastBodyField: 'Contenu de la notification envoyée par l’administrateur',
-    broadcastDataField: 'Métadonnées libres ajoutées à la notification administrative',
+    broadcastTitleField:
+      'Titre de la notification envoyée par l’administrateur',
+    broadcastBodyField:
+      'Contenu de la notification envoyée par l’administrateur',
+    broadcastDataField:
+      'Métadonnées libres ajoutées à la notification administrative',
     broadcastTargetExample: 'CLIENT',
     broadcastTitleExample: 'Maintenance planifiée',
     broadcastBodyExample:
@@ -507,7 +514,7 @@ export const API_DOCS = {
   },
   sante: {
     tag: 'Santé',
-    statusSummary: "Vérifier l'état de santé du backend",
+    statusSummary: "Vérifier l'état de santé du serveur",
     statusSuccess: 'État de santé récupéré avec succès',
   },
   common: {
@@ -521,8 +528,8 @@ export const API_DOCS = {
     invalidOrExpiredOtp: 'Code OTP invalide ou expiré',
     invalidOrExpiredRefreshToken: 'Jeton de renouvellement invalide ou expiré',
     envelopeMessageExample: 'Opération effectuée avec succès.',
-    envelopeDataDescription: 'Charge utile retournée par le backend.',
-    envelopeMetaDescription: 'Métadonnées retournées par le backend.',
+    envelopeDataDescription: 'Données retournées par le serveur.',
+    envelopeMetaDescription: 'Métadonnées retournées par le serveur.',
     errorPathExample: '/api/v1/auth/login',
   },
 } as const;

@@ -152,7 +152,7 @@
         class="parcel-qr__manifest"
         *ngIf="canRevealParcelDetails() && manifest().parcels.length > 0"
       >
-        <h2>Colis concernes</h2>
+        <h2>Colis concernés</h2>
         <p *ngFor="let parcel of manifest().parcels; trackBy: trackByIndex">
           <strong *ngIf="canRevealParcelCodes()">{{ parcelDisplayNumber(parcel) }}</strong>
           <span>{{ parcel.description }}</span>

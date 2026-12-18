@@ -85,7 +85,7 @@ export class AppointmentDetailFormatService {
     }
 
     if (message.includes('unavailable')) {
-      return "La geolocalisation n'est pas disponible sur cet appareil. Activez le GPS ou utilisez un navigateur compatible.";
+      return "La géolocalisation n'est pas disponible sur cet appareil. Activez le GPS ou utilisez un navigateur compatible.";
     }
 
     if (message.includes('outside Senegal')) {

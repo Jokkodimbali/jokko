@@ -26,6 +26,17 @@ export class AdminNotificationsPanelComponent {
   protected body = '';
   protected contextJson = '';
 
+  protected audienceLabel(target: AdminBroadcastPayload['target']): string {
+    switch (target) {
+      case 'ALL':
+        return 'Tous les comptes';
+      case 'CLIENT':
+        return 'Clients';
+      case 'PRESTATAIRE':
+        return 'Prestataires';
+    }
+  }
+
   protected requestBroadcast(): void {
     if (!this.title.trim() || !this.body.trim()) return;
     this.error.set('');

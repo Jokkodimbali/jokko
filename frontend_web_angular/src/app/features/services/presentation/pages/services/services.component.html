@@ -248,6 +248,24 @@
           ></app-provider-card>
         </div>
 
+        <div *ngIf="!isLoading() && section.providers.length === 0" class="empty-state">
+          <h3>Aucun prestataire trouvé</h3>
+          <p *ngIf="currentSearchLocation()">
+            Aucun prestataire ne partage actuellement une position proche de cette adresse.
+          </p>
+          <p *ngIf="!currentSearchLocation()">
+            Aucun prestataire ne correspond à votre recherche pour le moment.
+          </p>
+          <button
+            *ngIf="currentSearchLocation()"
+            type="button"
+            class="retry-button"
+            (click)="selectSearchCity('Toutes villes')"
+          >
+            Voir les résultats sans localisation
+          </button>
+        </div>
+
         <footer
           *ngIf="section.pagination as pagination"
           class="services-pagination"

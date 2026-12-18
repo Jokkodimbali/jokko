@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, StatutKyc } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { professionalEffectiveLocationSql } from '../../../shared/database/professional-effective-location.sql';
 import type {
   AdminKycProfileView,
   // Profile types
@@ -456,7 +457,7 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
     });
     if (!profile) return null;
 
-    const coordinates = await this.getProfileCoordinates(profile.id);
+    const coordinates = await this.getPublicProfileCoordinates(profile.id);
     return this.mapProfile({ ...profile, ...coordinates });
   }
 
@@ -924,6 +925,33 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
         ST_X(localisation::geometry) AS longitude
       FROM professional_profiles
       WHERE id = ${profileId}::uuid
+      LIMIT 1
+    `);
+
+    const first = rows[0];
+    return {
+      latitude: first?.latitude == null ? null : Number(first.latitude),
+      longitude: first?.longitude == null ? null : Number(first.longitude),
+    };
+  }
+
+  private async getPublicProfileCoordinates(profileId: string): Promise<{
+    latitude: number | null;
+    longitude: number | null;
+  }> {
+    const rows = await this.prisma.$queryRaw<
+      Array<{ latitude: number | null; longitude: number | null }>
+    >(Prisma.sql`
+      SELECT
+        CASE WHEN (${professionalEffectiveLocationSql}) IS NULL THEN NULL
+          ELSE ROUND(ST_Y((${professionalEffectiveLocationSql})::geometry)::numeric, 2)::float8
+        END AS latitude,
+        CASE WHEN (${professionalEffectiveLocationSql}) IS NULL THEN NULL
+          ELSE ROUND(ST_X((${professionalEffectiveLocationSql})::geometry)::numeric, 2)::float8
+        END AS longitude
+      FROM professional_profiles pp
+      LEFT JOIN professional_presence active_presence ON active_presence.professional_id = pp.id
+      WHERE pp.id = ${profileId}::uuid
       LIMIT 1
     `);
 

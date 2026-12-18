@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { professionalEffectiveLocationSql } from '../../../shared/database/professional-effective-location.sql';
 import type {
   SearchProfessionalPortfolioImageView,
   SearchProfessionalServiceView,
@@ -54,23 +55,16 @@ export class SearchRepository implements SearchRepositoryPort {
     const role = input.role ?? 'PRESTATAIRE';
     const travelMode = input.travelMode;
 
+    const effectiveLocation = professionalEffectiveLocationSql;
+    const searchPoint = hasGeo
+      ? Prisma.sql`ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography`
+      : Prisma.empty;
+
     const geoDistanceFragment = hasGeo
       ? Prisma.sql`
-          CASE WHEN pp.localisation IS NULL THEN NULL ELSE (
-            6371.0 * acos(
-              least(
-                1.0,
-                greatest(
-                  -1.0,
-                  cos(radians(${input.latitude}))
-                  * cos(radians(ST_Y(pp.localisation::geometry)))
-                  * cos(radians(ST_X(pp.localisation::geometry)) - radians(${input.longitude}))
-                  + sin(radians(${input.latitude}))
-                  * sin(radians(ST_Y(pp.localisation::geometry)))
-                )
-              )
-            )
-          ) END
+          CASE WHEN (${effectiveLocation}) IS NULL THEN NULL
+            ELSE ST_Distance((${effectiveLocation}), ${searchPoint}) / 1000
+          END
         `
       : Prisma.sql`NULL`;
 
@@ -180,24 +174,8 @@ export class SearchRepository implements SearchRepositoryPort {
 
     const geoFilter = hasGeo
       ? Prisma.sql`
-          AND (
-            pp.localisation IS NULL
-            OR (
-              6371.0 * acos(
-                least(
-                  1.0,
-                  greatest(
-                    -1.0,
-                    cos(radians(${input.latitude}))
-                    * cos(radians(ST_Y(pp.localisation::geometry)))
-                    * cos(radians(ST_X(pp.localisation::geometry)) - radians(${input.longitude}))
-                    + sin(radians(${input.latitude}))
-                    * sin(radians(ST_Y(pp.localisation::geometry)))
-                  )
-                )
-              ) <= ${radiusKm}
-            )
-          )
+          AND (${effectiveLocation}) IS NOT NULL
+          AND ST_DWithin((${effectiveLocation}), ${searchPoint}, ${radiusKm * 1000})
         `
       : Prisma.empty;
 
@@ -232,6 +210,7 @@ export class SearchRepository implements SearchRepositoryPort {
     const baseQuery = Prisma.sql`
       FROM professional_profiles pp
       INNER JOIN users u ON u.id = pp.user_id
+      LEFT JOIN professional_presence active_presence ON active_presence.professional_id = pp.id
       WHERE u.is_active = true
         ${visibilityFilter}
         ${input.excludeStores ? Prisma.sql`AND pp.is_pharmacy = false AND pp.is_hardware_store = false` : Prisma.empty}
@@ -256,12 +235,12 @@ export class SearchRepository implements SearchRepositoryPort {
         COALESCE(u.address, pp.city) AS city,
         pp.vehicle_type AS "typeVehicule",
         CASE
-          WHEN pp.localisation IS NULL THEN NULL
-          ELSE ST_Y(pp.localisation::geometry)
+          WHEN (${effectiveLocation}) IS NULL THEN NULL
+          ELSE ROUND(ST_Y((${effectiveLocation})::geometry)::numeric, 2)::float8
         END AS latitude,
         CASE
-          WHEN pp.localisation IS NULL THEN NULL
-          ELSE ST_X(pp.localisation::geometry)
+          WHEN (${effectiveLocation}) IS NULL THEN NULL
+          ELSE ROUND(ST_X((${effectiveLocation})::geometry)::numeric, 2)::float8
         END AS longitude,
         pp.global_rating AS rating,
         pp.total_reviews AS "totalReviews",

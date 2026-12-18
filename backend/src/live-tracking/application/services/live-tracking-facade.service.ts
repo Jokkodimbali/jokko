@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
 import type { TrackingRouteSelection } from '../ports/live-tracking-repository.port';
 import type { TrackingLocationCommand } from '../commands/tracking-location.command';
+import type { ActiveProfessionalLocationCommand } from '../commands/active-professional-location.command';
 import { LiveTrackingCommandService } from './live-tracking-command.service';
 import { LiveTrackingQueryService } from './live-tracking-query.service';
 
@@ -11,6 +12,17 @@ export class LiveTrackingFacade {
     private readonly commandService: LiveTrackingCommandService,
     private readonly queryService: LiveTrackingQueryService,
   ) {}
+
+  updateOwnActiveLocation(
+    user: AuthUser,
+    location: ActiveProfessionalLocationCommand,
+  ) {
+    return this.commandService.updateOwnActiveLocation(user, location);
+  }
+
+  clearOwnActiveLocation(user: AuthUser) {
+    return this.commandService.clearOwnActiveLocation(user);
+  }
 
   markOnTheWay(
     user: AuthUser,

@@ -18,6 +18,52 @@
   z-index: 2000;
 }
 
+.app-location-notice {
+  align-items: center;
+  background: #fff8ed;
+  border-bottom: 1px solid #e7d5ba;
+  color: #593b21;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 10px 24px;
+}
+
+.app-location-notice div {
+  display: grid;
+  gap: 2px;
+}
+
+.app-location-notice strong {
+  font-size: 13px;
+}
+
+.app-location-notice span {
+  font-size: 12px;
+}
+
+.app-location-notice button {
+  background: #865221;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+
+@media (max-width: 560px) {
+  .app-location-notice {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+}
+
 .app-support-button {
   align-items: center;
   background: var(--color-brand, #865221);

@@ -120,7 +120,7 @@ export class CallsService {
         current?.status === status ||
         (status === 'ENDED' && current?.status === 'MISSED');
       if (!idempotent) {
-      throw new ConflictException("L'état de l'appel a déjà changé.");
+        throw new ConflictException("L'état de l'appel a déjà changé.");
       }
     }
     if (

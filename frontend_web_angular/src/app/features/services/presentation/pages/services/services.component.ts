@@ -576,8 +576,6 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         ? {
             ...provider,
             location: event.address || 'Adresse non renseignée',
-            latitude: event.latitude,
-            longitude: event.longitude,
           }
         : provider;
 

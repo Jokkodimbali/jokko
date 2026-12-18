@@ -219,6 +219,81 @@ describe('LiveTrackingCommandService realtime payload contracts', () => {
       ),
     ).rejects.toMatchObject({ code: 'LIVE_TRACKING_ANOTHER_TRIP_ACTIVE' });
   });
+
+  it('efface la position et mémorise le refus du partage', async () => {
+    const repository = {
+      upsertPresence: jest.fn().mockResolvedValue(undefined),
+    };
+    const professionals = {
+      findByUserId: jest.fn().mockResolvedValue({ id: 'professional' }),
+    };
+    const locationService = new LiveTrackingCommandService(
+      repository as never,
+      professionals as never,
+      {} as never,
+      { emit: jest.fn() } as never,
+      {} as never,
+      {} as never,
+    );
+
+    await locationService.clearOwnActiveLocation({
+      sub: 'professional-user',
+      role: 'PRESTATAIRE',
+    } as never);
+
+    expect(repository.upsertPresence).toHaveBeenCalledWith({
+      professionalId: 'professional',
+      latitude: null,
+      longitude: null,
+      accuracyMeters: null,
+      headingDegrees: null,
+      speedKmh: null,
+      locationLabel: null,
+      activeLocationSharingAllowed: false,
+    });
+  });
+
+  it('ne partage la position GPS que pour un professionnel avec une mesure précise', async () => {
+    const repository = {
+      upsertPresence: jest.fn().mockResolvedValue(undefined),
+    };
+    const professionals = {
+      findByUserId: jest.fn().mockResolvedValue({ id: 'professional' }),
+    };
+    const locationService = new LiveTrackingCommandService(
+      repository as never,
+      professionals as never,
+      {} as never,
+      { emit: jest.fn() } as never,
+      {} as never,
+      {} as never,
+    );
+    const position = { latitude: 14.72, longitude: -17.46, accuracyMeters: 12 };
+
+    await expect(
+      locationService.updateOwnActiveLocation(
+        { sub: 'client', role: 'CLIENT' } as never,
+        position,
+      ),
+    ).rejects.toThrow('Compte professionnel requis.');
+    await expect(
+      locationService.updateOwnActiveLocation(
+        { sub: 'professional-user', role: 'PRESTATAIRE' } as never,
+        { ...position, accuracyMeters: 700 },
+      ),
+    ).rejects.toThrow('Position GPS invalide ou imprécise.');
+    expect(repository.upsertPresence).not.toHaveBeenCalled();
+
+    await locationService.updateOwnActiveLocation(
+      { sub: 'professional-user', role: 'PRESTATAIRE' } as never,
+      position,
+    );
+    expect(repository.upsertPresence).toHaveBeenCalledWith({
+      professionalId: 'professional',
+      ...position,
+      activeLocationSharingAllowed: true,
+    });
+  });
 });
 
 function trackingView(): ReservationTrackingView {

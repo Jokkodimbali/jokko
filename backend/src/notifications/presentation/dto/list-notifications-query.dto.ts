@@ -1,10 +1,39 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { VALIDATION_MESSAGES } from '../../../core/http/app-messages';
 import { API_DOCS } from '../../../core/messages/api-docs.messages';
+import {
+  NOTIFICATION_TYPES,
+  type NotificationType,
+} from '../../domain/entities/notification.entity';
 
 export class ListNotificationsQueryDto {
+  @ApiPropertyOptional({ enum: Object.values(NOTIFICATION_TYPES) })
+  @IsOptional()
+  @IsIn(Object.values(NOTIFICATION_TYPES))
+  type?: NotificationType;
+
+  @ApiPropertyOptional({
+    description: 'Recherche dans le titre et le message.',
+  })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
   @ApiPropertyOptional({
     description: API_DOCS.notifications.readFilter,
     example: false,

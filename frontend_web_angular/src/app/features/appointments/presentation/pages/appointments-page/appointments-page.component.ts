@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subscription, forkJoin, of, switchMap } from 'rxjs';
 import { AppFooterComponent } from '../../../../../shared/ui/app-footer/app-footer.component';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   isNegotiationInProgressStatus,
   negotiationStatusIcon,
@@ -17,7 +18,10 @@ import { AuthSessionService } from '../../../../../core/auth/auth-session.servic
 import { getHttpErrorMessage } from '../../../../../core/http/api-response.utils';
 import { AppointmentsService } from '../../../data-access/appointments.service';
 import { AppointmentStatus, AppointmentView } from '../../../domain/appointments.models';
-import { canRefundBeforeWork, hasCompletedCancellationRefund } from '../../../domain/refund-eligibility';
+import {
+  canRefundBeforeWork,
+  hasCompletedCancellationRefund,
+} from '../../../domain/refund-eligibility';
 import { RefundConfirmationDialogComponent } from '../../components/refund-confirmation-dialog/refund-confirmation-dialog.component';
 import {
   NegotiationScope,
@@ -71,7 +75,14 @@ interface CalendarDay {
 @Component({
   selector: 'app-appointments-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, AppFooterComponent, LucideAngularModule, RefundConfirmationDialogComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    AppFooterComponent,
+    AppPaginationComponent,
+    LucideAngularModule,
+    RefundConfirmationDialogComponent,
+  ],
   templateUrl: './appointments-page.component.html',
   styleUrl: './appointments-page.component.scss',
 })
@@ -96,6 +107,8 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   protected readonly activeTab = signal<AppointmentTab>('active');
   protected readonly activePeriod = signal<AppointmentPeriodFilter>('ALL');
   protected readonly search = signal('');
+  protected readonly schedulePage = signal(1);
+  protected readonly schedulePageSize = 10;
   protected readonly selectedCalendarDate = signal<string | null>(null);
   protected readonly cancellationMessage = signal<string | null>(null);
   protected readonly cancellationMessageTone = signal<'success' | 'error'>('success');
@@ -193,10 +206,20 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
     });
   });
 
+  protected readonly schedulePageCount = computed(() =>
+    Math.max(1, Math.ceil(this.visibleScheduleItems().length / this.schedulePageSize)),
+  );
+  protected readonly effectiveSchedulePage = computed(() =>
+    Math.min(this.schedulePage(), this.schedulePageCount()),
+  );
+  protected readonly paginatedScheduleItems = computed(() => {
+    const start = (this.effectiveSchedulePage() - 1) * this.schedulePageSize;
+    return this.visibleScheduleItems().slice(start, start + this.schedulePageSize);
+  });
   protected readonly groupedScheduleItems = computed<ScheduleGroup[]>(() => {
     const groups = new Map<string, ScheduleItem[]>();
 
-    for (const item of this.visibleScheduleItems()) {
+    for (const item of this.paginatedScheduleItems()) {
       const key = Number.isNaN(item.date.getTime()) ? 'unknown' : this.dateKey(item.date);
       groups.set(key, [...(groups.get(key) ?? []), item]);
     }
@@ -338,6 +361,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected setTab(tab: AppointmentTab): void {
     this.activeTab.set(tab);
+    this.schedulePage.set(1);
     this.selectedCalendarDate.set(null);
     void this.router.navigate([], {
       relativeTo: this.route,
@@ -351,6 +375,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected setSearch(value: string): void {
     this.search.set(value);
+    this.schedulePage.set(1);
   }
 
   protected setSearchFromEvent(event: Event): void {
@@ -366,6 +391,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       value === 'MONTH'
     ) {
       this.activePeriod.set(value);
+      this.schedulePage.set(1);
     }
   }
 
@@ -380,14 +406,21 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected selectCalendarDateKey(dateKey: string): void {
     this.selectedCalendarDate.set(this.selectedCalendarDate() === dateKey ? null : dateKey);
+    this.schedulePage.set(1);
   }
 
   protected clearCalendarFilter(): void {
     this.selectedCalendarDate.set(null);
+    this.schedulePage.set(1);
+  }
+
+  protected changeSchedulePage(page: number): void {
+    if (page >= 1 && page <= this.schedulePageCount()) this.schedulePage.set(page);
   }
 
   protected rowTone(appointment: AppointmentView): AppointmentTone {
-    if (appointment.status === 'ANNULEE' && appointment.paymentStatus === 'REMBOURSE') return 'green';
+    if (appointment.status === 'ANNULEE' && appointment.paymentStatus === 'REMBOURSE')
+      return 'green';
     if (
       appointment.status === 'LITIGE' ||
       appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT'
@@ -452,16 +485,20 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   protected canRequestRefund(item: ScheduleItem): boolean {
-    return item.kind === 'appointment' &&
+    return (
+      item.kind === 'appointment' &&
       canRefundBeforeWork(item.appointment) &&
-      this.resolveReservationScope() === 'CLIENT';
+      this.resolveReservationScope() === 'CLIENT'
+    );
   }
 
   protected canReportDispute(item: ScheduleItem): boolean {
-    return item.kind === 'appointment' &&
+    return (
+      item.kind === 'appointment' &&
       ((item.appointment.status === 'EN_COURS' && !!item.appointment.workStartedAt) ||
         ['TERMINEE', 'NO_SHOW'].includes(item.appointment.status)) &&
-      this.resolveReservationScope() === 'CLIENT';
+      this.resolveReservationScope() === 'CLIENT'
+    );
   }
 
   protected isRefunded(item: ScheduleItem): boolean {
@@ -470,19 +507,27 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected refundMethodLogo(appointment: AppointmentView): string | null {
     switch (appointment.paymentMethod) {
-      case 'WAVE': return '/wave.png';
-      case 'ORANGE_MONEY': return '/Orange-Money-logo.png';
-      case 'CARTE': return '/logo vissa.avif';
-      default: return null;
+      case 'WAVE':
+        return '/wave.png';
+      case 'ORANGE_MONEY':
+        return '/Orange-Money-logo.png';
+      case 'CARTE':
+        return '/logo vissa.avif';
+      default:
+        return null;
     }
   }
 
   protected refundMethodLabel(appointment: AppointmentView): string {
     switch (appointment.paymentMethod) {
-      case 'WAVE': return 'Wave';
-      case 'ORANGE_MONEY': return 'Orange Money';
-      case 'CARTE': return 'carte bancaire';
-      default: return 'moyen de paiement initial';
+      case 'WAVE':
+        return 'Wave';
+      case 'ORANGE_MONEY':
+        return 'Orange Money';
+      case 'CARTE':
+        return 'carte bancaire';
+      default:
+        return 'moyen de paiement initial';
     }
   }
 
@@ -500,21 +545,39 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
   protected reportDispute(appointment: AppointmentView, event: Event): void {
     event.stopPropagation();
-    if (!((appointment.status === 'EN_COURS' && appointment.workStartedAt) ||
-      ['TERMINEE', 'NO_SHOW'].includes(appointment.status)) ||
-      this.reportingDisputeId()) return;
+    if (
+      !(
+        (appointment.status === 'EN_COURS' && appointment.workStartedAt) ||
+        ['TERMINEE', 'NO_SHOW'].includes(appointment.status)
+      ) ||
+      this.reportingDisputeId()
+    )
+      return;
     this.reportingDisputeId.set(appointment.id);
-    this.appointmentsService.openDispute(appointment.id, 'Signalement client depuis la liste des réservations : problème après le début de la prestation.').subscribe({
-      next: (updated) => {
-        this.appointments.update((items) => items.map((item) => item.id === appointment.id ? updated : item));
-        this.reportingDisputeId.set(null);
-        this.showCancellationMessage('Litige signalé. Vous pouvez suivre son traitement dans le détail de la réservation.', 'success');
-      },
-      error: (error) => {
-        this.reportingDisputeId.set(null);
-        this.showCancellationMessage(getHttpErrorMessage(error, 'Impossible de signaler le litige pour le moment.'), 'error');
-      },
-    });
+    this.appointmentsService
+      .openDispute(
+        appointment.id,
+        'Signalement client depuis la liste des réservations : problème après le début de la prestation.',
+      )
+      .subscribe({
+        next: (updated) => {
+          this.appointments.update((items) =>
+            items.map((item) => (item.id === appointment.id ? updated : item)),
+          );
+          this.reportingDisputeId.set(null);
+          this.showCancellationMessage(
+            'Litige signalé. Vous pouvez suivre son traitement dans le détail de la réservation.',
+            'success',
+          );
+        },
+        error: (error) => {
+          this.reportingDisputeId.set(null);
+          this.showCancellationMessage(
+            getHttpErrorMessage(error, 'Impossible de signaler le litige pour le moment.'),
+            'error',
+          );
+        },
+      });
   }
 
   protected primaryActionLabel(appointment: AppointmentView): string {
@@ -564,18 +627,24 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
 
     this.appointmentsService
       .cancelAppointment(appointment.id, 'Annulation demandée depuis la page rendez-vous.')
-      .pipe(switchMap((updated) => wasPaidBeforeWork
-        ? this.appointmentsService.getAppointmentById(updated.id)
-        : of(updated)))
+      .pipe(
+        switchMap((updated) =>
+          wasPaidBeforeWork ? this.appointmentsService.getAppointmentById(updated.id) : of(updated),
+        ),
+      )
       .subscribe({
         next: (updated) => {
           this.appointments.update((appointments) =>
-            appointments.map((item) => (item.id === appointment.id ? {
-              ...updated,
-              paymentMethod: appointment.paymentMethod,
-              paymentStatus: updated.paymentStatus ?? appointment.paymentStatus,
-              refund: updated.refund ?? appointment.refund,
-            } : item)),
+            appointments.map((item) =>
+              item.id === appointment.id
+                ? {
+                    ...updated,
+                    paymentMethod: appointment.paymentMethod,
+                    paymentStatus: updated.paymentStatus ?? appointment.paymentStatus,
+                    refund: updated.refund ?? appointment.refund,
+                  }
+                : item,
+            ),
           );
           this.cancellingAppointmentId.set(null);
           this.refundToConfirm.set(null);
@@ -744,7 +813,11 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
   }
 
   protected scheduleItemCanCancel(item: ScheduleItem): boolean {
-    return item.kind === 'appointment' && item.appointment.status === 'CONFIRMEE' && this.canCancel(item.appointment);
+    return (
+      item.kind === 'appointment' &&
+      item.appointment.status === 'CONFIRMEE' &&
+      this.canCancel(item.appointment)
+    );
   }
 
   protected scheduleItemCancelLabel(item: ScheduleItem): string {

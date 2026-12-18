@@ -1,21 +1,42 @@
-<main class="doctor-space" [class.doctor-space--patients]="activeSection() === 'patient-appointments'" [class.doctor-space--management]="activeSection() === 'consultation'" [class.doctor-space--agenda-visible]="activeSection() === 'agenda' || ((activeSection() === 'patient-appointments' || activeSection() === 'negotiations') && requestsTab() === 'agenda')">
+<main
+  class="doctor-space"
+  [class.doctor-space--patients]="activeSection() === 'patient-appointments'"
+  [class.doctor-space--management]="activeSection() === 'consultation'"
+  [class.doctor-space--agenda-visible]="
+    activeSection() === 'agenda' ||
+    ((activeSection() === 'patient-appointments' || activeSection() === 'negotiations') &&
+      requestsTab() === 'agenda')
+  "
+>
   <section class="doctor-space__content">
     <header
       *ngIf="activeSection() !== 'agenda'"
       class="doctor-space__header"
       [class.doctor-space__header--agenda]="activeSection() === 'agenda'"
       [class.doctor-space__header--negotiations]="activeSection() === 'negotiations'"
-      [class.doctor-space__header--requests]="activeSection() === 'negotiations' || activeSection() === 'patient-appointments'"
+      [class.doctor-space__header--requests]="
+        activeSection() === 'negotiations' || activeSection() === 'patient-appointments'
+      "
     >
       <div class="doctor-space__header-copy">
-        <h1><ng-container *ngIf="activeSection() === 'consultation'; else otherPageTitle">Disponibilité et <span>services</span></ng-container><ng-template #otherPageTitle>{{ pageTitle() }}</ng-template></h1>
+        <h1>
+          <ng-container *ngIf="activeSection() === 'consultation'; else otherPageTitle"
+            >Disponibilité et <span>services</span></ng-container
+          ><ng-template #otherPageTitle>{{ pageTitle() }}</ng-template>
+        </h1>
         <p *ngIf="pageSubtitle()">{{ pageSubtitle() }}</p>
       </div>
       <nav
-        *ngIf="!isLoading() && !errorMessage() && (activeSection() === 'negotiations' || activeSection() === 'patient-appointments')"
+        *ngIf="
+          !isLoading() &&
+          !errorMessage() &&
+          (activeSection() === 'negotiations' || activeSection() === 'patient-appointments')
+        "
         class="doctor-space__management-tabs doctor-space__requests-tabs"
         role="tablist"
-        [attr.aria-label]="activeSection() === 'patient-appointments' ? 'Patients et agenda' : 'Demandes et agenda'"
+        [attr.aria-label]="
+          activeSection() === 'patient-appointments' ? 'Patients et agenda' : 'Demandes et agenda'
+        "
       >
         <button
           type="button"
@@ -25,7 +46,9 @@
           [attr.aria-selected]="requestsTab() === 'requests'"
           [class.doctor-space__management-tab--active]="requestsTab() === 'requests'"
           (click)="selectRequestsTab('requests')"
-        >{{ activeSection() === 'patient-appointments' ? 'Rendez-vous patients' : 'Demandes' }}</button>
+        >
+          {{ activeSection() === 'patient-appointments' ? 'Rendez-vous patients' : 'Demandes' }}
+        </button>
         <button
           type="button"
           role="tab"
@@ -34,7 +57,9 @@
           [attr.aria-selected]="requestsTab() === 'agenda'"
           [class.doctor-space__management-tab--active]="requestsTab() === 'agenda'"
           (click)="selectRequestsTab('agenda')"
-        >Agenda interactif</button>
+        >
+          Agenda interactif
+        </button>
       </nav>
     </header>
 
@@ -54,11 +79,21 @@
     </p>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && activeSection() !== 'agenda' && hasProfessionalProfile() && professionalProfile()?.statutKyc !== 'VERIFIE'"
+      *ngIf="
+        !isLoading() &&
+        !errorMessage() &&
+        activeSection() !== 'agenda' &&
+        hasProfessionalProfile() &&
+        professionalProfile()?.statutKyc !== 'VERIFIE'
+      "
       class="doctor-space__kyc"
       aria-label="Vérification de votre identité"
     >
-      <p *ngIf="professionalProfile()?.statutKyc === 'EN_ATTENTE'; else kycSubmission" class="doctor-space__state" role="status">
+      <p
+        *ngIf="professionalProfile()?.statutKyc === 'EN_ATTENTE'; else kycSubmission"
+        class="doctor-space__state"
+        role="status"
+      >
         Votre pièce d'identité est en cours de vérification.
       </p>
       <ng-template #kycSubmission>
@@ -70,41 +105,82 @@
               <p>Obligatoire avant de publier vos services.</p>
             </div>
           </header>
-          <p *ngIf="professionalProfile()?.statutKyc === 'REJETE'" class="doctor-space__state doctor-space__state--error" role="alert">
-            Dossier rejeté : {{ professionalProfile()?.raisonRejetKyc || 'veuillez renvoyer un document lisible.' }}
+          <p
+            *ngIf="professionalProfile()?.statutKyc === 'REJETE'"
+            class="doctor-space__state doctor-space__state--error"
+            role="alert"
+          >
+            Dossier rejeté :
+            {{ professionalProfile()?.raisonRejetKyc || 'veuillez renvoyer un document lisible.' }}
           </p>
-        <label class="doctor-space__upload-field">
-          <span>Pièce d'identité (recto)</span>
-          <div class="doctor-space__upload-box" [class.doctor-space__upload-box--ready]="kycFrontPreview()">
-            <ng-container *ngIf="kycFrontPreview() as preview; else kycFrontPlaceholder">
-              <img *ngIf="preview.isImage; else kycFrontDocument" [src]="preview.url" [alt]="preview.name" />
-              <ng-template #kycFrontDocument><lucide-icon name="file-text" size="24"></lucide-icon></ng-template>
-              <strong>{{ preview.name }}</strong>
-            </ng-container>
-            <ng-template #kycFrontPlaceholder>
-              <lucide-icon name="upload-cloud" size="24"></lucide-icon>
-              <strong>{{ uploadingProfessionalAsset() === 'kyc-front' ? 'Envoi en cours…' : 'Ajouter le recto' }}</strong>
-              <small>Image ou PDF</small>
-            </ng-template>
-            <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" [disabled]="uploadingProfessionalAsset() !== null" (change)="selectProfessionalAsset($event, 'kyc-front')" />
-          </div>
-        </label>
-        <label class="doctor-space__upload-field">
-          <span>Pièce d'identité (verso)</span>
-          <div class="doctor-space__upload-box" [class.doctor-space__upload-box--ready]="kycBackPreview()">
-            <ng-container *ngIf="kycBackPreview() as preview; else kycBackPlaceholder">
-              <img *ngIf="preview.isImage; else kycBackDocument" [src]="preview.url" [alt]="preview.name" />
-              <ng-template #kycBackDocument><lucide-icon name="file-text" size="24"></lucide-icon></ng-template>
-              <strong>{{ preview.name }}</strong>
-            </ng-container>
-            <ng-template #kycBackPlaceholder>
-              <lucide-icon name="upload-cloud" size="24"></lucide-icon>
-              <strong>{{ uploadingProfessionalAsset() === 'kyc-back' ? 'Envoi en cours…' : 'Ajouter le verso' }}</strong>
-              <small>Optionnel selon le document</small>
-            </ng-template>
-            <input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" [disabled]="uploadingProfessionalAsset() !== null" (change)="selectProfessionalAsset($event, 'kyc-back')" />
-          </div>
-        </label>
+          <label class="doctor-space__upload-field">
+            <span>Pièce d'identité (recto)</span>
+            <div
+              class="doctor-space__upload-box"
+              [class.doctor-space__upload-box--ready]="kycFrontPreview()"
+            >
+              <ng-container *ngIf="kycFrontPreview() as preview; else kycFrontPlaceholder">
+                <img
+                  *ngIf="preview.isImage; else kycFrontDocument"
+                  [src]="preview.url"
+                  [alt]="preview.name"
+                />
+                <ng-template #kycFrontDocument
+                  ><lucide-icon name="file-text" size="24"></lucide-icon
+                ></ng-template>
+                <strong>{{ preview.name }}</strong>
+              </ng-container>
+              <ng-template #kycFrontPlaceholder>
+                <lucide-icon name="upload-cloud" size="24"></lucide-icon>
+                <strong>{{
+                  uploadingProfessionalAsset() === 'kyc-front'
+                    ? 'Envoi en cours…'
+                    : 'Ajouter le recto'
+                }}</strong>
+                <small>Image ou PDF</small>
+              </ng-template>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+                [disabled]="uploadingProfessionalAsset() !== null"
+                (change)="selectProfessionalAsset($event, 'kyc-front')"
+              />
+            </div>
+          </label>
+          <label class="doctor-space__upload-field">
+            <span>Pièce d'identité (verso)</span>
+            <div
+              class="doctor-space__upload-box"
+              [class.doctor-space__upload-box--ready]="kycBackPreview()"
+            >
+              <ng-container *ngIf="kycBackPreview() as preview; else kycBackPlaceholder">
+                <img
+                  *ngIf="preview.isImage; else kycBackDocument"
+                  [src]="preview.url"
+                  [alt]="preview.name"
+                />
+                <ng-template #kycBackDocument
+                  ><lucide-icon name="file-text" size="24"></lucide-icon
+                ></ng-template>
+                <strong>{{ preview.name }}</strong>
+              </ng-container>
+              <ng-template #kycBackPlaceholder>
+                <lucide-icon name="upload-cloud" size="24"></lucide-icon>
+                <strong>{{
+                  uploadingProfessionalAsset() === 'kyc-back'
+                    ? 'Envoi en cours…'
+                    : 'Ajouter le verso'
+                }}</strong>
+                <small>Optionnel selon le document</small>
+              </ng-template>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,application/pdf"
+                [disabled]="uploadingProfessionalAsset() !== null"
+                (change)="selectProfessionalAsset($event, 'kyc-back')"
+              />
+            </div>
+          </label>
           <button type="submit" [disabled]="isKycSubmitting() || !kycFrontPreview()">
             <lucide-icon name="send" size="17"></lucide-icon>
             {{ isKycSubmitting() ? 'Envoi…' : 'Envoyer pour vérification' }}
@@ -127,7 +203,13 @@
         [attr.aria-selected]="managementTab() === 'availability'"
         [class.doctor-space__management-tab--active]="managementTab() === 'availability'"
         (click)="selectManagementTab('availability')"
-      ><span class="doctor-space__management-step">1</span><span><strong>Horaires et créneaux</strong><small>Quand travaillez-vous ?</small></span><span *ngIf="showStandardSchedulingOptions()" class="doctor-space__management-count">{{ weeklyAppointmentCapacity() }} / sem</span></button>
+      >
+        <span class="doctor-space__management-step">1</span
+        ><span><strong>Horaires et créneaux</strong><small>Quand travaillez-vous ?</small></span
+        ><span *ngIf="showStandardSchedulingOptions()" class="doctor-space__management-count"
+          >{{ weeklyAppointmentCapacity() }} / sem</span
+        >
+      </button>
       <button
         *ngIf="showStandardSchedulingOptions()"
         id="doctor-space-travel-tab"
@@ -137,7 +219,10 @@
         [attr.aria-selected]="managementTab() === 'travel'"
         [class.doctor-space__management-tab--active]="managementTab() === 'travel'"
         (click)="selectManagementTab('travel')"
-      ><span class="doctor-space__management-step">2</span><span><strong>Déplacement</strong><small>Comment intervenez-vous ?</small></span></button>
+      >
+        <span class="doctor-space__management-step">2</span
+        ><span><strong>Déplacement</strong><small>Comment intervenez-vous ?</small></span>
+      </button>
       <button
         id="doctor-space-services-tab"
         type="button"
@@ -146,7 +231,13 @@
         [attr.aria-selected]="managementTab() === 'services'"
         [class.doctor-space__management-tab--active]="managementTab() === 'services'"
         (click)="selectManagementTab('services')"
-      ><span class="doctor-space__management-step">3</span><span><strong>{{ isProviderSpace() ? 'Services et tarifs' : 'Motifs et tarifs' }}</strong><small>Que proposez-vous, à quel prix ?</small></span><span class="doctor-space__management-count">{{ motifs().length }} motifs</span></button>
+      >
+        <span class="doctor-space__management-step">3</span
+        ><span
+          ><strong>{{ isProviderSpace() ? 'Services et tarifs' : 'Motifs et tarifs' }}</strong
+          ><small>Que proposez-vous, à quel prix ?</small></span
+        ><span class="doctor-space__management-count">{{ motifs().length }} motifs</span>
+      </button>
       <button
         *ngIf="!isProviderSpace()"
         id="doctor-space-prescription-tab"
@@ -156,7 +247,10 @@
         [attr.aria-selected]="managementTab() === 'prescription'"
         [class.doctor-space__management-tab--active]="managementTab() === 'prescription'"
         (click)="selectManagementTab('prescription')"
-      ><span class="doctor-space__management-step">4</span><span><strong>Ordonnance</strong><small>Votre modèle personnalisé</small></span></button>
+      >
+        <span class="doctor-space__management-step">4</span
+        ><span><strong>Ordonnance</strong><small>Votre modèle personnalisé</small></span>
+      </button>
       <button
         *ngIf="isProviderSpace()"
         id="doctor-space-invoices-tab"
@@ -166,17 +260,24 @@
         [attr.aria-selected]="managementTab() === 'invoices'"
         [class.doctor-space__management-tab--active]="managementTab() === 'invoices'"
         (click)="selectManagementTab('invoices')"
-      ><span class="doctor-space__management-step">4</span><span><strong>Facture</strong><small>Vos documents de paiement</small></span></button>
+      >
+        <span class="doctor-space__management-step">4</span
+        ><span><strong>Facture</strong><small>Vos documents de paiement</small></span>
+      </button>
     </div>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && activeSection() === 'consultation' && managementTab() === 'availability'"
+      *ngIf="
+        !isLoading() &&
+        !errorMessage() &&
+        activeSection() === 'consultation' &&
+        managementTab() === 'availability'
+      "
       id="doctor-space-availability-panel"
       class="doctor-space__management-section"
       role="tabpanel"
       aria-labelledby="doctor-space-availability-tab"
     >
-
       <section class="doctor-space__cards" aria-label="Paramètres rapides">
         <article class="doctor-space__blocked-card">
           <header>
@@ -226,14 +327,18 @@
                 <span class="doctor-space__calendar-day-number">
                   {{ day.isOutside ? '' : day.dayOfMonth }}
                 </span>
-
               </button>
             </div>
             <div
               class="doctor-space__blocked-summary"
               *ngIf="blockedCalendarDateLabels().length > 0"
             >
-              <span>{{ blockedCalendarDateLabels().length }} jour{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }} bloqué{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }}</span>
+              <span
+                >{{ blockedCalendarDateLabels().length }} jour{{
+                  blockedCalendarDateLabels().length === 1 ? '' : 's'
+                }}
+                bloqué{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }}</span
+              >
               <div>
                 <button
                   type="button"
@@ -246,11 +351,40 @@
               </div>
             </div>
             <div class="doctor-space__calendar-legend" aria-label="Légende du calendrier">
-              <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--blocked" aria-hidden="true"></i>Bloqué</span>
-              <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--today" aria-hidden="true"></i>Aujourd’hui</span>
-              <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--available" aria-hidden="true"></i>Disponible</span>
-              <span><i class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--closed" aria-hidden="true"></i>Fermé</span>
-              <small>{{ blockedCalendarDateLabels().length }} jour{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }} bloqué{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }}</small>
+              <span
+                ><i
+                  class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--blocked"
+                  aria-hidden="true"
+                ></i
+                >Bloqué</span
+              >
+              <span
+                ><i
+                  class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--today"
+                  aria-hidden="true"
+                ></i
+                >Aujourd’hui</span
+              >
+              <span
+                ><i
+                  class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--available"
+                  aria-hidden="true"
+                ></i
+                >Disponible</span
+              >
+              <span
+                ><i
+                  class="doctor-space__calendar-legend-swatch doctor-space__calendar-legend-swatch--closed"
+                  aria-hidden="true"
+                ></i
+                >Fermé</span
+              >
+              <small
+                >{{ blockedCalendarDateLabels().length }} jour{{
+                  blockedCalendarDateLabels().length === 1 ? '' : 's'
+                }}
+                bloqué{{ blockedCalendarDateLabels().length === 1 ? '' : 's' }}</small
+              >
             </div>
           </div>
         </article>
@@ -258,7 +392,9 @@
         <article *ngIf="showStandardSchedulingOptions()" class="doctor-space__params-card">
           <header>
             <lucide-icon name="clock-3" size="18" [strokeWidth]="2.2"></lucide-icon>
-            <span>{{ isProviderSpace() ? 'Paramètres des prestations' : 'Paramètres des rendez-vous' }}</span>
+            <span>{{
+              isProviderSpace() ? 'Paramètres des prestations' : 'Paramètres des rendez-vous'
+            }}</span>
           </header>
           <p>
             {{
@@ -269,7 +405,7 @@
           </p>
 
           <div class="doctor-space__params-option-group">
-            <span>{{ isProviderSpace() ? "Durée d'une prestation" : "Durée par défaut" }}</span>
+            <span>{{ isProviderSpace() ? "Durée d'une prestation" : 'Durée par défaut' }}</span>
             <div class="doctor-space__params-preset-options" aria-label="Durée par défaut">
               <button
                 *ngFor="let duration of [10, 15, 20, 30, 45, 60]"
@@ -277,10 +413,14 @@
                 [class.doctor-space__params-preset--active]="appointmentDuration() === duration"
                 [attr.aria-pressed]="appointmentDuration() === duration"
                 (click)="updateAppointmentDuration(duration); persistAppointmentSettings()"
-              >{{ duration === 60 ? '1h' : duration + ' min' }}</button>
+              >
+                {{ duration === 60 ? '1h' : duration + ' min' }}
+              </button>
             </div>
             <label class="doctor-space__params-range">
-              <span>Ajuster la durée : <output>{{ appointmentDuration() }} min</output></span>
+              <span
+                >Ajuster la durée : <output>{{ appointmentDuration() }} min</output></span
+              >
               <input
                 type="range"
                 min="0"
@@ -295,7 +435,9 @@
           </div>
 
           <div class="doctor-space__params-option-group">
-            <span>{{ isProviderSpace() ? 'Pause entre prestations' : 'Pause entre deux rendez-vous' }}</span>
+            <span>{{
+              isProviderSpace() ? 'Pause entre prestations' : 'Pause entre deux rendez-vous'
+            }}</span>
             <div class="doctor-space__params-preset-options" aria-label="Pause entre rendez-vous">
               <button
                 *ngFor="let pause of [0, 5, 10, 15]"
@@ -303,10 +445,14 @@
                 [class.doctor-space__params-preset--active]="appointmentPause() === pause"
                 [attr.aria-pressed]="appointmentPause() === pause"
                 (click)="updateAppointmentPause(pause); persistAppointmentSettings()"
-              >{{ pause === 0 ? 'Aucune' : pause + ' min' }}</button>
+              >
+                {{ pause === 0 ? 'Aucune' : pause + ' min' }}
+              </button>
             </div>
             <label class="doctor-space__params-range">
-              <span>Ajuster la pause : <output>{{ appointmentPause() }} min</output></span>
+              <span
+                >Ajuster la pause : <output>{{ appointmentPause() }} min</output></span
+              >
               <input
                 type="range"
                 min="0"
@@ -330,7 +476,6 @@
           </div>
         </article>
       </section>
-
 
       <section class="doctor-space__schedule">
         <header>
@@ -440,7 +585,9 @@
             <h3>Aperçu des créneaux</h3>
             <p>Ce que vos clients voient au moment de réserver.</p>
           </div>
-          <span class="doctor-space__available-total">{{ availabilityPreviewTotal() }} créneaux sur 7 jours</span>
+          <span class="doctor-space__available-total"
+            >{{ availabilityPreviewTotal() }} créneaux sur 7 jours</span
+          >
         </header>
 
         <div class="doctor-space__available-grid" aria-label="Choisir un jour de prévisualisation">
@@ -448,31 +595,52 @@
             *ngFor="let day of availabilityPreviewDays()"
             type="button"
             class="doctor-space__available-day"
-            [class.doctor-space__available-day--active]="activeAvailabilityPreviewDay().key === day.key"
+            [class.doctor-space__available-day--active]="
+              activeAvailabilityPreviewDay().key === day.key
+            "
             [class.doctor-space__available-day--blocked]="day.isBlocked"
             [attr.aria-pressed]="activeAvailabilityPreviewDay().key === day.key"
-            [attr.aria-label]="day.label + ', ' + (day.isBlocked ? 'bloqué' : day.previews.length + ' créneaux')"
+            [attr.aria-label]="
+              day.label + ', ' + (day.isBlocked ? 'bloqué' : day.previews.length + ' créneaux')
+            "
             (click)="selectAvailabilityPreviewDay(day)"
           >
             <span class="doctor-space__available-weekday">{{ day.weekday }}</span>
             <strong class="doctor-space__available-date">{{ day.dayNumber }}</strong>
-            <small class="doctor-space__available-status">{{ day.isBlocked ? 'bloqué' : day.previews.length }}</small>
+            <small class="doctor-space__available-status">{{
+              day.isBlocked ? 'bloqué' : day.previews.length
+            }}</small>
           </button>
         </div>
-        <div *ngIf="activeAvailabilityPreviewDay() as previewDay" class="doctor-space__available-list">
+        <div
+          *ngIf="activeAvailabilityPreviewDay() as previewDay"
+          class="doctor-space__available-list"
+        >
           <button
             *ngFor="let preview of previewDay.previews"
             type="button"
-            [class.doctor-space__available-choice--selected]="isAvailablePreviewSelected(previewDay, preview)"
+            [class.doctor-space__available-choice--selected]="
+              isAvailablePreviewSelected(previewDay, preview)
+            "
             (click)="selectAvailablePreview(previewDay, preview)"
-          >{{ preview.startTime }}</button>
-          <em *ngIf="previewDay.previews.length === 0">{{ previewDay.isBlocked ? 'Ce jour est bloqué.' : 'Aucun créneau disponible pour ce jour.' }}</em>
+          >
+            {{ preview.startTime }}
+          </button>
+          <em *ngIf="previewDay.previews.length === 0">{{
+            previewDay.isBlocked ? 'Ce jour est bloqué.' : 'Aucun créneau disponible pour ce jour.'
+          }}</em>
         </div>
       </article>
     </section>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && showStandardSchedulingOptions() && activeSection() === 'consultation' && managementTab() === 'travel'"
+      *ngIf="
+        !isLoading() &&
+        !errorMessage() &&
+        showStandardSchedulingOptions() &&
+        activeSection() === 'consultation' &&
+        managementTab() === 'travel'
+      "
       id="doctor-space-travel-panel"
       class="doctor-space__management-section doctor-space__management-section--travel"
       role="tabpanel"
@@ -594,22 +762,28 @@
     </section>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && activeSection() === 'consultation' && managementTab() === 'services'"
+      *ngIf="
+        !isLoading() &&
+        !errorMessage() &&
+        activeSection() === 'consultation' &&
+        managementTab() === 'services'
+      "
       id="doctor-space-services-panel"
       class="doctor-space__motifs doctor-space__management-section"
       role="tabpanel"
       aria-labelledby="doctor-space-services-tab"
     >
-
       <section class="doctor-space__motif-list">
         <header class="doctor-space__motif-list-header">
           <div class="doctor-space__motif-list-heading">
             <h2 id="doctor-space-services-title">{{ serviceListTitle() }}</h2>
-            <p>{{
-              isProviderSpace()
-                ? 'Les services négociables ouvrent une discussion avec le client.'
-                : 'Les motifs obligatoires sont cochés automatiquement à la prise de rendez-vous.'
-            }}</p>
+            <p>
+              {{
+                isProviderSpace()
+                  ? 'Les services négociables ouvrent une discussion avec le client.'
+                  : 'Les motifs obligatoires sont cochés automatiquement à la prise de rendez-vous.'
+              }}
+            </p>
           </div>
           <button
             type="button"
@@ -642,7 +816,11 @@
             <span role="columnheader" aria-label="Actions"></span>
           </div>
 
-          <article *ngFor="let motif of motifs()" class="doctor-space__motif-row" role="row">
+          <article
+            *ngFor="let motif of paginatedMotifs()"
+            class="doctor-space__motif-row"
+            role="row"
+          >
             <div class="doctor-space__motif-name" role="cell">
               <span class="doctor-space__motif-row-icon">
                 <lucide-icon name="clipboard" size="17" [strokeWidth]="2.1"></lucide-icon>
@@ -725,6 +903,13 @@
             </strong>
           </footer>
         </div>
+        <app-pagination
+          [page]="motifEffectivePage()"
+          [pageSize]="profileListPageSize"
+          [totalItems]="motifs().length"
+          [label]="isProviderSpace() ? 'services' : 'motifs'"
+          (pageChange)="changeMotifPage($event)"
+        ></app-pagination>
       </section>
 
       <section
@@ -736,7 +921,10 @@
         (keydown.escape)="closeMotifCreateModal()"
       >
         <div class="doctor-space__motif-modal-backdrop" (click)="closeMotifCreateModal()"></div>
-        <form class="doctor-space__motif-modal-panel doctor-space__motif-add-panel" (ngSubmit)="addMotif()">
+        <form
+          class="doctor-space__motif-modal-panel doctor-space__motif-add-panel"
+          (ngSubmit)="addMotif()"
+        >
           <button
             type="button"
             class="doctor-space__motif-modal-close"
@@ -752,118 +940,127 @@
             <p>{{ serviceFormSubtitle() }}</p>
           </header>
 
-        <div class="doctor-space__motif-fields">
-          <label class="doctor-space__motif-field">
-            <span>{{ serviceNameLabel() }}</span>
-            <input
-              type="text"
-              name="motifName"
-              [placeholder]="serviceNamePlaceholder()"
-              [(ngModel)]="motifForm.name"
-              autofocus
-              required
-            />
-          </label>
-          <label class="doctor-space__motif-field">
-            <span>{{ servicePriceFieldLabel() }}</span>
-            <span class="doctor-space__motif-input-wrap">
+          <div class="doctor-space__motif-fields">
+            <label class="doctor-space__motif-field">
+              <span>{{ serviceNameLabel() }}</span>
               <input
-                type="number"
-                name="motifPrice"
-                min="1"
-                [step]="servicePriceFieldStep()"
-                [(ngModel)]="motifForm.price"
+                type="text"
+                name="motifName"
+                [placeholder]="serviceNamePlaceholder()"
+                [(ngModel)]="motifForm.name"
+                autofocus
                 required
               />
-              <lucide-icon name="circle-dollar-sign" size="17" [strokeWidth]="2"></lucide-icon>
-            </span>
-            <small>{{ servicePriceHelp() }}</small>
-          </label>
-          <label
-            class="doctor-space__motif-field doctor-space__motif-image-field doctor-space__motif-image-field--dropzone"
-          >
-            <span>Image du service</span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              (change)="selectProfessionalAsset($event, 'service-image')"
-            />
-            <div class="doctor-space__motif-image-preview">
-              <img
-                *ngIf="serviceImagePreview()?.url as imageUrl; else serviceImagePlaceholder"
-                [src]="imageUrl"
-                alt=""
+            </label>
+            <label class="doctor-space__motif-field">
+              <span>{{ servicePriceFieldLabel() }}</span>
+              <span class="doctor-space__motif-input-wrap">
+                <input
+                  type="number"
+                  name="motifPrice"
+                  min="1"
+                  [step]="servicePriceFieldStep()"
+                  [(ngModel)]="motifForm.price"
+                  required
+                />
+                <lucide-icon name="circle-dollar-sign" size="17" [strokeWidth]="2"></lucide-icon>
+              </span>
+              <small>{{ servicePriceHelp() }}</small>
+            </label>
+            <label
+              class="doctor-space__motif-field doctor-space__motif-image-field doctor-space__motif-image-field--dropzone"
+            >
+              <span>Image du service</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                (change)="selectProfessionalAsset($event, 'service-image')"
               />
-              <ng-template #serviceImagePlaceholder>
-                <lucide-icon name="image-plus" size="20" [strokeWidth]="2.2"></lucide-icon>
-              </ng-template>
-              <strong>{{ serviceImageFileName() || 'Ajouter une image' }}</strong>
-            </div>
-            <small>{{
-              uploadingProfessionalAsset() === 'service-image'
-                ? 'Envoi en cours…'
-                : 'Cette image sera affichée sur la fiche publique.'
-            }}</small>
-          </label>
-          <div class="doctor-space__motif-field doctor-space__motif-field--toggle">
-            <span>Statut</span>
-            <div class="doctor-space__motif-required-card">
-              <div>
-                <strong>{{ isProviderSpace() ? 'Service principal' : 'Motif obligatoire' }}</strong>
-                <span>{{
-                  isProviderSpace()
-                    ? 'Mis en avant sur votre fiche'
-                    : 'Sélectionné automatiquement lors de la prise de rendez-vous.'
-                }}</span>
+              <div class="doctor-space__motif-image-preview">
+                <img
+                  *ngIf="serviceImagePreview()?.url as imageUrl; else serviceImagePlaceholder"
+                  [src]="imageUrl"
+                  alt=""
+                />
+                <ng-template #serviceImagePlaceholder>
+                  <lucide-icon name="image-plus" size="20" [strokeWidth]="2.2"></lucide-icon>
+                </ng-template>
+                <strong>{{ serviceImageFileName() || 'Ajouter une image' }}</strong>
               </div>
+              <small>{{
+                uploadingProfessionalAsset() === 'service-image'
+                  ? 'Envoi en cours…'
+                  : 'Cette image sera affichée sur la fiche publique.'
+              }}</small>
+            </label>
+            <div class="doctor-space__motif-field doctor-space__motif-field--toggle">
+              <span>Statut</span>
+              <div class="doctor-space__motif-required-card">
+                <div>
+                  <strong>{{
+                    isProviderSpace() ? 'Service principal' : 'Motif obligatoire'
+                  }}</strong>
+                  <span>{{
+                    isProviderSpace()
+                      ? 'Mis en avant sur votre fiche'
+                      : 'Sélectionné automatiquement lors de la prise de rendez-vous.'
+                  }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="doctor-space__motif-switch"
+                  [class.doctor-space__motif-switch--active]="motifForm.isRequired"
+                  (click)="motifForm.isRequired = !motifForm.isRequired"
+                  [attr.aria-label]="
+                    isProviderSpace()
+                      ? motifForm.isRequired
+                        ? 'Retirer ce service de la mise en avant'
+                        : 'Mettre ce service en avant'
+                      : motifForm.isRequired
+                        ? 'Rendre ce motif facultatif'
+                        : 'Rendre ce motif obligatoire'
+                  "
+                  [attr.aria-pressed]="motifForm.isRequired"
+                >
+                  <span></span>
+                </button>
+              </div>
+              <div *ngIf="!isProviderSpace()" class="doctor-space__motif-required-card">
+                <div>
+                  <strong>Téléconsultation</strong>
+                  <span>Permettre au client de choisir la consultation vidéo pour ce motif.</span>
+                </div>
+                <button
+                  type="button"
+                  class="doctor-space__motif-switch"
+                  [class.doctor-space__motif-switch--active]="motifForm.teleconsultationEnabled"
+                  (click)="motifForm.teleconsultationEnabled = !motifForm.teleconsultationEnabled"
+                  [attr.aria-label]="
+                    motifForm.teleconsultationEnabled
+                      ? 'Désactiver la consultation vidéo pour ce motif'
+                      : 'Activer la consultation vidéo pour ce motif'
+                  "
+                  [attr.aria-pressed]="motifForm.teleconsultationEnabled"
+                >
+                  <span></span>
+                </button>
+              </div>
+            </div>
+            <div class="doctor-space__motif-form-actions">
               <button
                 type="button"
-                class="doctor-space__motif-switch"
-                [class.doctor-space__motif-switch--active]="motifForm.isRequired"
-                (click)="motifForm.isRequired = !motifForm.isRequired"
-                [attr.aria-label]="
-                  isProviderSpace()
-                    ? motifForm.isRequired
-                      ? 'Retirer ce service de la mise en avant'
-                      : 'Mettre ce service en avant'
-                    : motifForm.isRequired
-                      ? 'Rendre ce motif facultatif'
-                      : 'Rendre ce motif obligatoire'
-                "
-                [attr.aria-pressed]="motifForm.isRequired"
+                class="doctor-space__motif-cancel"
+                [disabled]="isSaving()"
+                (click)="closeMotifCreateModal()"
               >
-                <span></span>
+                Annuler
               </button>
-            </div>
-            <div *ngIf="!isProviderSpace()" class="doctor-space__motif-required-card">
-              <div>
-                <strong>Téléconsultation</strong>
-                <span>Permettre au client de choisir la consultation vidéo pour ce motif.</span>
-              </div>
-              <button
-                type="button"
-                class="doctor-space__motif-switch"
-                [class.doctor-space__motif-switch--active]="motifForm.teleconsultationEnabled"
-                (click)="motifForm.teleconsultationEnabled = !motifForm.teleconsultationEnabled"
-                [attr.aria-label]="
-                  motifForm.teleconsultationEnabled
-                    ? 'Désactiver la consultation vidéo pour ce motif'
-                    : 'Activer la consultation vidéo pour ce motif'
-                "
-                [attr.aria-pressed]="motifForm.teleconsultationEnabled"
-              >
-                <span></span>
+              <button type="submit" class="doctor-space__motif-submit" [disabled]="isSaving()">
+                <lucide-icon name="plus" size="15" [strokeWidth]="2.6"></lucide-icon>
+                {{ isProviderSpace() ? 'Ajouter ce service' : 'Ajouter ce motif' }}
               </button>
             </div>
           </div>
-          <div class="doctor-space__motif-form-actions">
-            <button type="button" class="doctor-space__motif-cancel" [disabled]="isSaving()" (click)="closeMotifCreateModal()">Annuler</button>
-            <button type="submit" class="doctor-space__motif-submit" [disabled]="isSaving()">
-              <lucide-icon name="plus" size="15" [strokeWidth]="2.6"></lucide-icon>
-              {{ isProviderSpace() ? 'Ajouter ce service' : 'Ajouter ce motif' }}
-            </button>
-          </div>
-        </div>
         </form>
       </section>
 
@@ -1022,7 +1219,12 @@
     </section>
 
     <section
-      *ngIf="!isLoading() && !errorMessage() && activeSection() === 'consultation' && managementTab() === 'invoices'"
+      *ngIf="
+        !isLoading() &&
+        !errorMessage() &&
+        activeSection() === 'consultation' &&
+        managementTab() === 'invoices'
+      "
       id="doctor-space-invoices-panel"
       class="doctor-space__management-section doctor-space__invoices"
       role="tabpanel"
@@ -1031,39 +1233,80 @@
       <header class="doctor-space__invoices-header">
         <div>
           <h2>Factures des rendez-vous terminés</h2>
-          <p>Retrouvez chaque rendez-vous et ouvrez son détail pour télécharger la facture existante.</p>
+          <p>
+            Retrouvez chaque rendez-vous et ouvrez son détail pour télécharger la facture existante.
+          </p>
         </div>
-        <button type="button" (click)="reloadInvoices()" [disabled]="!invoicesLoaded() && !invoicesError()">
+        <button
+          type="button"
+          (click)="reloadInvoices()"
+          [disabled]="!invoicesLoaded() && !invoicesError()"
+        >
           Actualiser
         </button>
       </header>
 
-      <p *ngIf="!invoicesLoaded() && !invoicesError()" class="doctor-space__invoices-state" role="status">
+      <p
+        *ngIf="!invoicesLoaded() && !invoicesError()"
+        class="doctor-space__invoices-state"
+        role="status"
+      >
         Chargement des factures…
       </p>
-      <p *ngIf="invoicesError()" class="doctor-space__invoices-state doctor-space__invoices-state--error" role="alert">
+      <p
+        *ngIf="invoicesError()"
+        class="doctor-space__invoices-state doctor-space__invoices-state--error"
+        role="alert"
+      >
         {{ invoicesError() }}
       </p>
-      <p *ngIf="invoicesLoaded() && invoiceReservations().length === 0" class="doctor-space__invoices-state">
+      <p
+        *ngIf="invoicesLoaded() && invoiceReservations().length === 0"
+        class="doctor-space__invoices-state"
+      >
         Aucune facture pour le moment. Vos rendez-vous terminés apparaîtront ici.
       </p>
 
-      <div *ngIf="invoicesLoaded() && invoiceReservations().length > 0" class="doctor-space__invoices-list">
-        <article *ngFor="let reservation of invoiceReservations()" class="doctor-space__invoice-row">
-          <span class="doctor-space__invoice-ref">N° JD-PRE-{{ reservation.id.toUpperCase() }}</span>
+      <div
+        *ngIf="invoicesLoaded() && invoiceReservations().length > 0"
+        class="doctor-space__invoices-list"
+      >
+        <article
+          *ngFor="let reservation of paginatedInvoiceReservations()"
+          class="doctor-space__invoice-row"
+        >
+          <span class="doctor-space__invoice-ref"
+            >N° JD-PRE-{{ reservation.id.toUpperCase() }}</span
+          >
           <div class="doctor-space__invoice-details">
             <strong>{{ reservation.service?.nom || 'Prestation' }}</strong>
-            <small>{{ reservation.client?.nom || 'Client' }} · {{ reservation.dateHeure | date:'dd/MM/yyyy' }}</small>
+            <small
+              >{{ reservation.client?.nom || 'Client' }} ·
+              {{ reservation.dateHeure | date: 'dd/MM/yyyy' }}</small
+            >
           </div>
           <button type="button" (click)="openInvoiceReservation(reservation.id)">
             Voir la facture
           </button>
         </article>
+        <app-pagination
+          [page]="invoiceEffectivePage()"
+          [pageSize]="profileListPageSize"
+          [totalItems]="invoiceReservations().length"
+          label="factures"
+          (pageChange)="changeInvoicePage($event)"
+        ></app-pagination>
       </div>
     </section>
 
     <section
-      *ngIf="!isProviderSpace() && !isLoading() && !errorMessage() && activeSection() === 'consultation' && managementTab() === 'prescription'"
+      *ngIf="
+        !isProviderSpace() &&
+        !isLoading() &&
+        !errorMessage() &&
+        activeSection() === 'consultation' &&
+        managementTab() === 'prescription'
+      "
       id="doctor-space-prescription-panel"
       class="doctor-space__management-section doctor-space__prescription-section"
       role="tabpanel"
@@ -1072,7 +1315,9 @@
       <app-prescription-template-editor
         [doctorName]="professionalName()"
         [doctorPhone]="professionalProfile()?.utilisateur?.numeroTelephone || ''"
-        [doctorAddress]="professionalProfile()?.utilisateur?.adresse || professionalProfile()?.ville || ''"
+        [doctorAddress]="
+          professionalProfile()?.utilisateur?.adresse || professionalProfile()?.ville || ''
+        "
         [doctorQualification]="professionalProfile()?.subCategoryNames?.[0] || ''"
       ></app-prescription-template-editor>
     </section>
@@ -1090,19 +1335,63 @@
       [attr.role]="activeSection() !== 'agenda' ? 'tabpanel' : null"
       [attr.aria-labelledby]="activeSection() !== 'agenda' ? 'doctor-space-agenda-tab' : null"
     >
-
       <section class="doctor-space__agenda-board">
-        <div *ngIf="agendaNotice() as notice" class="doctor-space__agenda-notice" [class.doctor-space__agenda-notice--error]="notice.tone === 'error'" [class.doctor-space__agenda-notice--success]="notice.tone === 'success'" role="status" aria-live="polite">
+        <div
+          *ngIf="agendaNotice() as notice"
+          class="doctor-space__agenda-notice"
+          [class.doctor-space__agenda-notice--error]="notice.tone === 'error'"
+          [class.doctor-space__agenda-notice--success]="notice.tone === 'success'"
+          role="status"
+          aria-live="polite"
+        >
           <span>{{ notice.message }}</span>
-          <button type="button" aria-label="Masquer le message" (click)="dismissAgendaNotice()">×</button>
+          <button type="button" aria-label="Masquer le message" (click)="dismissAgendaNotice()">
+            ×
+          </button>
         </div>
 
         <div class="doctor-space__agenda-filters">
           <span class="doctor-space__agenda-filter-label">Mode</span>
-          <button type="button" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'ALL'" (click)="selectAgendaTravelFilter('ALL')">Tout</button>
-          <button type="button" class="doctor-space__agenda-travel--client" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'CLIENT_SE_DEPLACE'" (click)="selectAgendaTravelFilter('CLIENT_SE_DEPLACE')"><lucide-icon [name]="agendaTravelModeIcon('CLIENT_SE_DEPLACE')" size="16"></lucide-icon>Client se déplace</button>
-          <button *ngIf="isProviderSpace()" type="button" class="doctor-space__agenda-travel--parcel" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'TRANSPORT_COLIS'" (click)="selectAgendaTravelFilter('TRANSPORT_COLIS')"><lucide-icon [name]="agendaTravelModeIcon('TRANSPORT_COLIS')" size="16"></lucide-icon>Transport de colis</button>
-          <button type="button" class="doctor-space__agenda-travel--provider" [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'PRESTATAIRE_SE_DEPLACE'" (click)="selectAgendaTravelFilter('PRESTATAIRE_SE_DEPLACE')"><lucide-icon [name]="agendaTravelModeIcon('PRESTATAIRE_SE_DEPLACE')" size="16"></lucide-icon>Prestataire se déplace</button>
+          <button
+            type="button"
+            [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'ALL'"
+            (click)="selectAgendaTravelFilter('ALL')"
+          >
+            Tout
+          </button>
+          <button
+            type="button"
+            class="doctor-space__agenda-travel--client"
+            [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'CLIENT_SE_DEPLACE'"
+            (click)="selectAgendaTravelFilter('CLIENT_SE_DEPLACE')"
+          >
+            <lucide-icon [name]="agendaTravelModeIcon('CLIENT_SE_DEPLACE')" size="16"></lucide-icon
+            >Client se déplace
+          </button>
+          <button
+            *ngIf="isProviderSpace()"
+            type="button"
+            class="doctor-space__agenda-travel--parcel"
+            [class.doctor-space__agenda-chip--active]="agendaTravelFilter() === 'TRANSPORT_COLIS'"
+            (click)="selectAgendaTravelFilter('TRANSPORT_COLIS')"
+          >
+            <lucide-icon [name]="agendaTravelModeIcon('TRANSPORT_COLIS')" size="16"></lucide-icon
+            >Transport de colis
+          </button>
+          <button
+            type="button"
+            class="doctor-space__agenda-travel--provider"
+            [class.doctor-space__agenda-chip--active]="
+              agendaTravelFilter() === 'PRESTATAIRE_SE_DEPLACE'
+            "
+            (click)="selectAgendaTravelFilter('PRESTATAIRE_SE_DEPLACE')"
+          >
+            <lucide-icon
+              [name]="agendaTravelModeIcon('PRESTATAIRE_SE_DEPLACE')"
+              size="16"
+            ></lucide-icon
+            >Prestataire se déplace
+          </button>
           <div class="doctor-space__agenda-view-controls" aria-label="Vue du calendrier">
             <button
               type="button"
@@ -1128,7 +1417,13 @@
               <lucide-icon name="calendar-days" size="15" [strokeWidth]="2.1"></lucide-icon>
               Mois
             </button>
-            <button type="button" [class.doctor-space__agenda-view--active]="agendaViewMode() === 'year'" (click)="selectAgendaViewMode('year')">Année</button>
+            <button
+              type="button"
+              [class.doctor-space__agenda-view--active]="agendaViewMode() === 'year'"
+              (click)="selectAgendaViewMode('year')"
+            >
+              Année
+            </button>
             <div
               class="doctor-space__agenda-zoom"
               aria-label="Zoom de la grille horaire"
@@ -1189,227 +1484,519 @@
         </div>
 
         <div class="doctor-space__agenda-layout">
-
-        <div
-          *ngIf="agendaViewMode() === 'day' || agendaViewMode() === 'week'"
-          class="doctor-space__agenda-grid"
-          [attr.aria-label]="agendaViewMode() === 'day' ? 'Planning du jour' : 'Planning hebdomadaire'"
-          [style.--agenda-row-height.px]="agendaRowHeight()"
-          [style.--agenda-day-count]="agendaVisibleDays().length"
-          (dragover)="allowAgendaDrop($event)"
-          (drop)="dropAgendaReservation($event)"
-        >
-          <div class="doctor-space__agenda-corner">Heure</div>
           <div
-            *ngFor="let day of agendaVisibleDays(); trackBy: trackAgendaDay"
-            class="doctor-space__agenda-day-head"
-            [class.doctor-space__agenda-day-head--active]="isAgendaDayActive(day.date)"
-            [class.doctor-space__agenda-day-head--today]="isSameAgendaDay(day.date, todayDate())"
+            *ngIf="agendaViewMode() === 'day' || agendaViewMode() === 'week'"
+            class="doctor-space__agenda-grid"
+            [attr.aria-label]="
+              agendaViewMode() === 'day' ? 'Planning du jour' : 'Planning hebdomadaire'
+            "
+            [style.--agenda-row-height.px]="agendaRowHeight()"
+            [style.--agenda-day-count]="agendaVisibleDays().length"
+            (dragover)="allowAgendaDrop($event)"
+            (drop)="dropAgendaReservation($event)"
           >
-            <span class="doctor-space__agenda-day-date"><span>{{ day.dayLabel }}</span><strong>{{ day.dayNumber }}</strong></span>
-          </div>
-
-          <ng-container
-            *ngFor="let row of agendaRows(); let rowIndex = index; trackBy: trackAgendaRow"
-          >
-            <div class="doctor-space__agenda-hour">{{ row.endsWith(':00') ? row : '' }}</div>
+            <div class="doctor-space__agenda-corner">Heure</div>
             <div
               *ngFor="let day of agendaVisibleDays(); trackBy: trackAgendaDay"
-              class="doctor-space__agenda-cell"
-            ></div>
-          </ng-container>
+              class="doctor-space__agenda-day-head"
+              [class.doctor-space__agenda-day-head--active]="isAgendaDayActive(day.date)"
+              [class.doctor-space__agenda-day-head--today]="isSameAgendaDay(day.date, todayDate())"
+            >
+              <span class="doctor-space__agenda-day-date"
+                ><span>{{ day.dayLabel }}</span
+                ><strong>{{ day.dayNumber }}</strong></span
+              >
+            </div>
 
-          <button
-            *ngFor="let event of agendaEvents(); trackBy: trackAgendaEvent"
-            type="button"
-            class="doctor-space__agenda-event"
-            [class.doctor-space__agenda-event--compact]="event.rowSpan === 1"
-            [class.doctor-space__agenda-event--pending]="event.variant === 'pending'"
-            [class.doctor-space__agenda-event--paid]="event.variant === 'paid'"
-            [class.doctor-space__agenda-event--active]="event.variant === 'active'"
-            [class.doctor-space__agenda-event--done]="event.variant === 'done'"
-            [class.doctor-space__agenda-event--cancelled]="event.variant === 'cancelled'"
-            [class.doctor-space__agenda-event--absent]="event.variant === 'absent'"
-            [class.doctor-space__agenda-event--dispute]="event.variant === 'dispute'"
-            [class.doctor-space__agenda-event--travel-client]="event.travelMode === 'CLIENT_SE_DEPLACE'"
-            [class.doctor-space__agenda-event--travel-parcel]="event.travelMode === 'TRANSPORT_COLIS'"
-            [class.doctor-space__agenda-event--travel-provider]="event.travelMode === 'PRESTATAIRE_SE_DEPLACE'"
-            [class.doctor-space__agenda-event--selected]="selectedAgendaReservation()?.id === event.id"
-            [style.gridColumn]="event.dayIndex + 2"
-            [style.gridRow]="event.rowStart + ' / span ' + event.rowSpan"
-            [style.--agenda-offset.px]="event.offsetTop"
-            [draggable]="true"
-            [attr.title]="agendaEventTooltip(event)"
-            (dragstart)="startAgendaDrag($event, event.id)"
-            (dragend)="endAgendaDrag()"
-            (click)="openAgendaReservation(event)"
-            [attr.aria-label]="
-              'Ouvrir la réservation ' + event.title + ' avec ' + event.clientLabel
-            "
-          >
-            <span class="doctor-space__agenda-event-status">{{ event.statusLabel }}</span>
-            <small class="doctor-space__agenda-event-start">{{ event.startLabel }}</small>
-            <strong><lucide-icon [name]="agendaTravelModeIcon(event.travelMode)" size="12"></lucide-icon>{{ event.title }}</strong>
-            <small>{{ event.clientLabel }}</small>
-            <em>{{ event.price | number: '1.0-0' }} FCFA</em>
-          </button>
-        </div>
+            <ng-container
+              *ngFor="let row of agendaRows(); let rowIndex = index; trackBy: trackAgendaRow"
+            >
+              <div class="doctor-space__agenda-hour">{{ row.endsWith(':00') ? row : '' }}</div>
+              <div
+                *ngFor="let day of agendaVisibleDays(); trackBy: trackAgendaDay"
+                class="doctor-space__agenda-cell"
+              ></div>
+            </ng-container>
 
-        <div *ngIf="agendaViewMode() === 'month'" class="doctor-space__agenda-month" aria-label="Agenda mensuel">
-          <div *ngFor="let label of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" class="doctor-space__agenda-month-head">{{ label }}</div>
-          <div *ngFor="let day of agendaMonthDays()" class="doctor-space__agenda-month-day" [class.doctor-space__agenda-month-day--outside]="!day.inMonth" [class.doctor-space__agenda-month-day--today]="isSameAgendaDay(day.date, todayDate())" (dragover)="allowAgendaMonthDrop($event)" (drop)="dropAgendaReservationOnMonth($event, day.date)">
-            <button type="button" class="doctor-space__agenda-month-date" (click)="showAgendaDay(day.date)" [attr.aria-label]="'Afficher le ' + (day.date | date: 'fullDate' : undefined : 'fr')">{{ day.date | date: 'd' }}</button>
-            <button *ngFor="let reservation of day.reservations | slice: 0 : 3" type="button" class="doctor-space__agenda-month-event" [class.doctor-space__agenda-month-event--client]="reservation.service?.modeDeplacement === 'CLIENT_SE_DEPLACE'" [class.doctor-space__agenda-month-event--provider]="reservation.service?.modeDeplacement === 'PRESTATAIRE_SE_DEPLACE'" [draggable]="true" (dragstart)="startAgendaDrag($event, reservation.id)" (dragend)="endAgendaDrag()" (click)="openAgendaReservationById(reservation.id)" [attr.title]="agendaReservationServiceName(reservation) + ' · ' + agendaReservationStatusLabel(reservation.statut)">{{ reservation.dateHeure | date: 'HH:mm' : undefined : 'fr' }} {{ agendaReservationServiceName(reservation) }}</button>
-            <small *ngIf="day.reservations.length > 3">+{{ day.reservations.length - 3 }} rendez-vous</small>
-          </div>
-        </div>
-
-        <div *ngIf="agendaViewMode() === 'year'" class="doctor-space__agenda-year" aria-label="Agenda annuel">
-          <button *ngFor="let month of agendaYearMonths()" type="button" (click)="showAgendaMonth(month.month)"><strong>{{ month.label }}</strong><span>{{ month.count }} rendez-vous</span></button>
-        </div>
-
-        <aside *ngIf="!selectedAgendaReservation() && !isAgendaReservationLoading() && !agendaReservationError()" class="doctor-space__agenda-upcoming">
-          <h3>Prochains rendez-vous</h3>
-          <p *ngIf="agendaUpcoming().length === 0">Aucun rendez-vous à venir.</p>
-          <div *ngFor="let reservation of agendaUpcoming()" class="doctor-space__agenda-upcoming-item">
-            <button type="button" class="doctor-space__agenda-upcoming-open" (click)="openAgendaReservationById(reservation.id)">
-              <time>{{ reservation.dateHeure | date: 'EEE d MMM, HH:mm' : undefined : 'fr' }}</time>
-              <span><strong>{{ agendaReservationServiceName(reservation) }}</strong><small>{{ clientLabel(reservation) }}</small></span>
+            <button
+              *ngFor="let event of agendaEvents(); trackBy: trackAgendaEvent"
+              type="button"
+              class="doctor-space__agenda-event"
+              [class.doctor-space__agenda-event--compact]="event.rowSpan === 1"
+              [class.doctor-space__agenda-event--pending]="event.variant === 'pending'"
+              [class.doctor-space__agenda-event--paid]="event.variant === 'paid'"
+              [class.doctor-space__agenda-event--active]="event.variant === 'active'"
+              [class.doctor-space__agenda-event--done]="event.variant === 'done'"
+              [class.doctor-space__agenda-event--cancelled]="event.variant === 'cancelled'"
+              [class.doctor-space__agenda-event--absent]="event.variant === 'absent'"
+              [class.doctor-space__agenda-event--dispute]="event.variant === 'dispute'"
+              [class.doctor-space__agenda-event--travel-client]="
+                event.travelMode === 'CLIENT_SE_DEPLACE'
+              "
+              [class.doctor-space__agenda-event--travel-parcel]="
+                event.travelMode === 'TRANSPORT_COLIS'
+              "
+              [class.doctor-space__agenda-event--travel-provider]="
+                event.travelMode === 'PRESTATAIRE_SE_DEPLACE'
+              "
+              [class.doctor-space__agenda-event--selected]="
+                selectedAgendaReservation()?.id === event.id
+              "
+              [style.gridColumn]="event.dayIndex + 2"
+              [style.gridRow]="event.rowStart + ' / span ' + event.rowSpan"
+              [style.--agenda-offset.px]="event.offsetTop"
+              [draggable]="true"
+              [attr.title]="agendaEventTooltip(event)"
+              (dragstart)="startAgendaDrag($event, event.id)"
+              (dragend)="endAgendaDrag()"
+              (click)="openAgendaReservation(event)"
+              [attr.aria-label]="
+                'Ouvrir la réservation ' + event.title + ' avec ' + event.clientLabel
+              "
+            >
+              <span class="doctor-space__agenda-event-status">{{ event.statusLabel }}</span>
+              <small class="doctor-space__agenda-event-start">{{ event.startLabel }}</small>
+              <strong
+                ><lucide-icon
+                  [name]="agendaTravelModeIcon(event.travelMode)"
+                  size="12"
+                ></lucide-icon
+                >{{ event.title }}</strong
+              >
+              <small>{{ event.clientLabel }}</small>
+              <em>{{ event.price | number: '1.0-0' }} FCFA</em>
             </button>
-            <button type="button" class="doctor-space__agenda-upcoming-cancel" (click)="openAgendaCancel(reservation)" [disabled]="!canCancelAgendaReservation(reservation)" [attr.title]="agendaCancelUnavailableReason(reservation) || 'Annuler ce rendez-vous'" [attr.aria-label]="'Annuler le rendez-vous de ' + clientLabel(reservation)">Annuler</button>
           </div>
-        </aside>
 
-        <section *ngIf="agendaPendingMove() as move" class="doctor-space__agenda-move" role="dialog" aria-modal="true" aria-labelledby="agenda-move-title">
-          <div class="doctor-space__agenda-move-backdrop" (click)="cancelAgendaMove()"></div>
-          <div class="doctor-space__agenda-move-card">
-            <h3 id="agenda-move-title">Reprogrammer le rendez-vous</h3>
-            <p>Vérifiez le nouveau créneau. La personne concernée sera notifiée après confirmation.</p>
-            <label for="agenda-new-date">Nouvelle date et heure</label>
-            <input id="agenda-new-date" type="datetime-local" [ngModel]="move.newDateTime" (ngModelChange)="updateAgendaMoveDateTime($event)" [disabled]="isAgendaRescheduling()" />
-            <p *ngIf="agendaMoveConflict()" class="doctor-space__agenda-move-conflict">Un autre rendez-vous occupe déjà cette date et cette heure.</p>
-            <p *ngIf="agendaMoveOutsideAvailability()" class="doctor-space__agenda-move-conflict">Ce jour ou cet horaire ne fait pas partie des disponibilités du professionnel. Choisissez un autre créneau.</p>
-            <div class="doctor-space__agenda-move-actions">
-              <button type="button" (click)="cancelAgendaMove()" [disabled]="isAgendaRescheduling()">Annuler</button>
-              <button type="button" (click)="confirmAgendaMove()" [disabled]="isAgendaRescheduling() || agendaMoveConflict() || agendaMoveOutsideAvailability()">{{ isAgendaRescheduling() ? 'Enregistrement…' : 'Confirmer et notifier' }}</button>
+          <div
+            *ngIf="agendaViewMode() === 'month'"
+            class="doctor-space__agenda-month"
+            aria-label="Agenda mensuel"
+          >
+            <div
+              *ngFor="let label of ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']"
+              class="doctor-space__agenda-month-head"
+            >
+              {{ label }}
+            </div>
+            <div
+              *ngFor="let day of agendaMonthDays()"
+              class="doctor-space__agenda-month-day"
+              [class.doctor-space__agenda-month-day--outside]="!day.inMonth"
+              [class.doctor-space__agenda-month-day--today]="isSameAgendaDay(day.date, todayDate())"
+              (dragover)="allowAgendaMonthDrop($event)"
+              (drop)="dropAgendaReservationOnMonth($event, day.date)"
+            >
+              <button
+                type="button"
+                class="doctor-space__agenda-month-date"
+                (click)="showAgendaDay(day.date)"
+                [attr.aria-label]="
+                  'Afficher le ' + (day.date | date: 'fullDate' : undefined : 'fr')
+                "
+              >
+                {{ day.date | date: 'd' }}
+              </button>
+              <button
+                *ngFor="let reservation of day.reservations | slice: 0 : 3"
+                type="button"
+                class="doctor-space__agenda-month-event"
+                [class.doctor-space__agenda-month-event--client]="
+                  reservation.service?.modeDeplacement === 'CLIENT_SE_DEPLACE'
+                "
+                [class.doctor-space__agenda-month-event--provider]="
+                  reservation.service?.modeDeplacement === 'PRESTATAIRE_SE_DEPLACE'
+                "
+                [draggable]="true"
+                (dragstart)="startAgendaDrag($event, reservation.id)"
+                (dragend)="endAgendaDrag()"
+                (click)="openAgendaReservationById(reservation.id)"
+                [attr.title]="
+                  agendaReservationServiceName(reservation) +
+                  ' · ' +
+                  agendaReservationStatusLabel(reservation.statut)
+                "
+              >
+                {{ reservation.dateHeure | date: 'HH:mm' : undefined : 'fr' }}
+                {{ agendaReservationServiceName(reservation) }}
+              </button>
+              <small *ngIf="day.reservations.length > 3"
+                >+{{ day.reservations.length - 3 }} rendez-vous</small
+              >
             </div>
           </div>
-        </section>
 
-        <section
-          *ngIf="
-            selectedAgendaReservation() || isAgendaReservationLoading() || agendaReservationError()
-          "
-          class="doctor-space__agenda-detail"
-          role="region"
-          aria-labelledby="agenda-reservation-title"
-        >
           <div
-            class="doctor-space__agenda-detail-backdrop"
-            (click)="closeAgendaReservation()"
-          ></div>
-          <article class="doctor-space__agenda-detail-panel">
+            *ngIf="agendaViewMode() === 'year'"
+            class="doctor-space__agenda-year"
+            aria-label="Agenda annuel"
+          >
             <button
+              *ngFor="let month of agendaYearMonths()"
               type="button"
-              class="doctor-space__agenda-detail-close"
-              (click)="closeAgendaReservation()"
-              aria-label="Fermer le détail de la réservation"
+              (click)="showAgendaMonth(month.month)"
             >
-              <lucide-icon name="x" size="22" [strokeWidth]="2.3"></lucide-icon>
+              <strong>{{ month.label }}</strong
+              ><span>{{ month.count }} rendez-vous</span>
             </button>
+          </div>
 
-            <p *ngIf="isAgendaReservationLoading() && !selectedAgendaReservation()" class="doctor-space__agenda-detail-state">
-              Chargement du détail de la réservation…
-            </p>
-
-            <p
-              *ngIf="agendaReservationError()"
-              class="doctor-space__agenda-detail-state doctor-space__agenda-detail-state--error"
+          <aside
+            *ngIf="
+              !selectedAgendaReservation() &&
+              !isAgendaReservationLoading() &&
+              !agendaReservationError()
+            "
+            class="doctor-space__agenda-upcoming"
+          >
+            <h3>Prochains rendez-vous</h3>
+            <p *ngIf="agendaUpcoming().length === 0">Aucun rendez-vous à venir.</p>
+            <div
+              *ngFor="let reservation of agendaUpcoming()"
+              class="doctor-space__agenda-upcoming-item"
             >
-              {{ agendaReservationError() }}
-            </p>
-
-            <ng-container *ngIf="selectedAgendaReservation() as reservation">
-              <header class="doctor-space__agenda-detail-summary">
-                <span class="doctor-space__agenda-mode" [class.doctor-space__agenda-mode--client]="reservation.service?.modeDeplacement === 'CLIENT_SE_DEPLACE'" [class.doctor-space__agenda-mode--provider]="reservation.service?.modeDeplacement === 'PRESTATAIRE_SE_DEPLACE'">
-                  <lucide-icon [name]="agendaTravelModeIcon(reservation.service?.modeDeplacement)" size="15" [strokeWidth]="2.2"></lucide-icon>
-                  {{ agendaTravelModeLabel(reservation) }}
-                </span>
-                <span class="doctor-space__agenda-detail-caption">Motif de la prestation</span>
-                <h2 id="agenda-reservation-title">{{ agendaReservationServiceName(reservation) }}</h2>
-                <div class="doctor-space__agenda-detail-date-price">
-                  <div><strong>{{ reservation.dateHeure | date: 'EEEE d MMMM y' }}</strong><span>{{ formatAgendaTime(reservation.dateHeure) }} – {{ agendaReservationEndTimeLabel(reservation) }}</span></div>
-                  <strong>{{ agendaReservationPrice(reservation) | number: '1.0-0' }} FCFA</strong>
-                </div>
-                <span class="doctor-space__agenda-detail-status" [class.doctor-space__agenda-detail-status--cancelled]="isCancelledStatus(reservation.statut)">{{ agendaReservationStatusLabel(reservation.statut) }}</span>
-              </header>
-
-              <div class="doctor-space__agenda-client-card">
-                <span aria-hidden="true">{{ agendaClientInitials(reservation) }}</span>
-                <div><strong>{{ clientLabel(reservation) }}</strong><small>{{ reservation.client?.numeroTelephone || 'Téléphone non renseigné' }}</small></div>
-              </div>
-
-              <div *ngIf="isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'; else agendaRegularLocation" class="doctor-space__agenda-parcel-route">
-                <div><span class="doctor-space__agenda-route-point">A</span><div><small>Retrait</small><strong>{{ agendaParcelNoteValue(reservation, 'Départ colis') || 'Adresse de retrait à consulter sur le rendez-vous' }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')">Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span></div></div>
-                <div><span class="doctor-space__agenda-route-point doctor-space__agenda-route-point--end">B</span><div><small>Dépôt</small><strong>{{ agendaParcelNoteValue(reservation, 'Arrivée destinataire') || reservationLocationLabel(reservation) }}</strong><span *ngIf="agendaParcelNoteValue(reservation, 'Destinataire')">Destinataire : {{ agendaParcelNoteValue(reservation, 'Destinataire') }}</span></div></div>
-                <p *ngIf="agendaParcelSummary(reservation)">Colis : {{ agendaParcelSummary(reservation) }}</p>
-              </div>
-              <ng-template #agendaRegularLocation>
-                <div class="doctor-space__agenda-location"><lucide-icon name="map-pin" size="17" [strokeWidth]="2"></lucide-icon><div><small>{{ isTeleconsultationReservation(reservation) ? 'Mode de consultation' : 'Lieu du rendez-vous' }}</small><strong>{{ reservationLocationLabel(reservation) }}</strong></div></div>
-              </ng-template>
-
-              <div *ngIf="reservation.raisonAnnulation" class="doctor-space__agenda-cancel-note">Raison d'annulation : {{ reservation.raisonAnnulation }}</div>
-
-              <details class="doctor-space__agenda-extra">
-                <summary>Informations complémentaires</summary>
-                <p>Catégorie : {{ agendaReservationCategoryName(reservation) }}</p>
-                <p>Durée : {{ reservation.dureeMinutes }} min</p>
-                <p *ngIf="agendaReservationNotes(reservation) as extraNotes">
-                  {{
-                    isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'
-                      ? 'Consigne de livraison'
-                      : 'Notes'
-                  }} : {{ extraNotes }}
-                </p>
-              </details>
-
               <button
-                *ngIf="canRescheduleAgendaReservation(reservation)"
                 type="button"
-                class="doctor-space__agenda-reschedule"
-                (click)="openAgendaReschedule(reservation)"
+                class="doctor-space__agenda-upcoming-open"
+                (click)="openAgendaReservationById(reservation.id)"
               >
-                <lucide-icon name="calendar-days" size="16" [strokeWidth]="2"></lucide-icon>
-                Déplacer le rendez-vous
+                <time>{{
+                  reservation.dateHeure | date: 'EEE d MMM, HH:mm' : undefined : 'fr'
+                }}</time>
+                <span
+                  ><strong>{{ agendaReservationServiceName(reservation) }}</strong
+                  ><small>{{ clientLabel(reservation) }}</small></span
+                >
+              </button>
+              <button
+                type="button"
+                class="doctor-space__agenda-upcoming-cancel"
+                (click)="openAgendaCancel(reservation)"
+                [disabled]="!canCancelAgendaReservation(reservation)"
+                [attr.title]="
+                  agendaCancelUnavailableReason(reservation) || 'Annuler ce rendez-vous'
+                "
+                [attr.aria-label]="'Annuler le rendez-vous de ' + clientLabel(reservation)"
+              >
+                Annuler
+              </button>
+            </div>
+          </aside>
+
+          <section
+            *ngIf="agendaPendingMove() as move"
+            class="doctor-space__agenda-move"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="agenda-move-title"
+          >
+            <div class="doctor-space__agenda-move-backdrop" (click)="cancelAgendaMove()"></div>
+            <div class="doctor-space__agenda-move-card">
+              <h3 id="agenda-move-title">Reprogrammer le rendez-vous</h3>
+              <p>
+                Vérifiez le nouveau créneau. La personne concernée sera notifiée après confirmation.
+              </p>
+              <label for="agenda-new-date">Nouvelle date et heure</label>
+              <input
+                id="agenda-new-date"
+                type="datetime-local"
+                [ngModel]="move.newDateTime"
+                (ngModelChange)="updateAgendaMoveDateTime($event)"
+                [disabled]="isAgendaRescheduling()"
+              />
+              <p *ngIf="agendaMoveConflict()" class="doctor-space__agenda-move-conflict">
+                Un autre rendez-vous occupe déjà cette date et cette heure.
+              </p>
+              <p *ngIf="agendaMoveOutsideAvailability()" class="doctor-space__agenda-move-conflict">
+                Ce jour ou cet horaire ne fait pas partie des disponibilités du professionnel.
+                Choisissez un autre créneau.
+              </p>
+              <div class="doctor-space__agenda-move-actions">
+                <button
+                  type="button"
+                  (click)="cancelAgendaMove()"
+                  [disabled]="isAgendaRescheduling()"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="button"
+                  (click)="confirmAgendaMove()"
+                  [disabled]="
+                    isAgendaRescheduling() ||
+                    agendaMoveConflict() ||
+                    agendaMoveOutsideAvailability()
+                  "
+                >
+                  {{ isAgendaRescheduling() ? 'Enregistrement…' : 'Confirmer et notifier' }}
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            *ngIf="
+              selectedAgendaReservation() ||
+              isAgendaReservationLoading() ||
+              agendaReservationError()
+            "
+            class="doctor-space__agenda-detail"
+            role="region"
+            aria-labelledby="agenda-reservation-title"
+          >
+            <div
+              class="doctor-space__agenda-detail-backdrop"
+              (click)="closeAgendaReservation()"
+            ></div>
+            <article class="doctor-space__agenda-detail-panel">
+              <button
+                type="button"
+                class="doctor-space__agenda-detail-close"
+                (click)="closeAgendaReservation()"
+                aria-label="Fermer le détail de la réservation"
+              >
+                <lucide-icon name="x" size="22" [strokeWidth]="2.3"></lucide-icon>
               </button>
 
-              <button type="button" class="doctor-space__agenda-open-page" (click)="openReservationDetail(reservation.id)">Voir le rendez-vous</button>
-              <button type="button" class="doctor-space__agenda-cancel-trigger" (click)="openAgendaCancel(reservation)" [disabled]="!canCancelAgendaReservation(reservation)">Annuler le rendez-vous</button>
-              <p *ngIf="agendaCancelUnavailableReason(reservation) as reason" class="doctor-space__agenda-cancel-unavailable">{{ reason }}</p>
-            </ng-container>
-          </article>
-        </section>
+              <p
+                *ngIf="isAgendaReservationLoading() && !selectedAgendaReservation()"
+                class="doctor-space__agenda-detail-state"
+              >
+                Chargement du détail de la réservation…
+              </p>
+
+              <p
+                *ngIf="agendaReservationError()"
+                class="doctor-space__agenda-detail-state doctor-space__agenda-detail-state--error"
+              >
+                {{ agendaReservationError() }}
+              </p>
+
+              <ng-container *ngIf="selectedAgendaReservation() as reservation">
+                <header class="doctor-space__agenda-detail-summary">
+                  <span
+                    class="doctor-space__agenda-mode"
+                    [class.doctor-space__agenda-mode--client]="
+                      reservation.service?.modeDeplacement === 'CLIENT_SE_DEPLACE'
+                    "
+                    [class.doctor-space__agenda-mode--provider]="
+                      reservation.service?.modeDeplacement === 'PRESTATAIRE_SE_DEPLACE'
+                    "
+                  >
+                    <lucide-icon
+                      [name]="agendaTravelModeIcon(reservation.service?.modeDeplacement)"
+                      size="15"
+                      [strokeWidth]="2.2"
+                    ></lucide-icon>
+                    {{ agendaTravelModeLabel(reservation) }}
+                  </span>
+                  <span class="doctor-space__agenda-detail-caption">Motif de la prestation</span>
+                  <h2 id="agenda-reservation-title">
+                    {{ agendaReservationServiceName(reservation) }}
+                  </h2>
+                  <div class="doctor-space__agenda-detail-date-price">
+                    <div>
+                      <strong>{{ reservation.dateHeure | date: 'EEEE d MMMM y' }}</strong
+                      ><span
+                        >{{ formatAgendaTime(reservation.dateHeure) }} –
+                        {{ agendaReservationEndTimeLabel(reservation) }}</span
+                      >
+                    </div>
+                    <strong
+                      >{{ agendaReservationPrice(reservation) | number: '1.0-0' }} FCFA</strong
+                    >
+                  </div>
+                  <span
+                    class="doctor-space__agenda-detail-status"
+                    [class.doctor-space__agenda-detail-status--cancelled]="
+                      isCancelledStatus(reservation.statut)
+                    "
+                    >{{ agendaReservationStatusLabel(reservation.statut) }}</span
+                  >
+                </header>
+
+                <div class="doctor-space__agenda-client-card">
+                  <span aria-hidden="true">{{ agendaClientInitials(reservation) }}</span>
+                  <div>
+                    <strong>{{ clientLabel(reservation) }}</strong
+                    ><small>{{
+                      reservation.client?.numeroTelephone || 'Téléphone non renseigné'
+                    }}</small>
+                  </div>
+                </div>
+
+                <div
+                  *ngIf="
+                    isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS';
+                    else agendaRegularLocation
+                  "
+                  class="doctor-space__agenda-parcel-route"
+                >
+                  <div>
+                    <span class="doctor-space__agenda-route-point">A</span>
+                    <div>
+                      <small>Retrait</small
+                      ><strong>{{
+                        agendaParcelNoteValue(reservation, 'Départ colis') ||
+                          'Adresse de retrait à consulter sur le rendez-vous'
+                      }}</strong
+                      ><span *ngIf="agendaParcelNoteValue(reservation, 'Expediteur')"
+                        >Expéditeur : {{ agendaParcelNoteValue(reservation, 'Expediteur') }}</span
+                      >
+                    </div>
+                  </div>
+                  <div>
+                    <span
+                      class="doctor-space__agenda-route-point doctor-space__agenda-route-point--end"
+                      >B</span
+                    >
+                    <div>
+                      <small>Dépôt</small
+                      ><strong>{{
+                        agendaParcelNoteValue(reservation, 'Arrivée destinataire') ||
+                          reservationLocationLabel(reservation)
+                      }}</strong
+                      ><span *ngIf="agendaParcelNoteValue(reservation, 'Destinataire')"
+                        >Destinataire :
+                        {{ agendaParcelNoteValue(reservation, 'Destinataire') }}</span
+                      >
+                    </div>
+                  </div>
+                  <p *ngIf="agendaParcelSummary(reservation)">
+                    Colis : {{ agendaParcelSummary(reservation) }}
+                  </p>
+                </div>
+                <ng-template #agendaRegularLocation>
+                  <div class="doctor-space__agenda-location">
+                    <lucide-icon name="map-pin" size="17" [strokeWidth]="2"></lucide-icon>
+                    <div>
+                      <small>{{
+                        isTeleconsultationReservation(reservation)
+                          ? 'Mode de consultation'
+                          : 'Lieu du rendez-vous'
+                      }}</small
+                      ><strong>{{ reservationLocationLabel(reservation) }}</strong>
+                    </div>
+                  </div>
+                </ng-template>
+
+                <div *ngIf="reservation.raisonAnnulation" class="doctor-space__agenda-cancel-note">
+                  Raison d'annulation : {{ reservation.raisonAnnulation }}
+                </div>
+
+                <details class="doctor-space__agenda-extra">
+                  <summary>Informations complémentaires</summary>
+                  <p>Catégorie : {{ agendaReservationCategoryName(reservation) }}</p>
+                  <p>Durée : {{ reservation.dureeMinutes }} min</p>
+                  <p *ngIf="agendaReservationNotes(reservation) as extraNotes">
+                    {{
+                      isProviderSpace() &&
+                      reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'
+                        ? 'Consigne de livraison'
+                        : 'Notes'
+                    }}
+                    : {{ extraNotes }}
+                  </p>
+                </details>
+
+                <button
+                  *ngIf="canRescheduleAgendaReservation(reservation)"
+                  type="button"
+                  class="doctor-space__agenda-reschedule"
+                  (click)="openAgendaReschedule(reservation)"
+                >
+                  <lucide-icon name="calendar-days" size="16" [strokeWidth]="2"></lucide-icon>
+                  Déplacer le rendez-vous
+                </button>
+
+                <button
+                  type="button"
+                  class="doctor-space__agenda-open-page"
+                  (click)="openReservationDetail(reservation.id)"
+                >
+                  Voir le rendez-vous
+                </button>
+                <button
+                  type="button"
+                  class="doctor-space__agenda-cancel-trigger"
+                  (click)="openAgendaCancel(reservation)"
+                  [disabled]="!canCancelAgendaReservation(reservation)"
+                >
+                  Annuler le rendez-vous
+                </button>
+                <p
+                  *ngIf="agendaCancelUnavailableReason(reservation) as reason"
+                  class="doctor-space__agenda-cancel-unavailable"
+                >
+                  {{ reason }}
+                </p>
+              </ng-container>
+            </article>
+          </section>
         </div>
 
-        <section *ngIf="isAgendaCancelExpanded() && selectedAgendaReservation() as reservation" class="doctor-space__agenda-cancel-modal" role="dialog" aria-modal="true" aria-labelledby="agenda-cancel-title">
-          <div class="doctor-space__agenda-cancel-backdrop" (click)="isAgendaCancelExpanded.set(false)"></div>
-          <form class="doctor-space__agenda-cancel-card" (ngSubmit)="cancelAgendaReservation(reservation)">
+        <section
+          *ngIf="isAgendaCancelExpanded() && selectedAgendaReservation() as reservation"
+          class="doctor-space__agenda-cancel-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="agenda-cancel-title"
+        >
+          <div
+            class="doctor-space__agenda-cancel-backdrop"
+            (click)="isAgendaCancelExpanded.set(false)"
+          ></div>
+          <form
+            class="doctor-space__agenda-cancel-card"
+            (ngSubmit)="cancelAgendaReservation(reservation)"
+          >
             <h3 id="agenda-cancel-title">Annuler le rendez-vous</h3>
             <p>{{ agendaReservationServiceName(reservation) }} · {{ clientLabel(reservation) }}</p>
             <label for="agenda-cancel-reason">Motif d'annulation</label>
-            <select id="agenda-cancel-reason" name="agendaCancelReason" [(ngModel)]="agendaCancelForm.reason" [disabled]="isAgendaReservationCancelling()">
+            <select
+              id="agenda-cancel-reason"
+              name="agendaCancelReason"
+              [(ngModel)]="agendaCancelForm.reason"
+              [disabled]="isAgendaReservationCancelling()"
+            >
               <option value="Indisponibilité du prestataire">Indisponibilité du prestataire</option>
               <option value="Demande du client">Demande du client</option>
               <option value="Conditions météo">Conditions météo</option>
               <option value="Autre">Autre</option>
             </select>
             <label for="agenda-cancel-details">Précisions facultatives</label>
-            <textarea id="agenda-cancel-details" name="agendaCancelDetails" rows="3" maxlength="800" placeholder="Ajoutez des précisions pour le client…" [(ngModel)]="agendaCancelForm.details" [disabled]="isAgendaReservationCancelling()"></textarea>
-            <p class="doctor-space__agenda-cancel-notice">La personne concernée sera notifiée. Si le rendez-vous est payé, le remboursement sera demandé automatiquement sur son moyen de paiement initial avant l’annulation.</p>
-            <p *ngIf="agendaReservationError()" class="doctor-space__agenda-move-conflict">{{ agendaReservationError() }}</p>
+            <textarea
+              id="agenda-cancel-details"
+              name="agendaCancelDetails"
+              rows="3"
+              maxlength="800"
+              placeholder="Ajoutez des précisions pour le client…"
+              [(ngModel)]="agendaCancelForm.details"
+              [disabled]="isAgendaReservationCancelling()"
+            ></textarea>
+            <p class="doctor-space__agenda-cancel-notice">
+              La personne concernée sera notifiée. Si le rendez-vous est payé, le remboursement sera
+              demandé automatiquement sur son moyen de paiement initial avant l’annulation.
+            </p>
+            <p *ngIf="agendaReservationError()" class="doctor-space__agenda-move-conflict">
+              {{ agendaReservationError() }}
+            </p>
             <div class="doctor-space__agenda-cancel-actions">
-              <button type="button" (click)="isAgendaCancelExpanded.set(false)" [disabled]="isAgendaReservationCancelling()">Garder le rendez-vous</button>
-              <button type="submit" [disabled]="!canCancelAgendaReservation(reservation) || isAgendaReservationCancelling()">{{ isAgendaReservationCancelling() ? 'Annulation…' : 'Confirmer l’annulation' }}</button>
+              <button
+                type="button"
+                (click)="isAgendaCancelExpanded.set(false)"
+                [disabled]="isAgendaReservationCancelling()"
+              >
+                Garder le rendez-vous
+              </button>
+              <button
+                type="submit"
+                [disabled]="
+                  !canCancelAgendaReservation(reservation) || isAgendaReservationCancelling()
+                "
+              >
+                {{ isAgendaReservationCancelling() ? 'Annulation…' : 'Confirmer l’annulation' }}
+              </button>
             </div>
           </form>
         </section>
@@ -1430,8 +2017,20 @@
     >
       <header class="doctor-space__requests-heading">
         <div>
-          <h2>{{ activeSection() === 'patient-appointments' ? 'Rendez-vous patients' : 'Demandes des clients' }}</h2>
-          <p>{{ activeSection() === 'patient-appointments' ? 'Retrouvez les rendez-vous du mois sélectionné.' : 'Retrouvez les demandes et négociations du mois sélectionné.' }}</p>
+          <h2>
+            {{
+              activeSection() === 'patient-appointments'
+                ? 'Rendez-vous patients'
+                : 'Demandes des clients'
+            }}
+          </h2>
+          <p>
+            {{
+              activeSection() === 'patient-appointments'
+                ? 'Retrouvez les rendez-vous du mois sélectionné.'
+                : 'Retrouvez les demandes et négociations du mois sélectionné.'
+            }}
+          </p>
         </div>
         <div class="doctor-space__requests-month">
           <button type="button" (click)="shiftNegotiationMonth(-1)" aria-label="Mois précédent">
@@ -1440,7 +2039,11 @@
           <select
             [ngModel]="negotiationMonth()"
             (ngModelChange)="updateNegotiationMonth($event)"
-            [attr.aria-label]="activeSection() === 'patient-appointments' ? 'Mois des rendez-vous' : 'Mois des demandes'"
+            [attr.aria-label]="
+              activeSection() === 'patient-appointments'
+                ? 'Mois des rendez-vous'
+                : 'Mois des demandes'
+            "
           >
             <option *ngFor="let month of negotiationMonthOptions()" [value]="month.value">
               {{ month.label }}
@@ -1483,7 +2086,7 @@
           <input
             type="search"
             [ngModel]="patientReservationSearchQuery()"
-            (ngModelChange)="patientReservationSearchQuery.set($event)"
+            (ngModelChange)="setPatientReservationSearch($event)"
             placeholder="Rechercher un patient, téléphone ou service"
             aria-label="Rechercher dans les rendez-vous patients"
           />
@@ -1553,7 +2156,7 @@
       </section>
 
       <section
-        *ngFor="let group of negotiationTimelineGroups()"
+        *ngFor="let group of paginatedNegotiationTimelineGroups()"
         class="doctor-space__negotiation-group"
         [hidden]="activeSection() === 'patient-appointments'"
       >
@@ -1660,8 +2263,17 @@
         </article>
       </section>
 
+      <app-pagination
+        *ngIf="activeSection() !== 'patient-appointments'"
+        [page]="negotiationListEffectivePage()"
+        [pageSize]="patientListPageSize"
+        [totalItems]="negotiationTimelineTotalItems()"
+        label="demandes"
+        (pageChange)="changeNegotiationListPage($event)"
+      ></app-pagination>
+
       <section
-        *ngFor="let group of negotiationReservationGroups()"
+        *ngFor="let group of paginatedNegotiationReservationGroups()"
         class="doctor-space__negotiation-group"
         [hidden]="activeSection() !== 'patient-appointments'"
       >
@@ -1762,6 +2374,15 @@
         </article>
       </section>
 
+      <app-pagination
+        *ngIf="activeSection() === 'patient-appointments'"
+        [page]="patientReservationEffectivePage()"
+        [pageSize]="patientListPageSize"
+        [totalItems]="negotiationReservationVisibleRows().length"
+        label="rendez-vous"
+        (pageChange)="changePatientReservationsPage($event)"
+      ></app-pagination>
+
       <p
         *ngIf="
           activeSection() === 'patient-appointments'
@@ -1778,7 +2399,6 @@
         Aucune négociation ne correspond à ce mois et à ce statut.
       </p>
     </section>
-
 
     <section
       *ngIf="!isLoading() && !errorMessage() && activeSection() === 'wallet'"
@@ -1851,7 +2471,10 @@
           </header>
           <strong>{{ walletPendingEscrowTotal() | number: '1.0-0' }} <small>FCFA</small></strong>
           <p>
-            {{ walletPendingEscrow().length }} réservation{{ walletPendingEscrow().length === 1 ? '' : 's' }} en attente de libération
+            {{ walletPendingEscrow().length }} réservation{{
+              walletPendingEscrow().length === 1 ? '' : 's'
+            }}
+            en attente de libération
           </p>
         </article>
       </section>
@@ -1863,7 +2486,9 @@
             <span>Suivi des fonds séquestrés</span>
           </div>
           <span class="doctor-space__wallet-escrow-count">
-            {{ walletPendingEscrow().length }} réservation{{ walletPendingEscrow().length === 1 ? '' : 's' }}
+            {{ walletPendingEscrow().length }} réservation{{
+              walletPendingEscrow().length === 1 ? '' : 's'
+            }}
           </span>
         </header>
 
@@ -1872,7 +2497,7 @@
         </p>
 
         <article
-          *ngFor="let escrow of walletPendingEscrow()"
+          *ngFor="let escrow of paginatedWalletEscrow()"
           class="doctor-space__wallet-escrow-item"
           [class.doctor-space__wallet-escrow-item--ready]="escrow.canRequestRelease"
         >
@@ -1898,6 +2523,14 @@
             }}
           </button>
         </article>
+
+        <app-pagination
+          [page]="walletEscrowEffectivePage()"
+          [pageSize]="walletListPageSize"
+          [totalItems]="walletPendingEscrow().length"
+          label="réservations"
+          (pageChange)="changeWalletEscrowPage($event)"
+        ></app-pagination>
       </section>
 
       <section class="doctor-space__wallet-history">
@@ -1906,7 +2539,11 @@
             <h2>Historique des transactions</h2>
             <p>Recherchez et filtrez les mouvements de votre portefeuille.</p>
           </div>
-          <span>{{ filteredWalletTransactions().length }} résultat{{ filteredWalletTransactions().length === 1 ? '' : 's' }}</span>
+          <span
+            >{{ filteredWalletTransactions().length }} résultat{{
+              filteredWalletTransactions().length === 1 ? '' : 's'
+            }}</span
+          >
         </header>
 
         <div class="doctor-space__wallet-tools" role="search">
@@ -1946,7 +2583,7 @@
         </p>
 
         <article
-          *ngFor="let transaction of filteredWalletTransactions()"
+          *ngFor="let transaction of paginatedWalletTransactions()"
           class="doctor-space__wallet-transaction"
           [class.doctor-space__wallet-transaction--out]="transaction.direction === 'OUT'"
         >
@@ -1972,6 +2609,14 @@
             FCFA
           </em>
         </article>
+
+        <app-pagination
+          [page]="walletTransactionEffectivePage()"
+          [pageSize]="walletListPageSize"
+          [totalItems]="filteredWalletTransactions().length"
+          label="transactions"
+          (pageChange)="changeWalletTransactionsPage($event)"
+        ></app-pagination>
       </section>
 
       <section

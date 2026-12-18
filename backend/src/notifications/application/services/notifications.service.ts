@@ -12,10 +12,13 @@ import {
   type NotificationRecipientRepositoryPort,
 } from '../ports/notification-recipient-repository.port';
 import { NotificationDeliveryService } from './notification-delivery.service';
+import type { NotificationType } from '../../domain/entities/notification.entity';
 
 export type ListMyNotificationsCommand = {
   userId: string;
   isRead?: boolean;
+  search?: string;
+  type?: NotificationType;
   limit?: number;
   offset?: number;
 };
@@ -158,9 +161,20 @@ export class NotificationsService {
     return this.notificationsRepository.listByUser({
       userId: command.userId,
       isRead: command.isRead,
+      search: command.search,
+      type: command.type,
       limit: this.normalizeLimit(command.limit),
       offset: this.normalizeOffset(command.offset),
     });
+  }
+
+  countForUser(
+    command: Pick<
+      ListMyNotificationsCommand,
+      'userId' | 'isRead' | 'search' | 'type'
+    >,
+  ) {
+    return this.notificationsRepository.countByUser(command);
   }
 
   async markAsRead(notificationId: string, userId: string) {

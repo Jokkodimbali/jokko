@@ -59,7 +59,7 @@
           <span>Trier par :</span>
           <select
             [ngModel]="sortBy()"
-            (ngModelChange)="sortBy.set($event)"
+            (ngModelChange)="setSortBy($event)"
             aria-label="Trier les favoris"
           >
             <option value="recent">Récent</option>
@@ -85,7 +85,7 @@
       class="favorites-page__grid"
     >
       <app-provider-card
-        *ngFor="let favorite of filteredFavorites()"
+        *ngFor="let favorite of paginatedFavorites()"
         [provider]="favoriteCardView(favorite)"
         [isFavorite]="true"
         favoriteActiveLabel="Retirer des favoris"
@@ -94,6 +94,15 @@
         (imageError)="handleImageError($event)"
       ></app-provider-card>
     </section>
+
+    <app-pagination
+      *ngIf="filteredFavorites().length > 0"
+      [page]="page()"
+      [pageSize]="pageSize"
+      [totalItems]="filteredFavorites().length"
+      label="favoris"
+      (pageChange)="changePage($event)"
+    ></app-pagination>
 
     <ng-template #favoritesState>
       <section class="favorites-page__empty">

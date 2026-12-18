@@ -25,7 +25,7 @@
       </p>
 
       <button
-        *ngFor="let store of stores()"
+        *ngFor="let store of visibleStores()"
         type="button"
         class="hardware-selection__store"
         [class.is-selected]="selected()?.id === store.id"
@@ -38,6 +38,13 @@
         </span>
         <em>~{{ store.distanceKm | number: '1.0-1' }} km</em>
       </button>
+      <app-pagination
+        [page]="effectivePage()"
+        [pageSize]="pageSize"
+        [totalItems]="stores().length"
+        label="quincailleries"
+        (pageChange)="changePage($event)"
+      ></app-pagination>
 
       <p *ngIf="error()" class="hardware-selection__error" role="alert">{{ error() }}</p>
 

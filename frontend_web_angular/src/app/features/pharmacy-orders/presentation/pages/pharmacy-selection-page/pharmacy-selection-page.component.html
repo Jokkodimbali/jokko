@@ -19,13 +19,16 @@
       </header>
 
       <p *ngIf="loading()" class="pharmacy-selection__status">Recherche des pharmacies…</p>
-      <p *ngIf="!loading() && pharmacies().length === 0 && !error()" class="pharmacy-selection__status">
+      <p
+        *ngIf="!loading() && pharmacies().length === 0 && !error()"
+        class="pharmacy-selection__status"
+      >
         Aucune pharmacie disponible à proximité.
       </p>
 
       <div class="pharmacy-selection__list" *ngIf="pharmacies().length > 0">
         <button
-          *ngFor="let pharmacy of pharmacies()"
+          *ngFor="let pharmacy of visiblePharmacies()"
           type="button"
           class="pharmacy-selection__item"
           [class.is-selected]="selected()?.id === pharmacy.id"
@@ -41,9 +44,18 @@
               {{ pharmacy.address || pharmacy.city || 'Adresse à confirmer' }}
             </small>
           </span>
-          <span class="pharmacy-selection__distance">~{{ pharmacy.distanceKm | number: '1.0-1' }} km</span>
+          <span class="pharmacy-selection__distance"
+            >~{{ pharmacy.distanceKm | number: '1.0-1' }} km</span
+          >
           <lucide-icon name="chevron-right" size="15" [strokeWidth]="2"></lucide-icon>
         </button>
+        <app-pagination
+          [page]="effectivePage()"
+          [pageSize]="pageSize"
+          [totalItems]="pharmacies().length"
+          label="pharmacies"
+          (pageChange)="changePage($event)"
+        ></app-pagination>
       </div>
 
       <p *ngIf="error()" class="pharmacy-selection__error" role="alert">{{ error() }}</p>

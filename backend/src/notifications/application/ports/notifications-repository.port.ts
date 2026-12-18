@@ -19,6 +19,8 @@ export type CreateNotificationInput = {
 export type ListUserNotificationsQuery = {
   userId: string;
   isRead?: boolean;
+  search?: string;
+  type?: NotificationType;
   limit: number;
   offset: number;
 };
@@ -44,6 +46,12 @@ export interface NotificationsRepositoryPort {
   create(input: CreateNotificationInput): Promise<NotificationView>;
   createMany(inputs: CreateNotificationInput[]): Promise<NotificationView[]>;
   listByUser(query: ListUserNotificationsQuery): Promise<NotificationView[]>;
+  countByUser(
+    query: Pick<
+      ListUserNotificationsQuery,
+      'userId' | 'isRead' | 'search' | 'type'
+    >,
+  ): Promise<number>;
   markAsReadForUser(
     notificationId: string,
     userId: string,

@@ -29,6 +29,15 @@
           {{ relativeTime(dispute.ouvertLe) }}
         </time>
       </button>
+      <button
+        *ngIf="hasMore"
+        type="button"
+        class="admin-disputes-load-more"
+        [disabled]="isLoadingMore"
+        (click)="loadMore.emit()"
+      >
+        {{ isLoadingMore ? 'Chargement…' : 'Charger les litiges suivants' }}
+      </button>
     </aside>
 
     <article

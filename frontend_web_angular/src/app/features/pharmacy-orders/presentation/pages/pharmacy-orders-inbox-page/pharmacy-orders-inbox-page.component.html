@@ -9,12 +9,7 @@
         <h1 id="pharmacy-inbox-title">Ordonnances reçues</h1>
         <p>Consultez les prescriptions et indiquez rapidement leur disponibilité.</p>
       </div>
-      <button
-        class="pharmacy-inbox__refresh"
-        type="button"
-        (click)="load()"
-        [disabled]="loading()"
-      >
+      <button class="pharmacy-inbox__refresh" type="button" (click)="load()" [disabled]="loading()">
         <lucide-icon name="refresh-cw" size="16" [class.is-spinning]="loading()"></lucide-icon>
         Actualiser
       </button>
@@ -25,18 +20,30 @@
 
     <section class="pharmacy-inbox__overview" aria-label="Résumé des ordonnances">
       <article class="pharmacy-inbox__metric pharmacy-inbox__metric--pending">
-        <span class="pharmacy-inbox__metric-icon"><lucide-icon name="clipboard" size="19"></lucide-icon></span>
-        <div><small>À vérifier</small><strong>{{ pendingCount() }}</strong></div>
+        <span class="pharmacy-inbox__metric-icon"
+          ><lucide-icon name="clipboard" size="19"></lucide-icon
+        ></span>
+        <div>
+          <small>À vérifier</small><strong>{{ pendingCount() }}</strong>
+        </div>
         <span class="pharmacy-inbox__metric-note">En attente de vérification</span>
       </article>
       <article class="pharmacy-inbox__metric">
-        <span class="pharmacy-inbox__metric-icon"><lucide-icon name="archive" size="19"></lucide-icon></span>
-        <div><small>Historique</small><strong>{{ processedCount() }}</strong></div>
+        <span class="pharmacy-inbox__metric-icon"
+          ><lucide-icon name="archive" size="19"></lucide-icon
+        ></span>
+        <div>
+          <small>Historique</small><strong>{{ processedCount() }}</strong>
+        </div>
         <span class="pharmacy-inbox__metric-note">Déjà examinées</span>
       </article>
       <article class="pharmacy-inbox__metric">
-        <span class="pharmacy-inbox__metric-icon"><lucide-icon name="file-heart" size="19"></lucide-icon></span>
-        <div><small>Total reçu</small><strong>{{ pharmacyOrders().length }}</strong></div>
+        <span class="pharmacy-inbox__metric-icon"
+          ><lucide-icon name="file-heart" size="19"></lucide-icon
+        ></span>
+        <div>
+          <small>Total reçu</small><strong>{{ pharmacyOrders().length }}</strong>
+        </div>
         <span class="pharmacy-inbox__metric-note">Toutes vos ordonnances</span>
       </article>
     </section>
@@ -47,7 +54,9 @@
           <h2>Votre boîte de réception</h2>
           <p>Retrouvez une ordonnance par patient, prescripteur, médicament ou statut.</p>
         </div>
-        <span class="pharmacy-inbox__result-count">{{ visibleOrders().length }} résultat{{ visibleOrders().length === 1 ? '' : 's' }}</span>
+        <span class="pharmacy-inbox__result-count"
+          >{{ visibleOrders().length }} résultat{{ visibleOrders().length === 1 ? '' : 's' }}</span
+        >
       </div>
 
       <div class="pharmacy-inbox__toolbar">
@@ -74,14 +83,14 @@
           <button
             type="button"
             [class.is-active]="activeFilter() === 'pending'"
-            (click)="activeFilter.set('pending')"
+            (click)="setActiveFilter('pending')"
           >
             À vérifier <span>{{ pendingCount() }}</span>
           </button>
           <button
             type="button"
             [class.is-active]="activeFilter() === 'processed'"
-            (click)="activeFilter.set('processed')"
+            (click)="setActiveFilter('processed')"
           >
             Historique <span>{{ processedCount() }}</span>
           </button>
@@ -94,8 +103,14 @@
         <p>Votre boîte de réception se met à jour.</p>
       </section>
 
-      <section *ngIf="errorMessage()" class="pharmacy-inbox__state pharmacy-inbox__state--error" role="alert">
-        <span class="pharmacy-inbox__state-icon"><lucide-icon name="circle-alert" size="24"></lucide-icon></span>
+      <section
+        *ngIf="errorMessage()"
+        class="pharmacy-inbox__state pharmacy-inbox__state--error"
+        role="alert"
+      >
+        <span class="pharmacy-inbox__state-icon"
+          ><lucide-icon name="circle-alert" size="24"></lucide-icon
+        ></span>
         <h3>Impossible de charger les ordonnances</h3>
         <p>{{ errorMessage() }}</p>
         <button type="button" (click)="load()">Réessayer</button>
@@ -106,7 +121,10 @@
         class="pharmacy-inbox__state pharmacy-inbox__state--empty"
       >
         <span class="pharmacy-inbox__state-icon">
-          <lucide-icon [name]="searchQuery() ? 'search' : 'clipboard-check'" size="25"></lucide-icon>
+          <lucide-icon
+            [name]="searchQuery() ? 'search' : 'clipboard-check'"
+            size="25"
+          ></lucide-icon>
         </span>
         <h3>
           {{
@@ -118,13 +136,20 @@
           }}
         </h3>
         <p>
-          {{ searchQuery() ? 'Essayez un autre nom de patient, médicament ou statut.' : 'Les nouvelles ordonnances apparaîtront ici dès leur réception.' }}
+          {{
+            searchQuery()
+              ? 'Essayez un autre nom de patient, médicament ou statut.'
+              : 'Les nouvelles ordonnances apparaîtront ici dès leur réception.'
+          }}
         </p>
       </section>
 
-      <section *ngIf="!loading() && !errorMessage() && visibleOrders().length > 0" class="pharmacy-inbox__list">
+      <section
+        *ngIf="!loading() && !errorMessage() && paginatedOrders().length > 0"
+        class="pharmacy-inbox__list"
+      >
         <a
-          *ngFor="let order of visibleOrders()"
+          *ngFor="let order of paginatedOrders()"
           [routerLink]="['/pharmacy-orders', order.id]"
           [queryParams]="{ returnUrl: '/pharmacy-orders' }"
           class="pharmacy-inbox__card"
@@ -135,7 +160,12 @@
 
           <div class="pharmacy-inbox__copy">
             <div class="pharmacy-inbox__card-topline">
-              <span class="pharmacy-inbox__status" [class]="'pharmacy-inbox__status pharmacy-inbox__status--' + statusTone(order.status)">
+              <span
+                class="pharmacy-inbox__status"
+                [class]="
+                  'pharmacy-inbox__status pharmacy-inbox__status--' + statusTone(order.status)
+                "
+              >
                 <span></span>{{ statusLabel(order.status) }}
               </span>
               <small>Reçue le {{ order.createdAt | date: 'dd MMM yyyy, HH:mm' }}</small>
@@ -155,12 +185,28 @@
           </div>
 
           <div class="pharmacy-inbox__card-side">
-            <strong>{{ medicines(order).length }}<small> article{{ medicines(order).length === 1 ? '' : 's' }}</small></strong>
-            <span *ngIf="order.medicineAmount !== null">{{ order.medicineAmount | number: '1.0-0' }} FCFA</span>
+            <strong
+              >{{ medicines(order).length
+              }}<small> article{{ medicines(order).length === 1 ? '' : 's' }}</small></strong
+            >
+            <span *ngIf="order.medicineAmount !== null"
+              >{{ order.medicineAmount | number: '1.0-0' }} FCFA</span
+            >
           </div>
-          <span class="pharmacy-inbox__arrow"><lucide-icon name="arrow-up-right" size="18"></lucide-icon></span>
+          <span class="pharmacy-inbox__arrow"
+            ><lucide-icon name="arrow-up-right" size="18"></lucide-icon
+          ></span>
         </a>
       </section>
+      <app-pagination
+        *ngIf="!loading() && !errorMessage()"
+        [page]="page()"
+        [pageSize]="pageSize"
+        [totalItems]="visibleOrders().length"
+        label="ordonnances"
+        [disabled]="loading()"
+        (pageChange)="changePage($event)"
+      ></app-pagination>
     </section>
   </section>
 </main>

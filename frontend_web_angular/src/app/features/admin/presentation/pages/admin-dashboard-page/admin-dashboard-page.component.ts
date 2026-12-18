@@ -12,6 +12,7 @@ import {
   AdminDisputeCase,
   AdminKycProfile,
   AdminMedicalValidation,
+  AdminOffsetPagination,
   AdminPaginatedResult,
   AdminProviderListQuery,
   AdminProviderProfile,
@@ -124,8 +125,13 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   protected readonly dashboard = signal<AdminDashboard | null>(null);
   protected readonly archivesReport = signal<AdminArchivesReport | null>(null);
   protected readonly disputeCases = signal<AdminDisputeCase[]>([]);
+  protected readonly disputeNextCursor = signal<string | null>(null);
   protected readonly kycProfiles = signal<AdminKycProfile[]>([]);
+  protected readonly kycPagination = signal<
+    AdminPaginatedResult<AdminKycProfile>['pagination'] | null
+  >(null);
   protected readonly medicalCredentialProfiles = signal<AdminMedicalValidation[]>([]);
+  protected readonly medicalCredentialPagination = signal<AdminOffsetPagination | null>(null);
   protected readonly providerProfiles = signal<AdminProviderProfile[]>([]);
   protected readonly selectedProviderDetail = signal<AdminProviderProfile | null>(null);
   protected readonly providerPagination = signal<
@@ -140,6 +146,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   protected readonly isLoading = signal(true);
   protected readonly isArchivesLoading = signal(false);
   protected readonly isDisputesLoading = signal(false);
+  protected readonly isLoadingMoreDisputes = signal(false);
   protected readonly isKycLoading = signal(false);
   protected readonly isMedicalLoading = signal(false);
   protected readonly isProvidersLoading = signal(false);
@@ -206,7 +213,7 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       key: 'doctors',
       label: 'Médecins et diplômes',
       icon: 'stethoscope',
-      badge: () => this.medicalCredentialProfiles().length,
+      badge: () => this.medicalCredentialPagination()?.total ?? 0,
     },
     { key: 'disputes', label: 'Litiges', icon: 'scale', badge: () => this.openDisputes() },
     { key: 'providers', label: 'Utilisateurs', icon: 'users', badge: () => this.providerCount() },
@@ -752,28 +759,59 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   }
 
   protected loadDisputes(): void {
+    this.disputeNextCursor.set(null);
     this.isDisputesLoading.set(true);
     this.adminDisputesService
-      .listOpen()
+      .listOpen(20)
       .pipe(
         catchError(() => {
           this.isDisputesLoading.set(false);
           this.feedback.error('Impossible de charger les litiges admin pour le moment.');
-          return of([]);
+          return of(null);
         }),
       )
-      .subscribe((disputes) => {
-        this.disputeCases.set(disputes);
+      .subscribe((result) => {
+        if (result) {
+          this.disputeCases.set(result.items);
+          this.disputeNextCursor.set(result.nextCursor);
+        }
         this.isDisputesLoading.set(false);
+      });
+  }
+
+  protected loadMoreDisputes(): void {
+    const cursor = this.disputeNextCursor();
+    if (!cursor || this.isLoadingMoreDisputes()) return;
+    this.isLoadingMoreDisputes.set(true);
+    this.adminDisputesService
+      .listOpen(20, cursor)
+      .pipe(
+        catchError(() => {
+          this.feedback.error('Impossible de charger les litiges suivants.');
+          return of(null);
+        }),
+      )
+      .subscribe((result) => {
+        if (result) {
+          this.disputeCases.update((items) => [
+            ...items,
+            ...result.items.filter((item) => !items.some((existing) => existing.id === item.id)),
+          ]);
+          this.disputeNextCursor.set(result.nextCursor);
+        }
+        this.isLoadingMoreDisputes.set(false);
       });
   }
 
   private refreshDisputesSilently(): void {
     this.adminDisputesService
-      .listOpen()
+      .listOpen(20)
       .pipe(catchError(() => of(null)))
-      .subscribe((disputes) => {
-        if (disputes) this.disputeCases.set(disputes);
+      .subscribe((result) => {
+        if (result) {
+          this.disputeCases.set(result.items);
+          this.disputeNextCursor.set(result.nextCursor);
+        }
       });
   }
 
@@ -1045,21 +1083,28 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     return this.navItems.some((item) => item.key === value);
   }
 
-  protected loadPendingKyc(): void {
+  protected loadPendingKyc(page = 1): void {
     this.isKycLoading.set(true);
     this.adminKycService
-      .listPending()
+      .listPending(12, (page - 1) * 12)
       .pipe(
         catchError(() => {
           this.isKycLoading.set(false);
           this.feedback.error('Impossible de charger les dossiers KYC pour le moment.');
-          return of([]);
+          return of(null);
         }),
       )
-      .subscribe((profiles) => {
-        this.kycProfiles.set(profiles);
+      .subscribe((result) => {
+        if (result) {
+          this.kycProfiles.set(result.items);
+          this.kycPagination.set(result.pagination);
+        }
         this.isKycLoading.set(false);
       });
+  }
+
+  protected changeKycPage(page: number): void {
+    this.loadPendingKyc(page);
   }
 
   protected approveKyc(profileId: string): void {
@@ -1108,6 +1153,9 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
     this.feedback.success('Dossier KYC traité avec succès.');
     const remaining = this.kycProfiles().filter((profile) => profile.id !== updated.id);
     this.kycProfiles.set(remaining);
+    this.kycPagination.update((pagination) =>
+      pagination ? { ...pagination, total: Math.max(0, pagination.total - 1) } : null,
+    );
     const dashboard = this.dashboard();
     if (!dashboard) return;
     this.dashboard.set({
@@ -1120,23 +1168,36 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
         ...dashboard.overview,
       },
     });
+    const pagination = this.kycPagination();
+    if (remaining.length === 0 && pagination?.page && pagination.page > 1) {
+      this.loadPendingKyc(pagination.page - 1);
+    } else if (pagination?.hasNext) {
+      this.loadPendingKyc(pagination.page);
+    }
   }
 
-  protected loadMedicalCredentials(): void {
+  protected loadMedicalCredentials(page = 1): void {
     this.isMedicalLoading.set(true);
     this.adminMedicalCredentialsService
-      .listPending()
+      .listPending(12, (page - 1) * 12)
       .pipe(
         catchError(() => {
           this.isMedicalLoading.set(false);
           this.feedback.error('Impossible de charger les diplômes médecins pour le moment.');
-          return of([]);
+          return of(null);
         }),
       )
-      .subscribe((profiles) => {
-        this.medicalCredentialProfiles.set(profiles);
+      .subscribe((result) => {
+        if (result) {
+          this.medicalCredentialProfiles.set(result.items);
+          this.medicalCredentialPagination.set(result.pagination);
+        }
         this.isMedicalLoading.set(false);
       });
+  }
+
+  protected changeMedicalCredentialPage(page: number): void {
+    this.loadMedicalCredentials(page);
   }
 
   protected certifyMedical(profileId: string): void {
@@ -1178,6 +1239,21 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
       (profile) => profile.id !== profileId,
     );
     this.medicalCredentialProfiles.set(remaining);
+    const medicalPagination = this.medicalCredentialPagination();
+    if (medicalPagination) {
+      const currentPage = medicalPagination.page;
+      const nextPage = remaining.length === 0 && currentPage > 1 ? currentPage - 1 : currentPage;
+      this.loadMedicalCredentials(nextPage);
+      this.medicalCredentialPagination.update((pagination) =>
+        pagination
+          ? {
+              ...pagination,
+              total: Math.max(0, pagination.total - 1),
+              totalPages: Math.ceil(Math.max(0, pagination.total - 1) / pagination.limit),
+            }
+          : null,
+      );
+    }
     if (!dashboard) return;
     this.dashboard.set({
       ...dashboard,

@@ -4,19 +4,26 @@ import { Observable, map } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { ApiResponse } from '../../../core/http/api-response.models';
 import { unwrapApiResponse } from '../../../core/http/api-response.utils';
-import { AdminKycProfile } from './admin.models';
+import { AdminKycProfile, AdminPaginatedResult } from './admin.models';
 
 @Injectable({ providedIn: 'root' })
 export class AdminKycService {
   private readonly http = inject(HttpClient);
   private readonly kycUrl = `${environment.apiUrl}/admin/kyc`;
 
-  listPending(): Observable<AdminKycProfile[]> {
+  listPending(limit = 12, offset = 0): Observable<AdminPaginatedResult<AdminKycProfile>> {
     return this.http
       .get<ApiResponse<AdminKycProfile[]>>(this.kycUrl, {
-        params: { status: 'EN_ATTENTE', limit: 100, offset: 0 },
+        params: { status: 'EN_ATTENTE', limit, offset },
       })
-      .pipe(map((response) => unwrapApiResponse(response)));
+      .pipe(
+        map((response) => ({
+          items: unwrapApiResponse(response),
+          pagination: response.meta?.[
+            'pagination'
+          ] as AdminPaginatedResult<AdminKycProfile>['pagination'],
+        })),
+      );
   }
 
   get(profileId: string): Observable<AdminKycProfile> {

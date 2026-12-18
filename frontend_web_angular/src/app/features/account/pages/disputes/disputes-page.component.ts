@@ -8,6 +8,7 @@ import { AuthSessionService } from '../../../../core/auth/auth-session.service';
 import { getHttpErrorMessage } from '../../../../core/http/api-response.utils';
 import { BackNavigationService } from '../../../../core/navigation/back-navigation.service';
 import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
+import { AppPaginationComponent } from '../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   reservationStatusLabel,
   reservationStatusTone,
@@ -33,7 +34,13 @@ const DISPUTE_EVIDENCE_MAX_SIZE_BYTES = 10 * 1024 * 1024;
 @Component({
   selector: 'app-disputes-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule, AppFooterComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    LucideAngularModule,
+    AppFooterComponent,
+    AppPaginationComponent,
+  ],
   templateUrl: './disputes-page.component.html',
   styleUrl: './disputes-page.component.scss',
 })
@@ -48,6 +55,8 @@ export class DisputesPageComponent implements OnInit {
   protected readonly currentUser = this.authSession.currentUser;
   protected readonly appointments = signal<AppointmentView[]>([]);
   protected readonly activeFilter = signal<DisputeFilter>('all');
+  protected readonly page = signal(1);
+  protected readonly pageSize = 10;
   protected readonly isLoading = signal(false);
   protected readonly isLoadingDispute = signal(false);
   protected readonly isUploading = signal(false);
@@ -78,6 +87,14 @@ export class DisputesPageComponent implements OnInit {
     if (filter === 'disputed') return list.filter((appointment) => appointment.status === 'LITIGE');
     return list;
   });
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredAppointments().length / this.pageSize)),
+  );
+  protected readonly effectivePage = computed(() => Math.min(this.page(), this.totalPages()));
+  protected readonly paginatedAppointments = computed(() => {
+    const start = (this.effectivePage() - 1) * this.pageSize;
+    return this.filteredAppointments().slice(start, start + this.pageSize);
+  });
   protected readonly selectedAppointment = computed(() => {
     const selectedId = this.selectedReservationId();
     return this.appointments().find((appointment) => appointment.id === selectedId) ?? null;
@@ -107,6 +124,11 @@ export class DisputesPageComponent implements OnInit {
 
   protected selectFilter(filter: DisputeFilter): void {
     this.activeFilter.set(filter);
+    this.page.set(1);
+  }
+
+  protected changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages()) this.page.set(page);
   }
 
   protected openDisputePage(appointment: AppointmentView): void {

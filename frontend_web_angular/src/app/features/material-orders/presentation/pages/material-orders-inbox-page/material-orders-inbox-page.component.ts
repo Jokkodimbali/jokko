@@ -9,12 +9,16 @@ import {
   MaterialOrderView,
 } from '../../../data-access/material-orders.service';
 import { MaterialOrdersRealtimeService } from '../../../data-access/material-orders-realtime.service';
-import { MATERIAL_ORDER_STATUS_LABELS, materialOrderStatusLabel } from '../../../../../shared/utils/order-status-labels';
+import {
+  MATERIAL_ORDER_STATUS_LABELS,
+  materialOrderStatusLabel,
+} from '../../../../../shared/utils/order-status-labels';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 
 @Component({
   selector: 'app-material-orders-inbox-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule, AppPaginationComponent],
   templateUrl: './material-orders-inbox-page.component.html',
   styleUrl: './material-orders-inbox-page.component.scss',
 })
@@ -27,7 +31,11 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly searchQuery = signal('');
   protected readonly statusFilter = signal('ALL');
-  protected readonly activeFilter = signal<'ALL' | 'TO_REVIEW' | 'IN_PROGRESS' | 'DELIVERED'>('ALL');
+  protected readonly activeFilter = signal<'ALL' | 'TO_REVIEW' | 'IN_PROGRESS' | 'DELIVERED'>(
+    'ALL',
+  );
+  protected readonly page = signal(1);
+  protected readonly pageSize = 20;
   protected readonly statusOptions = Object.entries(MATERIAL_ORDER_STATUS_LABELS).map(
     ([value, label]) => ({ value, label }),
   );
@@ -62,6 +70,10 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
       ];
       return searchable.some((value) => this.normalizeSearch(value).includes(query));
     });
+  });
+  protected readonly paginatedOrders = computed(() => {
+    const start = (this.page() - 1) * this.pageSize;
+    return this.visibleOrders().slice(start, start + this.pageSize);
   });
 
   ngOnInit(): void {
@@ -102,6 +114,16 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
     this.searchQuery.set('');
     this.statusFilter.set('ALL');
     this.activeFilter.set('ALL');
+    this.page.set(1);
+  }
+
+  protected changePage(page: number): void {
+    this.page.set(page);
+  }
+
+  protected selectFilter(filter: 'ALL' | 'TO_REVIEW' | 'IN_PROGRESS' | 'DELIVERED'): void {
+    this.activeFilter.set(filter);
+    this.page.set(1);
   }
 
   protected statusTone(status: string): 'pending' | 'success' | 'warning' | 'danger' | 'neutral' {
@@ -126,10 +148,12 @@ export class MaterialOrdersInboxPageComponent implements OnInit {
 
   protected setSearchFromEvent(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.page.set(1);
   }
 
   protected setStatusFilterFromEvent(event: Event): void {
     this.statusFilter.set((event.target as HTMLSelectElement).value);
+    this.page.set(1);
   }
 
   private normalizeSearch(value: string): string {

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../http/api-response.models';
+import { PaginatedApiMeta } from '../http/api-response.models';
 import { unwrapApiResponse } from '../http/api-response.utils';
 
 export interface UserNotificationView {
@@ -20,6 +21,13 @@ export interface UserNotificationView {
   creeLe?: string;
   /** Client-side deadline used to preserve a transient widget across reloads. */
   displayExpiresAt?: number;
+}
+
+export interface UserNotificationPage {
+  items: UserNotificationView[];
+  pagination: NonNullable<PaginatedApiMeta['pagination']>;
+  allCount: number;
+  unreadCount: number;
 }
 
 export interface MarkAllNotificationsReadView {
@@ -63,10 +71,7 @@ export function notificationActorName(notification: UserNotificationView): strin
   return null;
 }
 
-export function notificationTypeLabel(
-  type: string,
-  notification?: UserNotificationView,
-): string {
+export function notificationTypeLabel(type: string, notification?: UserNotificationView): string {
   const normalized = (type || '').toLowerCase();
   const metadata = notification?.data || notification?.donnees || {};
   if (normalized.includes('ajustement')) return 'Ajustement du prix';
@@ -104,7 +109,12 @@ export function formatNotificationTitle(
   // Delivery notifications already contain the exact wording for the current
   // pickup/drop-off phase. Keep it untouched on the first line; the service
   // name remains exclusively on the subtitle line.
-  if (isDeliveryJourney || metadata['materialList'] === true || typeof metadata['tenderId'] === 'string') return title;
+  if (
+    isDeliveryJourney ||
+    metadata['materialList'] === true ||
+    typeof metadata['tenderId'] === 'string'
+  )
+    return title;
   if (type === 'APPEL_MANQUE') return `Appel manqué${from}`;
   if (type === 'APPEL_ENTRANT') return `Appel entrant${from}`;
   if (type.includes('MESSAGE')) return `Nouveau message${from}`;
@@ -457,6 +467,31 @@ export class NotificationsService {
     return this.http
       .get<ApiResponse<UserNotificationView[]>>(this.apiUrl, { params })
       .pipe(map(unwrapApiResponse), map(sortNotificationsNewestFirst));
+  }
+
+  listPage(options: {
+    read?: boolean;
+    search?: string;
+    type?: string;
+    limit: number;
+    offset: number;
+  }): Observable<UserNotificationPage> {
+    const params: Record<string, string> = {
+      limit: String(options.limit),
+      offset: String(options.offset),
+    };
+    if (typeof options.read === 'boolean') params['read'] = String(options.read);
+    if (options.search?.trim()) params['search'] = options.search.trim();
+    if (options.type) params['type'] = options.type;
+
+    return this.http.get<ApiResponse<UserNotificationView[]>>(this.apiUrl, { params }).pipe(
+      map((response) => ({
+        items: sortNotificationsNewestFirst(unwrapApiResponse(response)),
+        pagination: response.meta?.['pagination'] as UserNotificationPage['pagination'],
+        allCount: Number(response.meta?.['allCount'] ?? 0),
+        unreadCount: Number(response.meta?.['unreadCount'] ?? 0),
+      })),
+    );
   }
 
   markAllAsRead(): Observable<MarkAllNotificationsReadView> {

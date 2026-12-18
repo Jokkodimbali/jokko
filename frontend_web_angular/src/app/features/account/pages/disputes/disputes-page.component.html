@@ -59,7 +59,7 @@
       >
         <section class="disputes-page__list">
           <article
-            *ngFor="let appointment of filteredAppointments(); trackBy: trackById"
+            *ngFor="let appointment of paginatedAppointments(); trackBy: trackById"
             class="disputes-page__card"
             [class.disputes-page__card--dispute]="appointment.status === 'LITIGE'"
             [class.disputes-page__card--actionable]="canOpenDispute(appointment)"
@@ -108,6 +108,13 @@
               ></lucide-icon>
             </button>
           </article>
+          <app-pagination
+            [page]="effectivePage()"
+            [pageSize]="pageSize"
+            [totalItems]="filteredAppointments().length"
+            label="réservations"
+            (pageChange)="changePage($event)"
+          ></app-pagination>
         </section>
 
         <aside class="disputes-page__summary-panel">

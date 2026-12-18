@@ -42,6 +42,8 @@ type FinancialDecisionState = {
 export class AdminDisputesPanelComponent implements OnChanges {
   @Input({ required: true }) disputes: AdminDisputeCase[] = [];
   @Input() isLoading = false;
+  @Input() isLoadingMore = false;
+  @Input() hasMore = false;
   @Input() actionId: string | null = null;
   @Output() action = new EventEmitter<{
     disputeId: string;
@@ -50,6 +52,7 @@ export class AdminDisputesPanelComponent implements OnChanges {
     clientRefundPercentage?: number;
   }>();
   @Output() detailRequested = new EventEmitter<string>();
+  @Output() loadMore = new EventEmitter<void>();
 
   private readonly now = toSignal(interval(30_000).pipe(map(() => Date.now())), {
     initialValue: Date.now(),

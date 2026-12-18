@@ -196,11 +196,9 @@ export class NotificationsRepository implements NotificationsRepositoryPort {
   async listByUser(
     query: ListUserNotificationsQuery,
   ): Promise<NotificationView[]> {
+    const where = this.buildUserNotificationWhere(query);
     const notifications = await this.prisma.notification.findMany({
-      where: {
-        utilisateurId: query.userId,
-        estLue: query.isRead,
-      },
+      where,
       orderBy: { creeLe: 'desc' },
       take: query.limit,
       skip: query.offset,
@@ -346,6 +344,39 @@ export class NotificationsRepository implements NotificationsRepositoryPort {
         normalizedMetadata,
       );
     });
+  }
+
+  countByUser(
+    query: Pick<
+      ListUserNotificationsQuery,
+      'userId' | 'isRead' | 'search' | 'type'
+    >,
+  ): Promise<number> {
+    return this.prisma.notification.count({
+      where: this.buildUserNotificationWhere(query),
+    });
+  }
+
+  private buildUserNotificationWhere(
+    query: Pick<
+      ListUserNotificationsQuery,
+      'userId' | 'isRead' | 'search' | 'type'
+    >,
+  ): Prisma.NotificationWhereInput {
+    const search = query.search?.trim();
+    return {
+      utilisateurId: query.userId,
+      estLue: query.isRead,
+      type: query.type ? this.toPrismaType(query.type) : undefined,
+      ...(search
+        ? {
+            OR: [
+              { titre: { contains: search, mode: 'insensitive' } },
+              { corps: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
   }
 
   async markAsReadForUser(

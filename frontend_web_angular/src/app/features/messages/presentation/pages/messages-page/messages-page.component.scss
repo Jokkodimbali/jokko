@@ -128,6 +128,35 @@
   padding: 8px 8px 14px 2px;
 }
 
+.messages-page__load-more {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e7ded6;
+  border-radius: 10px;
+  color: #70472c;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  justify-content: center;
+  margin: 8px 12px 12px;
+  min-height: 38px;
+  padding: 0 12px;
+  width: calc(100% - 24px);
+}
+
+.messages-page__load-more:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.messages-page__load-more--messages {
+  margin: 0 auto 16px;
+  max-width: 290px;
+  width: 100%;
+}
+
 .messages-page__conversation {
   align-items: center;
   background: transparent;

@@ -411,6 +411,14 @@
               </div>
             </article>
           </article>
+
+          <app-pagination
+            [page]="effectiveSchedulePage()"
+            [pageSize]="schedulePageSize"
+            [totalItems]="visibleScheduleItems().length"
+            label="éléments"
+            (pageChange)="changeSchedulePage($event)"
+          ></app-pagination>
         </section>
       </section>
     </div>

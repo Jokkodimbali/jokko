@@ -31,7 +31,7 @@
     <aside class="admin-validation-list" aria-label="Dossiers en attente">
       <div class="admin-validation-list__head">
         <strong>Dossiers</strong>
-        <span>{{ profiles.length }} à traiter</span>
+        <span>{{ pagination?.total ?? profiles.length }} à traiter</span>
       </div>
 
       <button
@@ -54,6 +54,15 @@
         <em>En attente</em>
         <time>{{ formatDate(profile) }}</time>
       </button>
+      <app-pagination
+        *ngIf="pagination"
+        [page]="pagination.page"
+        [pageSize]="pagination.limit"
+        [totalItems]="pagination.total"
+        label="dossiers"
+        [disabled]="isLoading"
+        (pageChange)="pageChange.emit($event)"
+      ></app-pagination>
     </aside>
 
     <article class="admin-validation-detail" *ngIf="selectedProfile() as profile">
@@ -183,7 +192,9 @@
 
       <footer>
         <button type="button" (click)="closeRejectModal()">Annuler</button>
-        <button type="submit" [disabled]="rejectionReason.trim().length < 10">Confirmer le rejet</button>
+        <button type="submit" [disabled]="rejectionReason.trim().length < 10">
+          Confirmer le rejet
+        </button>
       </footer>
     </form>
   </div>

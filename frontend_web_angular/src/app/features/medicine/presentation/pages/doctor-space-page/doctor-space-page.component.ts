@@ -7,6 +7,7 @@ import { Observable, Subscription, forkJoin, of, timer } from 'rxjs';
 import { catchError, finalize, switchMap } from 'rxjs/operators';
 import { AppFeedbackService } from '../../../../../core/feedback/app-feedback.service';
 import { getHttpErrorMessage } from '../../../../../core/http/api-response.utils';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import { PharmacyOrdersService } from '../../../../pharmacy-orders/data-access/pharmacy-orders.service';
 import { MaterialOrdersService } from '../../../../material-orders/data-access/material-orders.service';
 import {
@@ -51,7 +52,7 @@ import {
   DoctorWalletView,
   ProfessionalUploadView,
 } from '../../../data-access/doctor-space.service';
-import { PrescriptionTemplateEditorComponent } from "../../components/prescription-template-editor/prescription-template-editor.component";
+import { PrescriptionTemplateEditorComponent } from '../../components/prescription-template-editor/prescription-template-editor.component';
 import {
   DoctorSpaceSectionData,
   DoctorSpaceSectionLoaderService,
@@ -156,7 +157,13 @@ type ReservationStatusFilter =
 type AgendaFilter = ReservationStatusFilter;
 type AgendaTravelFilter = 'ALL' | ServiceTravelMode;
 type AgendaViewMode = 'day' | 'week' | 'month' | 'year';
-type ProviderNegotiationFilter = 'ALL' | 'PENDING' | 'WAITING_CLIENT' | 'ACCEPTED' | 'CONFIRMED' | 'CLOSED';
+type ProviderNegotiationFilter =
+  | 'ALL'
+  | 'PENDING'
+  | 'WAITING_CLIENT'
+  | 'ACCEPTED'
+  | 'CONFIRMED'
+  | 'CLOSED';
 type WalletTransactionFilter = 'ALL' | 'IN' | 'OUT' | 'PENDING';
 
 type ProviderNegotiationGroup = {
@@ -189,7 +196,6 @@ type ProviderNegotiationCalendarDay = {
   count: number;
   dateKey: string | null;
 };
-
 
 type AgendaDay = {
   date: Date;
@@ -224,8 +230,6 @@ type AgendaEvent = {
 };
 
 type AgendaReservationDetail = BackendReservation;
-
-
 
 type WithdrawalMethodOption = {
   id: 'WAVE' | 'ORANGE_MONEY' | 'BANK_TRANSFER';
@@ -275,6 +279,7 @@ type UploadPreview = {
     FormsModule,
     RouterLink,
     LucideAngularModule,
+    AppPaginationComponent,
     ServiceProposalInteractiveMapComponent,
     PrescriptionTemplateEditorComponent,
   ],
@@ -345,6 +350,29 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       ].some((value) => this.normalizeWalletSearch(value).includes(query));
     });
   });
+  protected readonly walletTransactionsPage = signal(1);
+  protected readonly walletEscrowPage = signal(1);
+  protected readonly walletListPageSize = 10;
+  protected readonly walletTransactionTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filteredWalletTransactions().length / this.walletListPageSize)),
+  );
+  protected readonly walletTransactionEffectivePage = computed(() =>
+    Math.min(this.walletTransactionsPage(), this.walletTransactionTotalPages()),
+  );
+  protected readonly paginatedWalletTransactions = computed(() => {
+    const start = (this.walletTransactionEffectivePage() - 1) * this.walletListPageSize;
+    return this.filteredWalletTransactions().slice(start, start + this.walletListPageSize);
+  });
+  protected readonly walletEscrowTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.walletPendingEscrow().length / this.walletListPageSize)),
+  );
+  protected readonly walletEscrowEffectivePage = computed(() =>
+    Math.min(this.walletEscrowPage(), this.walletEscrowTotalPages()),
+  );
+  protected readonly paginatedWalletEscrow = computed(() => {
+    const start = (this.walletEscrowEffectivePage() - 1) * this.walletListPageSize;
+    return this.walletPendingEscrow().slice(start, start + this.walletListPageSize);
+  });
   protected readonly releasingEscrowId = signal<string | null>(null);
   protected readonly appointmentDuration = signal(0);
   protected readonly appointmentPause = signal(0);
@@ -361,6 +389,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly agendaTravelFilter = signal<AgendaTravelFilter>('ALL');
   protected readonly patientReservationFilter = signal<ReservationStatusFilter>('ALL');
   protected readonly patientReservationSearchQuery = signal('');
+  protected readonly patientReservationsPage = signal(1);
+  protected readonly negotiationListPage = signal(1);
+  protected readonly patientListPageSize = 10;
   protected readonly patientReservationFilterOptions = [
     { value: 'CONFIRMEE', status: 'CONFIRMEE' },
     { value: 'IN_PROGRESS', status: 'PAYEE_SEQUESTRE' },
@@ -382,7 +413,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly isAgendaCancelExpanded = signal(false);
   protected readonly agendaReservationError = signal<string | null>(null);
   protected readonly agendaPendingMove = signal<{ id: string; newDateTime: string } | null>(null);
-  protected readonly agendaNotice = signal<{ tone: 'info' | 'success' | 'error'; message: string } | null>(null);
+  protected readonly agendaNotice = signal<{
+    tone: 'info' | 'success' | 'error';
+    message: string;
+  } | null>(null);
   private agendaNoticeTimeout: ReturnType<typeof setTimeout> | null = null;
   protected readonly agendaMoveConflict = computed(() => {
     const move = this.agendaPendingMove();
@@ -392,7 +426,11 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     if (!moving || Number.isNaN(start)) return false;
     const end = start + moving.dureeMinutes * 60_000;
     return this.reservations().some((item) => {
-      if (item.id === move.id || this.isCancelledStatus(item.statut) || item.statut === 'TERMINEE') {
+      if (
+        item.id === move.id ||
+        this.isCancelledStatus(item.statut) ||
+        item.statut === 'TERMINEE'
+      ) {
         return false;
       }
       const otherStart = new Date(item.dateHeure).getTime();
@@ -410,8 +448,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     if (!day?.enabled) return true;
     const start = target.getHours() * 60 + target.getMinutes();
     const end = start + reservation.dureeMinutes;
-    return !day.slots.some((slot) =>
-      start >= this.timeToMinutes(slot.startTime) && end <= this.timeToMinutes(slot.endTime));
+    return !day.slots.some(
+      (slot) =>
+        start >= this.timeToMinutes(slot.startTime) && end <= this.timeToMinutes(slot.endTime),
+    );
   });
   protected readonly isAgendaRescheduling = signal(false);
   private draggedAgendaReservationId: string | null = null;
@@ -444,7 +484,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       value: 'PRESTATAIRE_SE_DEPLACE',
       icon: 'wrench',
       title: 'Le prestataire se déplace',
-      description: "Vous vous rendez chez le client à l’adresse indiquée lors de la réservation.",
+      description: 'Vous vous rendez chez le client à l’adresse indiquée lors de la réservation.',
     },
     {
       value: 'CLIENT_SE_DEPLACE',
@@ -742,6 +782,29 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .filter((reservation) => reservation.statut === 'TERMINEE')
       .sort((left, right) => right.dateHeure.localeCompare(left.dateHeure)),
   );
+  protected readonly motifPage = signal(1);
+  protected readonly invoicePage = signal(1);
+  protected readonly profileListPageSize = 10;
+  protected readonly motifTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.motifs().length / this.profileListPageSize)),
+  );
+  protected readonly motifEffectivePage = computed(() =>
+    Math.min(this.motifPage(), this.motifTotalPages()),
+  );
+  protected readonly paginatedMotifs = computed(() => {
+    const start = (this.motifEffectivePage() - 1) * this.profileListPageSize;
+    return this.motifs().slice(start, start + this.profileListPageSize);
+  });
+  protected readonly invoiceTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.invoiceReservations().length / this.profileListPageSize)),
+  );
+  protected readonly invoiceEffectivePage = computed(() =>
+    Math.min(this.invoicePage(), this.invoiceTotalPages()),
+  );
+  protected readonly paginatedInvoiceReservations = computed(() => {
+    const start = (this.invoiceEffectivePage() - 1) * this.profileListPageSize;
+    return this.invoiceReservations().slice(start, start + this.profileListPageSize);
+  });
   protected readonly activeAvailabilityPreviewDay = computed(() => {
     const days = this.availabilityPreviewDays();
     return (
@@ -763,14 +826,16 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const endBoundary = this.parsePeriodBoundary(this.agendaPeriodEnd(), true);
     return this.reservations().filter((reservation) => {
       const at = new Date(reservation.dateHeure);
-      return !Number.isNaN(at.getTime()) &&
+      return (
+        !Number.isNaN(at.getTime()) &&
         (!startBoundary || at >= startBoundary) &&
         (!endBoundary || at <= endBoundary) &&
         this.matchesAgendaFilter(reservation.statut) &&
         (this.agendaTravelFilter() === 'ALL' ||
           this.normalizeTravelModeForSpace(
             reservation.service?.modeDeplacement ?? 'PRESTATAIRE_SE_DEPLACE',
-          ) === this.agendaTravelFilter());
+          ) === this.agendaTravelFilter())
+      );
     });
   });
   protected readonly agendaMonthDays = computed(() => {
@@ -793,18 +858,27 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const reservations = this.agendaFilteredReservations();
     return Array.from({ length: 12 }, (_, month) => ({
       month,
-      label: new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(cursor.getFullYear(), month, 1)),
+      label: new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(
+        new Date(cursor.getFullYear(), month, 1),
+      ),
       count: reservations.filter((item) => {
         const date = new Date(item.dateHeure);
         return date.getFullYear() === cursor.getFullYear() && date.getMonth() === month;
       }).length,
     }));
   });
-  protected readonly agendaUpcoming = computed(() => this.reservations()
-    .filter((reservation) => new Date(reservation.dateHeure).getTime() >= Date.now() &&
-      !this.isCancelledStatus(reservation.statut))
-    .sort((left, right) => new Date(left.dateHeure).getTime() - new Date(right.dateHeure).getTime())
-    .slice(0, 7));
+  protected readonly agendaUpcoming = computed(() =>
+    this.reservations()
+      .filter(
+        (reservation) =>
+          new Date(reservation.dateHeure).getTime() >= Date.now() &&
+          !this.isCancelledStatus(reservation.statut),
+      )
+      .sort(
+        (left, right) => new Date(left.dateHeure).getTime() - new Date(right.dateHeure).getTime(),
+      )
+      .slice(0, 7),
+  );
   protected readonly agendaRowHeight = signal(48);
   protected readonly agendaZoomPercent = computed(() =>
     Math.round((this.agendaRowHeight() / 48) * 100),
@@ -915,10 +989,13 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       if (selectedDate && this.dateInputValue(new Date(reservation.dateHeure)) !== selectedDate)
         return false;
       if (this.activeSection() === 'patient-appointments') {
-        return this.matchesReservationStatusFilter(
-          reservation.statut,
-          this.patientReservationFilter(),
-        ) && this.matchesPatientReservationSearch(reservation, this.patientReservationSearchQuery());
+        return (
+          this.matchesReservationStatusFilter(
+            reservation.statut,
+            this.patientReservationFilter(),
+          ) &&
+          this.matchesPatientReservationSearch(reservation, this.patientReservationSearchQuery())
+        );
       }
       const filter = this.negotiationFilter();
       if (filter === 'ALL') return true;
@@ -958,6 +1035,72 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         .toUpperCase(),
       items: this.sortReservationsByDate(items),
     })).sort((left, right) => right.key.localeCompare(left.key));
+  });
+  protected readonly patientReservationTotalPages = computed(() =>
+    Math.max(
+      1,
+      Math.ceil(this.negotiationReservationVisibleRows().length / this.patientListPageSize),
+    ),
+  );
+  protected readonly patientReservationEffectivePage = computed(() =>
+    Math.min(this.patientReservationsPage(), this.patientReservationTotalPages()),
+  );
+  protected readonly paginatedNegotiationReservationGroups = computed<ProviderReservationGroup[]>(
+    () => {
+      const start = (this.patientReservationEffectivePage() - 1) * this.patientListPageSize;
+      const pageItems = this.sortReservationsByDate(this.negotiationReservationVisibleRows()).slice(
+        start,
+        start + this.patientListPageSize,
+      );
+      const groups = new Map<string, BackendReservation[]>();
+      for (const reservation of pageItems) {
+        const key = this.dateInputValue(new Date(reservation.dateHeure));
+        groups.set(key, [...(groups.get(key) ?? []), reservation]);
+      }
+      return Array.from(groups, ([key, items]) => ({
+        key,
+        label: new Intl.DateTimeFormat('fr-FR', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })
+          .format(new Date(items[0].dateHeure))
+          .toUpperCase(),
+        items,
+      }));
+    },
+  );
+  protected readonly negotiationTimelineTotalItems = computed(() =>
+    this.negotiationTimelineGroups().reduce((count, group) => count + group.items.length, 0),
+  );
+  protected readonly negotiationTimelineTotalPages = computed(() =>
+    Math.max(1, Math.ceil(this.negotiationTimelineTotalItems() / this.patientListPageSize)),
+  );
+  protected readonly negotiationListEffectivePage = computed(() =>
+    Math.min(this.negotiationListPage(), this.negotiationTimelineTotalPages()),
+  );
+  protected readonly paginatedNegotiationTimelineGroups = computed<
+    ProviderNegotiationTimelineGroup[]
+  >(() => {
+    const allItems = this.negotiationTimelineGroups().flatMap((group) => group.items);
+    const start = (this.negotiationListEffectivePage() - 1) * this.patientListPageSize;
+    const pageItems = allItems.slice(start, start + this.patientListPageSize);
+    const groups = new Map<string, ProviderNegotiationTimelineItem[]>();
+    for (const item of pageItems) {
+      const key = this.dateInputValue(item.timelineDate);
+      groups.set(key, [...(groups.get(key) ?? []), item]);
+    }
+    return Array.from(groups, ([key, items]) => ({
+      key,
+      label: new Intl.DateTimeFormat('fr-FR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      })
+        .format(items[0].timelineDate)
+        .toUpperCase(),
+      items,
+    }));
   });
 
   private sortNegotiationsByDate(negotiations: NegotiationView[]): NegotiationView[] {
@@ -1074,9 +1217,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected readonly negotiationWaitingClientCount = computed(
     () =>
       this.negotiationMonthRows().filter(
-        (negotiation) =>
-          !negotiation.reservationId &&
-          negotiation.statut === 'EN_ATTENTE_CLIENT',
+        (negotiation) => !negotiation.reservationId && negotiation.statut === 'EN_ATTENTE_CLIENT',
       ).length,
   );
   protected readonly negotiationAcceptedCount = computed(
@@ -1115,9 +1256,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         return 'Profil professionnel';
       case 'availability':
       case 'consultation':
-        return this.isProviderSpace()
-          ? 'Disponibilités et services'
-          : 'Motifs et disponibilités';
+        return this.isProviderSpace() ? 'Disponibilités et services' : 'Motifs et disponibilités';
       case 'negotiations':
         return this.isProviderSpace() ? 'Gestion des clients' : 'Gestion des patients';
       case 'patient-appointments':
@@ -1156,39 +1295,39 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.managementTab.set(this.resolveManagementTabFromRoute());
     if (this.isProviderSpace()) {
       this.pharmacyAccessSubscription = forkJoin({
-        pharmacy: this.pharmacyOrdersService
-          .getAccess()
-          .pipe(
-            catchError(() => {
-              this.professionalAccessCheckFailed.set(true);
-              return of({ isPharmacy: false });
-            }),
-          ),
-        hardware: this.materialOrdersService
-          .getAccess()
-          .pipe(
-            catchError(() => {
-              this.professionalAccessCheckFailed.set(true);
-              return of({ isHardwareStore: false });
-            }),
-          ),
+        pharmacy: this.pharmacyOrdersService.getAccess().pipe(
+          catchError(() => {
+            this.professionalAccessCheckFailed.set(true);
+            return of({ isPharmacy: false });
+          }),
+        ),
+        hardware: this.materialOrdersService.getAccess().pipe(
+          catchError(() => {
+            this.professionalAccessCheckFailed.set(true);
+            return of({ isHardwareStore: false });
+          }),
+        ),
       }).subscribe(({ pharmacy, hardware }) => {
-          this.isPharmacyAccount.set(pharmacy.isPharmacy);
-          this.isHardwareStoreAccount.set(hardware.isHardwareStore);
-          this.professionalAccessLoaded.set(true);
-          if (pharmacy.isPharmacy || hardware.isHardwareStore) {
-            if (this.activeSection() === 'negotiations') {
-              this.setActiveSection('consultation');
-            }
-            if (this.managementTab() === 'travel') {
-              this.selectManagementTab('services');
-            }
+        this.isPharmacyAccount.set(pharmacy.isPharmacy);
+        this.isHardwareStoreAccount.set(hardware.isHardwareStore);
+        this.professionalAccessLoaded.set(true);
+        if (pharmacy.isPharmacy || hardware.isHardwareStore) {
+          if (this.activeSection() === 'negotiations') {
+            this.setActiveSection('consultation');
           }
-        });
+          if (this.managementTab() === 'travel') {
+            this.selectManagementTab('services');
+          }
+        }
+      });
     }
     this.routeSectionSubscription = this.route.queryParamMap.subscribe(() => {
       this.managementTab.set(this.resolveManagementTabFromRoute());
-      if (this.managementTab() === 'invoices' && this.professionalProfileId() && !this.invoicesLoaded()) {
+      if (
+        this.managementTab() === 'invoices' &&
+        this.professionalProfileId() &&
+        !this.invoicesLoaded()
+      ) {
         this.refreshReservations();
       }
       this.requestsTab.set(this.resolveRequestsTabFromRoute());
@@ -1322,6 +1461,32 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected selectPatientReservationFilter(filter: ReservationStatusFilter): void {
     this.patientReservationFilter.set(filter);
+    this.patientReservationsPage.set(1);
+  }
+
+  protected setPatientReservationSearch(value: string): void {
+    this.patientReservationSearchQuery.set(value);
+    this.patientReservationsPage.set(1);
+  }
+
+  protected changePatientReservationsPage(page: number): void {
+    if (page >= 1 && page <= this.patientReservationTotalPages()) {
+      this.patientReservationsPage.set(page);
+    }
+  }
+
+  protected changeNegotiationListPage(page: number): void {
+    if (page >= 1 && page <= this.negotiationTimelineTotalPages()) {
+      this.negotiationListPage.set(page);
+    }
+  }
+
+  protected changeMotifPage(page: number): void {
+    if (page >= 1 && page <= this.motifTotalPages()) this.motifPage.set(page);
+  }
+
+  protected changeInvoicePage(page: number): void {
+    if (page >= 1 && page <= this.invoiceTotalPages()) this.invoicePage.set(page);
   }
 
   protected reservationFilterLabel(filter: ReservationStatusFilter): string {
@@ -1338,12 +1503,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected clearPatientReservationSearch(): void {
     this.patientReservationSearchQuery.set('');
+    this.patientReservationsPage.set(1);
   }
 
-  private matchesPatientReservationSearch(
-    reservation: BackendReservation,
-    query: string,
-  ): boolean {
+  private matchesPatientReservationSearch(reservation: BackendReservation, query: string): boolean {
     const normalizedQuery = this.normalizePatientSearchText(query);
     if (!normalizedQuery) return true;
 
@@ -1383,7 +1546,6 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.agendaCursor.set(new Date(this.agendaCursor().getFullYear(), month, 1));
     this.agendaViewMode.set('month');
   }
-
 
   protected saveProfessionalProfile(): void {
     const payload = {
@@ -1592,10 +1754,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       });
   }
 
-
-
   protected selectNegotiationFilter(filter: ProviderNegotiationFilter): void {
     this.negotiationFilter.set(filter);
+    this.negotiationListPage.set(1);
   }
 
   protected selectNegotiationCalendarDay(day: ProviderNegotiationCalendarDay): void {
@@ -1603,11 +1764,14 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.selectedNegotiationDate.update((selected) =>
       selected === day.dateKey ? null : day.dateKey,
     );
+    this.negotiationListPage.set(1);
   }
 
   protected updateNegotiationMonth(value: string): void {
     this.negotiationMonth.set(value);
     this.selectedNegotiationDate.set(null);
+    this.patientReservationsPage.set(1);
+    this.negotiationListPage.set(1);
   }
 
   protected shiftNegotiationMonth(direction: -1 | 1): void {
@@ -1615,6 +1779,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     month.setMonth(month.getMonth() + direction);
     this.negotiationMonth.set(this.monthInputValue(month));
     this.selectedNegotiationDate.set(null);
+    this.patientReservationsPage.set(1);
+    this.negotiationListPage.set(1);
   }
 
   protected openNegotiation(negotiation: NegotiationView): void {
@@ -1789,8 +1955,6 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     return 'cancelled';
   }
 
-
-
   protected walletBalance(): number {
     return this.wallet()?.availableBalance ?? 0;
   }
@@ -1831,10 +1995,26 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
   protected setWalletSearchFromEvent(event: Event): void {
     this.walletSearchQuery.set((event.target as HTMLInputElement).value);
+    this.walletTransactionsPage.set(1);
   }
 
   protected setWalletTransactionFilterFromEvent(event: Event): void {
-    this.walletTransactionFilter.set((event.target as HTMLSelectElement).value as WalletTransactionFilter);
+    this.walletTransactionFilter.set(
+      (event.target as HTMLSelectElement).value as WalletTransactionFilter,
+    );
+    this.walletTransactionsPage.set(1);
+  }
+
+  protected changeWalletTransactionsPage(page: number): void {
+    if (page >= 1 && page <= this.walletTransactionTotalPages()) {
+      this.walletTransactionsPage.set(page);
+    }
+  }
+
+  protected changeWalletEscrowPage(page: number): void {
+    if (page >= 1 && page <= this.walletEscrowTotalPages()) {
+      this.walletEscrowPage.set(page);
+    }
   }
 
   protected walletTransactionStatusLabel(status: DoctorWalletTransaction['status']): string {
@@ -1966,11 +2146,14 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   private agendaMoveUnavailableReason(reservation: BackendReservation | undefined): string | null {
     if (!reservation) return 'Ce rendez-vous est introuvable. Actualisez l’agenda et réessayez.';
     const scheduledAt = new Date(reservation.dateHeure).getTime();
-    if (Number.isNaN(scheduledAt)) return 'La date de ce rendez-vous est invalide. Actualisez l’agenda et réessayez.';
+    if (Number.isNaN(scheduledAt))
+      return 'La date de ce rendez-vous est invalide. Actualisez l’agenda et réessayez.';
     switch (reservation.statut) {
       case 'CONFIRMEE':
       case 'PAYEE_SEQUESTRE':
-        return scheduledAt > Date.now() ? null : 'La date de ce rendez-vous est passée : il ne peut plus être déplacé.';
+        return scheduledAt > Date.now()
+          ? null
+          : 'La date de ce rendez-vous est passée : il ne peut plus être déplacé.';
       case 'EN_COURS':
         return 'Ce rendez-vous a déjà commencé : il ne peut plus être déplacé.';
       case 'TERMINEE':
@@ -2005,7 +2188,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected agendaMoveHint(event: AgendaEvent): string {
     return event.canMove
       ? 'Glissez vers un autre créneau pour reprogrammer'
-      : this.agendaMoveUnavailableReason(this.reservations().find((item) => item.id === event.id)) ?? '';
+      : (this.agendaMoveUnavailableReason(
+          this.reservations().find((item) => item.id === event.id),
+        ) ?? '');
   }
 
   protected agendaEventTooltip(event: AgendaEvent): string {
@@ -2022,13 +2207,19 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const reservation = this.reservations().find((item) => item.id === reservationId);
     if (!reservation || !this.canRescheduleAgendaReservation(reservation)) {
       event.preventDefault();
-      this.showAgendaNotice('error', this.agendaMoveUnavailableReason(reservation) ?? 'Ce rendez-vous ne peut pas être déplacé.');
+      this.showAgendaNotice(
+        'error',
+        this.agendaMoveUnavailableReason(reservation) ?? 'Ce rendez-vous ne peut pas être déplacé.',
+      );
       return;
     }
     this.draggedAgendaReservationId = reservationId;
     event.dataTransfer?.setData('text/plain', reservationId);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
-    this.showAgendaNotice('info', 'Rendez-vous sélectionné : déposez-le sur un autre jour et un autre horaire, puis confirmez le changement.');
+    this.showAgendaNotice(
+      'info',
+      'Rendez-vous sélectionné : déposez-le sur un autre jour et un autre horaire, puis confirmez le changement.',
+    );
   }
 
   protected endAgendaDrag(): void {
@@ -2040,7 +2231,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     if (!this.draggedAgendaReservationId) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-    const cell = (event.target as HTMLElement).closest('.doctor-space__agenda-cell') as HTMLElement | null;
+    const cell = (event.target as HTMLElement).closest(
+      '.doctor-space__agenda-cell',
+    ) as HTMLElement | null;
     if (!cell) {
       this.clearAgendaDropHighlight();
       return;
@@ -2077,7 +2270,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       rowHeight: this.agendaRowHeight(),
     });
     if (!slot) {
-      this.showAgendaNotice('error', 'Déposez le rendez-vous dans une case du calendrier, à droite de la colonne des heures.');
+      this.showAgendaNotice(
+        'error',
+        'Déposez le rendez-vous dans une case du calendrier, à droite de la colonne des heures.',
+      );
       return;
     }
     const day = this.agendaVisibleDays()[slot.dayIndex];
@@ -2118,19 +2314,32 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected prepareAgendaMove(id: string, target: Date): void {
     const reservation = this.reservations().find((item) => item.id === id);
     if (!reservation || !this.canRescheduleAgendaReservation(reservation)) {
-      this.showAgendaNotice('error', this.agendaMoveUnavailableReason(reservation) ?? 'Ce rendez-vous ne peut plus être déplacé.');
+      this.showAgendaNotice(
+        'error',
+        this.agendaMoveUnavailableReason(reservation) ??
+          'Ce rendez-vous ne peut plus être déplacé.',
+      );
       return;
     }
     if (target.getTime() <= Date.now() || Number.isNaN(target.getTime())) {
-      this.showAgendaNotice('error', 'Choisissez un créneau futur : un rendez-vous ne peut pas être déplacé dans le passé.');
+      this.showAgendaNotice(
+        'error',
+        'Choisissez un créneau futur : un rendez-vous ne peut pas être déplacé dans le passé.',
+      );
       return;
     }
     if (target.getTime() === new Date(reservation.dateHeure).getTime()) {
-      this.showAgendaNotice('info', 'Le rendez-vous est déjà prévu à cet horaire. Déposez-le sur un autre créneau.');
+      this.showAgendaNotice(
+        'info',
+        'Le rendez-vous est déjà prévu à cet horaire. Déposez-le sur un autre créneau.',
+      );
       return;
     }
     this.agendaPendingMove.set({ id, newDateTime: this.localAgendaDateTime(target) });
-    this.showAgendaNotice('info', 'Nouveau créneau sélectionné. Vérifiez la date et confirmez pour notifier le client.');
+    this.showAgendaNotice(
+      'info',
+      'Nouveau créneau sélectionné. Vérifiez la date et confirmez pour notifier le client.',
+    );
   }
 
   protected openAgendaReschedule(reservation: BackendReservation): void {
@@ -2146,7 +2355,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected updateAgendaMoveDateTime(value: string): void {
-    this.agendaPendingMove.update((move) => move ? { ...move, newDateTime: value } : null);
+    this.agendaPendingMove.update((move) => (move ? { ...move, newDateTime: value } : null));
   }
 
   protected cancelAgendaMove(): void {
@@ -2163,24 +2372,38 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     }
     const current = this.reservations().find((item) => item.id === move.id);
     if (!current || !this.canRescheduleAgendaReservation(current)) {
-      this.showAgendaNotice('error', this.agendaMoveUnavailableReason(current) ?? 'Ce rendez-vous ne peut plus être déplacé. Actualisez l’agenda et réessayez.');
+      this.showAgendaNotice(
+        'error',
+        this.agendaMoveUnavailableReason(current) ??
+          'Ce rendez-vous ne peut plus être déplacé. Actualisez l’agenda et réessayez.',
+      );
       return;
     }
     if (target.getTime() === new Date(current.dateHeure).getTime()) {
-      this.showAgendaNotice('error', 'Choisissez un autre créneau : la date et l’heure sont inchangées.');
+      this.showAgendaNotice(
+        'error',
+        'Choisissez un autre créneau : la date et l’heure sont inchangées.',
+      );
       return;
     }
     if (this.agendaMoveConflict()) {
-      this.showAgendaNotice('error', 'Ce créneau chevauche un autre rendez-vous. Choisissez un horaire libre.');
+      this.showAgendaNotice(
+        'error',
+        'Ce créneau chevauche un autre rendez-vous. Choisissez un horaire libre.',
+      );
       return;
     }
     if (this.agendaMoveOutsideAvailability()) {
-      this.showAgendaNotice('error', 'Ce jour ou cet horaire est hors des disponibilités du professionnel. Choisissez un autre créneau.');
+      this.showAgendaNotice(
+        'error',
+        'Ce jour ou cet horaire est hors des disponibilités du professionnel. Choisissez un autre créneau.',
+      );
       return;
     }
     this.showAgendaNotice('info', 'Enregistrement du nouveau créneau en cours…');
     this.isAgendaRescheduling.set(true);
-    this.doctorSpaceService.rescheduleReservation(move.id, target.toISOString())
+    this.doctorSpaceService
+      .rescheduleReservation(move.id, target.toISOString())
       .pipe(finalize(() => this.isAgendaRescheduling.set(false)))
       .subscribe({
         next: (updated) => {
@@ -2190,10 +2413,16 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           }
           this.agendaCursor.set(this.startOfDay(new Date(updated.dateHeure)));
           this.agendaPendingMove.set(null);
-          this.showAgendaNotice('success', 'Rendez-vous reprogrammé. La personne concernée a été notifiée.');
+          this.showAgendaNotice(
+            'success',
+            'Rendez-vous reprogrammé. La personne concernée a été notifiée.',
+          );
         },
         error: (error: unknown) => {
-          const message = getHttpErrorMessage(error, 'Ce créneau est indisponible ou ne peut pas être réservé.');
+          const message = getHttpErrorMessage(
+            error,
+            'Ce créneau est indisponible ou ne peut pas être réservé.',
+          );
           this.feedback.error(message);
           this.showAgendaNotice('error', message);
         },
@@ -2204,7 +2433,6 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const pad = (value: number) => value.toString().padStart(2, '0');
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
   }
-
 
   protected openReservationDetail(reservationId: string): void {
     this.router.navigate(['/appointments', reservationId], {
@@ -2253,9 +2481,12 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected agendaCancelUnavailableReason(reservation: BackendReservation): string | null {
-    if (this.isCancelledStatus(reservation.statut)) return 'Ce rendez-vous est déjà annulé ou marqué comme non honoré.';
-    if (reservation.statut === 'TERMINEE') return 'Ce rendez-vous est terminé et ne peut plus être annulé.';
-    if (reservation.statut === 'LITIGE') return 'Ce rendez-vous est en litige et ne peut pas être annulé ici.';
+    if (this.isCancelledStatus(reservation.statut))
+      return 'Ce rendez-vous est déjà annulé ou marqué comme non honoré.';
+    if (reservation.statut === 'TERMINEE')
+      return 'Ce rendez-vous est terminé et ne peut plus être annulé.';
+    if (reservation.statut === 'LITIGE')
+      return 'Ce rendez-vous est en litige et ne peut pas être annulé ici.';
     return null;
   }
 
@@ -2270,7 +2501,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.agendaCancelForm.details = '';
     this.agendaReservationError.set(null);
     this.isAgendaCancelExpanded.set(true);
-    this.showAgendaNotice('info', 'Choisissez un motif et confirmez. Si le rendez-vous est payé, son remboursement sera demandé automatiquement.');
+    this.showAgendaNotice(
+      'info',
+      'Choisissez un motif et confirmez. Si le rendez-vous est payé, son remboursement sera demandé automatiquement.',
+    );
   }
 
   protected cancelAgendaReservation(reservation: BackendReservation): void {
@@ -2282,12 +2516,16 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
 
     const selectedReason = this.agendaCancelForm.reason.trim();
     const details = this.agendaCancelForm.details.trim();
-    const reason = selectedReason === 'Autre'
-      ? (details || 'Autre motif indiqué par le professionnel')
-      : [selectedReason || 'Indisponibilité du prestataire', details].filter(Boolean).join(' — ');
+    const reason =
+      selectedReason === 'Autre'
+        ? details || 'Autre motif indiqué par le professionnel'
+        : [selectedReason || 'Indisponibilité du prestataire', details].filter(Boolean).join(' — ');
     this.isAgendaReservationCancelling.set(true);
     this.agendaReservationError.set(null);
-    this.showAgendaNotice('info', 'Annulation en cours… Le remboursement sera vérifié si le rendez-vous est payé.');
+    this.showAgendaNotice(
+      'info',
+      'Annulation en cours… Le remboursement sera vérifié si le rendez-vous est payé.',
+    );
 
     this.doctorSpaceService
       .cancelReservation(reservation.id, reason)
@@ -2299,9 +2537,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.agendaCancelForm.reason = '';
           this.agendaCancelForm.details = '';
           this.isAgendaCancelExpanded.set(false);
-          const successMessage = reservation.statut === 'PAYEE_SEQUESTRE' || reservation.statut === 'EN_COURS'
-            ? 'Rendez-vous annulé. Le remboursement a été accepté par le prestataire de paiement et la personne concernée a été notifiée. Le délai de crédit dépend de sa banque.'
-            : 'Rendez-vous annulé. La personne concernée a été notifiée.';
+          const successMessage =
+            reservation.statut === 'PAYEE_SEQUESTRE' || reservation.statut === 'EN_COURS'
+              ? 'Rendez-vous annulé. Le remboursement a été accepté par le prestataire de paiement et la personne concernée a été notifiée. Le délai de crédit dépend de sa banque.'
+              : 'Rendez-vous annulé. La personne concernée a été notifiée.';
           this.showAgendaNotice('success', successMessage);
         },
         error: (error: unknown) => {
@@ -2346,8 +2585,10 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
         reservation.service?.modeDeplacement ?? 'PRESTATAIRE_SE_DEPLACE',
       )
     ) {
-      case 'CLIENT_SE_DEPLACE': return 'Client se déplace';
-      default: return 'Prestataire se déplace';
+      case 'CLIENT_SE_DEPLACE':
+        return 'Client se déplace';
+      default:
+        return 'Prestataire se déplace';
     }
   }
 
@@ -2372,8 +2613,9 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   }
 
   protected agendaParcelSummary(reservation: BackendReservation): string | null {
-    const parcels = Array.from(reservation.notes?.matchAll(/Colis\s+\d+\s*\(([^)]*)\):\s*([^.]*)/gi) ?? [])
-      .map((match) => `${match[2].trim()} (${match[1].trim()})`);
+    const parcels = Array.from(
+      reservation.notes?.matchAll(/Colis\s+\d+\s*\(([^)]*)\):\s*([^.]*)/gi) ?? [],
+    ).map((match) => `${match[2].trim()} (${match[1].trim()})`);
     return parcels.length ? parcels.join(' · ') : null;
   }
 
@@ -2381,10 +2623,7 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     const notes = reservation.notes?.trim();
     if (!notes) return null;
 
-    if (
-      this.isProviderSpace() &&
-      reservation.service?.modeDeplacement === 'TRANSPORT_COLIS'
-    ) {
+    if (this.isProviderSpace() && reservation.service?.modeDeplacement === 'TRANSPORT_COLIS') {
       const deliveryNote = this.agendaParcelNoteValue(reservation, 'Note livraison');
       if (!deliveryNote || /^Frais de livraison déjà inclus\b/i.test(deliveryNote)) return null;
       return deliveryNote;
@@ -3415,7 +3654,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
           this.normalizeTravelModeForSpace(
             reservation.service?.modeDeplacement ?? 'PRESTATAIRE_SE_DEPLACE',
           ) !== this.agendaTravelFilter()
-        ) return null;
+        )
+          return null;
 
         const dayIndex = weekDays.findIndex((day) => this.isSameDay(day.date, scheduledAt));
         if (dayIndex < 0) return null;
@@ -3467,8 +3707,6 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
       .filter((event): event is AgendaEvent => event !== null);
   }
 
-
-
   private matchesAgendaFilter(status: AppointmentStatus): boolean {
     return this.matchesReservationStatusFilter(status, this.agendaFilter());
   }
@@ -3478,13 +3716,20 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     filter: ReservationStatusFilter,
   ): boolean {
     switch (filter) {
-      case 'ALL': return true;
-      case 'CONFIRMEE': return status === 'CONFIRMEE';
-      case 'IN_PROGRESS': return status === 'PAYEE_SEQUESTRE' || status === 'EN_COURS';
-      case 'TERMINEE': return status === 'TERMINEE';
-      case 'ANNULEE': return status === 'ANNULEE';
-      case 'NO_SHOW': return status === 'NO_SHOW';
-      case 'LITIGE': return status === 'LITIGE';
+      case 'ALL':
+        return true;
+      case 'CONFIRMEE':
+        return status === 'CONFIRMEE';
+      case 'IN_PROGRESS':
+        return status === 'PAYEE_SEQUESTRE' || status === 'EN_COURS';
+      case 'TERMINEE':
+        return status === 'TERMINEE';
+      case 'ANNULEE':
+        return status === 'ANNULEE';
+      case 'NO_SHOW':
+        return status === 'NO_SHOW';
+      case 'LITIGE':
+        return status === 'LITIGE';
     }
   }
 
@@ -3515,7 +3760,6 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
   protected clientLabel(reservation: BackendReservation): string {
     return reservation.client?.nom || `Client ${reservation.clientId.slice(0, 6).toUpperCase()}`;
   }
-
 
   private initialsForName(name: string): string {
     return userInitials(name, 'CL');

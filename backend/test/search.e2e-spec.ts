@@ -153,9 +153,20 @@ describe('SearchModule (e2e)', () => {
 
     await prisma.$executeRaw`
       UPDATE professional_profiles
-      SET localisation = ST_SetSRID(ST_MakePoint(-17.4677, 14.7167), 4326)::geography
+      SET localisation = ST_SetSRID(ST_MakePoint(-17.6000, 14.9000), 4326)::geography
       WHERE id = ${verifiedProfileId}::uuid
     `;
+
+    await prisma.presenceProfessionnel.create({
+      data: {
+        profilProfessionnelId: verifiedProfileId,
+        derniereLatitude: 14.7167,
+        derniereLongitude: -17.4677,
+        dernierePrecisionMetres: 25,
+        dernierePositionLe: new Date(),
+        partagePositionActive: true,
+      },
+    });
 
     await prisma.$executeRaw`
       UPDATE professional_profiles

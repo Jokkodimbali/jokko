@@ -673,7 +673,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Avis client enregistre avec succès.');
+    expect(body.message).toBe('Avis client enregistré avec succès.');
     expect(data.clientRating).toBe(5);
     expect(data.clientReview).toBe('Intervention tres propre et rapide.');
     expect(data.clientReviewedAt).toBeTruthy();
@@ -934,7 +934,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Ajustement de prix accepte avec succès.');
+    expect(body.message).toBe('Ajustement de prix accepté avec succès.');
     expect(data.statutAjustementPrix).toBe('ACCEPTE');
     expect(data.prixConvenu).toBe(18000);
     expect(data.prixAjustementPropose).toBe(18000);
@@ -982,7 +982,7 @@ describe('ReservationsModule (e2e)', () => {
     const body = response.body as ReservationSuccessResponse;
     const data = body.data as ReservationView;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Ajustement de prix refuse avec succès.');
+    expect(body.message).toBe('Ajustement de prix refusé avec succès.');
     expect(data.statutAjustementPrix).toBe('REFUSE');
     expect(data.prixConvenu).toBe(25000);
     expect(data.prixAjustementPropose).toBe(35000);

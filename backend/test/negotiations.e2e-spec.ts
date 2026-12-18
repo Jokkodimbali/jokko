@@ -513,7 +513,7 @@ describe('NegotiationsModule (e2e)', () => {
       .expect(409);
 
     expect(response.body.message).toBe(
-      'Ce service ne permet pas la negotiation de prix.',
+      'Ce service ne permet pas la négociation de prix.',
     );
   });
 
@@ -542,7 +542,7 @@ describe('NegotiationsModule (e2e)', () => {
       .expect(409);
 
     expect(duplicateResponse.body.message).toBe(
-      'Une negotiation active existe déjà pour ce service et ce client.',
+      'Une négociation active existe déjà pour ce service et ce client.',
     );
   });
 

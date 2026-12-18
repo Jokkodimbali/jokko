@@ -316,7 +316,7 @@ describe('ProfessionalsModule (e2e)', () => {
     const approveBody = approveResponse.body as ApiResponse;
     const approveData = approveBody.data as ProfessionalProfileData;
     expect(approveBody.success).toBe(true);
-    expect(approveBody.message).toBe('KYC approuve avec succès.');
+    expect(approveBody.message).toBe('Dossier KYC approuvé avec succès.');
     expect(approveData.statutKyc).toBe(StatutKyc.VERIFIE);
   });
 

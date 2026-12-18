@@ -225,7 +225,7 @@ describe('UsersModule (e2e)', () => {
 
     const body = response.body as ApiResponse;
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Compte anonymise avec succès.');
+    expect(body.message).toBe('Compte anonymisé avec succès.');
   });
 
   it('POST /api/v1/auth/refresh should fail after anonymization', async () => {

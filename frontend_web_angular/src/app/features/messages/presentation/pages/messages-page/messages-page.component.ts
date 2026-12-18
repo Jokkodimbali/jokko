@@ -1652,6 +1652,16 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.conversations.set(sortedConversations);
         this.hasMoreConversations.set(conversations.length === this.conversationsPageSize);
         const requestedConversationId = this.requestedConversationId();
+        if (
+          requestedConversationId &&
+          !sortedConversations.some(
+            (conversation) => conversation.id === requestedConversationId,
+          ) &&
+          conversations.length === this.conversationsPageSize
+        ) {
+          this.loadRequestedConversationPage(requestedConversationId, conversations.length);
+          return;
+        }
         const requestedReservationId = this.requestedReservationId();
         const requestedNegotiationId = this.requestedNegotiationId();
         const requestedDirectConversation = this.findDirectConversation(sortedConversations);
@@ -1717,6 +1727,48 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.errorMessage.set(message);
         this.feedback.error(message);
         this.isLoadingConversations.set(false);
+      },
+    });
+  }
+
+  private loadRequestedConversationPage(conversationId: string, offset: number): void {
+    this.messagesService.listConversations(this.conversationsPageSize, offset).subscribe({
+      next: (page) => {
+        const knownIds = new Set(this.conversations().map((conversation) => conversation.id));
+        this.conversations.update((items) =>
+          this.sortConversations([
+            ...items,
+            ...page.filter((conversation) => !knownIds.has(conversation.id)),
+          ]),
+        );
+        this.hasMoreConversations.set(page.length === this.conversationsPageSize);
+        const requested = page.find((conversation) => conversation.id === conversationId);
+        if (requested) {
+          this.selectedConversationId.set(requested.id);
+          this.rememberSelectedConversation(requested.id);
+          this.messages.set(this.messagesByConversation.get(requested.id) ?? []);
+          this.messagesRealtime.joinConversation(requested.id);
+          this.loadMessages(requested.id);
+          this.loadPriceProposals();
+          this.loadAppointmentPreviewForSelectedConversation({ force: true });
+          this.isLoadingConversations.set(false);
+          return;
+        }
+
+        if (page.length === this.conversationsPageSize) {
+          this.loadRequestedConversationPage(conversationId, offset + page.length);
+          return;
+        }
+
+        this.hasMoreConversations.set(false);
+        this.requestedConversationId.set(null);
+        this.forgetSelectedConversation();
+        this.loadPriceProposals();
+        this.isLoadingConversations.set(false);
+      },
+      error: () => {
+        this.isLoadingConversations.set(false);
+        this.feedback.error('Impossible de retrouver cette conversation.');
       },
     });
   }

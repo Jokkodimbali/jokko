@@ -69,6 +69,18 @@ export class NotificationsController {
     description: API_DOCS.notifications.readFilter,
   })
   @ApiQuery({
+    name: 'type',
+    required: false,
+    type: String,
+    description: 'Type de notification à afficher.',
+  })
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Recherche dans le titre et le message.',
+  })
+  @ApiQuery({
     name: 'limit',
     required: false,
     type: Number,

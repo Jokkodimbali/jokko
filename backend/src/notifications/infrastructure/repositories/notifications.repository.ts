@@ -364,6 +364,14 @@ export class NotificationsRepository implements NotificationsRepositoryPort {
     >,
   ): Prisma.NotificationWhereInput {
     const search = query.search?.trim();
+    const searchableMetadataFields = [
+      'actorName',
+      'senderName',
+      'callerName',
+      'clientName',
+      'professionalName',
+      'providerName',
+    ];
     return {
       utilisateurId: query.userId,
       estLue: query.isRead,
@@ -373,6 +381,13 @@ export class NotificationsRepository implements NotificationsRepositoryPort {
             OR: [
               { titre: { contains: search, mode: 'insensitive' } },
               { corps: { contains: search, mode: 'insensitive' } },
+              ...searchableMetadataFields.map((field) => ({
+                donnees: {
+                  path: [field],
+                  string_contains: search,
+                  mode: 'insensitive' as const,
+                },
+              })),
             ],
           }
         : {}),

@@ -153,8 +153,8 @@
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            <span *ngIf="!isLoading()">Vérifier</span>
-            <span *ngIf="isLoading()">Vérification...</span>
+            <span *ngIf="!isLoading()">Vérifier le code</span>
+            <span *ngIf="isLoading()">Vérification…</span>
           </button>
         </div>
       </form>
@@ -168,7 +168,7 @@
             [disabled]="isResending()"
             class="font-medium text-primary hover:text-primary-dark transition-colors duration-200 focus:outline-none focus:underline disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {{ isResending() ? 'Envoi...' : 'Renvoyer' }}
+            {{ isResending() ? 'Envoi…' : 'Renvoyer' }}
           </button>
         </p>
       </div>

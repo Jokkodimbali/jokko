@@ -9,6 +9,7 @@ import { AppFeedbackService } from '../../../../core/feedback/app-feedback.servi
 import { SessionPresenceService } from '../../../../core/presence/session-presence.service';
 import { FavoritesService } from '../../../../core/favorites/favorites.service';
 import { AccountShellComponent } from '../../../../shared/ui/account-shell/account-shell.component';
+import { AppPaginationComponent } from '../../../../shared/ui/app-pagination/app-pagination.component';
 import { userInitials } from '../../../../shared/utils/user-initials';
 import {
   ProviderCardComponent,
@@ -28,6 +29,7 @@ const SERVICE_CARD_COVER_URL =
     LucideAngularModule,
     AccountShellComponent,
     ProviderCardComponent,
+    AppPaginationComponent,
   ],
   templateUrl: './favorites-page.component.html',
   styleUrl: './favorites-page.component.scss',
@@ -47,6 +49,8 @@ export class FavoritesPageComponent {
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly failedImageUrls = signal<Set<string>>(new Set());
+  protected readonly page = signal(1);
+  protected readonly pageSize = 12;
 
   protected readonly totalFavorites = computed(() => this.favorites().length);
   protected readonly onlineFavorites = computed(
@@ -90,6 +94,10 @@ export class FavoritesPageComponent {
       return new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime();
     });
   });
+  protected readonly paginatedFavorites = computed(() => {
+    const start = (this.page() - 1) * this.pageSize;
+    return this.filteredFavorites().slice(start, start + this.pageSize);
+  });
 
   private isFavoriteOnline(favorite: FavoriteItem): boolean {
     return this.presence.isOnlineFor(undefined, favorite.professionalId, favorite.isOnline);
@@ -119,7 +127,10 @@ export class FavoritesPageComponent {
     }
 
     this.favoritesService.remove(professionalId).subscribe({
-      next: () => this.feedback.success('Favori retiré de votre liste.'),
+      next: () => {
+        this.page.set(1);
+        this.feedback.success('Favori retiré de votre liste.');
+      },
       error: () => {
         this.feedback.error('Impossible de retirer ce favori pour le moment.');
       },
@@ -128,10 +139,21 @@ export class FavoritesPageComponent {
 
   protected selectCategory(category: string): void {
     this.selectedCategory.set(category);
+    this.page.set(1);
   }
 
   protected toggleAvailableFilter(): void {
     this.availableOnly.update((value) => !value);
+    this.page.set(1);
+  }
+
+  protected setSortBy(sortBy: 'recent' | 'rating' | 'name'): void {
+    this.sortBy.set(sortBy);
+    this.page.set(1);
+  }
+
+  protected changePage(page: number): void {
+    this.page.set(page);
   }
 
   protected shareList(): void {

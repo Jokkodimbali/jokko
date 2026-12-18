@@ -5,7 +5,7 @@
         <lucide-icon name="shield-check" size="20" [strokeWidth]="2.4"></lucide-icon>
         Validation des prestataires
       </span>
-      <h1>Dossiers professionnels a vérifier</h1>
+      <h1>Dossiers professionnels à vérifier</h1>
       <p>Contrôlez les informations professionnelles avant d'ouvrir l'accès prestataire.</p>
     </div>
 
@@ -16,14 +16,14 @@
       </article>
       <article *ngIf="selectedProfile() as profile">
         <small>Dossier</small>
-        <strong>{{ profile.ville ? 'Complet' : 'A vérifier' }}</strong>
+        <strong>{{ profile.ville ? 'Complet' : 'À vérifier' }}</strong>
       </article>
     </div>
   </header>
 
   <section class="admin-validation-empty" *ngIf="isLoading">
     <lucide-icon name="loader-circle" size="34" [strokeWidth]="2.4"></lucide-icon>
-    <strong>Chargement des dossiers KYC...</strong>
+    <strong>Chargement des dossiers KYC…</strong>
     <span>Préparation des profils en attente de validation.</span>
   </section>
 
@@ -31,7 +31,7 @@
     <aside class="admin-validation-list" aria-label="Dossiers en attente">
       <div class="admin-validation-list__head">
         <strong>Dossiers</strong>
-        <span>{{ profiles.length }} à traiter</span>
+        <span>{{ pagination?.total ?? profiles.length }} à traiter</span>
       </div>
 
       <button
@@ -54,6 +54,15 @@
         <em>En attente</em>
         <time>{{ formatDate(profile) }}</time>
       </button>
+      <app-pagination
+        *ngIf="pagination"
+        [page]="pagination.page"
+        [pageSize]="pagination.limit"
+        [totalItems]="pagination.total"
+        label="dossiers"
+        [disabled]="isLoading"
+        (pageChange)="pageChange.emit($event)"
+      ></app-pagination>
     </aside>
 
     <article class="admin-validation-detail" *ngIf="selectedProfile() as profile">
@@ -120,7 +129,7 @@
             <strong>Identité du compte</strong>
             <small>{{ profile.utilisateur.nom }} - {{ profile.utilisateur.numeroTelephone }}</small>
           </span>
-          <b>A vérifier</b>
+          <b>À vérifier</b>
         </article>
 
         <article>
@@ -177,13 +186,15 @@
           [(ngModel)]="rejectionReason"
           rows="4"
           maxlength="1000"
-          placeholder="Ex : Pièce d'identité illisible ou informations incomplètes."
+          placeholder="Ex. : Pièce d’identité illisible ou informations incomplètes."
         ></textarea>
       </label>
 
       <footer>
         <button type="button" (click)="closeRejectModal()">Annuler</button>
-        <button type="submit" [disabled]="rejectionReason.trim().length < 10">Confirmer le rejet</button>
+        <button type="submit" [disabled]="rejectionReason.trim().length < 10">
+          Confirmer le rejet
+        </button>
       </footer>
     </form>
   </div>

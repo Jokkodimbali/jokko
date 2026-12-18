@@ -96,7 +96,7 @@ export class ConfigureMaterialDeliveryDto {
   deliveryRequested!: boolean;
 
   @ApiPropertyOptional({
-    description: 'Adresse precise choisie par le client sur la carte.',
+    description: 'Adresse précise choisie par le client sur la carte.',
     maxLength: 500,
   })
   @IsOptional()

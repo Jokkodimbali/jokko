@@ -1,14 +1,27 @@
-import { MERCHANT_MAP_IMAGES, applyMerchantAvatarStyle } from '../../../../../shared/maps/merchant-map-assets';
+import {
+  MERCHANT_MAP_IMAGES,
+  applyMerchantAvatarStyle,
+} from '../../../../../shared/maps/merchant-map-assets';
 import { MapProviderService } from '../../../../../shared/maps/map-provider.service';
 import { renderGeoapifyMerchantMap } from '../../../../../shared/maps/geoapify-merchant-map';
 import type * as Leaflet from 'leaflet';
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { finalize } from 'rxjs';
 import { BackNavigationService } from '../../../../../core/navigation/back-navigation.service';
 import { SenegalGeolocationService } from '../../../../../core/location/senegal-geolocation.service';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   AppointmentTrackingStep,
   AppointmentTrackingStepperComponent,
@@ -25,7 +38,12 @@ import {
 @Component({
   selector: 'app-hardware-store-selection-page',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, AppointmentTrackingStepperComponent],
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AppointmentTrackingStepperComponent,
+    AppPaginationComponent,
+  ],
   templateUrl: './hardware-store-selection-page.component.html',
   styleUrl: './hardware-store-selection-page.component.scss',
 })
@@ -49,12 +67,26 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
   ];
 
   protected readonly stores = signal<NearbyHardwareStore[]>([]);
+  protected readonly page = signal(1);
+  protected readonly pageSize = 8;
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.stores().length / this.pageSize)),
+  );
+  protected readonly effectivePage = computed(() => Math.min(this.page(), this.totalPages()));
+  protected readonly visibleStores = computed(() => {
+    const start = (this.effectivePage() - 1) * this.pageSize;
+    return this.stores().slice(start, start + this.pageSize);
+  });
   protected readonly selected = signal<NearbyHardwareStore | null>(null);
   protected readonly loading = signal(true);
   protected readonly sending = signal(false);
   protected readonly error = signal<string | null>(null);
   private position: { latitude: number; longitude: number } | null = null;
   private readonly markerElements = new Map<string, HTMLButtonElement>();
+
+  protected changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages()) this.page.set(page);
+  }
 
   ngOnDestroy(): void {
     this.leafletMap?.remove();
@@ -86,13 +118,16 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
     void this.mapProvider.config().then((config) => {
       if (config.provider === 'google') void this.maps.load().catch(() => undefined);
     });
-    void this.geolocation.getCurrentPosition().then((position) => {
-      this.position = position;
-      this.load();
-    }).catch(() => {
-      this.loading.set(false);
-      this.error.set('Impossible de récupérer une position GPS située au Sénégal.');
-    });
+    void this.geolocation
+      .getCurrentPosition()
+      .then((position) => {
+        this.position = position;
+        this.load();
+      })
+      .catch(() => {
+        this.loading.set(false);
+        this.error.set('Impossible de récupérer une position GPS située au Sénégal.');
+      });
   }
 
   protected choose(store: NearbyHardwareStore): void {
@@ -136,6 +171,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
       .subscribe({
         next: async (stores) => {
           this.stores.set(stores);
+          this.page.set(1);
           this.selected.set(stores[0] ?? null);
           await this.renderMap(stores);
         },
@@ -150,12 +186,18 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
       if ((await this.mapProvider.config()).provider === 'geoapify') {
         this.leafletMap?.remove();
         this.markerElements.clear();
-        this.leafletMap = await renderGeoapifyMerchantMap(element, this.position, stores,
-          this.mapProvider, (store) => {
+        this.leafletMap = await renderGeoapifyMerchantMap(
+          element,
+          this.position,
+          stores,
+          this.mapProvider,
+          (store) => {
             const marker = this.createHardwareStoreMarker(store);
             this.markerElements.set(store.id, marker);
             return marker;
-          }, (store) => this.choose(store));
+          },
+          (store) => this.choose(store),
+        );
         this.syncMarkerSelection();
         return;
       }
@@ -191,7 +233,7 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
       this.syncMarkerZoom(map);
       map.addListener('zoom_changed', () => this.syncMarkerZoom(map));
     } catch {
-      this.error.set('La carte est momentanement indisponible.');
+      this.error.set('La carte est momentanément indisponible.');
     }
   }
 

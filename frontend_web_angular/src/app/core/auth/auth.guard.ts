@@ -49,6 +49,6 @@ export const roleGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
-  feedback.error('Votre compte n’a pas les droits nécessaires pour accéder a cet espace.');
+  feedback.error('Votre compte n’a pas les droits nécessaires pour accéder à cet espace.');
   return router.createUrlTree([professionalHomeRoute(role) ?? '/services']);
 };

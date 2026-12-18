@@ -33,8 +33,8 @@
           (input)="updateAdminSearch($event)"
           [placeholder]="
             activeSection() === 'structure'
-              ? 'Rechercher catégorie, sous-catégorie, service...'
-              : 'Recherche dans la section active...'
+              ? 'Rechercher catégorie, sous-catégorie, service…'
+              : 'Recherche dans la section active…'
           "
         />
       </label>
@@ -50,7 +50,9 @@
             <div>
               <p>PARAMÈTRES DE L'APPLICATION</p>
               <h1>Gestion du contenu</h1>
-              <span>Gérez les éléments visuels, la tarification et le modèle commun de facture.</span>
+              <span
+                >Gérez les éléments visuels, la tarification et le modèle commun de facture.</span
+              >
             </div>
           </header>
 
@@ -69,7 +71,13 @@
             >
               Tarification
             </button>
-            <button type="button" [class.app-settings__switcher-button--active]="settingsSubPage() === 'invoice'" (click)="selectSettingsSubPage('invoice')">Facture</button>
+            <button
+              type="button"
+              [class.app-settings__switcher-button--active]="settingsSubPage() === 'invoice'"
+              (click)="selectSettingsSubPage('invoice')"
+            >
+              Facture
+            </button>
           </nav>
 
           <ng-container *ngIf="settingsSubPage() === 'banners'">
@@ -77,9 +85,9 @@
               <lucide-icon name="sparkles" size="18"></lucide-icon
               ><span
                 >Dimensions obligatoires : <strong>950 × 500 px</strong> (ratio 1,9:1). Formats
-                recommandés : JPG ou PNG, 2 Mo maximum (WebP reste accepté). Les bannières sont
-                responsives et défilent automatiquement. Gardez les textes et éléments importants au
-                centre de l’image.</span
+                recommandés : JPG ou PNG, 2 Mo maximum (WebP reste accepté). Les bannières
+                s’adaptent aux différentes tailles d’écran et défilent automatiquement. Gardez les
+                textes et éléments importants au centre de l’image.</span
               >
             </div>
 
@@ -172,7 +180,7 @@
                 [disabled]="isAppBannersLoading()"
               >
                 <lucide-icon name="save" size="18"></lucide-icon
-                >{{ isAppBannersLoading() ? 'Enregistrement...' : 'Enregistrer les modifications' }}
+                >{{ isAppBannersLoading() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
               </button>
             </footer>
           </ng-container>
@@ -219,13 +227,15 @@
                 >
                   <lucide-icon name="save" size="17"></lucide-icon
                   >{{
-                    isDeliveryPricingLoading() ? 'Enregistrement...' : 'Enregistrer la tarification'
+                    isDeliveryPricingLoading() ? 'Enregistrement…' : 'Enregistrer la tarification'
                   }}
                 </button>
               </footer>
             </section>
           </ng-container>
-          <app-admin-invoice-settings *ngIf="settingsSubPage() === 'invoice'"></app-admin-invoice-settings>
+          <app-admin-invoice-settings
+            *ngIf="settingsSubPage() === 'invoice'"
+          ></app-admin-invoice-settings>
         </section>
       </ng-container>
       <ng-template #nonSettingsContent>
@@ -234,9 +244,11 @@
             [profiles]="kycProfiles()"
             [isLoading]="isKycLoading()"
             [actionId]="kycActionId()"
+            [pagination]="kycPagination()"
             (approve)="approveKyc($event)"
             (reject)="rejectKyc($event)"
             (detailRequested)="loadKycDetail($event)"
+            (pageChange)="changeKycPage($event)"
           ></app-admin-kyc-validation-panel>
         </ng-container>
       </ng-template>
@@ -246,9 +258,11 @@
           <app-admin-medical-credentials-panel
             *ngIf="!isMedicalLoading(); else medicalLoading"
             [profiles]="medicalCredentialProfiles()"
+            [pagination]="medicalCredentialPagination()"
             [actionId]="kycActionId()"
             (certify)="certifyMedical($event)"
             (reject)="rejectMedical($event)"
+            (pageChange)="changeMedicalCredentialPage($event)"
           ></app-admin-medical-credentials-panel>
         </ng-container>
       </ng-template>
@@ -258,9 +272,12 @@
           <app-admin-disputes-panel
             [disputes]="disputeCases()"
             [isLoading]="isDisputesLoading()"
+            [isLoadingMore]="isLoadingMoreDisputes()"
+            [hasMore]="!!disputeNextCursor()"
             [actionId]="kycActionId()"
             (action)="handleDisputeAction($event)"
             (detailRequested)="loadDisputeDetail($event)"
+            (loadMore)="loadMoreDisputes()"
           ></app-admin-disputes-panel>
         </ng-container>
       </ng-template>
@@ -360,7 +377,7 @@
       </ng-template>
 
       <ng-template #medicalLoading>
-        <section class="admin-validation-empty">Chargement des diplômes médecins...</section>
+        <section class="admin-validation-empty">Chargement des diplômes des médecins…</section>
       </ng-template>
 
       <ng-template #overviewContent>

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
+import { MapCoordinate } from '../../../../../shared/maps/map.models';
 import { ReservationAvailabilitySlotView } from '../../../data-access/service-proposal.service';
 import { BackendProfessionalDetailService } from '../../../domain/models/services.models';
 import {
@@ -45,6 +46,7 @@ export class ServiceProposalDetailsModalComponent {
   @Input() availabilityLabel = '';
   @Input() loadingSlots = false;
   @Input() address = '';
+  @Input() coordinate: MapCoordinate | null = null;
   @Input() parcelContactName = '';
   @Input() parcelContactPhone = '';
   @Input() suggestions: ProposalAddressSuggestion[] = [];
@@ -75,15 +77,15 @@ export class ServiceProposalDetailsModalComponent {
   }
 
   protected get addressHeaderTitle(): string {
-    if (this.mode === 'parcelPickup') return 'Point de départ & expéditeur';
-    if (this.mode === 'parcelDropoff') return 'Point d’arrivée & destinataire';
+    if (this.mode === 'parcelPickup') return 'Point de départ et expéditeur';
+    if (this.mode === 'parcelDropoff') return 'Point d’arrivée et destinataire';
     return "Adresse d'intervention";
   }
 
   protected get contactNameLabel(): string {
     return this.mode === 'parcelPickup'
-      ? "Nom & prénom de l'expéditeur"
-      : 'Nom & prénom du destinataire';
+      ? "Nom et prénom de l'expéditeur"
+      : 'Nom et prénom du destinataire';
   }
 
   protected get contactPhoneLabel(): string {
@@ -91,11 +93,11 @@ export class ServiceProposalDetailsModalComponent {
   }
 
   protected get contactNamePlaceholder(): string {
-    return this.mode === 'parcelPickup' ? 'ex: Moustapha Sow' : 'ex: Awa Ndiaye';
+    return this.mode === 'parcelPickup' ? 'Ex. : Moustapha Sow' : 'Ex. : Awa Ndiaye';
   }
 
   protected get contactPhonePlaceholder(): string {
-    return 'ex: +221 77 123 45 67';
+    return 'Ex. : +221 77 123 45 67';
   }
 
   protected isSelectedSlot(slot: ReservationAvailabilitySlotView): boolean {

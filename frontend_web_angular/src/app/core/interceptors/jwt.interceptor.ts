@@ -106,7 +106,9 @@ function refreshAndRetry(
 
         if (refreshedToken === 'RETRYABLE_FAILED') {
           return throwError(
-            () => lastRefreshFailure ?? new Error('Refresh temporairement indisponible.'),
+            () =>
+              lastRefreshFailure ??
+              new Error('Le renouvellement du jeton est temporairement indisponible.'),
           );
         }
 

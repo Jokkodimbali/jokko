@@ -431,7 +431,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     if (!payload) {
       this.qrImageUrl.set(null);
       this.isLoading.set(false);
-      this.errorMessage.set('Données de réservation insuffisantes pour generer le QR code.');
+      this.errorMessage.set('Données de réservation insuffisantes pour générer le code QR.');
       return;
     }
 
@@ -450,7 +450,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     } catch {
       this.qrImageUrl.set(null);
       this.isLoading.set(false);
-      this.errorMessage.set('Impossible de generer le QR code localement.');
+      this.errorMessage.set('Impossible de générer le code QR sur cet appareil.');
     }
   }
 

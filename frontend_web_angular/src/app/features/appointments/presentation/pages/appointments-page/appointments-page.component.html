@@ -1,288 +1,428 @@
 <main class="appointments-page">
-  <section class="appointments-page__shell">
-    <aside class="appointments-page__sidebar" aria-label="Calendrier des rendez-vous">
-      <section class="mini-calendar">
-        <div class="mini-calendar__head">
-          <strong>{{ monthLabel() }}</strong>
-          <span>{{ activeTab() === 'done' ? doneItemsCount() : activeItemsCount() }} éléments</span>
-        </div>
-
-        <div class="mini-calendar__weekdays" aria-hidden="true">
-          <span>L</span>
-          <span>M</span>
-          <span>M</span>
-          <span>J</span>
-          <span>V</span>
-          <span>S</span>
-          <span>D</span>
-        </div>
-
-        <div class="mini-calendar__days">
-          <button
-            *ngFor="let day of calendarDays()"
-            type="button"
-            class="mini-calendar__day"
-            [class.mini-calendar__day--empty]="day.day === 0"
-            [class.mini-calendar__day--today]="day.isToday"
-            [class.mini-calendar__day--has-appointments]="day.hasAppointments"
-            [class.mini-calendar__day--selected]="selectedCalendarDate() === day.dateKey"
-            [disabled]="day.day === 0"
-            [attr.aria-pressed]="selectedCalendarDate() === day.dateKey"
-            [attr.aria-label]="
-              day.day === 0 ? null : 'Filtrer les rendez-vous du ' + day.day + ' ' + monthLabel()
-            "
-            (click)="selectCalendarDay(day)"
-          >
-            {{ day.day || '' }}
-            <small *ngIf="day.appointmentCount > 0">{{ day.appointmentCount }}</small>
-          </button>
-        </div>
-
-        <div
-          class="mini-calendar__selection"
-          [class.mini-calendar__selection--active]="selectedCalendarDate()"
-        >
-          <p>{{ calendarFilterMessage() }}</p>
-          <button *ngIf="selectedCalendarDate()" type="button" (click)="clearCalendarFilter()">
-            Réinitialiser
-          </button>
-        </div>
-      </section>
-    </aside>
-
-    <section class="appointments-page__workspace">
-      <div class="appointments-toolbar">
-        <div class="appointments-tabs" role="tablist" aria-label="Rendez-vous et négociations">
-          <button
-            type="button"
-            [class.appointments-tabs__button--active]="activeTab() === 'active'"
-            class="appointments-tabs__button"
-            (click)="setTab('active')"
-          >
-            Rendez-vous et négociations <span>{{ activeItemsCount() }}</span>
-          </button>
-          <button
-            type="button"
-            [class.appointments-tabs__button--active]="activeTab() === 'done'"
-            class="appointments-tabs__button"
-            (click)="setTab('done')"
-          >
-            Historique <span>{{ doneItemsCount() }}</span>
-          </button>
-        </div>
-
-        <label class="appointments-search">
-          <lucide-icon name="search" size="17" [strokeWidth]="2"></lucide-icon>
-          <input
-            type="search"
-            [value]="search()"
-            (input)="setSearchFromEvent($event)"
-            placeholder="Recherche..."
-          />
-        </label>
-
-        <label class="appointments-view">
-          <lucide-icon name="calendar-days" size="16" [strokeWidth]="2.1"></lucide-icon>
-          <select [value]="activePeriod()" (change)="setPeriodFilterFromEvent($event)">
-            <option value="ALL">Toutes les dates</option>
-            <option value="WEEK">Vue semaine</option>
-            <option value="MONTH">Vue mois</option>
-          </select>
-          <lucide-icon name="chevron-down" size="16" [strokeWidth]="2.1"></lucide-icon>
-        </label>
+  <div class="appointments-page__container">
+    <header class="appointments-heading">
+      <div class="appointments-heading__copy">
+        <span class="appointments-heading__eyebrow">Mon espace</span>
+        <h1>Rendez-vous et négociations</h1>
+        <p>
+          Retrouvez vos réservations, suivez les échanges et gérez vos demandes au même endroit.
+        </p>
       </div>
+      <span class="appointments-heading__total">
+        <lucide-icon name="calendar-days" size="17" [strokeWidth]="2.1"></lucide-icon>
+        {{ totalItems() }} élément{{ totalItems() === 1 ? '' : 's' }}
+      </span>
+    </header>
 
-      <div class="appointments-quick-filters" aria-label="Filtres rapides">
-        <button
-          type="button"
-          [class.is-active]="activePeriod() === 'ALL'"
-          (click)="setPeriodFilter('ALL')"
-        >
-          Tout
-        </button>
-        <button
-          type="button"
-          [class.is-active]="activePeriod() === 'FUTURE'"
-          (click)="setPeriodFilter('FUTURE')"
-        >
-          Futur
-        </button>
-        <button
-          type="button"
-          [class.is-active]="activePeriod() === 'PAST'"
-          (click)="setPeriodFilter('PAST')"
-        >
-          Passée
-        </button>
-      </div>
+    <section class="appointments-summary" aria-label="Résumé de vos rendez-vous">
+      <article class="appointments-summary__card">
+        <span class="appointments-summary__icon"
+          ><lucide-icon name="calendar-days" size="19" [strokeWidth]="2.1"></lucide-icon
+        ></span>
+        <div>
+          <strong>{{ stats().upcoming }}</strong
+          ><span>À venir</span>
+        </div>
+      </article>
+      <article class="appointments-summary__card">
+        <span class="appointments-summary__icon"
+          ><lucide-icon name="clock-3" size="19" [strokeWidth]="2.1"></lucide-icon
+        ></span>
+        <div>
+          <strong>{{ stats().week }}</strong
+          ><span>Dans les 7 jours</span>
+        </div>
+      </article>
+      <article class="appointments-summary__card">
+        <span class="appointments-summary__icon"
+          ><lucide-icon name="message-circle" size="19" [strokeWidth]="2.1"></lucide-icon
+        ></span>
+        <div>
+          <strong>{{ stats().negotiating }}</strong
+          ><span>Négociations actives</span>
+        </div>
+      </article>
+    </section>
 
-      <p
-        *ngIf="cancellationMessage()"
-        class="appointments-feedback"
-        [class.appointments-feedback--error]="cancellationMessageTone() === 'error'"
-        [class.appointments-feedback--success]="cancellationMessageTone() === 'success'"
-      >
-        {{ cancellationMessage() }}
-      </p>
+    <div class="appointments-page__shell">
+      <aside class="appointments-page__sidebar" aria-label="Calendrier des rendez-vous">
+        <section class="mini-calendar">
+          <header class="mini-calendar__head">
+            <div>
+              <span class="mini-calendar__eyebrow">Filtrer par date</span>
+              <h2>{{ monthLabel() }}</h2>
+            </div>
+            <span class="mini-calendar__count">
+              {{ activeTab() === 'done' ? doneItemsCount() : activeItemsCount() }}
+            </span>
+          </header>
 
-      <section class="appointments-list" aria-label="Liste des rendez-vous et négociations">
-        <p *ngIf="isLoading()" class="appointments-state">
-          Chargement de vos rendez-vous et négociations…
-        </p>
-        <p *ngIf="!isLoading() && !currentUser()" class="appointments-state">
-          Connectez-vous pour retrouver vos rendez-vous et négociations.
-        </p>
-        <p
-          *ngIf="!isLoading() && currentUser() && loadErrorMessage()"
-          class="appointments-state appointments-state--error"
-        >
-          {{ loadErrorMessage() }}
-        </p>
-        <p
-          *ngIf="
-            !isLoading() &&
-            currentUser() &&
-            !loadErrorMessage() &&
-            groupedScheduleItems().length === 0
-          "
-          class="appointments-state"
-        >
-          {{
-            selectedCalendarDateLabel()
-              ? 'Aucun rendez-vous ni aucune négociation ne correspond aux filtres actifs pour le ' +
-                selectedCalendarDateLabel() +
-                '.'
-              : activeTab() === 'done'
-                ? 'Il n’y a aucun rendez-vous terminé, annulé, non honoré ou en litige, ni aucune négociation refusée ou annulée.'
-                : 'Aucun rendez-vous ni aucune négociation ne correspond à ces critères.'
-          }}
-        </p>
+          <div class="mini-calendar__weekdays" aria-hidden="true">
+            <span>Lu</span><span>Ma</span><span>Me</span><span>Je</span><span>Ve</span
+            ><span>Sa</span><span>Di</span>
+          </div>
 
-        <article *ngFor="let group of groupedScheduleItems()" class="appointment-group">
-          <div class="appointment-group__head">
-            <span>{{ group.label }}</span>
-            <em></em>
-            <strong>{{ group.count }} rendez-vous</strong>
+          <div class="mini-calendar__days">
+            <button
+              *ngFor="let day of calendarDays()"
+              type="button"
+              class="mini-calendar__day"
+              [class.mini-calendar__day--empty]="day.day === 0"
+              [class.mini-calendar__day--today]="day.isToday"
+              [class.mini-calendar__day--has-appointments]="day.hasAppointments"
+              [class.mini-calendar__day--selected]="selectedCalendarDate() === day.dateKey"
+              [disabled]="day.day === 0"
+              [attr.aria-pressed]="selectedCalendarDate() === day.dateKey"
+              [attr.aria-label]="
+                day.day === 0 ? null : 'Filtrer les rendez-vous du ' + day.day + ' ' + monthLabel()
+              "
+              (click)="selectCalendarDay(day)"
+            >
+              {{ day.day || '' }}
+              <small *ngIf="day.appointmentCount > 0">{{ day.appointmentCount }}</small>
+            </button>
           </div>
 
           <div
-            class="appointment-row"
-            *ngFor="let item of group.items"
-            [class]="'appointment-row appointment-row--' + scheduleItemTone(item)"
+            class="mini-calendar__selection"
+            [class.mini-calendar__selection--active]="selectedCalendarDate()"
           >
-            <div class="appointment-row__avatar">
-              <img
-                *ngIf="scheduleItemAvatarUrl(item); else appointmentProviderInitials"
-                [src]="scheduleItemAvatarUrl(item) || ''"
-                [alt]="scheduleItemContactName(item)"
+            <p>{{ calendarFilterMessage() }}</p>
+            <button *ngIf="selectedCalendarDate()" type="button" (click)="clearCalendarFilter()">
+              Effacer le filtre
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="appointments-page__workspace" aria-label="Suivi des rendez-vous">
+        <div class="appointments-toolbar">
+          <div class="appointments-toolbar__heading">
+            <div>
+              <h2>Votre suivi</h2>
+              <p>Consultez les rendez-vous et les propositions de prix.</p>
+            </div>
+            <label class="appointments-search">
+              <lucide-icon name="search" size="18" [strokeWidth]="2"></lucide-icon>
+              <input
+                type="search"
+                aria-label="Rechercher un rendez-vous ou une négociation"
+                [value]="search()"
+                (input)="setSearchFromEvent($event)"
+                placeholder="Rechercher une personne, un service…"
               />
-              <ng-template #appointmentProviderInitials>
-                <span>{{ scheduleItemInitials(item) }}</span>
-              </ng-template>
-              <i>
-                <lucide-icon name="check" size="13" [strokeWidth]="3"></lucide-icon>
-              </i>
-            </div>
+              <button
+                *ngIf="search()"
+                type="button"
+                aria-label="Effacer la recherche"
+                (click)="setSearch('')"
+              >
+                ×
+              </button>
+            </label>
+          </div>
 
-            <div class="appointment-row__main">
-              <div class="appointment-row__titleline">
-                <strong>{{ scheduleItemContactName(item) }}</strong>
-                <span>- {{ scheduleItemCategory(item) }}</span>
-              </div>
-              <h3>{{ scheduleItemTitle(item) }}</h3>
-              <div class="appointment-row__meta">
-                <span>
-                  <lucide-icon name="calendar-days" size="15" [strokeWidth]="2"></lucide-icon>
-                  {{ scheduleItemDateLabel(item) }}
-                </span>
-                <span>
-                  <lucide-icon name="clock-3" size="15" [strokeWidth]="2"></lucide-icon>
-                  {{ scheduleItemTimeLabel(item) }}
-                </span>
-              </div>
-              <strong class="appointment-row__price">{{ scheduleItemAmountLabel(item) }}</strong>
-            </div>
+          <div class="appointments-toolbar__controls">
+            <nav class="appointments-tabs" role="tablist" aria-label="État des rendez-vous">
+              <button
+                type="button"
+                role="tab"
+                aria-controls="appointments-list"
+                [attr.aria-selected]="activeTab() === 'active'"
+                [class.appointments-tabs__button--active]="activeTab() === 'active'"
+                class="appointments-tabs__button"
+                (click)="setTab('active')"
+              >
+                À suivre <span>{{ activeItemsCount() }}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-controls="appointments-list"
+                [attr.aria-selected]="activeTab() === 'done'"
+                [class.appointments-tabs__button--active]="activeTab() === 'done'"
+                class="appointments-tabs__button"
+                (click)="setTab('done')"
+              >
+                Historique <span>{{ doneItemsCount() }}</span>
+              </button>
+            </nav>
 
-            <div class="appointment-row__side">
-              <span class="appointment-row__badge">
-                <lucide-icon
-                  *ngIf="scheduleItemStatusIcon(item) as statusIcon; else statusDot"
-                  [name]="statusIcon"
-                  size="17"
-                  [strokeWidth]="2.3"
-                  aria-hidden="true"
-                ></lucide-icon>
-                <ng-template #statusDot><i></i></ng-template>
-                {{ scheduleItemStatusLabel(item) }}
-              </span>
-              <div class="appointment-row__actions">
-                <a class="appointment-row__ghost" [href]="scheduleItemPhoneHref(item)">
-                  <lucide-icon name="phone" size="19" [strokeWidth]="2.3"></lucide-icon>
-                  Appeler
-                </a>
-                <a
-                  class="appointment-row__ghost"
-                  [routerLink]="item.messageRoute"
-                  [queryParams]="item.messageQueryParams"
-                >
-                  <lucide-icon name="message-circle" size="19" [strokeWidth]="2.3"></lucide-icon>
-                  Message
-                </a>
-                <button
-                  *ngIf="item.kind === 'appointment' && canRequestRefund(item)"
-                  type="button"
-                  class="appointment-row__refund"
-                  [attr.data-payment-method]="item.appointment.paymentMethod"
-                  [disabled]="cancellingAppointmentId() === item.appointment.id"
-                  (click)="requestRefund(item.appointment, $event)"
-                >
-                  <img *ngIf="refundMethodLogo(item.appointment) as logo; else refundFallbackIcon" [src]="logo" [alt]="refundMethodLabel(item.appointment)" />
-                  <ng-template #refundFallbackIcon><lucide-icon name="wallet-cards" size="17" [strokeWidth]="2.3"></lucide-icon></ng-template>
-                  {{ cancellingAppointmentId() === item.appointment.id ? 'Remboursement…' : 'Rembourser' }}
-                </button>
-                <button
-                  *ngIf="item.kind === 'appointment' && canReportDispute(item)"
-                  type="button"
-                  class="appointment-row__dispute"
-                  [disabled]="reportingDisputeId() === item.appointment.id"
-                  (click)="reportDispute(item.appointment, $event)"
-                >
-                  <lucide-icon name="flag" size="17" [strokeWidth]="2.3"></lucide-icon>
-                  Signaler un litige
-                </button>
-                <span *ngIf="item.kind === 'appointment' && isRefunded(item)" class="appointment-row__refunded">
-                  <lucide-icon name="circle-check" size="17" [strokeWidth]="2.3"></lucide-icon>
-                  {{ item.appointment.refund?.simulated ? 'Remboursement simulé' : 'Remboursé sur ' + refundMethodLabel(item.appointment) }}
-                </span>
-                <a
-                  class="appointment-row__primary"
-                  [routerLink]="item.route"
-                  [queryParams]="item.queryParams"
-                >
-                  <lucide-icon
-                    [name]="scheduleItemActionIcon(item)"
-                    size="17"
-                    [strokeWidth]="2.4"
-                  ></lucide-icon>
-                  {{ scheduleItemActionLabel(item) }}
-                </a>
-                <button
-                  *ngIf="item.kind === 'appointment' && item.appointment.status === 'CONFIRMEE'"
-                  type="button"
-                  class="appointment-row__cancel"
-                  [disabled]="!scheduleItemCanCancel(item)"
-                  [attr.title]="scheduleItemCancelTitle(item)"
-                  (click)="cancelScheduleItem(item, $event)"
-                >
-                  {{ scheduleItemCancelLabel(item) }}
-                </button>
-              </div>
+            <div class="appointments-periods" role="group" aria-label="Filtrer par période">
+              <button
+                type="button"
+                [class.is-active]="activePeriod() === 'ALL'"
+                [attr.aria-pressed]="activePeriod() === 'ALL'"
+                (click)="setPeriodFilter('ALL')"
+              >
+                Toutes les dates
+              </button>
+              <button
+                type="button"
+                [class.is-active]="activePeriod() === 'FUTURE'"
+                [attr.aria-pressed]="activePeriod() === 'FUTURE'"
+                (click)="setPeriodFilter('FUTURE')"
+              >
+                À venir
+              </button>
+              <button
+                type="button"
+                [class.is-active]="activePeriod() === 'PAST'"
+                [attr.aria-pressed]="activePeriod() === 'PAST'"
+                (click)="setPeriodFilter('PAST')"
+              >
+                Passées
+              </button>
+              <button
+                type="button"
+                [class.is-active]="activePeriod() === 'WEEK'"
+                [attr.aria-pressed]="activePeriod() === 'WEEK'"
+                (click)="setPeriodFilter('WEEK')"
+              >
+                7 prochains jours
+              </button>
+              <button
+                type="button"
+                [class.is-active]="activePeriod() === 'MONTH'"
+                [attr.aria-pressed]="activePeriod() === 'MONTH'"
+                (click)="setPeriodFilter('MONTH')"
+              >
+                Ce mois-ci
+              </button>
             </div>
           </div>
-        </article>
+
+          <div *ngIf="selectedCalendarDateLabel()" class="appointments-date-filter" role="status">
+            <span
+              ><lucide-icon name="calendar-days" size="16" [strokeWidth]="2"></lucide-icon>Jour
+              sélectionné : <strong>{{ selectedCalendarDateLabel() }}</strong></span
+            >
+            <button type="button" (click)="clearCalendarFilter()">Réinitialiser</button>
+          </div>
+        </div>
+
+        <p
+          *ngIf="cancellationMessage()"
+          class="appointments-feedback"
+          [class.appointments-feedback--error]="cancellationMessageTone() === 'error'"
+          [class.appointments-feedback--success]="cancellationMessageTone() === 'success'"
+          role="status"
+          aria-live="polite"
+        >
+          {{ cancellationMessage() }}
+        </p>
+
+        <section
+          id="appointments-list"
+          class="appointments-list"
+          aria-label="Liste des rendez-vous et négociations"
+          [attr.aria-busy]="isLoading()"
+        >
+          <div
+            *ngIf="isLoading()"
+            class="appointments-state appointments-state--loading"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="appointments-state__spinner" aria-hidden="true"></span>
+            <strong>Chargement de votre suivi</strong>
+            <p>Vos rendez-vous et négociations s’affichent dans un instant.</p>
+          </div>
+          <div *ngIf="!isLoading() && !currentUser()" class="appointments-state">
+            <span class="appointments-state__icon"
+              ><lucide-icon name="calendar-days" size="22" [strokeWidth]="2"></lucide-icon
+            ></span>
+            <strong>Connectez-vous pour continuer</strong>
+            <p>Votre suivi de rendez-vous et de négociations est réservé à votre espace.</p>
+          </div>
+          <div
+            *ngIf="!isLoading() && currentUser() && loadErrorMessage()"
+            class="appointments-state appointments-state--error"
+            role="alert"
+          >
+            <strong>Le suivi est momentanément indisponible</strong>
+            <p>{{ loadErrorMessage() }}</p>
+          </div>
+          <div
+            *ngIf="
+              !isLoading() &&
+              currentUser() &&
+              !loadErrorMessage() &&
+              groupedScheduleItems().length === 0
+            "
+            class="appointments-state"
+          >
+            <span class="appointments-state__icon"
+              ><lucide-icon name="calendar-days" size="22" [strokeWidth]="2"></lucide-icon
+            ></span>
+            <strong>Aucun résultat pour ces filtres</strong>
+            <p>
+              {{
+                selectedCalendarDateLabel()
+                  ? 'Aucun rendez-vous ni aucune négociation ne correspond au ' +
+                    selectedCalendarDateLabel() +
+                    '.'
+                  : activeTab() === 'done'
+                    ? 'Votre historique apparaîtra ici après vos premiers rendez-vous ou échanges terminés.'
+                    : 'Vos rendez-vous et négociations à suivre apparaîtront ici.'
+              }}
+            </p>
+          </div>
+
+          <article *ngFor="let group of groupedScheduleItems()" class="appointment-group">
+            <header class="appointment-group__head">
+              <h3>{{ group.label }}</h3>
+              <span>{{ group.count }} élément{{ group.count === 1 ? '' : 's' }}</span>
+            </header>
+
+            <article
+              class="appointment-row"
+              *ngFor="let item of group.items"
+              [class]="'appointment-row appointment-row--' + scheduleItemTone(item)"
+            >
+              <div class="appointment-row__avatar">
+                <img
+                  *ngIf="scheduleItemAvatarUrl(item); else appointmentProviderInitials"
+                  [src]="scheduleItemAvatarUrl(item) || ''"
+                  [alt]="scheduleItemContactName(item)"
+                />
+                <ng-template #appointmentProviderInitials>
+                  <span>{{ scheduleItemInitials(item) }}</span>
+                </ng-template>
+                <i aria-hidden="true"
+                  ><lucide-icon name="check" size="12" [strokeWidth]="3"></lucide-icon
+                ></i>
+              </div>
+
+              <div class="appointment-row__content">
+                <div class="appointment-row__headline">
+                  <div class="appointment-row__titleline">
+                    <strong>{{ scheduleItemContactName(item) }}</strong>
+                    <span>· {{ scheduleItemCategory(item) }}</span>
+                    <small>{{ item.kind === 'negotiation' ? 'Négociation' : 'Rendez-vous' }}</small>
+                  </div>
+                  <span class="appointment-row__badge">
+                    <lucide-icon
+                      *ngIf="scheduleItemStatusIcon(item) as statusIcon; else statusDot"
+                      [name]="statusIcon"
+                      size="16"
+                      [strokeWidth]="2.3"
+                      aria-hidden="true"
+                    ></lucide-icon>
+                    <ng-template #statusDot><i></i></ng-template>
+                    {{ scheduleItemStatusLabel(item) }}
+                  </span>
+                </div>
+
+                <h4>{{ scheduleItemTitle(item) }}</h4>
+                <div class="appointment-row__meta">
+                  <span
+                    ><lucide-icon name="calendar-days" size="15" [strokeWidth]="2"></lucide-icon
+                    >{{ scheduleItemDateLabel(item) }}</span
+                  >
+                  <span
+                    ><lucide-icon name="clock-3" size="15" [strokeWidth]="2"></lucide-icon
+                    >{{ scheduleItemTimeLabel(item) }}</span
+                  >
+                </div>
+
+                <div class="appointment-row__footer">
+                  <strong class="appointment-row__price">{{
+                    scheduleItemAmountLabel(item)
+                  }}</strong>
+                  <div class="appointment-row__actions">
+                    <a
+                      class="appointment-row__primary"
+                      [routerLink]="item.route"
+                      [queryParams]="item.queryParams"
+                    >
+                      {{ scheduleItemActionLabel(item) }}
+                    </a>
+                    <a class="appointment-row__ghost" [href]="scheduleItemPhoneHref(item)">
+                      <lucide-icon name="phone" size="16" [strokeWidth]="2.2"></lucide-icon>Appeler
+                    </a>
+                    <a
+                      class="appointment-row__ghost"
+                      [routerLink]="item.messageRoute"
+                      [queryParams]="item.messageQueryParams"
+                    >
+                      <lucide-icon name="message-circle" size="16" [strokeWidth]="2.2"></lucide-icon
+                      >Message
+                    </a>
+                    <button
+                      *ngIf="item.kind === 'appointment' && canRequestRefund(item)"
+                      type="button"
+                      class="appointment-row__refund"
+                      [attr.data-payment-method]="item.appointment.paymentMethod"
+                      [disabled]="cancellingAppointmentId() === item.appointment.id"
+                      (click)="requestRefund(item.appointment, $event)"
+                    >
+                      <img
+                        *ngIf="refundMethodLogo(item.appointment) as logo; else refundFallbackIcon"
+                        [src]="logo"
+                        [alt]="refundMethodLabel(item.appointment)"
+                      />
+                      <ng-template #refundFallbackIcon
+                        ><lucide-icon
+                          name="wallet-cards"
+                          size="16"
+                          [strokeWidth]="2.2"
+                        ></lucide-icon
+                      ></ng-template>
+                      {{
+                        cancellingAppointmentId() === item.appointment.id
+                          ? 'Remboursement…'
+                          : 'Rembourser'
+                      }}
+                    </button>
+                    <button
+                      *ngIf="item.kind === 'appointment' && canReportDispute(item)"
+                      type="button"
+                      class="appointment-row__dispute"
+                      [disabled]="reportingDisputeId() === item.appointment.id"
+                      (click)="reportDispute(item.appointment, $event)"
+                    >
+                      <lucide-icon name="flag" size="16" [strokeWidth]="2.2"></lucide-icon>Signaler
+                      un litige
+                    </button>
+                    <span
+                      *ngIf="item.kind === 'appointment' && isRefunded(item)"
+                      class="appointment-row__refunded"
+                    >
+                      <lucide-icon name="circle-check" size="16" [strokeWidth]="2.2"></lucide-icon>
+                      {{
+                        item.appointment.refund?.simulated
+                          ? 'Remboursement simulé'
+                          : 'Remboursé sur ' + refundMethodLabel(item.appointment)
+                      }}
+                    </span>
+                    <button
+                      *ngIf="item.kind === 'appointment' && item.appointment.status === 'CONFIRMEE'"
+                      type="button"
+                      class="appointment-row__cancel"
+                      [disabled]="!scheduleItemCanCancel(item)"
+                      [attr.title]="scheduleItemCancelTitle(item)"
+                      (click)="cancelScheduleItem(item, $event)"
+                    >
+                      {{ scheduleItemCancelLabel(item) }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </article>
+
+          <app-pagination
+            [page]="effectiveSchedulePage()"
+            [pageSize]="schedulePageSize"
+            [totalItems]="visibleScheduleItems().length"
+            label="éléments"
+            (pageChange)="changeSchedulePage($event)"
+          ></app-pagination>
+        </section>
       </section>
-    </section>
-  </section>
+    </div>
+  </div>
 
   <app-footer />
   <app-refund-confirmation-dialog

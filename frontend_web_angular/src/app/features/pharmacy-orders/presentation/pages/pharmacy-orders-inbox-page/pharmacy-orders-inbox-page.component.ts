@@ -12,11 +12,12 @@ import {
   PharmacyOrdersService,
 } from '../../../data-access/pharmacy-orders.service';
 import { pharmacyOrderStatusLabel } from '../../../../../shared/utils/order-status-labels';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 
 @Component({
   selector: 'app-pharmacy-orders-inbox-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [CommonModule, RouterLink, LucideAngularModule, AppPaginationComponent],
   templateUrl: './pharmacy-orders-inbox-page.component.html',
   styleUrl: './pharmacy-orders-inbox-page.component.scss',
 })
@@ -32,6 +33,8 @@ export class PharmacyOrdersInboxPageComponent implements OnInit {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly activeFilter = signal<'pending' | 'processed'>('pending');
   protected readonly searchQuery = signal('');
+  protected readonly page = signal(1);
+  protected readonly pageSize = 20;
   protected readonly pharmacyOrders = computed(() => {
     const userId = this.authSession.currentUser()?.id;
     return this.orders().filter((order) => order.pharmacy.userId === userId);
@@ -62,9 +65,23 @@ export class PharmacyOrdersInboxPageComponent implements OnInit {
       return searchable.some((value) => this.normalizeSearch(value).includes(query));
     });
   });
+  protected readonly paginatedOrders = computed(() => {
+    const start = (this.page() - 1) * this.pageSize;
+    return this.visibleOrders().slice(start, start + this.pageSize);
+  });
 
   protected setSearchFromEvent(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.page.set(1);
+  }
+
+  protected setActiveFilter(filter: 'pending' | 'processed'): void {
+    this.activeFilter.set(filter);
+    this.page.set(1);
+  }
+
+  protected changePage(page: number): void {
+    this.page.set(page);
   }
 
   private normalizeSearch(value: string): string {

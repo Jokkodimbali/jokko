@@ -59,7 +59,7 @@
     </section>
 
     <section class="admin-validation-empty" *ngIf="isLoading">
-      Chargement des professionnels...
+      Chargement des professionnels…
     </section>
 
     <section
@@ -153,6 +153,7 @@
         <span>{{ pagination.total }} professionnel{{ pagination.total === 1 ? '' : 's' }}</span>
         <button
           type="button"
+          aria-label="Page précédente"
           [disabled]="!pagination.hasPrevious"
           (click)="goToPage(pagination.page - 1)"
         >
@@ -161,6 +162,7 @@
         <strong>Page {{ pagination.page }} / {{ pagination.totalPages || 1 }}</strong>
         <button
           type="button"
+          aria-label="Page suivante"
           [disabled]="!pagination.hasNext"
           (click)="goToPage(pagination.page + 1)"
         >
@@ -186,7 +188,7 @@
       class="admin-provider-detail-state"
       *ngIf="selectedId() && isDetailLoading() && !detailProvider()"
     >
-      Chargement du dossier prestataire...
+      Chargement du dossier prestataire…
     </section>
 
     <section

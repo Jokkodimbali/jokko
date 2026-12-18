@@ -11,11 +11,19 @@ export class AdminDisputesService {
   private readonly http = inject(HttpClient);
   private readonly disputesUrl = `${environment.apiUrl}/admin/disputes`;
 
-  listOpen(limit = 100): Observable<AdminDisputeCase[]> {
-    const params = new HttpParams().set('limit', limit);
-    return this.http
-      .get<ApiResponse<AdminDisputeCase[]>>(this.disputesUrl, { params })
-      .pipe(map((response) => unwrapApiResponse(response)));
+  listOpen(
+    limit = 20,
+    cursor?: string | null,
+  ): Observable<{ items: AdminDisputeCase[]; nextCursor: string | null }> {
+    let params = new HttpParams().set('limit', limit);
+    if (cursor) params = params.set('cursor', cursor);
+    return this.http.get<ApiResponse<AdminDisputeCase[]>>(this.disputesUrl, { params }).pipe(
+      map((response) => ({
+        items: unwrapApiResponse(response),
+        nextCursor:
+          typeof response.meta?.['nextCursor'] === 'string' ? response.meta['nextCursor'] : null,
+      })),
+    );
   }
 
   get(disputeId: string): Observable<AdminDisputeCase> {

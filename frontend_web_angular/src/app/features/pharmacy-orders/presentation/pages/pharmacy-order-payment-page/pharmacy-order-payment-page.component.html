@@ -11,7 +11,7 @@
 
   <section *ngIf="loading()" class="pharmacy-payment__state">
     <span class="pharmacy-payment__spinner"></span>
-    <p>Chargement du paiement...</p>
+    <p>Chargement du paiement…</p>
   </section>
 
   <p *ngIf="errorMessage()" class="pharmacy-payment__error" role="alert">
@@ -101,7 +101,7 @@
               }}
             </small>
           </span>
-          <em *ngIf="updatingDelivery()">Calcul...</em>
+          <em *ngIf="updatingDelivery()">Calcul…</em>
           <em *ngIf="!updatingDelivery() && current.deliveryAmount !== null">
             {{ current.deliveryAmount | number: '1.0-0' }} FCFA
           </em>
@@ -164,7 +164,7 @@
             >
               <span *ngIf="updatingDelivery()" class="pharmacy-payment__spinner pharmacy-payment__spinner--button"></span>
               <lucide-icon *ngIf="!updatingDelivery()" name="route" size="17"></lucide-icon>
-              {{ updatingDelivery() ? 'Calcul en cours...' : 'Calculer la livraison' }}
+              {{ updatingDelivery() ? 'Calcul en cours…' : 'Calculer la livraison' }}
             </button>
           </footer>
         </section>
@@ -207,7 +207,7 @@
           *ngIf="paying()"
           class="pharmacy-payment__spinner pharmacy-payment__spinner--button"
         ></span>
-        {{ paying() ? 'Paiement en cours...' : 'Confirmer le paiement' }}
+        {{ paying() ? 'Paiement en cours…' : 'Confirmer le paiement' }}
         <lucide-icon *ngIf="!paying()" name="chevron-right" size="14"></lucide-icon>
       </button>
     </article>

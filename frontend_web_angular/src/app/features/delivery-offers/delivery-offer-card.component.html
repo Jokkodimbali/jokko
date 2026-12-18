@@ -55,14 +55,14 @@
       [disabled]="busy() || leaving()"
       (click)="accept(current)"
     >
-      {{ busy() ? 'Patientez…' : 'Accepter' }}</button
+      {{ busyAction() === 'accept' ? 'Acceptation en cours…' : 'Accepter la livraison' }}</button
     ><button
       type="button"
       class="delivery-card__decline"
       [disabled]="busy() || leaving()"
       (click)="decline(current)"
     >
-      Refuser
+      {{ busyAction() === 'decline' ? 'Refus en cours…' : 'Refuser' }}
     </button>
   </footer>
   <small *ngIf="deliveries.offers().length > 1" class="delivery-card__queue"

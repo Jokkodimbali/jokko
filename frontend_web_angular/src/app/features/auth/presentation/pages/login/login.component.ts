@@ -185,14 +185,14 @@ export class LoginComponent implements OnInit {
   protected startGoogleSignIn(): void {
     if (!this.googleClientId) {
       this.errorMessage.set(
-        'Connexion Google indisponible : ajoutez le Web Client ID Google dans les environnements frontend et backend.',
+        'Connexion Google indisponible : configurez l’identifiant client Web dans les environnements front-end et back-end.',
       );
       return;
     }
 
     if (this.isLocalhostGoogleOrigin()) {
       this.errorMessage.set(
-        'Connexion Google indisponible en local : ajoutez http://localhost:4200 dans les origines autorisees du client OAuth Google, puis rechargez la page.',
+        'Connexion Google indisponible en local : ajoutez http://localhost:4200 dans les origines autorisées du client OAuth Google, puis rechargez la page.',
       );
       return;
     }
@@ -204,14 +204,14 @@ export class LoginComponent implements OnInit {
   protected startAppleSignIn(): void {
     if (!this.appleClientId || !environment.appleRedirectUri) {
       this.errorMessage.set(
-        'Connexion Apple indisponible : configurez le Services ID et la Return URL Apple.',
+        'Connexion Apple indisponible : vérifiez l’identifiant de service Apple et l’URL de redirection.',
       );
       return;
     }
 
     if (window.location.protocol !== 'https:') {
       this.errorMessage.set(
-        'Connexion Apple disponible uniquement depuis une URL HTTPS autorisee.',
+        'Connexion Apple disponible uniquement depuis une adresse HTTPS autorisée.',
       );
       return;
     }
@@ -220,7 +220,7 @@ export class LoginComponent implements OnInit {
     this.errorMessage.set(null);
     this.loadAppleScript()
       .then(async () => {
-        if (!window.AppleID) throw new Error('Apple SDK unavailable');
+        if (!window.AppleID) throw new Error('Le kit de connexion Apple est indisponible.');
         window.AppleID.auth.init({
           clientId: this.appleClientId,
           scope: 'name email',
@@ -230,7 +230,7 @@ export class LoginComponent implements OnInit {
         });
         const response = await window.AppleID.auth.signIn();
         const idToken = response.authorization?.id_token;
-        if (!idToken) throw new Error('Apple identity token missing');
+        if (!idToken) throw new Error('Le jeton d’identité Apple est manquant.');
         const fullName = [response.user?.name?.firstName, response.user?.name?.lastName]
           .filter(Boolean)
           .join(' ')

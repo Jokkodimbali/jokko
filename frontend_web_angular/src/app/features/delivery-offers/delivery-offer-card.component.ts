@@ -57,7 +57,8 @@ export class DeliveryOfferCardComponent {
   protected readonly offer = this.display.notification;
   protected readonly leaving = computed(() => this.display.phase() === 'leaving');
   protected readonly entering = computed(() => this.display.phase() === 'entering');
-  protected readonly busy = signal(false);
+  protected readonly busyAction = signal<'accept' | 'decline' | null>(null);
+  protected readonly busy = computed(() => this.busyAction() !== null);
   protected readonly error = signal('');
   protected readonly failedAvatar = signal<string | null>(null);
   protected readonly initials = computed(() => userInitials(this.offer()?.storeName));
@@ -89,7 +90,7 @@ export class DeliveryOfferCardComponent {
 
   protected accept(offer: DeliveryOffer): void {
     if (this.busy() || this.leaving()) return;
-    this.busy.set(true);
+    this.busyAction.set('accept');
     this.error.set('');
     const request =
       offer.kind === 'PHARMACY'
@@ -101,7 +102,7 @@ export class DeliveryOfferCardComponent {
             .pipe(map((order) => order.deliveryReservation?.id));
     request
       .pipe(
-        finalize(() => this.busy.set(false)),
+        finalize(() => this.busyAction.set(null)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
@@ -118,12 +119,12 @@ export class DeliveryOfferCardComponent {
 
   protected decline(offer: DeliveryOffer): void {
     if (this.busy() || this.leaving()) return;
-    this.busy.set(true);
+    this.busyAction.set('decline');
     this.error.set('');
     this.deliveries
       .decline(offer)
       .pipe(
-        finalize(() => this.busy.set(false)),
+        finalize(() => this.busyAction.set(null)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({

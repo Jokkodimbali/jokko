@@ -20,6 +20,7 @@ import { getHttpErrorMessage } from './core/http/api-response.utils';
 import { AuthService } from './features/auth/data-access/auth.service';
 import { clearHttpResponseCache } from './core/http/http-cache.interceptor';
 import { CatalogRealtimeService } from './features/services/data-access/catalog-realtime.service';
+import { AppActiveLocationService } from './core/location/app-active-location.service';
 
 @Component({
   selector: 'app-root',
@@ -45,6 +46,20 @@ export class App {
   private readonly messagesService = inject(MessagesService);
   private readonly router = inject(Router);
   private readonly catalogRealtime = inject(CatalogRealtimeService);
+  private readonly activeLocation = inject(AppActiveLocationService);
+  protected readonly locationNotice = computed(() => {
+    const status = this.activeLocation.status();
+    if (status === 'available' || status === 'requesting') return null;
+    const professional = ['PRESTATAIRE', 'MEDECIN'].includes(
+      this.authSession.currentUser()?.role ?? '',
+    );
+    return {
+      title: status === 'denied' ? 'Position non partagée' : 'Position indisponible',
+      description: professional
+        ? 'Autorisez la position dans votre navigateur pour recevoir les nouveaux appels d’offres proches de vous.'
+        : 'Vous pouvez rechercher une adresse manuellement pour trouver les prestataires proches.',
+    };
+  });
   protected readonly navbarPresentation = inject(AppNavbarPresentationService);
   protected readonly isOpeningSupport = signal(false);
   protected readonly showSupportButton = computed(() => {
@@ -97,6 +112,7 @@ export class App {
   });
 
   constructor() {
+    this.activeLocation.start();
     this.inlineFormValidation.install();
     this.catalogRealtime.watchCategoryRules().subscribe(() => {
       clearHttpResponseCache();
@@ -117,6 +133,10 @@ export class App {
         this.messagesRealtime.disconnect();
       }
     });
+  }
+
+  protected retryLocation(): void {
+    this.activeLocation.retry();
   }
 
   private isNavbarRoute(url: string): boolean {

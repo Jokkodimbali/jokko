@@ -44,7 +44,7 @@ export class SearchController {
     name: 'subCategoryId',
     required: false,
     type: String,
-    description: 'Filtre les résultats par sous-categorie de service.',
+    description: 'Filtre les résultats par sous-catégorie de service.',
   })
   @ApiQuery({
     name: 'query',

@@ -2,7 +2,17 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { EMPTY, Subject, catchError, finalize, forkJoin, merge, switchMap, timer } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  debounceTime,
+  finalize,
+  forkJoin,
+  merge,
+  switchMap,
+  timer,
+} from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MessagesRealtimeService } from '../../../messages/data-access/messages-realtime.service';
 import { userInitials } from '../../../../shared/utils/user-initials';
@@ -20,18 +30,50 @@ import {
   notificationWalletTitlePrefix,
   NotificationsService,
   UserNotificationView,
+  UserNotificationPage,
 } from '../../../../core/notifications/notifications.service';
 import { AppFeedbackService } from '../../../../core/feedback/app-feedback.service';
 import { getHttpErrorMessage } from '../../../../core/http/api-response.utils';
 import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
 import { AppointmentsService } from '../../../appointments/data-access/appointments.service';
+import { AppPaginationComponent } from '../../../../shared/ui/app-pagination/app-pagination.component';
 
 type NotificationFilter = 'ALL' | 'UNREAD' | 'READ';
+
+const NOTIFICATION_TYPES = [
+  'NOUVELLE_RESERVATION',
+  'RESERVATION_CONFIRMEE',
+  'RESERVATION_ANNULEE',
+  'PAIEMENT_CONFIRME',
+  'AJUSTEMENT_PRIX_PROPOSE',
+  'AJUSTEMENT_PRIX_ACCEPTE',
+  'AJUSTEMENT_PRIX_REFUSE',
+  'PRESTATAIRE_EN_ROUTE',
+  'PAIEMENT_LIBERE',
+  'RETRAIT_EFFECTUE',
+  'NOUVEAU_MESSAGE',
+  'KYC_APPROUVEE',
+  'KYC_REJETEE',
+  'LITIGE_OUVERT',
+  'LITIGE_RESOLU',
+  'RESERVATION_FINALISEE',
+  'ANNONCE_ADMIN',
+  'APPEL_ENTRANT',
+  'APPEL_MANQUE',
+  'ORDONNANCE_RECUE',
+  'ORDONNANCE_MISE_A_JOUR',
+] as const;
 
 @Component({
   selector: 'app-notifications-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule, AppFooterComponent],
+  imports: [
+    CommonModule,
+    RouterLink,
+    LucideAngularModule,
+    AppFooterComponent,
+    AppPaginationComponent,
+  ],
   templateUrl: './notifications-page.component.html',
   styleUrl: './notifications-page.component.scss',
 })
@@ -45,6 +87,7 @@ export class NotificationsPageComponent implements OnInit {
   private readonly realtime = inject(MessagesRealtimeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
+  private readonly searchRefresh = new Subject<void>();
   private readonly failedAvatars = signal<ReadonlySet<string>>(new Set());
   protected readonly icon = notificationIcon;
   protected readonly actorName = notificationActorName;
@@ -70,16 +113,18 @@ export class NotificationsPageComponent implements OnInit {
   protected readonly searchQuery = signal('');
   protected readonly activeFilter = signal<NotificationFilter>('ALL');
   protected readonly categoryFilter = signal('ALL');
+  protected readonly page = signal(1);
+  protected readonly pageSize = 20;
+  protected readonly pagination = signal<UserNotificationPage['pagination'] | null>(null);
+  protected readonly allCount = signal(0);
+  protected readonly unreadCount = signal(0);
   protected readonly isLoading = signal(false);
   protected readonly isSaving = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly unreadCount = computed(
-    () => this.notifications().filter((item) => !this.isRead(item)).length,
-  );
-  protected readonly readCount = computed(() => this.notifications().length - this.unreadCount());
+  protected readonly readCount = computed(() => Math.max(0, this.allCount() - this.unreadCount()));
   protected readonly categories = computed(() =>
-    [...new Set(this.notifications().map((item) => this.typeLabel(item.type, item)))].sort((a, b) =>
-      a.localeCompare(b, 'fr'),
+    NOTIFICATION_TYPES.map((type) => ({ type, label: this.typeLabel(type) })).sort((a, b) =>
+      a.label.localeCompare(b.label, 'fr'),
     ),
   );
   protected readonly visibleNotifications = computed(() => {
@@ -88,7 +133,7 @@ export class NotificationsPageComponent implements OnInit {
       const read = this.isRead(notification);
       if (this.activeFilter() === 'UNREAD' && read) return false;
       if (this.activeFilter() === 'READ' && !read) return false;
-      if (this.categoryFilter() !== 'ALL' && this.typeLabel(notification.type, notification) !== this.categoryFilter())
+      if (this.categoryFilter() !== 'ALL' && notification.type !== this.categoryFilter())
         return false;
       if (!query) return true;
       return [
@@ -102,16 +147,39 @@ export class NotificationsPageComponent implements OnInit {
 
   protected setSearchFromEvent(event: Event): void {
     this.searchQuery.set((event.target as HTMLInputElement).value);
+    this.page.set(1);
+    this.searchRefresh.next();
   }
 
   protected setCategoryFromEvent(event: Event): void {
     this.categoryFilter.set((event.target as HTMLSelectElement).value);
+    this.page.set(1);
+    this.refresh.next();
+  }
+
+  protected setActiveFilter(filter: NotificationFilter): void {
+    this.activeFilter.set(filter);
+    this.page.set(1);
+    this.refresh.next();
+  }
+
+  protected changePage(page: number): void {
+    this.page.set(page);
+    this.refresh.next();
   }
 
   protected clearFilters(): void {
     this.searchQuery.set('');
     this.categoryFilter.set('ALL');
     this.activeFilter.set('ALL');
+    this.page.set(1);
+    this.refresh.next();
+  }
+
+  protected clearSearch(): void {
+    this.searchQuery.set('');
+    this.page.set(1);
+    this.refresh.next();
   }
 
   private normalizeSearch(value: string): string {
@@ -125,20 +193,40 @@ export class NotificationsPageComponent implements OnInit {
   ngOnInit(): void {
     this.isLoading.set(true);
     this.realtime.connect();
-    merge(timer(0, 15_000), this.realtime.notificationCreated$, this.refresh)
+    merge(
+      timer(0, 15_000),
+      this.realtime.notificationCreated$,
+      this.refresh,
+      this.searchRefresh.pipe(debounceTime(250)),
+    )
       .pipe(
-        switchMap(() => this.notificationsService.list({ limit: 100 }).pipe(
-          catchError((error) => {
-            this.errorMessage.set(getHttpErrorMessage(error, 'Impossible de charger vos notifications.'));
-            return EMPTY;
-          }),
-          finalize(() => this.isLoading.set(false)),
-        )),
+        switchMap(() =>
+          this.notificationsService
+            .listPage({
+              limit: this.pageSize,
+              offset: (this.page() - 1) * this.pageSize,
+              read: this.activeFilter() === 'ALL' ? undefined : this.activeFilter() === 'READ',
+              search: this.searchQuery(),
+              type: this.categoryFilter() === 'ALL' ? undefined : this.categoryFilter(),
+            })
+            .pipe(
+              catchError((error) => {
+                this.errorMessage.set(
+                  getHttpErrorMessage(error, 'Impossible de charger vos notifications.'),
+                );
+                return EMPTY;
+              }),
+              finalize(() => this.isLoading.set(false)),
+            ),
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((notifications) => {
+      .subscribe((result) => {
         this.errorMessage.set(null);
-        this.notifications.set(notifications);
+        this.notifications.set(result.items);
+        this.pagination.set(result.pagination);
+        this.allCount.set(result.allCount);
+        this.unreadCount.set(result.unreadCount);
       });
   }
 
@@ -159,7 +247,9 @@ export class NotificationsPageComponent implements OnInit {
           this.notifications.update((items) =>
             items.map((item) => ({ ...item, isRead: true, estLue: true })),
           );
+          this.unreadCount.set(0);
           this.feedback.success('Toutes vos notifications sont marquées comme lues.');
+          this.refresh.next();
         },
         error: (error) => {
           this.feedback.error(
@@ -173,15 +263,25 @@ export class NotificationsPageComponent implements OnInit {
     if (this.isRead(notification)) return;
     this.notificationsService.markAsRead(notification.id).subscribe({
       next: (updated) => {
+        const wasUnread = !this.isRead(notification);
         this.notifications.update((items) =>
           items.map((item) =>
             item.id === notification.id
-              ? { ...item, ...updated,
-                  data: { ...(item.data || item.donnees || {}), ...(updated.data || updated.donnees || {}) },
-                  isRead: true, estLue: true }
+              ? {
+                  ...item,
+                  ...updated,
+                  data: {
+                    ...(item.data || item.donnees || {}),
+                    ...(updated.data || updated.donnees || {}),
+                  },
+                  isRead: true,
+                  estLue: true,
+                }
               : item,
           ),
         );
+        if (wasUnread) this.unreadCount.update((count) => Math.max(0, count - 1));
+        this.refresh.next();
       },
       error: (error) => {
         this.feedback.error(
@@ -201,15 +301,24 @@ export class NotificationsPageComponent implements OnInit {
 
     this.notificationsService.markAsRead(notification.id).subscribe({
       next: (updated) => {
+        const wasUnread = !this.isRead(notification);
         this.notifications.update((items) =>
           items.map((item) =>
             item.id === notification.id
-              ? { ...item, ...updated,
-                  data: { ...(item.data || item.donnees || {}), ...(updated.data || updated.donnees || {}) },
-                  isRead: true, estLue: true }
+              ? {
+                  ...item,
+                  ...updated,
+                  data: {
+                    ...(item.data || item.donnees || {}),
+                    ...(updated.data || updated.donnees || {}),
+                  },
+                  isRead: true,
+                  estLue: true,
+                }
               : item,
           ),
         );
+        if (wasUnread) this.unreadCount.update((count) => Math.max(0, count - 1));
         this.navigateToTarget(target);
       },
       error: (error) => {
@@ -248,9 +357,10 @@ export class NotificationsPageComponent implements OnInit {
   } {
     const metadata = notification.data || notification.donnees || {};
     if (isWalletNotification(notification)) {
-      const walletSpace = this.authSession.currentUser()?.role === 'MEDECIN'
-        ? '/medecine/espace'
-        : '/prestataire/espace';
+      const walletSpace =
+        this.authSession.currentUser()?.role === 'MEDECIN'
+          ? '/medecine/espace'
+          : '/prestataire/espace';
       return { commands: [walletSpace], queryParams: { section: 'wallet' } };
     }
     const explicitRoute = this.readMetadataString(metadata, 'route');

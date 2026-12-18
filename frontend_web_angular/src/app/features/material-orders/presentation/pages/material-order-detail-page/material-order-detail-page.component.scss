@@ -308,9 +308,48 @@
   font-size: delivery-type.$body;
   overflow-wrap: anywhere;
 }
+.material-item__name-editor {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.material-item__name-editor > span {
+  color: #737d8b;
+  font-size: delivery-type.$caption;
+  font-weight: 700;
+}
+.material-item__name-editor input {
+  background: #fff;
+  border: 1px solid #d8dce1;
+  border-radius: 9px;
+  color: #263244;
+  font: inherit;
+  font-size: delivery-type.$body;
+  min-height: 40px;
+  min-width: 0;
+  outline: 0;
+  padding: 8px 10px;
+  width: 100%;
+}
+.material-item__name-editor input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(149 91 34 / 10%);
+}
+.material-item__name-editor input:disabled {
+  background: #f5f6f7;
+  color: #7b8490;
+}
 .material-item__identity small {
   color: #8a929e;
   font-size: delivery-type.$caption;
+}
+.material-item__identity .material-item__name-change {
+  background: #fff7e9;
+  border-left: 3px solid #955b22;
+  border-radius: 0 7px 7px 0;
+  color: #74491e;
+  line-height: 1.45;
+  padding: 7px 9px;
 }
 .material-item__editor {
   display: grid;

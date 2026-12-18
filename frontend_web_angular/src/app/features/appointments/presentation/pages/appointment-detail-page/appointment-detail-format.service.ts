@@ -45,7 +45,7 @@ export class AppointmentDetailFormatService {
       minute: '2-digit',
     })
       .format(date)
-      .replace(',', ' a')
+      .replace(',', ' à')
       .replace(':', 'h');
   }
 
@@ -85,7 +85,7 @@ export class AppointmentDetailFormatService {
     }
 
     if (message.includes('unavailable')) {
-      return "La geolocalisation n'est pas disponible sur cet appareil. Activez le GPS ou utilisez un navigateur compatible.";
+      return "La géolocalisation n'est pas disponible sur cet appareil. Activez le GPS ou utilisez un navigateur compatible.";
     }
 
     if (message.includes('outside Senegal')) {

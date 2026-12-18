@@ -5,7 +5,7 @@
     [showBack]="true"
     [embedded]="true"
     [pharmacyMode]="true"
-    ariaLabel="Etapes de la commande de materiel"
+    ariaLabel="Étapes de la commande de matériel"
     (back)="goBack()"
   ></app-appointment-tracking-stepper>
 
@@ -19,13 +19,13 @@
     <div #map class="hardware-selection__map" aria-label="Carte des quincailleries proches"></div>
 
     <section class="hardware-selection__panel" aria-label="Quincailleries disponibles">
-      <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours...</p>
+      <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours…</p>
       <p *ngIf="!loading() && stores().length === 0" class="hardware-selection__state">
         Aucune quincaillerie vérifiée à proximité.
       </p>
 
       <button
-        *ngFor="let store of stores()"
+        *ngFor="let store of visibleStores()"
         type="button"
         class="hardware-selection__store"
         [class.is-selected]="selected()?.id === store.id"
@@ -38,6 +38,13 @@
         </span>
         <em>~{{ store.distanceKm | number: '1.0-1' }} km</em>
       </button>
+      <app-pagination
+        [page]="effectivePage()"
+        [pageSize]="pageSize"
+        [totalItems]="stores().length"
+        label="quincailleries"
+        (pageChange)="changePage($event)"
+      ></app-pagination>
 
       <p *ngIf="error()" class="hardware-selection__error" role="alert">{{ error() }}</p>
 
@@ -47,7 +54,7 @@
         [disabled]="!selected() || sending()"
         (click)="send()"
       >
-        {{ sending() ? 'Envoi en cours...' : 'Demander la disponibilité' }}
+        {{ sending() ? 'Envoi en cours…' : 'Demander la disponibilité' }}
         <lucide-icon name="arrow-right" size="17"></lucide-icon>
       </button>
     </section>

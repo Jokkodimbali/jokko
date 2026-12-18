@@ -23,7 +23,10 @@ import type { AuthUser } from '../../../auth/security/auth-user.type';
 import { JwtAuthGuard } from '../../../auth/security/jwt-auth.guard';
 import { appMessage } from '../../../core/http/app-http.exception';
 import { API_DOCS } from '../../../core/messages/api-docs.messages';
-import { createApiResponse } from '../../../shared/dto/api-response.dto';
+import {
+  createApiResponse,
+  createPaginatedResponse,
+} from '../../../shared/dto/api-response.dto';
 import {
   ApiStandardErrorResponse,
   ApiStandardSuccessResponse,
@@ -66,6 +69,18 @@ export class NotificationsController {
     description: API_DOCS.notifications.readFilter,
   })
   @ApiQuery({
+    name: 'type',
+    required: false,
+    type: String,
+    description: 'Type de notification à afficher.',
+  })
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    type: String,
+    description: 'Recherche dans le titre et le message.',
+  })
+  @ApiQuery({
     name: 'limit',
     required: false,
     type: Number,
@@ -96,11 +111,34 @@ export class NotificationsController {
     const result = await this.notificationsService.listForUser({
       userId: user.sub,
       isRead: query.read,
+      search: query.search,
+      type: query.type,
       limit: query.limit,
       offset: query.offset,
     });
-
-    return createApiResponse(result);
+    const limit = query.limit ?? 20;
+    const offset = query.offset ?? 0;
+    const [total, allCount, unreadCount] = await Promise.all([
+      this.notificationsService.countForUser({
+        userId: user.sub,
+        isRead: query.read,
+        search: query.search,
+        type: query.type,
+      }),
+      this.notificationsService.countForUser({ userId: user.sub }),
+      this.notificationsService.countForUser({
+        userId: user.sub,
+        isRead: false,
+      }),
+    ]);
+    const response = createPaginatedResponse(
+      result,
+      total,
+      Math.floor(offset / limit) + 1,
+      limit,
+    );
+    response.meta = { ...response.meta, allCount, unreadCount };
+    return response;
   }
 
   @Patch('read-all')

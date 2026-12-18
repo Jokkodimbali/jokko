@@ -147,7 +147,7 @@
                 [attr.aria-expanded]="categoryMenuOpen()"
                 (click)="toggleCategoryMenu()"
               >
-                <span>Sélectionner une catégorie...</span>
+                <span>Sélectionner une catégorie…</span>
                 <span class="specialty-picker__chevron" aria-hidden="true"></span>
               </button>
               <div
@@ -185,8 +185,8 @@
                 <span>
                   {{
                     selectedCategories().length === 0
-                      ? 'Sélectionnez d’abord une catégorie...'
-                      : 'Sélectionner une sous-catégorie...'
+                      ? 'Sélectionnez d’abord une catégorie…'
+                      : 'Sélectionner une sous-catégorie…'
                   }}
                 </span>
                 <span class="specialty-picker__chevron" aria-hidden="true"></span>
@@ -348,9 +348,9 @@
         <button type="submit" class="register-submit" [disabled]="isLoading()">
           {{
             isLoading()
-              ? 'Création en cours...'
+              ? 'Création en cours…'
               : selectedRole() === 'MEDECIN'
-                ? 'Créer mon compte Médecin'
+                ? 'Créer mon compte médecin'
                 : 'Créer mon compte'
           }}
         </button>

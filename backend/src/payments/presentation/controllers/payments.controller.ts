@@ -297,7 +297,9 @@ export class PaymentsController {
 
   @Get('wallet')
   @UseGuards(JwtAuthGuard)
-  @ApiOperation({ summary: 'Consulter le portefeuille du prestataire connecté' })
+  @ApiOperation({
+    summary: 'Consulter le portefeuille du prestataire connecté',
+  })
   @ApiStandardSuccessResponse({
     status: 200,
     description: 'Portefeuille du prestataire connecté',

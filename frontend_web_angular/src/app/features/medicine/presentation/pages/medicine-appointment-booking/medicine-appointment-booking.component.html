@@ -1,6 +1,6 @@
 <main class="medicine-booking">
   <section class="medicine-booking__shell">
-    <p *ngIf="isLoading()" class="medicine-booking__state">Chargement du médecin...</p>
+    <p *ngIf="isLoading()" class="medicine-booking__state">Chargement du médecin…</p>
     <p *ngIf="errorMessage()" class="medicine-booking__state medicine-booking__state--error">
       {{ errorMessage() }}
     </p>
@@ -125,7 +125,7 @@
                   type="text"
                   [ngModel]="relativePatient().relationship"
                   (ngModelChange)="updateRelativePatient('relationship', $event)"
-                  placeholder="Enfant, parent, conjoint..."
+                  placeholder="Enfant, parent, conjoint…"
                 />
                 <small *ngIf="fieldErrors().relationship">{{ fieldErrors().relationship }}</small>
               </label>
@@ -137,7 +137,7 @@
                   [ngModel]="relativePatient().notes"
                   (ngModelChange)="updateRelativePatient('notes', $event)"
                   maxlength="500"
-                  placeholder="Symptômes, contexte, préférence horaire..."
+                  placeholder="Symptômes, contexte, préférence horaire…"
                 ></textarea>
                 <small *ngIf="fieldErrors().notes">{{ fieldErrors().notes }}</small>
               </label>
@@ -163,7 +163,7 @@
                       {{
                         selectedService()
                           ? selectedServiceSummary()
-                          : 'Sélectionnez un motif de rdv...'
+                          : 'Sélectionnez un motif de rendez-vous…'
                       }}
                     </strong>
                   </div>
@@ -184,10 +184,10 @@
                     <lucide-icon name="calendar-days" size="21" [strokeWidth]="2.3"></lucide-icon>
                   </span>
                   <div>
-                    <small>Date & heure d'intervention</small>
+                    <small>Date et heure du rendez-vous</small>
                     <strong [class.medicine-booking__field-placeholder]="!selectedDateTime()">
                       {{
-                        selectedDateTime() ? selectedSlotLabel() : 'Définir la date & l’heure...'
+                        selectedDateTime() ? selectedSlotLabel() : 'Définir la date et l’heure…'
                       }}
                     </strong>
                   </div>
@@ -214,7 +214,7 @@
                         doctorTravelsToPatient() && !appointmentAddressOverride() && !userAddress()
                       "
                     >
-                      {{ patientSummaryAddress() || 'Saisir une adresse...' }}
+                      {{ patientSummaryAddress() || 'Saisir une adresse…' }}
                     </strong>
                   </div>
                   <lucide-icon name="pencil" size="16" [strokeWidth]="2.4"></lucide-icon>
@@ -298,7 +298,7 @@
                   class="medicine-booking__detail-row"
                   (click)="openDetailsModal('schedule')"
                 >
-                  <span>Date & heure</span>
+                  <span>Date et heure</span>
                   <strong>{{ selectedSlotLabel() }}</strong>
                 </button>
                 <button
@@ -350,7 +350,7 @@
                 (click)="confirmAppointment()"
               >
                 <lucide-icon name="circle-check" size="18" [strokeWidth]="2.4"></lucide-icon>
-                {{ isSubmitting() ? 'Confirmation...' : 'Finaliser la réservation' }}
+                {{ isSubmitting() ? 'Confirmation…' : 'Finaliser la réservation' }}
                 <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.8"></lucide-icon>
               </button>
             </footer>

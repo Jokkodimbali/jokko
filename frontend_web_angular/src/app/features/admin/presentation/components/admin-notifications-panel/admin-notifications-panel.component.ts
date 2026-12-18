@@ -26,6 +26,17 @@ export class AdminNotificationsPanelComponent {
   protected body = '';
   protected contextJson = '';
 
+  protected audienceLabel(target: AdminBroadcastPayload['target']): string {
+    switch (target) {
+      case 'ALL':
+        return 'Tous les comptes';
+      case 'CLIENT':
+        return 'Clients';
+      case 'PRESTATAIRE':
+        return 'Prestataires';
+    }
+  }
+
   protected requestBroadcast(): void {
     if (!this.title.trim() || !this.body.trim()) return;
     this.error.set('');
@@ -45,7 +56,7 @@ export class AdminNotificationsPanelComponent {
       })
       .pipe(
         catchError(() => {
-          this.error.set('La notification n a pas pu être envoyee.');
+          this.error.set('La notification n’a pas pu être envoyée.');
           this.feedback.error('La notification n’a pas pu être envoyée.');
           return of(null);
         }),

@@ -1,7 +1,7 @@
 <main class="provider-profile">
   <div class="provider-profile__shell">
     <section *ngIf="isLoading()" class="provider-profile__state">
-      <p>Chargement du prestataire...</p>
+      <p>Chargement du prestataire…</p>
     </section>
 
     <section *ngIf="errorMessage()" class="provider-profile__state provider-profile__state--error">
@@ -210,7 +210,7 @@
               </div>
             </div>
             <ng-template #noServicesVisual>
-              <p class="provider-profile__empty">Aucun service publie pour le moment.</p>
+              <p class="provider-profile__empty">Aucun service publié pour le moment.</p>
             </ng-template>
           </article>
 
@@ -257,7 +257,7 @@
               </article>
             </div>
             <ng-template #noReviews>
-              <p class="provider-profile__empty">Aucun avis publie pour le moment.</p>
+              <p class="provider-profile__empty">Aucun avis publié pour le moment.</p>
             </ng-template>
           </article>
         </div>

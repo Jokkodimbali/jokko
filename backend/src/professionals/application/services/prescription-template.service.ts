@@ -32,7 +32,7 @@ export class PrescriptionTemplateService {
       try {
         parsed = new URL(url);
       } catch {
-        throw new BadRequestException('URL d image invalide.');
+        throw new BadRequestException('URL d’image invalide.');
       }
       if (
         parsed.protocol !== 'https:' ||

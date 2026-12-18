@@ -1,5 +1,10 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+} from '@nestjs/common';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
 import {
   DOMAINE_EVENT_BUS,
@@ -27,6 +32,7 @@ import {
   type LiveTrackingRepositoryPort,
 } from '../ports/live-tracking-repository.port';
 import type { TrackingLocationCommand } from '../commands/tracking-location.command';
+import type { ActiveProfessionalLocationCommand } from '../commands/active-professional-location.command';
 import { TrackingRouteEstimatorService } from './tracking-route-estimator.service';
 import { resolveTrackingDestinationAddress } from './tracking-parcel-destination.helper';
 
@@ -43,6 +49,61 @@ export class LiveTrackingCommandService {
     private readonly reservationClientNotificationService: ReservationClientNotificationService,
     private readonly routeEstimator: TrackingRouteEstimatorService,
   ) {}
+
+  async updateOwnActiveLocation(
+    user: AuthUser,
+    location: ActiveProfessionalLocationCommand,
+  ) {
+    if (user.role !== 'PRESTATAIRE' && user.role !== 'MEDECIN') {
+      throw new ForbiddenException('Compte professionnel requis.');
+    }
+    if (
+      !Number.isFinite(location.latitude) ||
+      !Number.isFinite(location.longitude) ||
+      !Number.isFinite(location.accuracyMeters) ||
+      location.latitude < 12 ||
+      location.latitude > 17.2 ||
+      location.longitude < -18.7 ||
+      location.longitude > -11 ||
+      location.accuracyMeters < 0 ||
+      location.accuracyMeters > 500
+    ) {
+      throw new BadRequestException('Position GPS invalide ou imprécise.');
+    }
+    const professional = await this.professionalsRepository.findByUserId(
+      user.sub,
+    );
+    if (!professional)
+      throw new ForbiddenException('Profil professionnel introuvable.');
+    await this.liveTrackingRepository.upsertPresence({
+      professionalId: professional.id,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      accuracyMeters: location.accuracyMeters,
+      activeLocationSharingAllowed: true,
+    });
+  }
+
+  async clearOwnActiveLocation(user: AuthUser) {
+    if (user.role !== 'PRESTATAIRE' && user.role !== 'MEDECIN') {
+      throw new ForbiddenException('Compte professionnel requis.');
+    }
+    const professional = await this.professionalsRepository.findByUserId(
+      user.sub,
+    );
+    if (!professional)
+      throw new ForbiddenException('Profil professionnel introuvable.');
+    await this.liveTrackingRepository.upsertPresence({
+      professionalId: professional.id,
+      latitude: null,
+      longitude: null,
+      accuracyMeters: null,
+      headingDegrees: null,
+      speedKmh: null,
+      locationLabel: null,
+      activeLocationSharingAllowed: false,
+    });
+  }
 
   async selectRoute(
     user: AuthUser,
@@ -453,12 +514,6 @@ export class LiveTrackingCommandService {
       professionalId: professional.id,
       isOnline: entity.toView().isOnline,
       status: entity.toView().status,
-      latitude: entity.toView().lastLatitude,
-      longitude: entity.toView().lastLongitude,
-      accuracyMeters: entity.toView().lastAccuracyMeters,
-      headingDegrees: entity.toView().lastHeadingDegrees,
-      speedKmh: entity.toView().lastSpeedKmh,
-      locationLabel: entity.toView().lastLocationLabel,
     });
 
     this.realtimeEvents.emit('live-tracking.presence.updated', {

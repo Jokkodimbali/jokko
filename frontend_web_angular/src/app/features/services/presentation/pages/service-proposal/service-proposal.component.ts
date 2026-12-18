@@ -230,7 +230,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     appointmentJourneyProgress(this.journeyStep()),
   );
   protected readonly linkedReservationCancellationReason = signal<string | null>(null);
-  protected readonly isCancellingProposal = signal(false);
+  protected readonly proposalAction = signal<'cancel' | 'refuse' | null>(null);
   protected readonly isRespondingToCounterOffer = signal(false);
   protected readonly addressSuggestions = signal<AddressSuggestion[]>([]);
   protected readonly isLoadingAddressSuggestions = signal(false);
@@ -276,7 +276,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   protected readonly parcelDropoffContact = signal<ParcelContactDraft>({ name: '', phone: '' });
   protected readonly parcelDescriptionExpanded = signal(true);
   protected readonly parcels = signal<ParcelDraft[]>([]);
-  private readonly appointmentAddressCoordinate = signal<MapCoordinate | null>(null);
+  protected readonly appointmentAddressCoordinate = signal<MapCoordinate | null>(null);
   private readonly parcelPickupCoordinate = signal<MapCoordinate | null>(null);
   private readonly parcelDropoffCoordinate = signal<MapCoordinate | null>(null);
   protected readonly parcelDistanceMeters = signal<number | null>(null);
@@ -602,7 +602,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   );
 
   protected readonly categoryLabel = computed(
-    () => this.customServiceName() || this.currentService()?.nom || 'Sélectionnez un motif...',
+    () => this.customServiceName() || this.currentService()?.nom || 'Sélectionnez un motif…',
   );
   protected readonly isFixedPriceService = computed(
     () => !this.customServiceName() && this.currentService()?.typePrix === 'FIXE',
@@ -790,11 +790,11 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   });
   protected readonly availabilityLabel = computed(() => {
     if (this.isLoadingAvailabilitySlots()) {
-      return 'Chargement des heures du prestataire...';
+      return 'Chargement des heures du prestataire…';
     }
 
     if (this.isCheckingAvailability()) {
-      return 'Vérification du créneau sélectionné...';
+      return 'Vérification du créneau sélectionné…';
     }
 
     if (this.availabilitySlots().length === 0) {
@@ -1443,11 +1443,11 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected cancelPendingProposal(): void {
     const proposal = this.pendingProposal();
-    if (!proposal || this.isCancellingProposal()) {
+    if (!proposal || this.proposalAction() !== null) {
       return;
     }
 
-    this.isCancellingProposal.set(true);
+    this.proposalAction.set('cancel');
     this.proposalService
       .cancelPriceProposal(proposal.id, 'Annulation demandée par le client.')
       .subscribe({
@@ -1455,10 +1455,10 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           this.feedback.success('Votre offre a été annulée.');
           this.pendingProposal.set(null);
           this.stopProposalRefresh();
-          this.isCancellingProposal.set(false);
+          this.proposalAction.set(null);
         },
         error: (error) => {
-          this.isCancellingProposal.set(false);
+          this.proposalAction.set(null);
           this.handleProposalError(error);
         },
       });
@@ -1501,11 +1501,11 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
   protected refuseProviderCounterOffer(): void {
     const proposal = this.pendingProposal();
-    if (!proposal || this.isCancellingProposal()) {
+    if (!proposal || this.proposalAction() !== null) {
       return;
     }
 
-    this.isCancellingProposal.set(true);
+    this.proposalAction.set('refuse');
     this.proposalService
       .cancelPriceProposal(proposal.id, 'Négociation annulée par le client.')
       .subscribe({
@@ -1513,10 +1513,10 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           this.feedback.success('La négociation a été annulée.');
           this.pendingProposal.set(null);
           this.stopProposalRefresh();
-          this.isCancellingProposal.set(false);
+          this.proposalAction.set(null);
         },
         error: (error) => {
-          this.isCancellingProposal.set(false);
+          this.proposalAction.set(null);
           this.handleProposalError(error);
         },
       });
@@ -1733,13 +1733,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     if (this.clientTravelsToProvider() && !isParcelAddressModal) {
       this.syncAddressForCurrentTravelMode();
       this.feedback.info(
-        'La geolocalisation n’est pas nécessaire: le rendez-vous se fait chez le prestataire.',
+        'La géolocalisation n’est pas nécessaire : le rendez-vous se déroule chez le prestataire.',
       );
       return;
     }
 
     if (!navigator.geolocation) {
-      this.feedback.info('La geolocalisation n’est pas disponible sur cet appareil.');
+      this.feedback.info('La géolocalisation n’est pas disponible sur cet appareil.');
       return;
     }
 
@@ -1776,7 +1776,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
       const { latitude, longitude, accuracy } = bestPosition.coords;
       const coordinate = { latitude, longitude };
-      const fallbackLabel = 'Position précise sélectionnée, Dakar, Sénégal';
+      const fallbackLabel = 'Position actuelle';
 
       this.updateActiveParcelAddressWithCoordinate(fallbackLabel, coordinate);
       this.addressSuggestions.set([]);

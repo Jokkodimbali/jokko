@@ -162,7 +162,11 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   protected readonly favoriteConversationIds = signal<Set<string>>(new Set());
   protected readonly pinnedConversationIds = signal<Set<string>>(new Set());
   protected readonly isLoadingConversations = signal(true);
+  protected readonly isLoadingMoreConversations = signal(false);
+  protected readonly hasMoreConversations = signal(false);
   protected readonly isLoadingMessages = signal(false);
+  protected readonly isLoadingEarlierMessages = signal(false);
+  protected readonly hasMoreMessages = signal(false);
   protected readonly isSending = signal(false);
   protected readonly isUploadingMedia = signal(false);
   protected readonly isRecordingVoice = signal(false);
@@ -189,6 +193,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   private readonly requestedNegotiationId = signal<string | null>(null);
   private readonly requestedDirectProfessionalId = signal<string | null>(null);
   private readonly requestedDirectProfessionalUserId = signal<string | null>(null);
+  private readonly conversationsPageSize = 30;
   private readonly messagesPageSize = 100;
   private readonly messagesByConversation = new Map<string, ConversationMessage[]>();
   private readonly appointmentPreviewByReservationId = new Map<string, AppointmentView>();
@@ -458,15 +463,15 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   protected readonly acceptedPaymentActionLabel = computed(() => {
     if (this.isPreparingPayment()) {
-      return 'Preparation...';
+      return 'Préparation…';
     }
 
-    return this.visibleProposalStep()?.reservationId ? 'Payez maintenant' : 'Préparer le paiement';
+    return this.visibleProposalStep()?.reservationId ? 'Payer maintenant' : 'Préparer le paiement';
   });
 
   protected readonly acceptedCancelActionLabel = computed(() => {
     if (this.isCancellingAcceptedProposal()) {
-      return 'Annulation...';
+      return 'Annulation…';
     }
 
     return this.visibleProposalStep()?.reservationId ? 'Annuler la réservation' : "Annuler l'offre";
@@ -649,6 +654,66 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   protected selectConversationFilter(filter: ConversationFilter): void {
     this.conversationFilter.set(filter);
+  }
+
+  protected loadMoreConversations(): void {
+    if (this.isLoadingMoreConversations() || !this.hasMoreConversations()) return;
+    this.isLoadingMoreConversations.set(true);
+    this.messagesService
+      .listConversations(this.conversationsPageSize, this.conversations().length)
+      .subscribe({
+        next: (page) => {
+          const knownIds = new Set(this.conversations().map((conversation) => conversation.id));
+          this.conversations.update((items) =>
+            this.sortConversations([
+              ...items,
+              ...page.filter((conversation) => !knownIds.has(conversation.id)),
+            ]),
+          );
+          this.hasMoreConversations.set(page.length === this.conversationsPageSize);
+          this.isLoadingMoreConversations.set(false);
+        },
+        error: () => {
+          this.isLoadingMoreConversations.set(false);
+          this.feedback.error('Impossible de charger les conversations suivantes.');
+        },
+      });
+  }
+
+  protected loadEarlierMessages(): void {
+    const conversationId = this.selectedConversationId();
+    if (!conversationId || !this.hasMoreMessages() || this.isLoadingEarlierMessages()) return;
+
+    const thread = this.messageThread?.nativeElement;
+    const previousScrollHeight = thread?.scrollHeight ?? 0;
+    const offset = this.messages().length;
+    const requestId = this.activeMessagesRequestId;
+    this.isLoadingEarlierMessages.set(true);
+    this.messagesService.listMessages(conversationId, this.messagesPageSize, offset).subscribe({
+      next: (page) => {
+        if (
+          requestId !== this.activeMessagesRequestId ||
+          conversationId !== this.selectedConversationId()
+        ) {
+          return;
+        }
+        this.cacheConversationMessages(conversationId, page);
+        this.messages.set(this.messagesByConversation.get(conversationId) ?? []);
+        this.hasMoreMessages.set(page.length === this.messagesPageSize);
+        this.isLoadingEarlierMessages.set(false);
+        requestAnimationFrame(() => {
+          const currentThread = this.messageThread?.nativeElement;
+          if (currentThread) {
+            currentThread.scrollTop += currentThread.scrollHeight - previousScrollHeight;
+          }
+        });
+      },
+      error: () => {
+        if (requestId !== this.activeMessagesRequestId) return;
+        this.isLoadingEarlierMessages.set(false);
+        this.feedback.error('Impossible de charger les messages précédents.');
+      },
+    });
   }
 
   protected toggleConversationFavorite(event: Event, conversationId: string): void {
@@ -1585,7 +1650,18 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       next: (conversations) => {
         const sortedConversations = this.sortConversations(conversations);
         this.conversations.set(sortedConversations);
+        this.hasMoreConversations.set(conversations.length === this.conversationsPageSize);
         const requestedConversationId = this.requestedConversationId();
+        if (
+          requestedConversationId &&
+          !sortedConversations.some(
+            (conversation) => conversation.id === requestedConversationId,
+          ) &&
+          conversations.length === this.conversationsPageSize
+        ) {
+          this.loadRequestedConversationPage(requestedConversationId, conversations.length);
+          return;
+        }
         const requestedReservationId = this.requestedReservationId();
         const requestedNegotiationId = this.requestedNegotiationId();
         const requestedDirectConversation = this.findDirectConversation(sortedConversations);
@@ -1655,8 +1731,52 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  private loadRequestedConversationPage(conversationId: string, offset: number): void {
+    this.messagesService.listConversations(this.conversationsPageSize, offset).subscribe({
+      next: (page) => {
+        const knownIds = new Set(this.conversations().map((conversation) => conversation.id));
+        this.conversations.update((items) =>
+          this.sortConversations([
+            ...items,
+            ...page.filter((conversation) => !knownIds.has(conversation.id)),
+          ]),
+        );
+        this.hasMoreConversations.set(page.length === this.conversationsPageSize);
+        const requested = page.find((conversation) => conversation.id === conversationId);
+        if (requested) {
+          this.selectedConversationId.set(requested.id);
+          this.rememberSelectedConversation(requested.id);
+          this.messages.set(this.messagesByConversation.get(requested.id) ?? []);
+          this.messagesRealtime.joinConversation(requested.id);
+          this.loadMessages(requested.id);
+          this.loadPriceProposals();
+          this.loadAppointmentPreviewForSelectedConversation({ force: true });
+          this.isLoadingConversations.set(false);
+          return;
+        }
+
+        if (page.length === this.conversationsPageSize) {
+          this.loadRequestedConversationPage(conversationId, offset + page.length);
+          return;
+        }
+
+        this.hasMoreConversations.set(false);
+        this.requestedConversationId.set(null);
+        this.forgetSelectedConversation();
+        this.loadPriceProposals();
+        this.isLoadingConversations.set(false);
+      },
+      error: () => {
+        this.isLoadingConversations.set(false);
+        this.feedback.error('Impossible de retrouver cette conversation.');
+      },
+    });
+  }
+
   private loadMessages(conversationId: string): void {
     const requestId = ++this.activeMessagesRequestId;
+    this.isLoadingEarlierMessages.set(false);
+    this.hasMoreMessages.set(false);
     const cachedMessages = this.messagesByConversation.get(conversationId);
     this.isLoadingMessages.set(!cachedMessages);
 
@@ -1671,6 +1791,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
         this.cacheConversationMessages(conversationId, messages);
         this.messages.set(this.messagesByConversation.get(conversationId) ?? []);
+        this.hasMoreMessages.set(messages.length === this.messagesPageSize);
         this.scrollThreadToBottom();
         this.markConversationAsReadLocally(conversationId);
         this.isLoadingMessages.set(false);
@@ -1695,7 +1816,17 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   private refreshConversationsSilently(): void {
     this.messagesService.listConversations().subscribe({
       next: (conversations) => {
-        this.conversations.set(this.sortConversations(conversations));
+        const latestIds = new Set(conversations.map((conversation) => conversation.id));
+        this.conversations.set(
+          this.sortConversations([
+            ...conversations,
+            ...this.conversations().filter((conversation) => !latestIds.has(conversation.id)),
+          ]),
+        );
+        this.hasMoreConversations.set(
+          conversations.length === this.conversationsPageSize ||
+            this.conversations().length > conversations.length,
+        );
         this.loadAppointmentPreviewForSelectedConversation({ force: true });
       },
     });
@@ -1723,9 +1854,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     this.messagesService.createConversation({ reservationId }).subscribe({
       next: (conversation) => {
         if (!this.isRequestedReservationConversation(conversation)) {
-          this.errorMessage.set(
-            "La discussion privée liée à cette réservation est introuvable.",
-          );
+          this.errorMessage.set('La discussion privée liée à cette réservation est introuvable.');
           this.isLoadingConversations.set(false);
           return;
         }
@@ -2058,8 +2187,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     const professionalProfileId = this.requestedDirectProfessionalId();
     return (
       conversation.reservationId === reservationId &&
-      (!professionalProfileId ||
-        conversation.professionalProfileId === professionalProfileId)
+      (!professionalProfileId || conversation.professionalProfileId === professionalProfileId)
     );
   }
 
@@ -2254,7 +2382,10 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   private cacheConversationMessages(conversationId: string, messages: ConversationMessage[]): void {
     const merged = new Map(
-      (this.messagesByConversation.get(conversationId) ?? []).map((message) => [message.id, message]),
+      (this.messagesByConversation.get(conversationId) ?? []).map((message) => [
+        message.id,
+        message,
+      ]),
     );
     messages.forEach((message) => merged.set(message.id, message));
     this.messagesByConversation.set(conversationId, this.sortMessages([...merged.values()]));
@@ -2297,8 +2428,12 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     if (!key || typeof globalThis.localStorage === 'undefined') return;
 
     try {
-      const stored = JSON.parse(globalThis.localStorage.getItem(key) ?? '{}') as Partial<ConversationPreferences>;
-      this.favoriteConversationIds.set(new Set(this.readConversationPreferenceIds(stored.favoriteIds)));
+      const stored = JSON.parse(
+        globalThis.localStorage.getItem(key) ?? '{}',
+      ) as Partial<ConversationPreferences>;
+      this.favoriteConversationIds.set(
+        new Set(this.readConversationPreferenceIds(stored.favoriteIds)),
+      );
       this.pinnedConversationIds.set(new Set(this.readConversationPreferenceIds(stored.pinnedIds)));
     } catch {
       this.favoriteConversationIds.set(new Set());
@@ -2324,7 +2459,9 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   private readConversationPreferenceIds(value: unknown): string[] {
     if (!Array.isArray(value)) return [];
-    return value.filter((id): id is string => typeof id === 'string' && this.normalizeUuid(id) !== null);
+    return value.filter(
+      (id): id is string => typeof id === 'string' && this.normalizeUuid(id) !== null,
+    );
   }
 
   private scrollThreadToBottom(): void {
@@ -2426,7 +2563,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
         this.isLoadingAppointmentPreview.set(false);
       },
       error: () => {
-        this.errorMessage.set('Impossible de charger le resume du rendez-vous.');
+        this.errorMessage.set('Impossible de charger le résumé du rendez-vous.');
         this.isLoadingAppointmentPreview.set(false);
       },
     });
@@ -2569,7 +2706,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     }
 
     if (amount > 100_000_000) {
-      this.errorMessage.set('Le montant de la nouvelle offre est trop eleve.');
+      this.errorMessage.set('Le montant de la nouvelle offre est trop élevé.');
       return false;
     }
 
@@ -2616,7 +2753,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     proposal: PendingProposal,
   ): ReservationPaymentDraft | null {
     if (this.currentUser()?.role !== 'CLIENT') {
-      this.errorMessage.set('Seul le client peut preparer le paiement de cette réservation.');
+      this.errorMessage.set('Seul le client peut préparer le paiement de cette réservation.');
       return null;
     }
 
@@ -2626,12 +2763,12 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     }
 
     if (!proposal.negotiationId) {
-      this.errorMessage.set('Impossible de créer la réservation: proposition introuvable.');
+      this.errorMessage.set('Impossible de créer la réservation : proposition introuvable.');
       return null;
     }
 
     if (!Number.isFinite(proposal.amount) || proposal.amount <= 0) {
-      this.errorMessage.set('Impossible de créer la réservation: montant invalide.');
+      this.errorMessage.set('Impossible de créer la réservation : montant invalide.');
       return null;
     }
 
@@ -2639,26 +2776,28 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     const appointmentDate = draft.appointmentDate;
     const scheduledAt = appointmentDate ? new Date(appointmentDate) : null;
     if (!appointmentDate || !scheduledAt || Number.isNaN(scheduledAt.getTime())) {
-      this.errorMessage.set('Impossible de créer la réservation: date du rendez-vous manquante.');
+      this.errorMessage.set('Impossible de créer la réservation : date du rendez-vous manquante.');
       return null;
     }
 
     if (scheduledAt.getTime() <= Date.now()) {
       this.errorMessage.set(
-        'Impossible de créer la réservation: la date du rendez-vous est déjà passee.',
+        'Impossible de créer la réservation : la date du rendez-vous est déjà passée.',
       );
       return null;
     }
 
     const address = draft.address?.trim().replace(/\s+/g, ' ') ?? '';
     if (address.length < 5 || address.length > 180) {
-      this.errorMessage.set('Impossible de créer la réservation: adresse du rendez-vous invalide.');
+      this.errorMessage.set(
+        'Impossible de créer la réservation : adresse du rendez-vous invalide.',
+      );
       return null;
     }
 
     const durationMinutes = Math.trunc(Number(draft.durationMinutes));
     if (!Number.isInteger(durationMinutes) || durationMinutes < 5 || durationMinutes > 1440) {
-      this.errorMessage.set('Impossible de créer la réservation: durée du rendez-vous invalide.');
+      this.errorMessage.set('Impossible de créer la réservation : durée du rendez-vous invalide.');
       return null;
     }
 

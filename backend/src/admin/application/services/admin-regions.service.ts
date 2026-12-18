@@ -281,8 +281,8 @@ export class AdminRegionsService {
         topCategories: this.topCategories(region.categories),
       }))
       .sort((a, b) => {
-        if (a.name === 'Region non renseignee' && b.name !== a.name) return 1;
-        if (b.name === 'Region non renseignee' && a.name !== b.name) return -1;
+        if (a.name === 'Région non renseignée' && b.name !== a.name) return 1;
+        if (b.name === 'Région non renseignée' && a.name !== b.name) return -1;
         const scoreA =
           a.providers * 3 + a.clients + a.reservations + a.grossRevenue / 10000;
         const scoreB =
@@ -375,7 +375,7 @@ export class AdminRegionsService {
 
   private normalizeRegionName(value: string | null): string {
     const trimmed = value?.trim();
-    if (!trimmed) return 'Region non renseignee';
+    if (!trimmed) return 'Région non renseignée';
     const normalized = this.normalizeSearchValue(trimmed);
 
     for (const [region, aliases] of Object.entries(REGION_ALIASES)) {

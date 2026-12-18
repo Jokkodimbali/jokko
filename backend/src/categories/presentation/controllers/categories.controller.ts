@@ -16,7 +16,7 @@ export class CategoriesController {
 
   @Get('structure')
   @ApiOperation({
-    summary: 'Lister les catégories actives avec leurs sous-categories',
+    summary: 'Lister les catégories actives avec leurs sous-catégories',
   })
   async listActiveStructure() {
     const result = await this.categoriesFacade.listActiveCategoryStructure();

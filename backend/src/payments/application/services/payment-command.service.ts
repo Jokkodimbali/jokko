@@ -168,7 +168,7 @@ export class PaymentCommandService {
       }
       if (!existing.amount.equals(amount)) {
         throw PaymentDomainError.invalidAmount(
-          'Le montant de la réservation a change depuis la dernière tentative.',
+          'Le montant de la réservation a changé depuis la dernière tentative.',
         );
       }
       // A dead attempt may hide a payment the provider captured late: settle

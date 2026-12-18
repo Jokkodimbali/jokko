@@ -114,6 +114,7 @@ export interface LiveTrackingRepositoryPort {
     headingDegrees?: number | null;
     speedKmh?: number | null;
     locationLabel?: string | null;
+    activeLocationSharingAllowed?: boolean;
   }): Promise<ProfessionalPresence>;
   startOrResumeTracking(input: {
     session: ReservationTrackingSession;

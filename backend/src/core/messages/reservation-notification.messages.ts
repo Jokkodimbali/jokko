@@ -68,9 +68,9 @@ export const RESERVATION_NOTIFICATION_MESSAGES = {
     eventType,
   }: ReservationGenericNotificationTemplateInput) =>
     eventType === 'reprogrammée'
-      ? `Jokko : la date ou l'heure de votre RDV ${serviceName} a changé. Nouveau créneau : ${formattedDate}.`
+      ? `Jokko : la date ou l'heure de votre rendez-vous ${serviceName} a changé. Nouveau créneau : ${formattedDate}.`
       : eventType === 'annulée par le professionnel'
-        ? `Jokko : ${professionalName} a annulé votre RDV ${serviceName} du ${formattedDate}.`
+        ? `Jokko : ${professionalName} a annulé votre rendez-vous ${serviceName} du ${formattedDate}.`
         : `Jokko : votre réservation ${serviceName} avec ${professionalName}, prévue le ${formattedDate}, a été ${eventType}.`,
   onTheWayTitle: 'Votre prestataire est en route vers votre rendez-vous',
   onTheWayEmailSubject: 'Votre prestataire est en route',

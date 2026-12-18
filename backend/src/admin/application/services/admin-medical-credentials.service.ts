@@ -8,58 +8,76 @@ import { PrismaService } from '../../../prisma/prisma.service';
 export class AdminMedicalCredentialsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async listPending(requestUser: AuthUser) {
+  async listPending(
+    requestUser: AuthUser,
+    query: { limit?: number; offset?: number },
+  ) {
     this.assertAdmin(requestUser);
 
-    const profiles = await this.prisma.profilProfessionnel.findMany({
-      where: {
-        diplomesMedicaux: { some: { statut: StatutDiplomeMedical.EN_ATTENTE } },
-      },
-      orderBy: { creeLe: 'desc' },
-      select: {
-        id: true,
-        biographie: true,
-        nomEntreprise: true,
-        ville: true,
-        statutKyc: true,
-        creeLe: true,
-        utilisateur: {
-          select: {
-            nom: true,
-            numeroTelephone: true,
-            urlAvatar: true,
+    const where = {
+      diplomesMedicaux: { some: { statut: StatutDiplomeMedical.EN_ATTENTE } },
+    };
+    const limit = query.limit ?? 12;
+    const offset = query.offset ?? 0;
+    const [profiles, total] = await Promise.all([
+      this.prisma.profilProfessionnel.findMany({
+        where,
+        orderBy: { creeLe: 'desc' },
+        take: limit,
+        skip: offset,
+        select: {
+          id: true,
+          biographie: true,
+          nomEntreprise: true,
+          ville: true,
+          statutKyc: true,
+          creeLe: true,
+          utilisateur: {
+            select: {
+              nom: true,
+              numeroTelephone: true,
+              urlAvatar: true,
+            },
+          },
+          services: {
+            where: { estDisponible: true },
+            orderBy: { creeLe: 'desc' },
+            take: 4,
+            select: {
+              nom: true,
+              description: true,
+              dureeMinutes: true,
+              categorie: { select: { nom: true } },
+            },
+          },
+          diplomesMedicaux: {
+            orderBy: { creeLe: 'desc' },
+            select: {
+              id: true,
+              titre: true,
+              etablissement: true,
+              promotion: true,
+              numeroReference: true,
+              urlDocument: true,
+              statut: true,
+              noteVerification: true,
+              verifieLe: true,
+              creeLe: true,
+            },
           },
         },
-        services: {
-          where: { estDisponible: true },
-          orderBy: { creeLe: 'desc' },
-          take: 4,
-          select: {
-            nom: true,
-            description: true,
-            dureeMinutes: true,
-            categorie: { select: { nom: true } },
-          },
-        },
-        diplomesMedicaux: {
-          orderBy: { creeLe: 'desc' },
-          select: {
-            id: true,
-            titre: true,
-            etablissement: true,
-            promotion: true,
-            numeroReference: true,
-            urlDocument: true,
-            statut: true,
-            noteVerification: true,
-            verifieLe: true,
-            creeLe: true,
-          },
-        },
-      },
-    });
+      }),
+      this.prisma.profilProfessionnel.count({ where }),
+    ]);
 
-    return profiles.map((profile) => this.toMedicalCredentialProfile(profile));
+    return {
+      items: profiles.map((profile) =>
+        this.toMedicalCredentialProfile(profile),
+      ),
+      total,
+      limit,
+      offset,
+    };
   }
 
   async certify(requestUser: AuthUser, professionalId: string) {

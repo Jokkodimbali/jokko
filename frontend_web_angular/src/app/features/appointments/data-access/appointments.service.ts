@@ -401,7 +401,7 @@ export class AppointmentsService {
 
   cancelAppointment(
     reservationId: string,
-    reason = 'Annulation demandee depuis l espace rendez-vous.',
+    reason = 'Annulation demandée depuis l’espace rendez-vous.',
   ): Observable<AppointmentView> {
     return this.http
       .patch<ApiResponse<BackendReservation>>(
@@ -635,12 +635,12 @@ export class AppointmentsService {
 
   private confirmationLabel(status: AppointmentView['status']): string {
     const labels: Record<AppointmentView['status'], string> = {
-      CONFIRMEE: 'Votre intervention est confirmee, paiement a finaliser',
-      PAYEE_SEQUESTRE: 'Votre intervention est confirmee',
+      CONFIRMEE: 'Votre intervention est confirmée, paiement à finaliser',
+      PAYEE_SEQUESTRE: 'Votre intervention est confirmée',
       EN_COURS: 'Votre rendez-vous est en cours',
       TERMINEE: 'Votre rendez-vous est terminé',
       ANNULEE: 'Votre rendez-vous est annulé',
-      NO_SHOW: 'Rendez-vous marque absent',
+      NO_SHOW: 'Absence du client',
       LITIGE: 'Votre rendez-vous est en litige',
     };
 

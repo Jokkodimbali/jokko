@@ -11,6 +11,12 @@ export type MaterialOrderItem = {
   quantity: number;
   isAvailable: boolean;
   unitPrice: number | null;
+  nameChange?: {
+    originalName: string;
+    modifiedBy: 'QUINCAILLERIE';
+    modifiedByName: string;
+    modifiedAt: string;
+  };
 };
 
 export type MaterialOrderView = {

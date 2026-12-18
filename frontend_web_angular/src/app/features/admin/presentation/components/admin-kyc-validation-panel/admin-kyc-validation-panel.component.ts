@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 import { userInitials } from '../../../../../shared/utils/user-initials';
 import { AdminKycProfile } from '../../../data-access/admin.models';
+import { AdminPaginatedResult } from '../../../data-access/admin.models';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 
 @Component({
   selector: 'app-admin-kyc-validation-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [CommonModule, FormsModule, LucideAngularModule, AppPaginationComponent],
   templateUrl: './admin-kyc-validation-panel.component.html',
   styleUrl: './admin-kyc-validation-panel.component.scss',
 })
@@ -16,9 +18,11 @@ export class AdminKycValidationPanelComponent implements OnChanges {
   @Input({ required: true }) profiles: AdminKycProfile[] = [];
   @Input() isLoading = false;
   @Input() actionId: string | null = null;
+  @Input() pagination: AdminPaginatedResult<AdminKycProfile>['pagination'] | null = null;
   @Output() approve = new EventEmitter<string>();
   @Output() reject = new EventEmitter<{ profileId: string; reason: string }>();
   @Output() detailRequested = new EventEmitter<string>();
+  @Output() pageChange = new EventEmitter<number>();
 
   protected readonly selectedId = signal<string | null>(null);
   private readonly currentProfiles = signal<AdminKycProfile[]>([]);

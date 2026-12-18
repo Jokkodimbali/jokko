@@ -22,7 +22,7 @@ describe('PaymentAmount', () => {
 
     it('should throw error for amount too high', () => {
       expect(() => PaymentAmount.create(1000000)).toThrow(
-        'Montant invalide : Montant trop eleve',
+        'Montant invalide : Le montant est trop élevé.',
       );
     });
 

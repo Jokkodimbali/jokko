@@ -121,7 +121,7 @@ export class MedicineDoctorProfileComponent implements OnInit {
   protected readonly scheduleSummary = computed(() => {
     const daysCount = this.activeSchedule().length;
     const slotsCount = this.activeSchedule().reduce((total, row) => total + row.ranges.length, 0);
-    if (daysCount === 0) return 'Aucun horaire publie';
+    if (daysCount === 0) return 'Aucun horaire publié';
     return `${daysCount} jour${daysCount > 1 ? 's' : ''} actif${daysCount > 1 ? 's' : ''} · ${slotsCount} plage${slotsCount > 1 ? 's' : ''}`;
   });
 

@@ -4,7 +4,7 @@
   [class.appointment-payment--confirmed]="isPaymentConfirmed()"
 >
   <section class="appointment-payment__state" *ngIf="isLoading()">
-    Chargement du paiement...
+    Chargement du paiement…
   </section>
   <section
     class="appointment-payment__state appointment-payment__state--error"
@@ -244,21 +244,21 @@
             <button
               type="button"
               class="appointment-payment__pay"
-              [disabled]="isPaying() || paymentOptions().length === 0"
+              [disabled]="isPaying() || isCancelling() || paymentOptions().length === 0"
               (click)="pay()"
             >
               <lucide-icon name="check" size="19" [strokeWidth]="2.5"></lucide-icon>
-              {{ isPaying() ? 'Paiement...' : simulatedPayment() ? 'Simuler le paiement' : 'Payer le rendez-vous' }}
+              {{ isPaying() ? 'Paiement…' : simulatedPayment() ? 'Simuler le paiement' : 'Payer le rendez-vous' }}
             </button>
 
             <button
               type="button"
               class="appointment-payment__cancel"
-              [disabled]="isCancelling()"
+              [disabled]="isPaying() || isCancelling()"
               (click)="cancelReservation()"
             >
               <lucide-icon name="x" size="16" [strokeWidth]="2.5"></lucide-icon>
-              {{ isCancelling() ? 'Annulation...' : 'Annuler le rendez-vous' }}
+              {{ isCancelling() ? 'Annulation…' : 'Annuler le rendez-vous' }}
             </button>
           </section>
         </article>

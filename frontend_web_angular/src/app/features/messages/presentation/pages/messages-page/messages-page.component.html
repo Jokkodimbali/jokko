@@ -14,7 +14,7 @@
         <input
           type="search"
           [value]="search()"
-          placeholder="Rechercher un message..."
+          placeholder="Rechercher un message…"
           (input)="updateSearchFromEvent($event)"
         />
       </label>
@@ -47,7 +47,7 @@
       </div>
 
       <p *ngIf="isLoadingConversations()" class="messages-page__state">
-        Chargement des conversations...
+        Chargement des conversations…
       </p>
       <p *ngIf="!isLoadingConversations() && !currentUser()" class="messages-page__state">
         Connectez-vous pour retrouver vos messages.
@@ -143,6 +143,15 @@
           </span>
         </button>
       </div>
+      <button
+        *ngIf="hasMoreConversations()"
+        type="button"
+        class="messages-page__load-more"
+        [disabled]="isLoadingMoreConversations()"
+        (click)="loadMoreConversations()"
+      >
+        {{ isLoadingMoreConversations() ? 'Chargement…' : 'Charger les conversations suivantes' }}
+      </button>
     </aside>
 
     <section
@@ -261,19 +270,30 @@
         <input
           type="search"
           [value]="threadSearch()"
-          placeholder="Rechercher dans cette discussion..."
+          placeholder="Rechercher dans cette discussion…"
           (input)="updateThreadSearchFromEvent($event)"
         />
-        <small *ngIf="threadSearch().trim()">{{ filteredMessages().length }} résultat{{ filteredMessages().length === 1 ? '' : 's' }}</small>
+        <small *ngIf="threadSearch().trim()"
+          >{{ filteredMessages().length }} résultat{{
+            filteredMessages().length === 1 ? '' : 's'
+          }}</small
+        >
       </label>
 
       <div class="messages-page__thread" #messageThread>
+        <button
+          *ngIf="hasMoreMessages()"
+          type="button"
+          class="messages-page__load-more messages-page__load-more--messages"
+          [disabled]="isLoadingEarlierMessages()"
+          (click)="loadEarlierMessages()"
+        >
+          {{ isLoadingEarlierMessages() ? 'Chargement…' : 'Charger les messages précédents' }}
+        </button>
         <p *ngIf="errorMessage()" class="messages-page__state messages-page__state--error">
           {{ errorMessage() }}
         </p>
-        <p *ngIf="isLoadingMessages()" class="messages-page__state">
-          Chargement de la discussion...
-        </p>
+        <p *ngIf="isLoadingMessages()" class="messages-page__state">Chargement de la discussion…</p>
 
         <article
           *ngFor="let message of filteredMessages()"
@@ -281,9 +301,7 @@
           [class.messages-page__bubble-row--own]="isOwnMessage(message)"
         >
           <span class="messages-page__bubble-stack">
-            <small *ngIf="message.sender.isAdmin">
-              Service client
-            </small>
+            <small *ngIf="message.sender.isAdmin"> Service client </small>
             <time *ngIf="!message.sender.isAdmin">{{ formatDate(message.createdAt) }}</time>
             <p class="messages-page__bubble" *ngIf="message.content">{{ message.content }}</p>
             <ng-container *ngIf="message.mediaUrl as mediaUrl">
@@ -589,7 +607,7 @@
           {{ errorMessage() }}
         </p>
         <ng-container *ngIf="isLoadingConversations(); else chooseConversation">
-          <p class="messages-page__state">Chargement de la discussion...</p>
+          <p class="messages-page__state">Chargement de la discussion…</p>
         </ng-container>
         <ng-template #chooseConversation>
           <lucide-icon name="message-circle" size="52" [strokeWidth]="2"></lucide-icon>

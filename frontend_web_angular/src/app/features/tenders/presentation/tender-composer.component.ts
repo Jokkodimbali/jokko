@@ -1,6 +1,8 @@
 import { firstValueFrom } from 'rxjs';
 import { SenegalGeolocationService } from '../../../core/location/senegal-geolocation.service';
+import { AppActiveLocationService } from '../../../core/location/app-active-location.service';
 import { MapsApiService } from '../../../shared/maps/maps-api.service';
+import { MapCoordinate } from '../../../shared/maps/map.models';
 import { normalizeSearchText } from '../../../shared/utils/normalize-search-text';
 import { CommonModule } from '@angular/common';
 import {
@@ -10,6 +12,7 @@ import {
   Input,
   Output,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -53,6 +56,7 @@ export class TenderComposerComponent {
   private readonly destroyRef = inject(DestroyRef);
   private previewRequest = 0;
   private readonly geolocation = inject(SenegalGeolocationService);
+  private readonly appLocation = inject(AppActiveLocationService);
   private readonly maps = inject(MapsApiService);
   protected locating = false;
   protected audienceLoading = false;
@@ -67,6 +71,11 @@ export class TenderComposerComponent {
   protected description = '';
   protected address = '';
   protected coordinate: { lat: number; lng: number } | null = null;
+  protected get mapCoordinate(): MapCoordinate | null {
+    return this.coordinate
+      ? { latitude: this.coordinate.lat, longitude: this.coordinate.lng }
+      : null;
+  }
   protected price = 10000;
   protected date = '';
   protected time = '';
@@ -91,6 +100,29 @@ export class TenderComposerComponent {
       .slice(0, 6);
   });
   constructor() {
+    effect(() => {
+      const position = this.appLocation.position();
+      if (!position || this.coordinate || this.address.trim()) return;
+      this.maps.reverseGeocode(position)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (result) => {
+            if (this.coordinate || this.address.trim()) return;
+            this.locate({
+              address: result?.formattedAddress ??
+                `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`,
+              coordinate: position,
+            });
+          },
+          error: () => {
+            if (this.coordinate || this.address.trim()) return;
+            this.locate({
+              address: `${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}`,
+              coordinate: position,
+            });
+          },
+        });
+    });
     this.catalog
       .getCategoryStructure()
       .pipe(takeUntilDestroyed())

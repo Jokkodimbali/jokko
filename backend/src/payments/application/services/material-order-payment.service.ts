@@ -65,7 +65,8 @@ export class MaterialOrderPaymentService {
         paiement: true,
       },
     });
-    if (!order) throw new NotFoundException('Commande de matériel introuvable.');
+    if (!order)
+      throw new NotFoundException('Commande de matériel introuvable.');
     if (
       (order.statut !== StatutCommandeMateriel.EN_ATTENTE_PAIEMENT &&
         order.statut !== StatutCommandeMateriel.PARTIELLEMENT_DISPONIBLE) ||
@@ -88,7 +89,7 @@ export class MaterialOrderPaymentService {
       (order.livraisonDemandee ? Number(order.montantLivraison ?? 0) : 0);
     if (order.livraisonDemandee && Number(order.montantLivraison ?? 0) <= 0) {
       throw new BadRequestException(
-        'Le devis de livraison doit être calcule avant le paiement.',
+        'Le devis de livraison doit être calculé avant le paiement.',
       );
     }
     const payment = await this.prisma.paiementCommandeMateriel.create({

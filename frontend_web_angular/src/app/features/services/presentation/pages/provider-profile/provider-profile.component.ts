@@ -332,7 +332,7 @@ export class ProviderProfileComponent implements OnInit {
   protected readonly scheduleSummary = computed(() => {
     const daysCount = this.schedule().length;
     const slotsCount = this.scheduleSlotsCount();
-    if (daysCount === 0) return 'Aucun horaire publie';
+    if (daysCount === 0) return 'Aucun horaire publié';
     return `${daysCount} jour${daysCount > 1 ? 's' : ''} actif${daysCount > 1 ? 's' : ''} · ${slotsCount} plage${slotsCount > 1 ? 's' : ''}`;
   });
   protected readonly mapCoordinates = computed(() => this.resolveMapCoordinates(this.detail()));
@@ -448,29 +448,11 @@ export class ProviderProfileComponent implements OnInit {
     latitude: number;
     longitude: number;
   } | null {
-    const realtimeProfile = this.presence.professionalProfile(
-      detail?.profile.utilisateurId,
-      detail?.profile.id,
-    );
-    if (this.isValidCoordinate(realtimeProfile?.latitude, realtimeProfile?.longitude)) {
-      return {
-        latitude: realtimeProfile.latitude,
-        longitude: realtimeProfile.longitude as number,
-      };
-    }
-
     const profileLatitude = detail?.profile.latitude;
     const profileLongitude = detail?.profile.longitude;
     if (this.isValidCoordinate(profileLatitude, profileLongitude)) {
       return { latitude: profileLatitude, longitude: profileLongitude as number };
     }
-
-    const liveLatitude = detail?.presence.lastLatitude;
-    const liveLongitude = detail?.presence.lastLongitude;
-    if (this.isValidCoordinate(liveLatitude, liveLongitude)) {
-      return { latitude: liveLatitude, longitude: liveLongitude as number };
-    }
-
     return null;
   }
 

@@ -187,9 +187,22 @@ export class MaterialOrderDetailPageComponent implements OnInit {
     );
   }
 
+  protected updateName(position: number, name: string): void {
+    if (!this.canValidate()) return;
+    this.editableItems.update((items) =>
+      items.map((item) => (item.position === position ? { ...item, name } : item)),
+    );
+  }
+
   protected submitAvailability(): void {
     if (!this.canValidate() || this.submitting()) return;
     const items = this.editableItems();
+    if (items.some((item) => !item.name.trim() || item.name.trim().length > 180)) {
+      this.error.set(
+        'Saisissez un nom de matériel non vide de 180 caractères maximum pour chaque article.',
+      );
+      return;
+    }
     const availableCount = items.filter((item) => item.isAvailable).length;
     if (items.some((item) => item.isAvailable && Number(item.unitPrice) <= 0)) {
       this.error.set('Renseignez le prix de chaque article disponible.');
@@ -205,7 +218,7 @@ export class MaterialOrderDetailPageComponent implements OnInit {
       note: this.note().trim() || undefined,
       items: items.map((item) => ({
         position: item.position,
-        name: item.name,
+        name: item.name.trim(),
         isAvailable: item.isAvailable,
         unitPrice: item.isAvailable ? Number(item.unitPrice) : undefined,
       })),

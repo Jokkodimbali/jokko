@@ -80,12 +80,12 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_TOKEN_MISSING: {
       code: 'AUTH_TOKEN_MISSING',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.UNAUTHORIZED,
-      message: "Le token d'authentification est manquant.",
+      message: "Le jeton d'authentification est manquant.",
     },
     AUTH_TOKEN_INVALID: {
       code: 'AUTH_TOKEN_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.UNAUTHORIZED,
-      message: "Le token d'authentification est invalide.",
+      message: "Le jeton d'authentification est invalide.",
     },
     AUTH_FORBIDDEN: {
       code: 'AUTH_FORBIDDEN',
@@ -106,7 +106,7 @@ export const APP_MESSAGES_BY_MODULE = {
     AUTH_OTP_RESEND_TOO_EARLY: {
       code: 'AUTH_OTP_RESEND_TOO_EARLY',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.TOO_MANY_REQUESTS,
-      message: 'Veuillez patienter avant de redemander un OTP.',
+      message: 'Veuillez patienter avant de demander un nouveau code OTP.',
     },
     AUTH_PHONE_INVALID: {
       code: 'AUTH_PHONE_INVALID',
@@ -584,7 +584,7 @@ export const APP_MESSAGES_BY_MODULE = {
     NEGOTIATIONS_UNAUTHORIZED: {
       code: 'NEGOTIATIONS_UNAUTHORIZED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: "Vous n’êtes pas autorisé à accéder à cette négociation.",
+      message: 'Vous n’êtes pas autorisé à accéder à cette négociation.',
     },
     NEGOTIATIONS_SERVICE_NOT_NEGOTIABLE: {
       code: 'NEGOTIATIONS_SERVICE_NOT_NEGOTIABLE',
@@ -660,7 +660,7 @@ export const APP_MESSAGES_BY_MODULE = {
     MESSAGING_CONVERSATION_CREATED: {
       code: 'MESSAGING_CONVERSATION_CREATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.CREATED,
-      message: 'Conversation disponible avec succès.',
+      message: 'Conversation créée avec succès.',
     },
     MESSAGING_MESSAGES_RETRIEVED: {
       code: 'MESSAGING_MESSAGES_RETRIEVED',
@@ -685,7 +685,7 @@ export const APP_MESSAGES_BY_MODULE = {
     MESSAGING_UNAUTHORIZED: {
       code: 'MESSAGING_UNAUTHORIZED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: "Vous n’êtes pas autorisé à accéder à cette conversation.",
+      message: 'Vous n’êtes pas autorisé à accéder à cette conversation.',
     },
     MESSAGING_PROFESSIONAL_NOT_FOUND: {
       code: 'MESSAGING_PROFESSIONAL_NOT_FOUND',
@@ -923,7 +923,7 @@ export const APP_MESSAGES_BY_MODULE = {
     MAPS_ADDRESS_INVALID: {
       code: 'MAPS_ADDRESS_INVALID',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
-      message: "L’adresse à localiser est invalide.",
+      message: 'L’adresse à localiser est invalide.',
     },
     MAPS_COORDINATES_INVALID: {
       code: 'MAPS_COORDINATES_INVALID',
@@ -956,7 +956,7 @@ export const APP_MESSAGES_BY_MODULE = {
     RESERVATIONS_UNAUTHORIZED: {
       code: 'RESERVATIONS_UNAUTHORIZED',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.FORBIDDEN,
-      message: "Vous n’êtes pas autorisé à accéder à cette réservation.",
+      message: 'Vous n’êtes pas autorisé à accéder à cette réservation.',
     },
     RESERVATIONS_SERVICE_NOT_FOUND: {
       code: 'RESERVATIONS_SERVICE_NOT_FOUND',
@@ -1006,7 +1006,7 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_TIME_SLOT_UNAVAILABLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        'Ce créneau vient detre réservé par un autre client. Choisissez un autre horaire.',
+        'Ce créneau vient d’être réservé par un autre client. Choisissez un autre horaire.',
     },
     RESERVATIONS_OUTSIDE_AVAILABILITY: {
       code: 'RESERVATIONS_OUTSIDE_AVAILABILITY',
@@ -1102,7 +1102,7 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_PRICE_ADJUSTMENT_FORBIDDEN_AFTER_PAYMENT',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
-        "Impossible d’ajuster le prix, car un paiement est déjà en cours ou enregistré pour cette réservation.",
+        'Impossible d’ajuster le prix, car un paiement est déjà en cours ou enregistré pour cette réservation.',
     },
     RESERVATIONS_REVIEW_ALREADY_SUBMITTED: {
       code: 'RESERVATIONS_REVIEW_ALREADY_SUBMITTED',
@@ -1135,7 +1135,8 @@ export const APP_MESSAGES_BY_MODULE = {
     PAYMENTS_WEBHOOK_PROCESSED: {
       code: 'PAYMENTS_WEBHOOK_PROCESSED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Notification webhook de paiement traitée avec succès.',
+      message:
+        'Notification de paiement reçue par webhook et traitée avec succès.',
     },
     PAYMENTS_ESCROW_RELEASED: {
       code: 'PAYMENTS_ESCROW_RELEASED',
@@ -1177,12 +1178,12 @@ export const APP_MESSAGES_BY_MODULE = {
     NOTIFICATIONS_FCM_TOKEN_UPDATED: {
       code: 'NOTIFICATIONS_FCM_TOKEN_UPDATED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Token de notification mis à jour avec succès.',
+      message: 'Jeton de notification mis à jour avec succès.',
     },
     NOTIFICATIONS_ADMIN_BROADCAST_SENT: {
       code: 'NOTIFICATIONS_ADMIN_BROADCAST_SENT',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Notification de masse envoyée avec succès.',
+      message: 'Notification groupée envoyée avec succès.',
     },
   },
   admin: {
@@ -1194,7 +1195,7 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_ARCHIVES_RETRIEVED: {
       code: 'ADMIN_ARCHIVES_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Archives admin récupérées avec succès.',
+      message: 'Archives administratives récupérées avec succès.',
     },
     ADMIN_MEDICAL_CREDENTIALS_RETRIEVED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_RETRIEVED',
@@ -1209,7 +1210,7 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_MEDICAL_CREDENTIALS_REJECTED: {
       code: 'ADMIN_MEDICAL_CREDENTIALS_REJECTED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Diplomes médecins rejetés avec succès.',
+      message: 'Diplômes médicaux rejetés avec succès.',
     },
     ADMIN_PROVIDERS_RETRIEVED: {
       code: 'ADMIN_PROVIDERS_RETRIEVED',
@@ -1219,12 +1220,12 @@ export const APP_MESSAGES_BY_MODULE = {
     ADMIN_REVENUE_RETRIEVED: {
       code: 'ADMIN_REVENUE_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: "Chiffre d’affaires récupéré avec succès.",
+      message: 'Chiffre d’affaires récupéré avec succès.',
     },
     ADMIN_REGIONS_RETRIEVED: {
       code: 'ADMIN_REGIONS_RETRIEVED',
       httpStatus: HTTP_STATUS_CODES.SUCCESS.OK,
-      message: 'Couverture régionale admin récupérée avec succès.',
+      message: 'Couverture régionale récupérée avec succès.',
     },
   },
   system: {

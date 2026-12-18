@@ -1059,6 +1059,7 @@ model PresenceProfessionnel {
   derniereVitesseKmh         Decimal?                    @map("last_speed_kmh") @db.Decimal(8, 2)
   dernierLibelleLocalisation String?                     @map("last_location_label") @db.VarChar(255)
   dernierePositionLe         DateTime?                   @map("last_position_at")
+  partagePositionActive      Boolean?                    @map("active_location_sharing_allowed")
   dernierVueLe               DateTime?                   @map("last_seen_at")
   creeLe                     DateTime                    @default(now()) @map("created_at")
   misAJourLe                 DateTime                    @updatedAt @map("updated_at")

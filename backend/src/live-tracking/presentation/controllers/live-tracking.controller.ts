@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -19,11 +27,36 @@ import {
 import { SWAGGER_RESPONSE_EXAMPLES } from '../../../shared/swagger/swagger-response.examples';
 import { LiveTrackingFacade } from '../../application/services/live-tracking-facade.service';
 import { TrackingLocationDto } from '../dto/tracking-location.dto';
+import { ActiveProfessionalLocationDto } from '../dto/active-professional-location.dto';
 
 @ApiTags(API_DOCS.liveTracking.tag)
 @Controller()
 export class LiveTrackingController {
   constructor(private readonly liveTrackingFacade: LiveTrackingFacade) {}
+
+  @Patch('professionals/me/active-location')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Actualiser la position du prestataire connecté' })
+  @ApiBody({ type: ActiveProfessionalLocationDto })
+  async updateOwnActiveLocation(
+    @CurrentUser() user: AuthUser,
+    @Body() body: ActiveProfessionalLocationDto,
+  ) {
+    await this.liveTrackingFacade.updateOwnActiveLocation(user, body);
+    return createApiResponse(null, 'Position actuelle mise à jour.');
+  }
+
+  @Delete('professionals/me/active-location')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Retirer la position active du prestataire connecté',
+  })
+  async clearOwnActiveLocation(@CurrentUser() user: AuthUser) {
+    await this.liveTrackingFacade.clearOwnActiveLocation(user);
+    return createApiResponse(null, 'Position active retirée.');
+  }
 
   @Patch('reservations/:reservationId/on-the-way')
   @UseGuards(JwtAuthGuard)

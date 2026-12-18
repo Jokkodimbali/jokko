@@ -151,6 +151,7 @@ export class LiveTrackingRepository implements LiveTrackingRepositoryPort {
     headingDegrees?: number | null;
     speedKmh?: number | null;
     locationLabel?: string | null;
+    activeLocationSharingAllowed?: boolean;
   }): Promise<ProfessionalPresence> {
     const now = new Date();
     const saved = await this.prisma.presenceProfessionnel.upsert({
@@ -165,6 +166,7 @@ export class LiveTrackingRepository implements LiveTrackingRepositoryPort {
         derniereOrientationDegres: input.headingDegrees ?? null,
         derniereVitesseKmh: this.toDecimal(input.speedKmh),
         dernierLibelleLocalisation: input.locationLabel ?? null,
+        partagePositionActive: input.activeLocationSharingAllowed ?? null,
         dernierePositionLe:
           input.latitude !== null &&
           input.latitude !== undefined &&
@@ -195,9 +197,17 @@ export class LiveTrackingRepository implements LiveTrackingRepositoryPort {
         ...(input.locationLabel !== undefined
           ? { dernierLibelleLocalisation: input.locationLabel }
           : {}),
+        ...(input.activeLocationSharingAllowed !== undefined
+          ? { partagePositionActive: input.activeLocationSharingAllowed }
+          : {}),
         dernierVueLe: now,
         ...(input.latitude !== undefined && input.longitude !== undefined
-          ? { dernierePositionLe: now }
+          ? {
+              dernierePositionLe:
+                input.latitude === null || input.longitude === null
+                  ? null
+                  : now,
+            }
           : {}),
       },
     });

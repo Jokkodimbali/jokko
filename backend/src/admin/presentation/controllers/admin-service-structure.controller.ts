@@ -53,7 +53,7 @@ const allowedServiceImageMimeTypes = new Set([
   'image/svg+xml',
 ]);
 
-@ApiTags('Admin - Structure des Services')
+@ApiTags('Administration - Structure des services')
 @ApiBearerAuth()
 @Controller('admin/service-structure')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -95,7 +95,7 @@ export class AdminServiceStructureController {
   @Post('subcategories')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Créer une sous-categorie de services' })
+  @ApiOperation({ summary: 'Créer une sous-catégorie de services' })
   async createSubCategory(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateServiceSubCategoryDto,
@@ -110,7 +110,7 @@ export class AdminServiceStructureController {
   @Post('subcategories/bulk')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Importer plusieurs sous-categories de services' })
+  @ApiOperation({ summary: 'Importer plusieurs sous-catégories de services' })
   async bulkCreateSubCategories(
     @CurrentUser() user: AuthUser,
     @Body() dto: BulkCreateServiceSubCategoriesDto,
@@ -128,7 +128,7 @@ export class AdminServiceStructureController {
   @Patch('categories/:categoryId/subcategories')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Affecter les sous-categories à une catégorie' })
+  @ApiOperation({ summary: 'Affecter les sous-catégories à une catégorie' })
   async assignSubCategories(
     @CurrentUser() user: AuthUser,
     @Param('categoryId') categoryId: string,
@@ -188,7 +188,7 @@ export class AdminServiceStructureController {
   @Patch('subcategories/:subCategoryId')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Définir le type d’espace d’une sous-categorie' })
+  @ApiOperation({ summary: 'Définir le type d’espace d’une sous-catégorie' })
   async updateSubCategory(
     @CurrentUser() user: AuthUser,
     @Param('subCategoryId') subCategoryId: string,
@@ -199,14 +199,14 @@ export class AdminServiceStructureController {
       subCategoryId,
       dto.professionalSpaceType ?? null,
     );
-    return createApiResponse(result, 'Sous-categorie mise à jour.');
+    return createApiResponse(result, 'Sous-catégorie mise à jour.');
   }
 
   @Delete('subcategories/:subCategoryId')
   @Roles(RoleUtilisateur.ADMIN)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Supprimer définitivement une sous-categorie non affectée',
+    summary: 'Supprimer définitivement une sous-catégorie non affectée',
   })
   async deleteUnusedSubCategory(
     @CurrentUser() user: AuthUser,
@@ -239,7 +239,7 @@ export class AdminServiceStructureController {
     }),
   )
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Uploader une image de catégorie' })
+  @ApiOperation({ summary: 'Importer une image de catégorie' })
   async uploadCategoryImage(
     @UploadedFile() file: UploadedServiceImageFile | undefined,
   ) {

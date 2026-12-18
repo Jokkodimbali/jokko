@@ -27,16 +27,28 @@
 
     <section class="notifications-page__summary" aria-label="Résumé des notifications">
       <article class="notifications-page__summary-card">
-        <span class="notifications-page__summary-icon"><lucide-icon name="bell" size="18"></lucide-icon></span>
-        <div><small>Total</small><strong>{{ notifications().length }}</strong></div>
+        <span class="notifications-page__summary-icon"
+          ><lucide-icon name="bell" size="18"></lucide-icon
+        ></span>
+        <div>
+          <small>Total</small><strong>{{ allCount() }}</strong>
+        </div>
       </article>
       <article class="notifications-page__summary-card notifications-page__summary-card--unread">
-        <span class="notifications-page__summary-icon"><lucide-icon name="bell" size="18"></lucide-icon></span>
-        <div><small>Non lues</small><strong>{{ unreadCount() }}</strong></div>
+        <span class="notifications-page__summary-icon"
+          ><lucide-icon name="bell" size="18"></lucide-icon
+        ></span>
+        <div>
+          <small>Non lues</small><strong>{{ unreadCount() }}</strong>
+        </div>
       </article>
       <article class="notifications-page__summary-card">
-        <span class="notifications-page__summary-icon"><lucide-icon name="circle-check" size="18"></lucide-icon></span>
-        <div><small>Déjà lues</small><strong>{{ readCount() }}</strong></div>
+        <span class="notifications-page__summary-icon"
+          ><lucide-icon name="circle-check" size="18"></lucide-icon
+        ></span>
+        <div>
+          <small>Déjà lues</small><strong>{{ readCount() }}</strong>
+        </div>
       </article>
     </section>
 
@@ -44,7 +56,9 @@
       <header class="notifications-page__panel-heading">
         <div>
           <h2 id="notifications-list-title">Votre activité récente</h2>
-          <p>Recherchez un événement ou affichez uniquement les notifications qui vous intéressent.</p>
+          <p>
+            Recherchez un événement ou affichez uniquement les notifications qui vous intéressent.
+          </p>
         </div>
         <button
           type="button"
@@ -65,72 +79,121 @@
             type="search"
             [value]="searchQuery()"
             (input)="setSearchFromEvent($event)"
-            placeholder="Rechercher un message, un nom ou un événement..."
+            placeholder="Rechercher un message, un nom ou un événement…"
             aria-label="Rechercher dans les notifications"
           />
           <button
             *ngIf="searchQuery()"
             type="button"
             aria-label="Effacer la recherche"
-            (click)="searchQuery.set('')"
-          ><lucide-icon name="x" size="15"></lucide-icon></button>
+            (click)="clearSearch()"
+          >
+            <lucide-icon name="x" size="15"></lucide-icon>
+          </button>
         </label>
 
         <label class="notifications-page__category">
           <lucide-icon name="sliders-horizontal" size="17"></lucide-icon>
-          <select [value]="categoryFilter()" (change)="setCategoryFromEvent($event)" aria-label="Filtrer par catégorie">
+          <select
+            [value]="categoryFilter()"
+            (change)="setCategoryFromEvent($event)"
+            aria-label="Filtrer par catégorie"
+          >
             <option value="ALL">Toutes les catégories</option>
-            <option *ngFor="let category of categories()" [value]="category">{{ category }}</option>
+            <option *ngFor="let category of categories()" [value]="category.type">
+              {{ category.label }}
+            </option>
           </select>
         </label>
       </div>
 
       <div class="notifications-page__list-toolbar">
         <nav class="notifications-page__filters" aria-label="État des notifications">
-          <button type="button" [class.is-active]="activeFilter() === 'ALL'" (click)="activeFilter.set('ALL')">
-            Toutes <span>{{ notifications().length }}</span>
+          <button
+            type="button"
+            [class.is-active]="activeFilter() === 'ALL'"
+            (click)="setActiveFilter('ALL')"
+          >
+            Toutes <span>{{ allCount() }}</span>
           </button>
-          <button type="button" [class.is-active]="activeFilter() === 'UNREAD'" (click)="activeFilter.set('UNREAD')">
+          <button
+            type="button"
+            [class.is-active]="activeFilter() === 'UNREAD'"
+            (click)="setActiveFilter('UNREAD')"
+          >
             Non lues <span>{{ unreadCount() }}</span>
           </button>
-          <button type="button" [class.is-active]="activeFilter() === 'READ'" (click)="activeFilter.set('READ')">
+          <button
+            type="button"
+            [class.is-active]="activeFilter() === 'READ'"
+            (click)="setActiveFilter('READ')"
+          >
             Lues <span>{{ readCount() }}</span>
           </button>
         </nav>
-        <span class="notifications-page__result-count">{{ visibleNotifications().length }} résultat{{ visibleNotifications().length === 1 ? '' : 's' }}</span>
+        <span class="notifications-page__result-count"
+          >{{ pagination()?.total ?? 0 }} résultat{{
+            (pagination()?.total ?? 0) === 1 ? '' : 's'
+          }}</span
+        >
       </div>
 
-      <section *ngIf="isLoading() && notifications().length === 0" class="notifications-page__state" aria-live="polite">
+      <section
+        *ngIf="isLoading() && notifications().length === 0"
+        class="notifications-page__state"
+        aria-live="polite"
+      >
         <span class="notifications-page__spinner" aria-hidden="true"></span>
         <strong>Chargement de vos notifications</strong>
         <p>Nous récupérons vos dernières informations.</p>
       </section>
 
-      <section *ngIf="errorMessage()" class="notifications-page__state notifications-page__state--error" role="alert">
-        <span class="notifications-page__state-icon"><lucide-icon name="circle-alert" size="23"></lucide-icon></span>
+      <section
+        *ngIf="errorMessage()"
+        class="notifications-page__state notifications-page__state--error"
+        role="alert"
+      >
+        <span class="notifications-page__state-icon"
+          ><lucide-icon name="circle-alert" size="23"></lucide-icon
+        ></span>
         <h3>Les notifications ne sont pas disponibles</h3>
         <p>{{ errorMessage() }}</p>
         <button type="button" (click)="loadNotifications()">Réessayer</button>
       </section>
 
-      <section *ngIf="!isLoading() && !errorMessage() && visibleNotifications().length === 0" class="notifications-page__state notifications-page__state--empty">
+      <section
+        *ngIf="!isLoading() && !errorMessage() && visibleNotifications().length === 0"
+        class="notifications-page__state notifications-page__state--empty"
+      >
         <span class="notifications-page__state-icon">
-          <lucide-icon [name]="notifications().length ? 'search' : 'bell-off'" size="24"></lucide-icon>
+          <lucide-icon
+            [name]="notifications().length ? 'search' : 'bell-off'"
+            size="24"
+          ></lucide-icon>
         </span>
         <h3>
-          {{ notifications().length === 0 ? 'Aucune notification pour le moment' : 'Aucune notification ne correspond' }}
+          {{
+            notifications().length === 0
+              ? 'Aucune notification pour le moment'
+              : 'Aucune notification ne correspond'
+          }}
         </h3>
         <p>
-          {{ notifications().length === 0
-            ? 'Vos réservations, paiements et messages importants apparaîtront ici.'
-            : 'Essayez de modifier votre recherche ou vos filtres.' }}
+          {{
+            notifications().length === 0
+              ? 'Vos réservations, paiements et messages importants apparaîtront ici.'
+              : 'Essayez de modifier votre recherche ou vos filtres.'
+          }}
         </p>
         <button *ngIf="notifications().length > 0" type="button" (click)="clearFilters()">
           Effacer les filtres
         </button>
       </section>
 
-      <div *ngIf="!isLoading() && !errorMessage() && visibleNotifications().length > 0" class="notifications-page__list">
+      <div
+        *ngIf="!isLoading() && !errorMessage() && visibleNotifications().length > 0"
+        class="notifications-page__list"
+      >
         <article
           *ngFor="let notification of visibleNotifications()"
           class="notifications-page__item"
@@ -151,22 +214,44 @@
                 (error)="hideAvatar(notification)"
               />
               <ng-template #avatarFallback>
-                <b *ngIf="actorName(notification); else eventFallback">{{ initials(notification) }}</b>
+                <b *ngIf="actorName(notification); else eventFallback">{{
+                  initials(notification)
+                }}</b>
                 <ng-template #eventFallback>
-                  <lucide-icon [name]="icon(notification)" size="20" [strokeWidth]="2"></lucide-icon>
+                  <lucide-icon
+                    [name]="icon(notification)"
+                    size="20"
+                    [strokeWidth]="2"
+                  ></lucide-icon>
                 </ng-template>
               </ng-template>
             </span>
 
             <span class="notifications-page__item-copy">
               <span class="notifications-page__item-meta">
-                <span class="notifications-page__type">{{ typeLabel(notification.type, notification) }}</span>
-                <time *ngIf="date(notification)">{{ date(notification) | date: 'd MMM yyyy, HH:mm' }}</time>
+                <span class="notifications-page__type">{{
+                  typeLabel(notification.type, notification)
+                }}</span>
+                <time *ngIf="date(notification)">{{
+                  date(notification) | date: 'd MMM yyyy, HH:mm'
+                }}</time>
               </span>
               <strong class="notifications-page__item-title">
                 <lucide-icon [name]="icon(notification)" size="17" aria-hidden="true"></lucide-icon>
                 @if (walletAmount(notification); as amount) {
-                  <span>{{ walletTitlePrefix(notification) }} <b class="notifications-page__wallet-amount" [class.notifications-page__wallet-amount--credit]="walletAmountTone(notification) === 'credit'" [class.notifications-page__wallet-amount--debit]="walletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
+                  <span
+                    >{{ walletTitlePrefix(notification) }}
+                    <b
+                      class="notifications-page__wallet-amount"
+                      [class.notifications-page__wallet-amount--credit]="
+                        walletAmountTone(notification) === 'credit'
+                      "
+                      [class.notifications-page__wallet-amount--debit]="
+                        walletAmountTone(notification) === 'debit'
+                      "
+                      >{{ amount }}</b
+                    ></span
+                  >
                 } @else {
                   <span>{{ title(notification) }}</span>
                 }
@@ -183,14 +268,28 @@
               type="button"
               [disabled]="isRead(notification)"
               (click)="markAsRead(notification)"
-              [attr.aria-label]="isRead(notification) ? 'Notification déjà lue' : 'Marquer comme lue'"
+              [attr.aria-label]="
+                isRead(notification) ? 'Notification déjà lue' : 'Marquer comme lue'
+              "
             >
-              <lucide-icon [name]="isRead(notification) ? 'check' : 'circle-check'" size="16"></lucide-icon>
+              <lucide-icon
+                [name]="isRead(notification) ? 'check' : 'circle-check'"
+                size="16"
+              ></lucide-icon>
               {{ isRead(notification) ? 'Lue' : 'Marquer comme lue' }}
             </button>
           </div>
         </article>
       </div>
+      <app-pagination
+        *ngIf="pagination() as pageInfo"
+        [page]="pageInfo.page"
+        [pageSize]="pageInfo.limit"
+        [totalItems]="pageInfo.total"
+        [disabled]="isLoading()"
+        label="notifications"
+        (pageChange)="changePage($event)"
+      ></app-pagination>
     </section>
   </div>
 

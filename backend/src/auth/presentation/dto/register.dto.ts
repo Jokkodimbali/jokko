@@ -142,7 +142,7 @@ export class RegisterDto {
 
   @ApiPropertyOptional({
     description:
-      'Sous-categories professionnelles sélectionnées pendant l’inscription',
+      'Sous-catégories professionnelles sélectionnées pendant l’inscription',
     example: ['4c54f8ec-3274-43ff-9b7a-e769f1c21c76'],
     type: [String],
   })

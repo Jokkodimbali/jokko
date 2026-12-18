@@ -48,7 +48,7 @@ export class SearchProfessionalsQueryDto {
   categoryId?: string;
 
   @ApiPropertyOptional({
-    description: 'Identifiant de la sous-categorie de service a filtrer.',
+    description: 'Identifiant de la sous-catégorie de service à filtrer.',
     example: '550e8400-e29b-41d4-a716-446655440001',
   })
   @IsOptional()

@@ -3,12 +3,11 @@
     <div>
       <span>
         <lucide-icon name="chart-no-axes-combined" size="18" [strokeWidth]="2.2"></lucide-icon>
-        Trafic & Analytics
+        Analyse du trafic
       </span>
-      <h1>Lecture temps réel de l'activité</h1>
+      <h1>Activité sur les 7 derniers jours</h1>
       <p>
-        Suivez les utilisateurs connectes, les plateformes actives et les signaux récents de la
-        plateforme.
+        Consultez le nombre d’utilisateurs connectés et la répartition de leur activité par plateforme.
       </p>
     </div>
     <aside>
@@ -24,7 +23,7 @@
       <small>{{ activityRate() }} % du parc utilisateurs</small>
     </article>
     <article>
-      <span>Jour le plus charge</span>
+        <span>Jour le plus chargé</span>
       <strong>{{ busiestDay()?.label || '-' }}</strong>
       <small>{{ formatNumber(busiestDayTotal()) }} sessions</small>
     </article>
@@ -44,8 +43,8 @@
     <article class="admin-traffic-chart-card">
       <header>
         <div>
-          <h2>Utilisateurs connectes sur 7 jours</h2>
-          <p>Répartition par jour et par plateforme des utilisateurs authentifies.</p>
+          <h2>Utilisateurs connectés sur 7 jours</h2>
+          <p>Répartition quotidienne des utilisateurs authentifiés par plateforme.</p>
         </div>
         <ul class="admin-traffic-legend" aria-label="Légende trafic">
           <li><i class="admin-traffic-dot admin-traffic-dot--web"></i> Web</li>

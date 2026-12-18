@@ -14,29 +14,45 @@
         Actualiser
       </button>
       <span class="material-hero__mark" aria-hidden="true">
-          <lucide-icon name="package-search" size="38" [strokeWidth]="1.7"></lucide-icon>
+        <lucide-icon name="package-search" size="38" [strokeWidth]="1.7"></lucide-icon>
       </span>
     </header>
 
     <section class="material-overview" aria-label="Résumé de votre activité matériel">
       <article class="material-metric material-metric--pending">
-        <span class="material-metric__icon"><lucide-icon name="clipboard-check" size="20"></lucide-icon></span>
-        <div class="material-metric__value"><small>À vérifier</small><strong>{{ pendingCount() }}</strong></div>
+        <span class="material-metric__icon"
+          ><lucide-icon name="clipboard-check" size="20"></lucide-icon
+        ></span>
+        <div class="material-metric__value">
+          <small>À vérifier</small><strong>{{ pendingCount() }}</strong>
+        </div>
         <span class="material-metric__note">Demandes reçues</span>
       </article>
       <article class="material-metric material-metric--progress">
-        <span class="material-metric__icon"><lucide-icon name="truck" size="20"></lucide-icon></span>
-        <div class="material-metric__value"><small>En cours</small><strong>{{ inProgressCount() }}</strong></div>
+        <span class="material-metric__icon"
+          ><lucide-icon name="truck" size="20"></lucide-icon
+        ></span>
+        <div class="material-metric__value">
+          <small>En cours</small><strong>{{ inProgressCount() }}</strong>
+        </div>
         <span class="material-metric__note">Paiement ou livraison</span>
       </article>
       <article class="material-metric material-metric--complete">
-        <span class="material-metric__icon"><lucide-icon name="circle-check" size="20"></lucide-icon></span>
-        <div class="material-metric__value"><small>Livrées</small><strong>{{ deliveredCount() }}</strong></div>
+        <span class="material-metric__icon"
+          ><lucide-icon name="circle-check" size="20"></lucide-icon
+        ></span>
+        <div class="material-metric__value">
+          <small>Livrées</small><strong>{{ deliveredCount() }}</strong>
+        </div>
         <span class="material-metric__note">Commandes terminées</span>
       </article>
       <article class="material-metric material-metric--total">
-        <span class="material-metric__icon"><lucide-icon name="package" size="20"></lucide-icon></span>
-        <div class="material-metric__value"><small>Total reçu</small><strong>{{ orders().length }}</strong></div>
+        <span class="material-metric__icon"
+          ><lucide-icon name="package" size="20"></lucide-icon
+        ></span>
+        <div class="material-metric__value">
+          <small>Total reçu</small><strong>{{ orders().length }}</strong>
+        </div>
         <span class="material-metric__note">Toutes les demandes</span>
       </article>
     </section>
@@ -47,7 +63,9 @@
           <h2>Votre boîte de réception</h2>
           <p>Retrouvez une demande par client, article, prestation ou référence.</p>
         </div>
-        <span class="material-content__count">{{ visibleOrders().length }} résultat{{ visibleOrders().length === 1 ? '' : 's' }}</span>
+        <span class="material-content__count"
+          >{{ visibleOrders().length }} résultat{{ visibleOrders().length === 1 ? '' : 's' }}</span
+        >
       </div>
 
       <div class="material-toolbar">
@@ -60,7 +78,12 @@
             placeholder="Rechercher un client, un article…"
             aria-label="Rechercher dans les demandes de matériel"
           />
-          <button *ngIf="searchQuery()" type="button" (click)="searchQuery.set('')" aria-label="Effacer la recherche">
+          <button
+            *ngIf="searchQuery()"
+            type="button"
+            (click)="searchQuery.set('')"
+            aria-label="Effacer la recherche"
+          >
             <lucide-icon name="x" size="16"></lucide-icon>
           </button>
         </label>
@@ -70,7 +93,9 @@
           <span class="visually-hidden">Filtrer par statut</span>
           <select [value]="statusFilter()" (change)="setStatusFilterFromEvent($event)">
             <option value="ALL">Tous les statuts</option>
-            <option *ngFor="let option of statusOptions" [value]="option.value">{{ option.label }}</option>
+            <option *ngFor="let option of statusOptions" [value]="option.value">
+              {{ option.label }}
+            </option>
           </select>
         </label>
 
@@ -85,16 +110,32 @@
       </div>
 
       <nav class="material-tabs" aria-label="Filtrer les demandes de matériel">
-        <button type="button" [class.is-active]="activeFilter() === 'ALL'" (click)="activeFilter.set('ALL')">
+        <button
+          type="button"
+          [class.is-active]="activeFilter() === 'ALL'"
+          (click)="selectFilter('ALL')"
+        >
           Toutes <span>{{ orders().length }}</span>
         </button>
-        <button type="button" [class.is-active]="activeFilter() === 'TO_REVIEW'" (click)="activeFilter.set('TO_REVIEW')">
+        <button
+          type="button"
+          [class.is-active]="activeFilter() === 'TO_REVIEW'"
+          (click)="selectFilter('TO_REVIEW')"
+        >
           À vérifier <span>{{ pendingCount() }}</span>
         </button>
-        <button type="button" [class.is-active]="activeFilter() === 'IN_PROGRESS'" (click)="activeFilter.set('IN_PROGRESS')">
+        <button
+          type="button"
+          [class.is-active]="activeFilter() === 'IN_PROGRESS'"
+          (click)="selectFilter('IN_PROGRESS')"
+        >
           En cours <span>{{ inProgressCount() }}</span>
         </button>
-        <button type="button" [class.is-active]="activeFilter() === 'DELIVERED'" (click)="activeFilter.set('DELIVERED')">
+        <button
+          type="button"
+          [class.is-active]="activeFilter() === 'DELIVERED'"
+          (click)="selectFilter('DELIVERED')"
+        >
           Livrées <span>{{ deliveredCount() }}</span>
         </button>
       </nav>
@@ -105,8 +146,14 @@
         <p>Votre boîte de réception se met à jour.</p>
       </section>
 
-      <section *ngIf="!loading() && error()" class="material-state material-state--error" role="alert">
-        <span class="material-state__icon"><lucide-icon name="circle-alert" size="25"></lucide-icon></span>
+      <section
+        *ngIf="!loading() && error()"
+        class="material-state material-state--error"
+        role="alert"
+      >
+        <span class="material-state__icon"
+          ><lucide-icon name="circle-alert" size="25"></lucide-icon
+        ></span>
         <h3>Impossible de charger les demandes</h3>
         <p>{{ error() }}</p>
         <button type="button" (click)="load()">Réessayer</button>
@@ -117,31 +164,54 @@
         class="material-state material-state--empty"
       >
         <span class="material-state__icon">
-          <lucide-icon [name]="searchQuery() || statusFilter() !== 'ALL' ? 'search' : 'package-search'" size="27"></lucide-icon>
+          <lucide-icon
+            [name]="searchQuery() || statusFilter() !== 'ALL' ? 'search' : 'package-search'"
+            size="27"
+          ></lucide-icon>
         </span>
         <h3>
-          {{ searchQuery() || statusFilter() !== 'ALL' ? 'Aucune demande correspondante' : activeFilter() === 'TO_REVIEW' ? 'Aucune demande à vérifier' : activeFilter() === 'IN_PROGRESS' ? 'Aucune commande en cours' : activeFilter() === 'DELIVERED' ? 'Aucune commande livrée' : 'Votre boîte de réception est vide' }}
+          {{
+            searchQuery() || statusFilter() !== 'ALL'
+              ? 'Aucune demande correspondante'
+              : activeFilter() === 'TO_REVIEW'
+                ? 'Aucune demande à vérifier'
+                : activeFilter() === 'IN_PROGRESS'
+                  ? 'Aucune commande en cours'
+                  : activeFilter() === 'DELIVERED'
+                    ? 'Aucune commande livrée'
+                    : 'Votre boîte de réception est vide'
+          }}
         </h3>
         <p>
-          {{ searchQuery() || statusFilter() !== 'ALL' ? 'Essayez une autre recherche ou modifiez les filtres.' : 'Les nouvelles demandes apparaîtront ici dès leur réception.' }}
+          {{
+            searchQuery() || statusFilter() !== 'ALL'
+              ? 'Essayez une autre recherche ou modifiez les filtres.'
+              : 'Les nouvelles demandes apparaîtront ici dès leur réception.'
+          }}
         </p>
-        <button *ngIf="searchQuery() || statusFilter() !== 'ALL' || activeFilter() !== 'ALL'" type="button" (click)="clearFilters()">
-          Effacer les filtres
-        </button>
       </section>
 
-      <section *ngIf="!loading() && !error() && visibleOrders().length > 0" class="material-list" aria-label="Demandes de matériel">
+      <section
+        *ngIf="!loading() && !error() && paginatedOrders().length > 0"
+        class="material-list"
+        aria-label="Demandes de matériel"
+      >
         <a
-          *ngFor="let order of visibleOrders()"
+          *ngFor="let order of paginatedOrders()"
           [routerLink]="['/material-orders', order.id]"
           [queryParams]="{ returnUrl: '/material-orders' }"
           class="material-card"
         >
-          <span class="material-card__icon"><lucide-icon name="package" size="22" [strokeWidth]="1.9"></lucide-icon></span>
+          <span class="material-card__icon"
+            ><lucide-icon name="package" size="22" [strokeWidth]="1.9"></lucide-icon
+          ></span>
 
           <div class="material-card__main">
             <div class="material-card__topline">
-              <span class="material-status" [class]="'material-status material-status--' + statusTone(order.status)">
+              <span
+                class="material-status"
+                [class]="'material-status material-status--' + statusTone(order.status)"
+              >
                 <span></span>{{ statusLabel(order.status) }}
               </span>
               <small>Reçue le {{ order.createdAt | date: 'dd MMM yyyy, HH:mm' }}</small>
@@ -150,11 +220,15 @@
             <p class="material-card__service" *ngIf="order.reservation?.service?.nom">
               <lucide-icon name="briefcase-business" size="15"></lucide-icon>
               {{ order.reservation?.service?.nom }}
-              <span *ngIf="order.reservation?.provider?.name">· {{ order.reservation?.provider?.name }}</span>
+              <span *ngIf="order.reservation?.provider?.name"
+                >· {{ order.reservation?.provider?.name }}</span
+              >
             </p>
             <div class="material-card__items">
               <span *ngFor="let item of itemPreview(order)">{{ item }}</span>
-              <span *ngIf="order.items.length > 3" class="material-card__more">+{{ order.items.length - 3 }} autres</span>
+              <span *ngIf="order.items.length > 3" class="material-card__more"
+                >+{{ order.items.length - 3 }} autres</span
+              >
               <span *ngIf="order.items.length === 0">Articles non détaillés</span>
             </div>
             <p class="material-card__address" *ngIf="order.deliveryAddress || order.client.adresse">
@@ -165,12 +239,27 @@
 
           <div class="material-card__side">
             <span class="material-card__reference">N° {{ orderReference(order) }}</span>
-            <strong *ngIf="order.totalAmount > 0">{{ order.totalAmount | number: '1.0-0' }} <small>FCFA</small></strong>
-            <span class="material-card__quantity">{{ order.items.length }} article{{ order.items.length === 1 ? '' : 's' }}</span>
+            <strong *ngIf="order.totalAmount > 0"
+              >{{ order.totalAmount | number: '1.0-0' }} <small>FCFA</small></strong
+            >
+            <span class="material-card__quantity"
+              >{{ order.items.length }} article{{ order.items.length === 1 ? '' : 's' }}</span
+            >
           </div>
-          <span class="material-card__arrow" aria-hidden="true"><lucide-icon name="arrow-up-right" size="19"></lucide-icon></span>
+          <span class="material-card__arrow" aria-hidden="true"
+            ><lucide-icon name="arrow-up-right" size="19"></lucide-icon
+          ></span>
         </a>
       </section>
+      <app-pagination
+        *ngIf="!loading() && !error()"
+        [page]="page()"
+        [pageSize]="pageSize"
+        [totalItems]="visibleOrders().length"
+        label="demandes"
+        [disabled]="loading()"
+        (pageChange)="changePage($event)"
+      ></app-pagination>
     </section>
   </section>
 </main>

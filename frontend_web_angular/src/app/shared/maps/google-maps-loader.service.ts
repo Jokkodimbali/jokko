@@ -168,10 +168,10 @@ export class GoogleMapsLoaderService {
 
   load(): Promise<GoogleMapsRuntime> {
     if (typeof window === 'undefined') {
-      return Promise.reject(new Error('Google Maps requires a browser runtime.'));
+      return Promise.reject(new Error('Google Maps nécessite un navigateur compatible.'));
     }
     if (googleMapsAuthenticationFailed) {
-      return Promise.reject(new Error('Google Maps authentication failed.'));
+      return Promise.reject(new Error('L’authentification Google Maps a échoué.'));
     }
     const currentGoogle = this.googleRuntime(loadedMapId);
     if (currentGoogle?.maps) {
@@ -185,19 +185,23 @@ export class GoogleMapsLoaderService {
       this.config$.subscribe({
         next: (config) => {
           if (config.provider === 'geoapify') {
-            reject(new Error('Google Maps est désactivé : fournisseur Geoapify actif.'));
+            reject(
+              new Error(
+                'Google Maps est désactivé, car Geoapify est le fournisseur cartographique actif.',
+              ),
+            );
             return;
           }
           const apiKey = config.browserApiKey || environment.googleMapsApiKey;
           if (!apiKey) {
-            reject(new Error('Google Maps API key is missing.'));
+            reject(new Error('La clé API de Google Maps est manquante.'));
             return;
           }
           loadedMapId = config.mapId || 'DEMO_MAP_ID';
           window.gm_authFailure = () => {
             googleMapsAuthenticationFailed = true;
             this.authenticationFailure.next();
-            reject(new Error('Google Maps authentication failed.'));
+            reject(new Error('L’authentification Google Maps a échoué.'));
           };
 
           const existingScript = document.querySelector<HTMLScriptElement>(
@@ -213,7 +217,7 @@ export class GoogleMapsLoaderService {
               once: true,
             });
             existingScript.addEventListener('error', () =>
-              reject(new Error('Google Maps failed to load.')),
+              reject(new Error('Impossible de charger Google Maps.')),
             );
             return;
           }
@@ -236,11 +240,11 @@ export class GoogleMapsLoaderService {
           script.setAttribute('data-jokko-google-maps', 'true');
           script.onerror = () => {
             script.remove();
-            reject(new Error('Google Maps failed to load.'));
+            reject(new Error('Impossible de charger Google Maps.'));
           };
           document.head.appendChild(script);
         },
-        error: () => reject(new Error('Google Maps config unavailable.')),
+        error: () => reject(new Error('La configuration de Google Maps est indisponible.')),
       });
     });
 
@@ -267,7 +271,7 @@ export class GoogleMapsLoaderService {
   private requireGoogleRuntime(): GoogleMapsRuntime {
     const runtime = this.googleRuntime(loadedMapId);
     if (!runtime) {
-      throw new Error('Google Maps runtime unavailable after script load.');
+      throw new Error('Google Maps reste indisponible après le chargement du script.');
     }
     return runtime;
   }

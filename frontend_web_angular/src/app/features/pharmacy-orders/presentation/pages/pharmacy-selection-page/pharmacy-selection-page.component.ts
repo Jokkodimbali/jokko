@@ -1,14 +1,27 @@
-import { MERCHANT_MAP_IMAGES, applyMerchantAvatarStyle } from '../../../../../shared/maps/merchant-map-assets';
+import {
+  MERCHANT_MAP_IMAGES,
+  applyMerchantAvatarStyle,
+} from '../../../../../shared/maps/merchant-map-assets';
 import { MapProviderService } from '../../../../../shared/maps/map-provider.service';
 import { renderGeoapifyMerchantMap } from '../../../../../shared/maps/geoapify-merchant-map';
 import type * as Leaflet from 'leaflet';
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { finalize } from 'rxjs';
 import { BackNavigationService } from '../../../../../core/navigation/back-navigation.service';
 import { SenegalGeolocationService } from '../../../../../core/location/senegal-geolocation.service';
+import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   AppointmentTrackingStep,
   AppointmentTrackingStepperComponent,
@@ -17,12 +30,20 @@ import {
   GoogleMapsLoaderService,
   GoogleMapsMapInstance,
 } from '../../../../../shared/maps/google-maps-loader.service';
-import { NearbyPharmacyView, PharmacyOrdersService } from '../../../data-access/pharmacy-orders.service';
+import {
+  NearbyPharmacyView,
+  PharmacyOrdersService,
+} from '../../../data-access/pharmacy-orders.service';
 
 @Component({
   selector: 'app-pharmacy-selection-page',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, AppointmentTrackingStepperComponent],
+  imports: [
+    CommonModule,
+    LucideAngularModule,
+    AppointmentTrackingStepperComponent,
+    AppPaginationComponent,
+  ],
   templateUrl: './pharmacy-selection-page.component.html',
   styleUrl: './pharmacy-selection-page.component.scss',
 })
@@ -46,11 +67,25 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
     { label: 'Livraison', icon: 'circle', state: 'pending' },
   ];
   protected readonly pharmacies = signal<NearbyPharmacyView[]>([]);
+  protected readonly page = signal(1);
+  protected readonly pageSize = 8;
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.pharmacies().length / this.pageSize)),
+  );
+  protected readonly effectivePage = computed(() => Math.min(this.page(), this.totalPages()));
+  protected readonly visiblePharmacies = computed(() => {
+    const start = (this.effectivePage() - 1) * this.pageSize;
+    return this.pharmacies().slice(start, start + this.pageSize);
+  });
   protected readonly selected = signal<NearbyPharmacyView | null>(null);
   protected readonly loading = signal(true);
   protected readonly sending = signal(false);
   protected readonly error = signal<string | null>(null);
   private position: { latitude: number; longitude: number } | null = null;
+
+  protected changePage(page: number): void {
+    if (page >= 1 && page <= this.totalPages()) this.page.set(page);
+  }
 
   ngOnDestroy(): void {
     this.leafletMap?.remove();
@@ -85,13 +120,16 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
     void this.mapProvider.config().then((config) => {
       if (config.provider === 'google') void this.maps.load().catch(() => undefined);
     });
-    void this.geolocation.getCurrentPosition().then((position) => {
-      this.position = position;
-      this.load();
-    }).catch(() => {
-      this.loading.set(false);
-      this.error.set('Impossible de récupérer une position GPS située au Sénégal.');
-    });
+    void this.geolocation
+      .getCurrentPosition()
+      .then((position) => {
+        this.position = position;
+        this.load();
+      })
+      .catch(() => {
+        this.loading.set(false);
+        this.error.set('Impossible de récupérer une position GPS située au Sénégal.');
+      });
   }
 
   protected choose(pharmacy: NearbyPharmacyView): void {
@@ -131,6 +169,7 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
       .subscribe({
         next: async (items) => {
           this.pharmacies.set(items);
+          this.page.set(1);
           if (items.length > 0) this.selected.set(items[0]);
           await this.renderMap(items);
         },
@@ -145,12 +184,18 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
       if ((await this.mapProvider.config()).provider === 'geoapify') {
         this.leafletMap?.remove();
         this.markerElements.clear();
-        this.leafletMap = await renderGeoapifyMerchantMap(element, this.position, items,
-          this.mapProvider, (pharmacy) => {
+        this.leafletMap = await renderGeoapifyMerchantMap(
+          element,
+          this.position,
+          items,
+          this.mapProvider,
+          (pharmacy) => {
             const marker = this.createPharmacyMarker(pharmacy);
             this.markerElements.set(pharmacy.id, marker);
             return marker;
-          }, (pharmacy) => this.choose(pharmacy));
+          },
+          (pharmacy) => this.choose(pharmacy),
+        );
         this.syncMarkerSelection();
         return;
       }
@@ -212,7 +257,7 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
     icon.dataset['markerIcon'] = 'true';
     icon.style.cssText = [
       'align-items:center',
-            'border:2px solid',
+      'border:2px solid',
       'border-radius:50%',
       'box-shadow:0 2px 7px rgba(16,24,40,.24)',
       'box-sizing:border-box',
@@ -229,12 +274,9 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
     image.src = MERCHANT_MAP_IMAGES.PHARMACY;
     image.alt = '';
     image.setAttribute('aria-hidden', 'true');
-    image.style.cssText = [
-      'display:block',
-      'height:32px',
-      'object-fit:cover',
-      'width:32px',
-    ].join(';');
+    image.style.cssText = ['display:block', 'height:32px', 'object-fit:cover', 'width:32px'].join(
+      ';',
+    );
     icon.append(image);
 
     const label = document.createElement('span');

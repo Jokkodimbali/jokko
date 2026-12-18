@@ -665,3 +665,25 @@
     width: 100%;
   }
 }
+.admin-disputes-load-more {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #ddcfc4;
+  border-radius: 10px;
+  color: #754a2c;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  justify-content: center;
+  margin: 12px 0 0;
+  min-height: 42px;
+  padding: 0 14px;
+  width: 100%;
+}
+
+.admin-disputes-load-more:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

@@ -44,7 +44,7 @@
           <p>
             {{
               isHardwareStore()
-                ? 'Indiquez précisément les articles disponibles et leur prix. Le client recevra votre réponse en temps réel.'
+                ? 'Vérifiez les articles, corrigez leur nom si nécessaire et indiquez leur prix. Toute modification du nom sera signalée au client.'
                 : 'Consultez la réponse de la quincaillerie et poursuivez votre commande en toute transparence.'
             }}
           </p>
@@ -87,7 +87,11 @@
             <div class="material-sheet__title">
               <span><lucide-icon name="clipboard-check" size="20"></lucide-icon></span>
               <div>
-                <small>LISTE VALIDÉE AVEC LE PRESTATAIRE</small>
+                <small>{{
+                  isHardwareStore()
+                    ? 'DEMANDE TRANSMISE PAR LE CLIENT'
+                    : 'LISTE VALIDÉE AVEC LE PRESTATAIRE'
+                }}</small>
                 <h2>Articles demandés</h2>
               </div>
             </div>
@@ -108,8 +112,27 @@
               <div class="material-item__identity">
                 <span>{{ index + 1 }}</span>
                 <p>
-                  <strong>{{ item.name }}</strong>
+                  <label
+                    *ngIf="canValidate(); else readOnlyMaterialName"
+                    class="material-item__name-editor"
+                  >
+                    <span>Nom du matériel</span>
+                    <input
+                      type="text"
+                      maxlength="180"
+                      [ngModel]="item.name"
+                      (ngModelChange)="updateName(item.position, $event)"
+                      [disabled]="submitting()"
+                    />
+                  </label>
+                  <ng-template #readOnlyMaterialName
+                    ><strong>{{ item.name }}</strong></ng-template
+                  >
                   <small>Quantité demandée : {{ item.quantity }}</small>
+                  <small *ngIf="item.nameChange as change" class="material-item__name-change">
+                    Nom modifié par la quincaillerie {{ change.modifiedByName }}. Nom demandé :
+                    {{ change.originalName }}.
+                  </small>
                 </p>
               </div>
 
@@ -191,7 +214,7 @@
             <textarea
               rows="3"
               maxlength="1000"
-              placeholder="Ajoutez une précision utile sur la disponibilité ou le retrait..."
+              placeholder="Ajoutez une précision utile sur la disponibilité ou le retrait…"
               [ngModel]="note()"
               (ngModelChange)="note.set($event)"
             ></textarea>
@@ -270,7 +293,7 @@
             [disabled]="submitting()"
             (click)="submitAvailability()"
           >
-            {{ submitting() ? 'Envoi en cours...' : 'Envoyer la disponibilité' }}
+            {{ submitting() ? 'Envoi en cours…' : 'Envoyer ma réponse' }}
             <lucide-icon *ngIf="!submitting()" name="arrow-right" size="17"></lucide-icon>
           </button>
 
@@ -295,7 +318,7 @@
             [disabled]="acceptingDelivery()"
             (click)="acceptDelivery()"
           >
-            {{ acceptingDelivery() ? 'Attribution en cours...' : 'Accepter cette livraison' }}
+            {{ acceptingDelivery() ? 'Acceptation en cours…' : 'Accepter la livraison' }}
           </button>
 
           <button

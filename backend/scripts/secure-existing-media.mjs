@@ -45,7 +45,7 @@ const folders = [
   'jokko/dispute-evidence/',
   'jokko/conversation-media/',
 ];
-const privateOnlyFolders = folders.slice(1);
+const inventoryFolders = folders;
 
 function parsePublicUrl(value) {
   let url;
@@ -68,10 +68,12 @@ function parsePublicUrl(value) {
     parts[2] !== 'upload'
   )
     return null;
-  const path = parts
-    .slice(3)
-    .filter((part, index) => !(index === 0 && /^v\d+$/.test(part)))
-    .join('/');
+  const uploadPath = parts.slice(3);
+  const versionIndex = uploadPath.findIndex((part) => /^v\d+$/.test(part));
+  const path = (versionIndex >= 0
+    ? uploadPath.slice(versionIndex + 1)
+    : uploadPath
+  ).join('/');
   if (!folders.some((folder) => path.startsWith(folder))) return null;
   const extension = extname(path);
   if (!extension) return null;
@@ -135,12 +137,31 @@ async function sourceMediaReferences() {
   ].filter((item) => item?.value);
 }
 
+async function publicMediaReferences() {
+  const [profiles, portfolio, users] = await Promise.all([
+    prisma.profilProfessionnel.findMany({
+      select: { urlBanniere: true },
+    }),
+    prisma.elementPortfolio.findMany({
+      select: { urlImage: true },
+    }),
+    prisma.utilisateur.findMany({
+      select: { urlAvatar: true },
+    }),
+  ]);
+  return [
+    ...profiles.map((item) => item.urlBanniere),
+    ...portfolio.map((item) => item.urlImage),
+    ...users.map((item) => item.urlAvatar),
+  ].filter(Boolean);
+}
+
 async function orphanedPublicAssets(referencedAssets) {
   const known = new Set(
     referencedAssets.map((asset) => `${asset.resourceType}:${asset.publicId}`),
   );
   const orphaned = [];
-  for (const folder of privateOnlyFolders) {
+  for (const folder of inventoryFolders) {
     for (const resourceType of ['image', 'video', 'raw']) {
       let nextCursor;
       do {
@@ -339,6 +360,12 @@ try {
         `${unrecognized} référence(s) média non reconnue(s). Examiner et corriger ces références avant toute migration.`,
       );
     }
+    const publicAssetKeys = new Set(
+      (await publicMediaReferences())
+        .map(parsePublicUrl)
+        .filter(Boolean)
+        .map((asset) => `${asset.resourceType}:${asset.publicId}`),
+    );
     for (const asset of assets) {
       const [portfolio, banner, avatar] = await Promise.all([
         prisma.elementPortfolio.findFirst({
@@ -354,7 +381,12 @@ try {
           select: { id: true },
         }),
       ]);
-      if (portfolio || banner || avatar) {
+      if (
+        portfolio ||
+        banner ||
+        avatar ||
+        publicAssetKeys.has(`${asset.resourceType}:${asset.publicId}`)
+      ) {
         throw new Error(
           'Un fichier sensible est aussi utilisé comme image publique. Migration manuelle requise.',
         );

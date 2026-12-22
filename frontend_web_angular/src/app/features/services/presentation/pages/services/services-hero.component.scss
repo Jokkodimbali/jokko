@@ -177,8 +177,17 @@
     width: 100%;
   }
 
+  // Hidden from view on phones (the navbar carries the context) but kept for screen readers.
   :host .search-zone h1 {
-    display: none;
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 
   :host .search-zone__subtitle {

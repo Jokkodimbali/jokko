@@ -109,3 +109,12 @@ export function isNegotiationInProgressStatus(status: string | null | undefined)
     status !== 'ANNULEE'
   );
 }
+
+export function kycStatusLabel(status: string | null | undefined): string {
+  const labels: Record<string, string> = {
+    VERIFIE: 'Vérifié',
+    EN_ATTENTE: 'En validation',
+    REJETE: 'Rejeté',
+  };
+  return (status && labels[status]) || 'Non renseigné';
+}

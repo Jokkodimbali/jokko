@@ -2616,7 +2616,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     }
 
     const serviceMatch = message.match(/Service:\s*([^.]+)\./i);
-    const dateMatch = message.match(/Date souhaitee:\s*([^.]+)\./i);
+    const dateMatch = message.match(/Date souhait[ée]e:\s*([^.]+)\./i);
     const addressMatch = message.match(/Adresse:\s*([^.]+)\./i);
     const durationMatch = message.match(/Dur[ée]e:\s*(\d{1,4})\s*minutes?\./i);
     const parsedDuration = durationMatch ? Number(durationMatch[1]) : null;

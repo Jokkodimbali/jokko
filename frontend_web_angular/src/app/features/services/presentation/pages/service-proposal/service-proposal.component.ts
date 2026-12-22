@@ -1,3 +1,4 @@
+import { paymentMethodLabel } from '../../../../../shared/utils/payment-status-labels';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
@@ -1974,8 +1975,8 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
         clientLongitude: this.appointmentAddressCoordinate()?.longitude ?? null,
         dureeMinutes: draft.dureeMinutes,
         notes: this.reservationBuilder.joinLimitedNotes([
-          `Montant affiche: ${this.formatAmount(draft.amount)} FCFA.`,
-          `Paiement choisi: ${draft.paymentMethod}.`,
+          `Montant affiché: ${this.formatAmount(draft.amount)} FCFA.`,
+          `Paiement choisi: ${paymentMethodLabel(draft.paymentMethod)}.`,
           ...this.reservationLocationNotes(),
         ]),
       })

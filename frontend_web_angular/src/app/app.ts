@@ -57,10 +57,13 @@ export class App {
     const role = this.authSession.currentUser()?.role ?? '';
     if (role === 'ADMIN' || this.tabStorage.get('locationNoticeShown') === '1') return;
     this.tabStorage.set('locationNoticeShown', '1');
+    const messages: Record<string, string> = {
+      PRESTATAIRE: 'Position non partagée : activez-la pour recevoir les appels d’offres proches.',
+      MEDECIN: 'Position non partagée : activez-la pour être visible des patients proches.',
+    };
     this.feedback.info(
-      ['PRESTATAIRE', 'MEDECIN'].includes(role)
-        ? 'Position non partagée : activez-la pour recevoir les appels d’offres proches.'
-        : 'Position non partagée : vous pouvez saisir votre quartier pour trouver les services proches.',
+      messages[role] ??
+        'Position non partagée : vous pouvez saisir votre quartier pour trouver les services proches.',
     );
   });
   protected readonly navbarPresentation = inject(AppNavbarPresentationService);

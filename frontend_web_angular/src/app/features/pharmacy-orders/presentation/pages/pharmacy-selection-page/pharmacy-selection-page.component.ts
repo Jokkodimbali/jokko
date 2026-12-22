@@ -140,7 +140,7 @@ export class PharmacySelectionPageComponent implements AfterViewInit, OnDestroy 
         this.error.set('Position non disponible. Indiquez votre quartier ou votre ville.');
         // Fall back on the address saved in the profile, so the list shows without typing.
         const savedAddress = this.authSession.currentUser()?.address?.trim();
-        if (savedAddress) {
+        if (savedAddress && savedAddress !== 'Adresse non renseignée') {
           this.manualAddress.set(savedAddress);
           this.searchByAddress();
         }

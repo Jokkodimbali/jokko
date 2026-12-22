@@ -1,4 +1,5 @@
 ﻿<main class="appointment-detail">
+  <h1 class="visually-hidden" *ngIf="detailUiState() !== 'closed'">Détail du rendez-vous</h1>
   <section
     class="appointment-detail__state appointment-detail__state--error"
     *ngIf="!isLoading() && errorMessage()"

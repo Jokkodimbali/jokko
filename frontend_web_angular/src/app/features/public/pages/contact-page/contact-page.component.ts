@@ -21,7 +21,7 @@ export class ContactPageComponent {
     },
     {
       icon: 'phone-call',
-      title: 'Telephone',
+      title: 'Téléphone',
       value: '+221 77 345 67 89',
       detail: 'Assistance client et suivi de demande',
     },

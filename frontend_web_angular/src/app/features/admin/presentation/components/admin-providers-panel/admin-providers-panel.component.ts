@@ -1,3 +1,4 @@
+import { kycStatusLabel, reservationStatusLabel } from '../../../../../shared/utils/jokko-status-labels';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -27,6 +28,8 @@ import {
   styleUrl: './admin-providers-panel.component.scss',
 })
 export class AdminProvidersPanelComponent implements OnChanges, OnDestroy {
+  protected readonly reservationStatusLabel = reservationStatusLabel;
+  protected readonly kycStatusLabel = kycStatusLabel;
   @Input({ required: true }) providers: AdminProviderProfile[] = [];
   @Input() isLoading = false;
   @Input() isActionLoading = false;
@@ -178,15 +181,6 @@ export class AdminProvidersPanelComponent implements OnChanges, OnDestroy {
 
   protected displayName(provider: AdminProviderProfile): string {
     return provider.companyName || provider.name;
-  }
-
-  protected kycLabel(status: string): string {
-    const labels: Record<string, string> = {
-      VERIFIE: 'Vérifié',
-      EN_ATTENTE: 'En validation',
-      REJETE: 'Rejeté',
-    };
-    return labels[status] ?? status;
   }
 
   protected formatMoney(amount: number): string {

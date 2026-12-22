@@ -918,7 +918,8 @@ export const APP_MESSAGES_BY_MODULE = {
     MAPS_API_KEY_MISSING: {
       code: 'MAPS_API_KEY_MISSING',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
-      message: "La clé du fournisseur de cartes n'est pas configurée.",
+      message:
+        "La carte n'est pas disponible pour le moment. Réessayez plus tard.",
     },
     MAPS_ADDRESS_INVALID: {
       code: 'MAPS_ADDRESS_INVALID',

@@ -1,3 +1,4 @@
+import { kycStatusLabel } from '../../../../../shared/utils/jokko-status-labels';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, computed, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
@@ -14,6 +15,7 @@ import { AdminMedicalValidation, AdminOffsetPagination } from '../../../data-acc
   styleUrl: './admin-medical-credentials-panel.component.scss',
 })
 export class AdminMedicalCredentialsPanelComponent implements OnChanges {
+  protected readonly kycStatusLabel = kycStatusLabel;
   protected readonly privateAssetUrl = privateAssetUrl;
   @Input({ required: true }) profiles: AdminMedicalValidation[] = [];
   @Input() pagination: AdminOffsetPagination | null = null;

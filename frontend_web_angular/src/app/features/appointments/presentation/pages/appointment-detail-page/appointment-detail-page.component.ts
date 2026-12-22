@@ -2349,7 +2349,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     const reason = this.isProviderViewer()
-      ? 'Signalement prestataire : incident constate sur le rendez-vous.'
+      ? 'Signalement prestataire : incident constaté sur le rendez-vous.'
       : "Signalement client : le prestataire ne s'est pas présenté ou la prestation n'a pas été honorée.";
 
     this.isUpdatingStatus.set(true);

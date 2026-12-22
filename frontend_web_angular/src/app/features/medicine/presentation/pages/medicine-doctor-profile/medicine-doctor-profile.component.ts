@@ -47,12 +47,6 @@ const PROFESSIONAL_VEHICLE_BADGES: Record<
   },
 };
 
-const TRAVEL_MODE_IMAGES: Record<ServiceTravelMode, string> = {
-  CLIENT_SE_DEPLACE: '/mode travel/le_client_se_deplace-removebg-preview.png',
-  PRESTATAIRE_SE_DEPLACE: '/mode travel/le_prestataire_se_deplace-removebg-preview.png',
-  TRANSPORT_COLIS: '/mode travel/livraisonde_colis-removebg-preview.png',
-};
-
 @Component({
   selector: 'app-medicine-doctor-profile',
   standalone: true,
@@ -151,20 +145,19 @@ export class MedicineDoctorProfileComponent implements OnInit {
     if (modes.has('PRESTATAIRE_SE_DEPLACE') && modes.has('CLIENT_SE_DEPLACE')) {
       return 'Déplacement flexible';
     }
-    if (modes.has('CLIENT_SE_DEPLACE')) return 'Le client se déplace';
+    if (modes.has('CLIENT_SE_DEPLACE')) return 'Le patient se déplace';
     if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le médecin se déplace';
     return 'Mode à définir';
   });
-  protected readonly travelModeImageUrl = computed(() => {
-    const mode = this.primaryTravelMode();
-    return mode ? TRAVEL_MODE_IMAGES[mode] : null;
-  });
-  protected readonly travelModeBadgeClass = computed(() => {
-    const mode = this.primaryTravelMode();
-    if (mode === 'PRESTATAIRE_SE_DEPLACE') return 'doctor-profile__movement-badge--provider';
-    if (mode === 'TRANSPORT_COLIS') return 'doctor-profile__movement-badge--parcel';
-    if (mode === 'CLIENT_SE_DEPLACE') return 'doctor-profile__movement-badge--client';
-    return 'doctor-profile__movement-badge--flexible';
+  protected readonly travelModeDescription = computed(() => {
+    switch (this.primaryTravelMode()) {
+      case 'CLIENT_SE_DEPLACE':
+        return 'Consultation au cabinet';
+      case 'PRESTATAIRE_SE_DEPLACE':
+        return 'Consultation à domicile';
+      default:
+        return 'Selon le motif choisi';
+    }
   });
 
   ngOnInit(): void {

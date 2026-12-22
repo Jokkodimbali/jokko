@@ -3,6 +3,7 @@
   [class.appointment-payment--medicine]="isMedicinePaymentFlow()"
   [class.appointment-payment--confirmed]="isPaymentConfirmed()"
 >
+  <h1 class="visually-hidden" *ngIf="!isPaymentConfirmed()">Paiement du rendez-vous</h1>
   <section class="appointment-payment__state" *ngIf="isLoading()">
     Chargement du paiement…
   </section>
@@ -168,7 +169,7 @@
               <dl class="appointment-payment__offer-breakdown">
                 <div>
                   <dt>{{ appointment.serviceName }}</dt>
-                  <dd>{{ paymentServiceShareLabel() }} F</dd>
+                  <dd>{{ paymentServiceShareLabel() }} FCFA</dd>
                 </div>
                 <div class="appointment-payment__offer-commission">
                   <dt>Commission 10%</dt>

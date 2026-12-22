@@ -150,7 +150,8 @@ export function formatNotificationTitle(
     AJUSTEMENT_PRIX_PROPOSE: `Ajustement de prix proposé${by}`,
     AJUSTEMENT_PRIX_ACCEPTE: `Ajustement de prix accepté${by}`,
     AJUSTEMENT_PRIX_REFUSE: `Ajustement de prix refusé${by}`,
-    PAIEMENT_CONFIRME: `Paiement confirmé${by}`,
+    // The client pays: the other person did not confirm anything, the payment concerns them.
+    PAIEMENT_CONFIRME: `Paiement confirmé${withPerson}`,
     PAIEMENT_LIBERE: `Paiement libéré${by}`,
     RETRAIT_EFFECTUE: 'Retrait effectué',
     KYC_APPROUVEE: 'Vérification approuvée',

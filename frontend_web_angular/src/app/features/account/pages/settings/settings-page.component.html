@@ -369,7 +369,7 @@
             <i><lucide-icon name="calendar-days" size="15" [strokeWidth]="2.4"></lucide-icon></i>
             <div>
               <strong>{{ act.service.nom }}</strong>
-              <span>{{ act.statut }}</span>
+              <span>{{ reservationStatusLabel(act.statut) }}</span>
             </div>
             <time>{{ act.dateHeure | date: 'd MMM yyyy' }}</time>
           </div>

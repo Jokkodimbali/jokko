@@ -55,6 +55,8 @@ import { userInitials } from '../../utils/user-initials';
 
 interface AppNavItem {
   label: string;
+  // Shorter wording for the mobile bottom bar, so every tab stays on one line.
+  shortLabel?: string;
   icon: string;
   route: string;
   section?: string;
@@ -253,6 +255,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     if (canAccessStandardProviderFeatures) {
       items.push({
         label: 'Gestion des clients',
+        shortLabel: 'Clients',
         icon: 'calendar-check',
         route,
         section: 'negotiations',
@@ -260,12 +263,14 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     } else if (role === 'MEDECIN') {
       items.push({
         label: 'Gestion des patients',
+        shortLabel: 'Patients',
         icon: 'calendar-check',
         route: '/medecine/espace/rdv-patients',
       });
     }
     items.push({
       label: role === 'MEDECIN' ? 'Motifs et disponibilités' : 'Disponibilités et services',
+      shortLabel: 'Disponibilités',
       icon: 'calendar-days',
       route,
       section: 'consultation',

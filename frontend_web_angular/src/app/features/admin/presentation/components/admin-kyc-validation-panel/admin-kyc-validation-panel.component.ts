@@ -1,3 +1,4 @@
+import { kycStatusLabel } from '../../../../../shared/utils/jokko-status-labels';
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnChanges, Output, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +16,7 @@ import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/
   styleUrl: './admin-kyc-validation-panel.component.scss',
 })
 export class AdminKycValidationPanelComponent implements OnChanges {
+  protected readonly kycStatusLabel = kycStatusLabel;
   @Input({ required: true }) profiles: AdminKycProfile[] = [];
   @Input() isLoading = false;
   @Input() actionId: string | null = null;

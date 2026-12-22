@@ -618,7 +618,7 @@
       [title]="item.label"
     >
       <i><lucide-icon [name]="item.icon" size="22" [strokeWidth]="2.3"></lucide-icon></i>
-      <span>{{ item.label }}</span>
+      <span>{{ item.shortLabel ?? item.label }}</span>
     </a>
     <a routerLink="/messages" [class.app-navbar__bottom-nav-item--active]="isActive('/messages')">
       <i>

@@ -26,7 +26,7 @@
 .admin-payments__filter-title > span { display: grid; gap: 2px; }
 .admin-payments__filter-title small { color: #8b7c72; }
 .admin-payments__filters label { display: grid; gap: 6px; }
-.admin-payments__filters label > span { color: #715f53; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+.admin-payments__filters label > span { color: #715f53; font-size: 12px; font-weight: 900; text-transform: uppercase; }
 .admin-payments__filters select { background: #fbf8f5; border: 1px solid #e4d7cd; border-radius: 11px; color: #3e3027; min-height: 42px; padding: 0 36px 0 12px; }
 .admin-payments__filters .admin-payments__clear { background: #f5eee8; color: #75543c; }
 
@@ -34,20 +34,20 @@
 .admin-payments__card { overflow: hidden; }
 .admin-payments__card-head { align-items: center; border-bottom: 1px solid #eee5de; display: flex; justify-content: space-between; padding: 19px 20px; }
 .admin-payments__card-head > div { display: grid; gap: 4px; }
-.admin-payments__card-head span { color: #915a22; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+.admin-payments__card-head span { color: #915a22; font-size: 12px; font-weight: 900; text-transform: uppercase; }
 .admin-payments__card-head > b { align-items: center; background: #f4ece6; border-radius: 999px; color: #795134; display: inline-flex; font-size: 12px; min-height: 30px; padding: 0 11px; }
 .admin-payments__table-wrap { overflow-x: auto; }
 .admin-payments table { border-collapse: collapse; min-width: 820px; width: 100%; }
-.admin-payments th { background: #fbf8f5; color: #857369; font-size: 11px; font-weight: 900; letter-spacing: .03em; padding: 13px 16px; text-align: left; text-transform: uppercase; }
+.admin-payments th { background: #fbf8f5; color: #857369; font-size: 12px; font-weight: 900; letter-spacing: .03em; padding: 13px 16px; text-align: left; text-transform: uppercase; }
 .admin-payments td { border-top: 1px solid #f0e7e0; color: #4b3c32; padding: 15px 16px; vertical-align: middle; }
 .admin-payments tbody tr { transition: background .18s ease; }
 .admin-payments tbody tr:hover, .admin-payments__row--selected { background: #fffaf6; }
-.admin-payments td small { color: #96877d; display: block; font-size: 11px; margin-top: 5px; }
+.admin-payments td small { color: #96877d; display: block; font-size: 12px; margin-top: 5px; }
 .admin-payments code { background: #f4f0ec; border-radius: 7px; color: #66574d; font-family: inherit; font-size: 12px; padding: 5px 7px; }
 .admin-payments__reference { align-items: center; background: transparent; border: 0; color: #8a501f; cursor: pointer; display: flex; font-weight: 950; gap: 7px; padding: 0; }
 .admin-payments__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 7px; }
-.admin-payments__refund { background: #fff2ef; border: 1px solid #f1c8c1; border-radius: 9px; color: #a23c31; cursor: pointer; font-size: 11px; font-weight: 900; min-height: 32px; padding: 0 9px; }
-.admin-payments__badge { border-radius: 999px; display: inline-flex; font-size: 10px; font-weight: 950; padding: 6px 9px; text-transform: uppercase; white-space: nowrap; }
+.admin-payments__refund { background: #fff2ef; border: 1px solid #f1c8c1; border-radius: 9px; color: #a23c31; cursor: pointer; font-size: 12px; font-weight: 900; min-height: 32px; padding: 0 9px; }
+.admin-payments__badge { border-radius: 999px; display: inline-flex; font-size: 12px; font-weight: 950; padding: 6px 9px; text-transform: uppercase; white-space: nowrap; }
 .admin-payments__badge--success { background: #e4f5ec; color: #19714b; }
 .admin-payments__badge--warning { background: #fff2d8; color: #98620f; }
 .admin-payments__badge--danger { background: #ffe9e6; color: #a43d34; }
@@ -74,7 +74,7 @@
 .admin-payments dl { display: grid; gap: 0; margin: 0; padding: 8px 20px; }
 .admin-payments dl div { border-bottom: 1px solid #f0e8e2; display: grid; gap: 5px; padding: 12px 0; }
 .admin-payments dl div:last-child { border-bottom: 0; }
-.admin-payments dt { color: #8a796f; font-size: 10px; font-weight: 900; text-transform: uppercase; }
+.admin-payments dt { color: #8a796f; font-size: 12px; font-weight: 900; text-transform: uppercase; }
 .admin-payments dd { font-weight: 800; margin: 0; overflow-wrap: anywhere; }
 .admin-payments__detail-refund { background: #a94035; margin: 0 20px 20px; width: calc(100% - 40px); }
 .admin-payments__detail-prompt { display: grid; justify-items: center; padding: 28px 22px; text-align: center; }
@@ -95,7 +95,7 @@
 .admin-payments__modal header { align-items: center; display: flex; gap: 12px; }
 .admin-payments__modal header > span { background: #f5e9df; border-radius: 13px; color: #925b24; display: grid; height: 44px; place-items: center; width: 44px; }
 .admin-payments__modal header div { display: grid; gap: 3px; }
-.admin-payments__modal header small { color: #9a5f2b; font-size: 10px; font-weight: 900; text-transform: uppercase; }
+.admin-payments__modal header small { color: #9a5f2b; font-size: 12px; font-weight: 900; text-transform: uppercase; }
 .admin-payments__modal label { display: grid; gap: 7px; }
 .admin-payments__modal label > span { font-size: 12px; font-weight: 900; }
 .admin-payments textarea { border: 1px solid #ddcfc4; border-radius: 12px; padding: 12px; resize: vertical; }
@@ -126,7 +126,7 @@
   .admin-payments tbody tr { border: 1px solid #eadfd6; border-radius: 14px; overflow: hidden; }
   .admin-payments td { align-items: center; border-top: 1px solid #f0e7e0; display: flex; justify-content: space-between; padding: 11px 13px; text-align: right; }
   .admin-payments td:first-child { border-top: 0; }
-  .admin-payments td::before { color: #88776d; content: attr(data-label); font-size: 10px; font-weight: 900; margin-right: 14px; text-transform: uppercase; }
+  .admin-payments td::before { color: #88776d; content: attr(data-label); font-size: 12px; font-weight: 900; margin-right: 14px; text-transform: uppercase; }
   .admin-payments td small { text-align: right; }
   .admin-payments__actions { justify-content: flex-end; }
   .admin-payments__pagination { align-items: stretch; flex-direction: column; gap: 12px; }

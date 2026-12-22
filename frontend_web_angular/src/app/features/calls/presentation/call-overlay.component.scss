@@ -118,7 +118,7 @@
 }
 .call-overlay--floating-video .call-overlay__voice-identity p {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .call-overlay--floating-video .call-overlay__local-video,
 .call-overlay--floating-video .call-overlay__remote-media--thumbnail {
@@ -136,7 +136,7 @@
 .call-overlay--floating-video .call-overlay__remote-media > strong,
 .call-overlay--floating-video .call-overlay__local-video > strong {
   padding: 3px 6px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.2;
 }
 .call-overlay--floating-video .call-overlay__controls {
@@ -182,7 +182,7 @@
 .call-overlay--floating-video .call-overlay__duration {
   top: 8px;
   padding: 4px 8px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .call-overlay--floating-video .call-overlay__device-menu {
   position: absolute;
@@ -197,7 +197,7 @@
 }
 .call-overlay--floating-video .call-overlay__device-menu > strong {
   padding: 4px 6px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .call-overlay--floating-video .call-overlay__device-menu > button {
   grid-template-columns: 16px minmax(0, 1fr) 14px;
@@ -205,7 +205,7 @@
   gap: 6px;
   padding: 4px 6px;
   border-radius: 8px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .call-overlay--floating-video .call-overlay__device-menu ::ng-deep svg {
   width: 14px;
@@ -595,7 +595,7 @@
   transform: translateY(-2px);
 }
 .call-overlay__control small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 .call-overlay__control--pill > span {
@@ -802,7 +802,7 @@
     width: 78px;
   }
   .call-overlay__control small {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1;
   }
   .call-overlay__device-menu {
@@ -892,7 +892,7 @@
   }
   .call-overlay__control small {
     max-width: 72px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .call-overlay__device-menu {
     bottom: calc(92px + env(safe-area-inset-bottom));

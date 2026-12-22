@@ -196,7 +196,7 @@
 
 :host .favorite-row small {
   color: rgba(255, 255, 255, 0.72);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -237,7 +237,7 @@
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 12px;
   gap: 9px;
   justify-content: center;
   max-height: 100px;
@@ -831,7 +831,7 @@
   }
 
   :host .services-promo__content a {
-    font-size: 10px;
+    font-size: 12px;
     padding: 4px 9px;
   }
 

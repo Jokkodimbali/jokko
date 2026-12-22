@@ -483,7 +483,7 @@ textarea {
 
 .services-page .location-control span:nth-child(2) {
   display: grid;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   text-align: left;
 }
@@ -1462,7 +1462,7 @@ textarea {
 
 .doctor-space__withdraw-methods strong {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.15;
 }
@@ -1470,7 +1470,7 @@ textarea {
 .doctor-space__withdraw-methods small {
   color: #8a8179;
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.15;
   margin-top: 2px;
 }
@@ -1610,7 +1610,7 @@ textarea {
 }
 .doctor-space__motif-modal-panel header small {
   color: #915a22;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1760,7 +1760,7 @@ textarea {
 }
 .doctor-space__motif-field small {
   color: #7c8491;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
 }
@@ -1784,7 +1784,7 @@ textarea {
 .doctor-space__motif-required-card div span {
   color: #7c8491;
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.15;
 }
@@ -1933,4 +1933,15 @@ body:has(.app-navbar__mobile-drawer--open) .app-support-button {
 // One weight for every page title (pages used anything from 400 to 950).
 app-root h1 {
   font-weight: 800 !important;
+}
+
+// Touch screens: every button gets a hand-sized hit area (44px, Apple/Android guideline).
+@media (pointer: coarse) {
+  :where(button, [role='button'], select, summary) {
+    min-height: 44px !important;
+  }
+
+  :where(button:has(> lucide-icon:only-child), button:has(> svg:only-child)) {
+    min-width: 44px;
+  }
 }

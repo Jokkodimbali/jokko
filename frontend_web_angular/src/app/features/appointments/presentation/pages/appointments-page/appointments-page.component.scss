@@ -47,7 +47,7 @@
 .mini-calendar__eyebrow {
   color: var(--appointment-brand);
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   margin-bottom: 7px;
@@ -180,7 +180,7 @@
 }
 
 .mini-calendar__eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   margin-bottom: 5px;
 }
 
@@ -207,7 +207,7 @@
 
 .mini-calendar__weekdays {
   color: #7b8791;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -298,7 +298,7 @@
 
 .mini-calendar__selection p {
   color: var(--appointment-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   margin: 0;
 }
@@ -310,7 +310,7 @@
   color: var(--appointment-brand);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   justify-self: start;
   padding: 0;
@@ -448,7 +448,7 @@
   border-radius: 999px;
   color: #64717a;
   display: inline-flex;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   height: 21px;
   justify-content: center;
@@ -475,7 +475,7 @@
   color: #5f6b76;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   min-height: 33px;
   padding: 0 12px;
@@ -640,7 +640,7 @@
 
 .appointment-group__head span {
   color: #7b8790;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -767,7 +767,7 @@
   background: #f1f3f4;
   border-radius: 999px;
   color: #5e6a73;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   padding: 4px 7px;
@@ -790,7 +790,7 @@
   color: var(--appointment-status);
   display: inline-flex;
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   gap: 5px;
   min-height: 27px;
@@ -815,7 +815,7 @@
   color: #697680;
   display: flex;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12px;
   gap: 7px 17px;
 }
 
@@ -868,7 +868,7 @@
   border-radius: 10px;
   display: inline-flex;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   gap: 6px;
   justify-content: center;
@@ -971,7 +971,7 @@
   background: #edf8f1;
   border: 1px solid #cce8d5;
   color: #226a47;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .appointments-page button:focus-visible,
@@ -1091,7 +1091,7 @@
   }
 
   .appointments-summary__card div span {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.25;
   }
 
@@ -1142,7 +1142,7 @@
   }
 
   .appointments-tabs__button {
-    font-size: 11px;
+    font-size: 12px;
     gap: 5px;
     min-width: 0;
     padding-inline: 6px;
@@ -1155,7 +1155,7 @@
   }
 
   .appointments-periods button {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.2;
     min-height: 36px;
     padding: 4px 6px;
@@ -1226,7 +1226,7 @@
   }
 
   .appointment-row__titleline span {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .appointment-row__titleline small {
@@ -1239,14 +1239,14 @@
   }
 
   .appointment-row__badge {
-    font-size: 9px;
+    font-size: 12px;
     min-height: 23px;
   }
 
   .appointment-row__meta {
     align-items: flex-start;
     flex-direction: column;
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
 
@@ -1275,7 +1275,7 @@
   .appointment-row__refund,
   .appointment-row__dispute,
   .appointment-row__refunded {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 37px;
     padding: 4px 6px;
     text-align: center;

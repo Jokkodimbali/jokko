@@ -24,7 +24,7 @@
     display: flex;
     flex: 0 0 96px;
     flex-direction: column;
-    font-size: 10px;
+    font-size: 12px;
     gap: 3px;
     justify-content: center;
     min-width: 0;
@@ -152,7 +152,7 @@
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 950;
   height: 20px;
   justify-content: center;
@@ -269,7 +269,7 @@
 
 .app-navbar__info-dropdown-item small {
   color: #6a7482;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -432,7 +432,7 @@
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 950;
   height: 20px;
   justify-content: center;
@@ -584,7 +584,7 @@
 
 .app-navbar__notification-item small {
   color: #8a5728;
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   letter-spacing: 0.045em;
@@ -620,7 +620,7 @@
 
 .app-navbar__notification-item time {
   color: #8a7d73;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -773,7 +773,7 @@
 
 .app-navbar__dropdown-account-copy small {
   color: #101010;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.1;
 }
@@ -922,7 +922,7 @@
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 950;
   justify-content: center;
   margin-left: auto;
@@ -1020,7 +1020,7 @@
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 950;
   height: 22px;
   justify-content: center;
@@ -1165,7 +1165,7 @@
   font-family: inherit;
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
   gap: 7px;
   min-width: 0;
@@ -1199,7 +1199,7 @@
   border-radius: 999px;
   color: #fff;
   display: flex;
-  font-size: 9px;
+  font-size: 12px;
   height: 20px;
   justify-content: center;
   min-width: 20px;
@@ -1263,7 +1263,7 @@
 
 .app-navbar__mobile-card small {
   color: #8a7565;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1274,7 +1274,7 @@
   background: #d9362e;
   border-radius: 999px;
   color: #fff;
-  font-size: 10px;
+  font-size: 12px;
   padding: 4px 7px;
 }
 
@@ -1416,13 +1416,13 @@
 
 .app-navbar__notification-copy small {
   color: #766b63;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .app-navbar__notification-copy strong {
   color: #34261d;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
 }
 
@@ -1570,7 +1570,7 @@
   }
 
   .app-navbar__mobile-page-heading small {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
   }
@@ -1618,11 +1618,11 @@
   }
 
   .app-navbar--notification-featured .app-navbar__notification-copy small {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .app-navbar--notification-featured .app-navbar__notification-copy strong {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .app-navbar--notification-featured .app-navbar__notification-avatar,
@@ -1656,7 +1656,7 @@
     color: rgb(255 255 255 / 84%);
     display: flex;
     flex-direction: column;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     gap: 3px;
     justify-content: center;
@@ -1684,7 +1684,7 @@
 
   .app-navbar__bottom-nav-menu,
   .app-navbar__bottom-nav-menu span {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     line-height: normal;
   }
@@ -1858,7 +1858,7 @@
   }
 
   .app-navbar--professional .app-navbar__nav-item {
-    font-size: 11px;
+    font-size: 12px;
     gap: 4px;
     padding-inline: 6px;
   }
@@ -3105,7 +3105,7 @@
 
   .app-navbar .app-navbar__nav-item {
     flex-direction: column;
-    font-size: 11px;
+    font-size: 12px;
     gap: 4px;
     height: 64px;
     justify-content: center;
@@ -3162,7 +3162,7 @@
   }
 
   .app-navbar--professional .app-navbar__nav-item {
-    font-size: 11px;
+    font-size: 12px;
     gap: 3px;
     padding-inline: 3px;
   }
@@ -3300,7 +3300,7 @@
   }
 
   .app-navbar.app-navbar.app-navbar .app-navbar__nav-item > span {
-    font-size: 11px;
+    font-size: 12px;
     hyphens: manual;
     line-height: 1.15;
     overflow-wrap: normal;

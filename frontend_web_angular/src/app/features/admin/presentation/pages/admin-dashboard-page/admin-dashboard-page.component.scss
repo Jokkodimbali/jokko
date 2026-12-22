@@ -103,7 +103,7 @@
 .admin-sidebar button b {
   background: rgba(38, 22, 13, 0.48);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   min-width: 26px;
   padding: 5px 8px;
   text-align: center;
@@ -220,7 +220,7 @@
 .app-settings { background:#fff; border:1px solid var(--admin-border); border-radius:24px; box-shadow:0 18px 45px rgba(75,43,17,.08); max-width:none; min-width:0; width:100%; box-sizing:border-box; overflow:hidden; }
 .app-settings__hero { align-items:center; background:#fff5e8; display:flex; gap:16px; padding:28px 32px; }
 .app-settings__hero-icon { align-items:center; background:var(--admin-brand); border-radius:16px; color:#fff; display:flex; height:52px; justify-content:center; width:52px; }
-.app-settings__hero p { color:var(--admin-brand); font-size:11px; font-weight:900; letter-spacing:.12em; margin:0 0 5px; }
+.app-settings__hero p { color:var(--admin-brand); font-size: 12px; font-weight:900; letter-spacing:.12em; margin:0 0 5px; }
 .app-settings__hero h1 { color:#2f231c; font-size:25px; margin:0; }
 .app-settings__hero span { color:#7d6c60; font-size:13px; }
 .app-settings__hero b { background:#fff; border:1px solid #e9d5c0; border-radius:999px; color:var(--admin-brand-dark); font-size:13px; margin-left:auto; padding:9px 13px; }
@@ -239,7 +239,7 @@
 .app-banner-editor__format lucide-icon { flex:none; margin-top:1px; }
 .app-banner-editor__format--valid { background:#edf9f1; border-color:#a9d8b7; color:#25633a; }
 .app-banner-editor__format--warning { background:#fff4e5; border-color:#eab76e; color:#7b4c11; }
-.app-banner-editor__title { align-items:center; color:#98765d; display:flex; font-size:11px; font-weight:900; letter-spacing:.1em; justify-content:space-between; }
+.app-banner-editor__title { align-items:center; color:#98765d; display:flex; font-size: 12px; font-weight:900; letter-spacing:.1em; justify-content:space-between; }
 .app-banner-editor__title button { background:#fff3f0; border:0; border-radius:9px; color:#b54b3b; cursor:pointer; display:grid; padding:7px; place-items:center; }
 .app-banner-editor label { color:#5c4536; display:grid; font-size:12px; font-weight:800; gap:6px; }
 .app-banner-editor label small { color:#9b897b; font-weight:600; }
@@ -258,7 +258,7 @@
 .delivery-pricing-settings p, .delivery-pricing-settings footer span { color:#7d6c60; font-size:13px; margin:3px 0 0; }
 .delivery-pricing-settings__fields { display:grid; gap:14px; grid-template-columns:repeat(2, minmax(0, 1fr)); margin-top:20px; }
 .delivery-pricing-settings__fields label { color:#45352a; display:grid; font-size:13px; font-weight:800; gap:5px; }
-.delivery-pricing-settings__fields small { color:#8a7768; font-size:11px; font-weight:600; }
+.delivery-pricing-settings__fields small { color:#8a7768; font-size: 12px; font-weight:600; }
 .delivery-pricing-settings__fields input { border:1px solid #dcc6b1; border-radius:11px; color:#2f231c; font:inherit; font-weight:700; min-height:42px; padding:0 11px; }
 .delivery-pricing-settings footer { align-items:center; display:flex; gap:12px; justify-content:space-between; margin-top:18px; }
 .delivery-pricing-settings footer button { align-items:center; background:var(--admin-brand); border:1px solid var(--admin-brand); border-radius:11px; color:#fff; cursor:pointer; display:inline-flex; font:inherit; font-size:13px; font-weight:850; gap:7px; min-height:42px; padding:0 15px; }

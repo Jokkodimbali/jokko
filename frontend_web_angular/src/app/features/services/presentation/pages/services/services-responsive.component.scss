@@ -86,7 +86,7 @@
   :host .favorite-row small {
     color: rgba(255, 255, 255, 0.72);
     display: -webkit-box;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -144,7 +144,7 @@
 
   :host .service-filters__button {
     border-width: 1px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
     line-height: 1;
     min-height: 30px;
@@ -206,7 +206,7 @@
   }
 
   :host .provider-card__action {
-    font-size: 11px;
+    font-size: 12px;
     min-height: 34px;
   }
 }
@@ -239,7 +239,7 @@
   }
 
   :host .service-filters__button {
-    font-size: 9px;
+    font-size: 12px;
     min-height: 28px;
     padding: 5px 8px;
   }

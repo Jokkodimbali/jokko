@@ -13,6 +13,7 @@ import { GeocodeAddressUseCase } from '../../geolocation/application/use-cases/g
 import { ReverseGeocodeUseCase } from '../../geolocation/application/use-cases/reverse-geocode.use-case';
 import { AutocompleteAddressesUseCase } from '../../geolocation/application/use-cases/autocomplete-addresses.use-case';
 import { ComputeRoutesUseCase } from '../../routing/application/use-cases/compute-routes.use-case';
+import { StrictRateLimit } from '../../core/http/strict-rate-limit';
 import { createApiResponse } from '../../shared/dto/api-response.dto';
 import { MapsPublicConfigService } from '../application/maps-public-config.service';
 import { ComputeRoutesDto, ReverseGeocodeQueryDto } from './dto/maps.dto';
@@ -42,6 +43,7 @@ export class MapsController {
 
   @Get('autocomplete')
   @UseGuards(JwtAuthGuard)
+  @StrictRateLimit(120)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Proposer des adresses au Sénégal.' })
   async autocomplete(@Query('text') text = '') {
@@ -53,6 +55,7 @@ export class MapsController {
 
   @Get('geocode')
   @UseGuards(JwtAuthGuard)
+  @StrictRateLimit(120)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Convertir une adresse en coordonnées GPS.',
@@ -64,6 +67,7 @@ export class MapsController {
 
   @Get('reverse-geocode')
   @UseGuards(JwtAuthGuard)
+  @StrictRateLimit(120)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Convertir des coordonnées GPS en adresse au Sénégal.',
@@ -75,6 +79,7 @@ export class MapsController {
 
   @Post('routes')
   @UseGuards(JwtAuthGuard)
+  @StrictRateLimit(60)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Calculer un itinéraire.' })
   async computeRoutes(@Body() body: ComputeRoutesDto) {

@@ -153,9 +153,20 @@ describe('SearchModule (e2e)', () => {
 
     await prisma.$executeRaw`
       UPDATE professional_profiles
-      SET localisation = ST_SetSRID(ST_MakePoint(-17.4677, 14.7167), 4326)::geography
+      SET localisation = ST_SetSRID(ST_MakePoint(-17.6000, 14.9000), 4326)::geography
       WHERE id = ${verifiedProfileId}::uuid
     `;
+
+    await prisma.presenceProfessionnel.create({
+      data: {
+        profilProfessionnelId: verifiedProfileId,
+        derniereLatitude: 14.7167,
+        derniereLongitude: -17.4677,
+        dernierePrecisionMetres: 25,
+        dernierePositionLe: new Date(),
+        partagePositionActive: true,
+      },
+    });
 
     await prisma.$executeRaw`
       UPDATE professional_profiles
@@ -225,7 +236,7 @@ describe('SearchModule (e2e)', () => {
 
     expect(response.body.success).toBe(true);
     expect(response.body.message).toBe(
-      'Résultats de recherche recuperes avec succès.',
+      'Résultats de recherche récupérés avec succès.',
     );
     expect(Array.isArray(response.body.data)).toBe(true);
     expect(response.body.data).toHaveLength(1);
@@ -277,7 +288,7 @@ describe('SearchModule (e2e)', () => {
 
     expect(response.body.success).toBe(false);
     expect(response.body.message).toBe(
-      'Le rayon de recherche doit être un nombre positif inférieur ou égal a 100.',
+      'Le rayon de recherche doit être un nombre positif inférieur ou égal à 100.',
     );
   });
 
@@ -295,7 +306,7 @@ describe('SearchModule (e2e)', () => {
 
     expect(response.body.success).toBe(true);
     expect(response.body.message).toBe(
-      'Résultats de recherche recuperes avec succès.',
+      'Résultats de recherche récupérés avec succès.',
     );
     expect(response.body.data).toHaveLength(1);
     expect(response.body.data[0].id).toBe(verifiedProfileId);

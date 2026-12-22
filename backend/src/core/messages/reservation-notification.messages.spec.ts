@@ -42,6 +42,6 @@ describe('Reservation notification messages', () => {
         ...input,
         eventType: 'annulée par le professionnel',
       }),
-    ).toContain('Dr Ndiaye a annulé votre RDV');
+    ).toContain('Dr Ndiaye a annulé votre rendez-vous');
   });
 });

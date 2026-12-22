@@ -74,7 +74,11 @@ export class KycService extends ProfessionalAppService {
     for (const url of [idCardUrlRecto, idCardUrlVerso]) {
       if (
         url !== null &&
-        !this.cloudinaryMedia.isManagedAssetUrl(url, KYC_ASSET_FOLDER)
+        !this.cloudinaryMedia.isManagedAssetUrl(
+          url,
+          `${KYC_ASSET_FOLDER}/${requestUser.sub}`,
+          'authenticated',
+        )
       ) {
         throw appHttpException('PROFESSIONALS_KYC_URL_NOT_ALLOWED');
       }

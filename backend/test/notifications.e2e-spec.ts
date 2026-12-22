@@ -143,7 +143,7 @@ describe('NotificationsModule (e2e)', () => {
     });
 
     expect(body.success).toBe(true);
-    expect(body.message).toBe('Token de notification mis à jour avec succès.');
+    expect(body.message).toBe('Jeton de notification mis à jour avec succès.');
     expect(stored?.utilisateurId).toBe(userId);
   });
 

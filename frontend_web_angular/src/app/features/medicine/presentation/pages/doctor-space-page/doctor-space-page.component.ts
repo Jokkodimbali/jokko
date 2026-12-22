@@ -1601,8 +1601,8 @@ export class DoctorSpacePageComponent implements OnInit, OnDestroy {
     this.isKycSubmitting.set(true);
     this.uploadingProfessionalAsset.set(frontFile ? 'kyc-front' : backFile ? 'kyc-back' : null);
     forkJoin({
-      front: frontFile ? this.doctorSpaceService.uploadProfessionalAsset(frontFile) : of(null),
-      back: backFile ? this.doctorSpaceService.uploadProfessionalAsset(backFile) : of(null),
+      front: frontFile ? this.doctorSpaceService.uploadProfessionalAsset(frontFile, 'kyc') : of(null),
+      back: backFile ? this.doctorSpaceService.uploadProfessionalAsset(backFile, 'kyc') : of(null),
     })
       .pipe(
         switchMap(({ front, back }) =>

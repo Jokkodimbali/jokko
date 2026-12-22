@@ -25,6 +25,7 @@ import {
   reservationStatusTone,
 } from '../../../../../shared/utils/jokko-status-labels';
 import { publicAssetUrl } from '../../../../../shared/utils/public-asset-url';
+import { privateAssetUrl } from '../../../../../shared/utils/private-asset-url';
 import { userInitials } from '../../../../../shared/utils/user-initials';
 import { AppStarRatingComponent } from '../../../../../shared/ui/app-star-rating/app-star-rating.component';
 import { AppPresenceDotComponent } from '../../../../../shared/ui/app-presence-dot/app-presence-dot.component';
@@ -153,6 +154,30 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   protected readonly currentUser = this.authSession.currentUser;
   protected readonly conversations = signal<Conversation[]>([]);
   protected readonly messages = signal<ConversationMessage[]>([]);
+  private readonly privateMediaObjectUrls = signal<Record<string, string>>({});
+  private readonly requestedPrivateMediaUrls = new Set<string>();
+  private readonly privateMediaPreloadEffect = effect(() => {
+    const mediaUrls = this.messages()
+      .filter(
+        (message) =>
+          message.mediaUrl &&
+          (this.isImageMedia(message.mediaUrl) || this.isAudioMedia(message.mediaUrl)),
+      )
+      .map((message) => message.mediaUrl as string);
+    for (const mediaUrl of new Set(mediaUrls)) {
+      const route = privateAssetUrl(mediaUrl);
+      if (!route?.includes('/media/private?url=') || this.requestedPrivateMediaUrls.has(mediaUrl))
+        continue;
+      this.requestedPrivateMediaUrls.add(mediaUrl);
+      this.messagesService.downloadMedia(mediaUrl).subscribe({
+        next: (blob) => {
+          const objectUrl = URL.createObjectURL(blob);
+          this.privateMediaObjectUrls.update((urls) => ({ ...urls, [mediaUrl]: objectUrl }));
+        },
+        error: () => undefined,
+      });
+    }
+  });
   protected readonly selectedConversationId = signal<string | null>(null);
   protected readonly search = signal('');
   protected readonly isThreadSearchOpen = signal(false);
@@ -867,7 +892,11 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   }
 
   protected mediaDisplayUrl(url: string | null | undefined): string {
-    return publicAssetUrl(url) ?? url ?? '';
+    const privateRoute = privateAssetUrl(url);
+    if (privateRoute?.includes('/media/private?url=')) {
+      return this.privateMediaObjectUrls()[url ?? ''] ?? '';
+    }
+    return privateRoute ?? url ?? '';
   }
 
   protected mediaFileName(url: string | null | undefined): string {
@@ -909,11 +938,12 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
   }
 
   protected openMedia(mediaUrl: string): void {
-    this.messagesService.downloadMedia(mediaUrl).subscribe({
-      next: (blob) => {
-        const objectUrl = URL.createObjectURL(blob);
-        window.open(objectUrl, '_blank', 'noopener,noreferrer');
-        setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    this.messagesService.resolveMediaDownloadTarget(mediaUrl).subscribe({
+      next: (target) => {
+        window.open(target.url, '_blank', 'noopener,noreferrer');
+        if (target.revokeAfterUse) {
+          setTimeout(() => URL.revokeObjectURL(target.url), 60_000);
+        }
       },
       error: () => {
         this.feedback.error('Impossible de récupérer ce document pour le moment.');
@@ -956,6 +986,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
 
   protected clearPendingMedia(): void {
     this.revokePendingAttachmentPreview();
+    Object.values(this.privateMediaObjectUrls()).forEach((url) => URL.revokeObjectURL(url));
     this.pendingMediaUrl.set(null);
     this.pendingMediaKind.set(null);
     this.selectedAttachmentName.set(null);

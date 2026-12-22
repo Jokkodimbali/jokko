@@ -535,7 +535,7 @@
               <span>{{ visibleCardLabel() }}</span>
               <strong>{{ defaultCard()?.holderName || 'Aucune carte enregistrée' }}</strong>
               <small *ngIf="defaultCard()">
-                Expire le {{ defaultCard()?.expiryMonth | number: '2.0' }}/{{ defaultCard()?.expiryYear }}
+                Expire le {{ defaultCard()!.expiryMonth | number: '2.0' }}/{{ defaultCard()!.expiryYear }}
               </small>
               <small *ngIf="!defaultCard()">Ajoutez une carte pour retrouver ses informations ici.</small>
             </div>

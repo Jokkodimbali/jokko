@@ -38,11 +38,13 @@ import {
 } from '../../../shared/swagger/api-response-swagger.dto';
 import { SWAGGER_RESPONSE_EXAMPLES } from '../../../shared/swagger/swagger-response.examples';
 import { CloudinaryMediaService } from '../../../shared/media/cloudinary-media.service';
+import { PrivateMediaAccessService } from '../../../shared/media/private-media-access.service';
 import { MessagingFacade } from '../../application/services/messaging-facade.service';
 import { MessagingGateway } from '../gateways/messaging.gateway';
 import { CreateConversationDto } from '../dto/create-conversation.dto';
 import { CreateMessageDto } from '../dto/create-message.dto';
 import { ListConversationsQueryDto } from '../dto/list-conversations-query.dto';
+import { StrictRateLimit } from '../../../core/http/strict-rate-limit';
 
 type UploadedConversationMediaFile = {
   buffer: Buffer;
@@ -78,6 +80,7 @@ export class ConversationsController {
     private readonly messagingFacade: MessagingFacade,
     private readonly messagingGateway: MessagingGateway,
     private readonly cloudinaryMedia: CloudinaryMediaService,
+    private readonly privateMediaAccess: PrivateMediaAccessService,
   ) {}
 
   @Get()
@@ -125,6 +128,7 @@ export class ConversationsController {
 
   @Post('media')
   @HttpCode(HttpStatus.CREATED)
+  @StrictRateLimit(30)
   @UseInterceptors(
     FileInterceptor('media', {
       storage: memoryStorage(),
@@ -141,6 +145,7 @@ export class ConversationsController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Uploader un média pour une conversation' })
   async uploadConversationMedia(
+    @CurrentUser() user: AuthUser,
     @UploadedFile() file: UploadedConversationMediaFile | undefined,
   ) {
     if (!file) {
@@ -152,7 +157,8 @@ export class ConversationsController {
         buffer: file.buffer,
         originalName: file.originalname,
         mimeType: file.mimetype,
-        folder: 'jokko/conversation-media',
+        folder: `jokko/conversation-media/${user.sub}`,
+        visibility: 'authenticated',
       })
       .catch(() => {
         throw appHttpException('VALIDATION_REQUEST_INVALID');
@@ -172,13 +178,15 @@ export class ConversationsController {
   @ApiOperation({
     summary: 'Générer une URL de téléchargement Cloudinary signée',
   })
-  createMediaDownloadUrl(
+  async createMediaDownloadUrl(
+    @CurrentUser() user: AuthUser,
     @Query('mediaUrl') mediaUrl: string | undefined,
     @Query('fileName') fileName?: string,
   ) {
     if (!mediaUrl) {
       throw appHttpException('VALIDATION_REQUEST_INVALID');
     }
+    await this.privateMediaAccess.assertCanRead(user, mediaUrl);
 
     const download = (() => {
       try {
@@ -197,6 +205,7 @@ export class ConversationsController {
   @Get('media/download')
   @ApiOperation({ summary: 'Télécharger un média de conversation' })
   async downloadConversationMedia(
+    @CurrentUser() user: AuthUser,
     @Query('mediaUrl') mediaUrl: string | undefined,
     @Query('fileName') fileName: string | undefined,
     @Res() response: Response,
@@ -204,6 +213,7 @@ export class ConversationsController {
     if (!mediaUrl) {
       throw appHttpException('VALIDATION_REQUEST_INVALID');
     }
+    await this.privateMediaAccess.assertCanRead(user, mediaUrl);
 
     let download: { url: string; fileName: string };
     try {

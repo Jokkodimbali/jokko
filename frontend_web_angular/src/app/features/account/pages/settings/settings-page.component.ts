@@ -10,6 +10,7 @@ import { getHttpErrorMessage } from '../../../../core/http/api-response.utils';
 import { BackNavigationService } from '../../../../core/navigation/back-navigation.service';
 import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
 import { publicAssetUrl } from '../../../../shared/utils/public-asset-url';
+import { privateAssetUrl } from '../../../../shared/utils/private-asset-url';
 import { userInitials } from '../../../../shared/utils/user-initials';
 import {
   DoctorSpaceService,
@@ -350,7 +351,7 @@ export class SettingsPageComponent implements OnInit {
         label: diploma.titre,
         meta: diploma.etablissement || 'Document professionnel',
         status: diploma.statut,
-        url: publicAssetUrl(diploma.urlDocument),
+        url: privateAssetUrl(diploma.urlDocument),
       }));
     }
 

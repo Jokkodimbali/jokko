@@ -755,8 +755,15 @@ describe('MessagingModule (e2e)', () => {
     await send(
       'https://res.cloudinary.com/other/image/upload/v1/jokko/conversation-media/a.jpg',
     ).expect(400);
+    // A public (non-authenticated) asset and another user's folder are refused.
     await send(
-      'https://res.cloudinary.com/testcloud/image/upload/v1/jokko/conversation-media/a.jpg',
+      `https://res.cloudinary.com/testcloud/image/upload/v1/jokko/conversation-media/${clientUserId}/a.jpg`,
+    ).expect(400);
+    await send(
+      'https://res.cloudinary.com/testcloud/image/authenticated/v1/jokko/conversation-media/someone-else/a.jpg',
+    ).expect(400);
+    await send(
+      `https://res.cloudinary.com/testcloud/image/authenticated/v1/jokko/conversation-media/${clientUserId}/a.jpg`,
     ).expect(201);
   });
 });

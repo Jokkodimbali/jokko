@@ -211,6 +211,11 @@ describe('KycService', () => {
       });
 
       expect(result.urlPieceIdentiteRecto).toBe('https://example.com/cni.jpg');
+      expect(mockMedia.isManagedAssetUrl).toHaveBeenCalledWith(
+        'https://example.com/cni.jpg',
+        expect.stringMatching(/^jokko\/professionals\//),
+        'authenticated',
+      );
     });
 
     it('should throw when profile not found', async () => {

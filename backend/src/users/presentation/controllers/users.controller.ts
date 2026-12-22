@@ -295,6 +295,7 @@ export class UsersController {
 
   @Post('me/avatar/upload')
   @UseGuards(JwtAuthGuard)
+  @StrictRateLimit(30)
   @UseInterceptors(
     FileInterceptor('avatar', {
       limits: {
@@ -341,6 +342,7 @@ export class UsersController {
   @Post('me/professional-credentials/upload')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
+  @StrictRateLimit(30)
   @UseInterceptors(
     FileInterceptor('document', {
       storage: memoryStorage(),
@@ -373,6 +375,7 @@ export class UsersController {
         originalName: file.originalname,
         mimeType: file.mimetype,
         folder: 'jokko/medical-credentials',
+        visibility: 'authenticated',
       })
       .catch(() => {
         throw appHttpException('VALIDATION_REQUEST_INVALID');

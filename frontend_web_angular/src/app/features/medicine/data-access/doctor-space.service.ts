@@ -148,9 +148,10 @@ export class DoctorSpaceService {
       .pipe(map(() => undefined));
   }
 
-  uploadProfessionalAsset(file: File): Observable<ProfessionalUploadView> {
+  uploadProfessionalAsset(file: File, purpose?: 'kyc'): Observable<ProfessionalUploadView> {
     const formData = new FormData();
     formData.append('file', file);
+    if (purpose) formData.append('purpose', purpose);
 
     return this.http
       .post<

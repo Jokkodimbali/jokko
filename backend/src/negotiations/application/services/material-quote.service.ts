@@ -34,6 +34,25 @@ type MaterialQuoteRecord = Prisma.DevisMaterielNegotiationGetPayload<{
   select: typeof MATERIAL_QUOTE_SELECT;
 }>;
 
+const HELVETICA_WIDTHS = [
+  278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
+  278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
+  584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556,
+  833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278,
+  278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222,
+  500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500,
+  500, 334, 260, 334, 584,
+];
+const HELVETICA_BOLD_WIDTHS = [
+  278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278,
+  278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584,
+  584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611,
+  833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333,
+  278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278,
+  556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556,
+  500, 389, 280, 389, 584,
+];
+
 @Injectable()
 export class MaterialQuoteService {
   constructor(
@@ -572,12 +591,12 @@ export class MaterialQuoteService {
       '1 1 1 rg 0 0 595 842 re f',
       '0.12 0.38 0.18 rg 0 760 595 82 re f',
       '1 1 1 rg',
-      this.pdfText('JOKKO DIMBALI', margin, 802, 18, 'F2'),
-      this.pdfText('DEVIS MATÉRIEL', margin, 777, 26, 'F2'),
+      this.pdfText('JOKKO DIMBALI', margin, 810, 16, 'F2'),
+      this.pdfText('DEVIS MATÉRIEL', margin, 784, 24, 'F2'),
       this.pdfText(
         'Document joint à la réservation finalisée',
         margin,
-        762,
+        768,
         10,
         'F1',
       ),
@@ -620,7 +639,7 @@ export class MaterialQuoteService {
       '1 1 1 rg',
       this.pdfText('Désignation', 58, barY + 12, 10, 'F2'),
       this.pdfTextRight('Prix unitaire', 382, barY + 12, 10, 'F2'),
-      this.pdfTextRight('Qte', 430, barY + 12, 10, 'F2'),
+      this.pdfTextRight('Qté', 430, barY + 12, 10, 'F2'),
       this.pdfTextRight('Total', 535, barY + 12, 10, 'F2'),
     ];
 
@@ -683,12 +702,12 @@ export class MaterialQuoteService {
         ops.push('0.12 0.38 0.18 rg');
         ops.push(`315 ${totalBoxY + 50} 238 4 re f`);
         ops.push('0.05 0.07 0.10 rg');
-        ops.push(this.pdfText('TOTAL MATÉRIEL', 335, totalBoxY + 25, 11, 'F2'));
+        ops.push(this.pdfText('TOTAL MATÉRIEL', 335, totalBoxY + 34, 10, 'F2'));
         ops.push(
           this.pdfTextRight(
             `${this.formatPdfAmount(params.total)} FCFA`,
             535,
-            totalBoxY + 25,
+            totalBoxY + 12,
             15,
             'F2',
           ),
@@ -732,27 +751,27 @@ export class MaterialQuoteService {
     const objects = [
       '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
       `2 0 obj << /Type /Pages /Kids [${streams.map((_, index) => `${5 + index * 2} 0 R`).join(' ')}] /Count ${streams.length} >> endobj`,
-      '3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-      '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
+      '3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj',
+      '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj',
       ...streams.flatMap((stream, index) => [
         `${5 + index * 2} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + index * 2} 0 R >> endobj`,
-        `${6 + index * 2} 0 obj << /Length ${Buffer.byteLength(stream)} >> stream\n${stream}\nendstream endobj`,
+        `${6 + index * 2} 0 obj << /Length ${Buffer.byteLength(stream, 'latin1')} >> stream\n${stream}\nendstream endobj`,
       ]),
     ];
     let body = '%PDF-1.4\n';
     const offsets = [0];
     for (const object of objects) {
-      offsets.push(Buffer.byteLength(body));
+      offsets.push(Buffer.byteLength(body, 'latin1'));
       body += `${object}\n`;
     }
-    const xrefOffset = Buffer.byteLength(body);
+    const xrefOffset = Buffer.byteLength(body, 'latin1');
     body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
     body += offsets
       .slice(1)
       .map((offset) => `${offset.toString().padStart(10, '0')} 00000 n \n`)
       .join('');
     body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
-    return Buffer.from(body);
+    return Buffer.from(body, 'latin1');
   }
 
   /**
@@ -806,14 +825,39 @@ export class MaterialQuoteService {
     size: number,
     font: 'F1' | 'F2',
   ): number {
-    const weight = font === 'F2' ? 0.58 : 0.52;
-    return this.escapePdfText(text).length * size * weight;
+    const widths = font === 'F2' ? HELVETICA_BOLD_WIDTHS : HELVETICA_WIDTHS;
+    let total = 0;
+    for (const char of this.toWinAnsi(text)) {
+      const code = char.charCodeAt(0);
+      total += code >= 32 && code <= 126 ? widths[code - 32] : widths[65 - 32];
+    }
+    return (total * size) / 1000;
+  }
+
+  /**
+   * Standard PDF fonts read WinAnsi (Windows-1252): French accents are kept.
+   * A character that has no WinAnsi form falls back to its unaccented base.
+   */
+  private toWinAnsi(value: string): string {
+    return value
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/[\u202f\u00a0]/g, ' ')
+      .replace(/\u2026/g, '...')
+      .replace(/[^\x20-\x7e\u00a1-\u00ff\u0152\u0153\u20ac]/g, (char) =>
+        char
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^\x20-\x7e]/g, '?'),
+      );
   }
 
   private escapePdfText(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+    return this.toWinAnsi(value)
+      .replace(/\u0152/g, '\x8c')
+      .replace(/\u0153/g, '\x9c')
+      .replace(/\u20ac/g, '\x80')
       .replace(/[()\\]/g, '\\$&');
   }
 

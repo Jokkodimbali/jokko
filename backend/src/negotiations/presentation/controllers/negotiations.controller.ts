@@ -259,6 +259,8 @@ export class NegotiationsController {
       negotiationId,
     );
     response.setHeader('Content-Type', 'application/pdf');
+    response.setHeader('Cache-Control', 'private, no-store');
+    response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader(
       'Content-Disposition',
       'inline; filename="devis-materiel.pdf"',

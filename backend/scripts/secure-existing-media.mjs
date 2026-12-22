@@ -79,31 +79,60 @@ function parsePublicUrl(value) {
   return { oldUrl: value, resourceType: parts[1], publicId };
 }
 
-async function sourceUrls() {
+function isProtectedApplicationMediaUrl(value) {
+  return /^\/api\/v1\/negotiations\/[0-9a-f-]{36}\/material-quotes\.pdf$/i.test(
+    value,
+  );
+}
+
+async function sourceMediaReferences() {
   const [profiles, credentials, evidence, messages] = await Promise.all([
     prisma.profilProfessionnel.findMany({
-      select: { urlPieceIdentiteRecto: true, urlPieceIdentiteVerso: true },
+      select: {
+        id: true,
+        urlPieceIdentiteRecto: true,
+        urlPieceIdentiteVerso: true,
+      },
     }),
-    prisma.diplomeMedical.findMany({ select: { urlDocument: true } }),
-    prisma.preuveLitige.findMany({ select: { urlFichier: true } }),
+    prisma.diplomeMedical.findMany({
+      select: { id: true, urlDocument: true },
+    }),
+    prisma.preuveLitige.findMany({
+      select: { id: true, urlFichier: true },
+    }),
     prisma.message.findMany({
       where: { urlMedia: { not: null } },
-      select: { urlMedia: true },
+      select: { id: true, urlMedia: true },
     }),
   ]);
   return [
-    ...new Set(
-      [
-        ...profiles.flatMap((item) => [
-          item.urlPieceIdentiteRecto,
-          item.urlPieceIdentiteVerso,
-        ]),
-        ...credentials.map((item) => item.urlDocument),
-        ...evidence.map((item) => item.urlFichier),
-        ...messages.map((item) => item.urlMedia),
-      ].filter(Boolean),
-    ),
-  ];
+    ...profiles.flatMap((item) => [
+      item.urlPieceIdentiteRecto
+        ? {
+            location: `profilProfessionnel.urlPieceIdentiteRecto:${item.id}`,
+            value: item.urlPieceIdentiteRecto,
+          }
+        : null,
+      item.urlPieceIdentiteVerso
+        ? {
+            location: `profilProfessionnel.urlPieceIdentiteVerso:${item.id}`,
+            value: item.urlPieceIdentiteVerso,
+          }
+        : null,
+    ]),
+    ...credentials.map((item) => ({
+      location: `diplomeMedical.urlDocument:${item.id}`,
+      value: item.urlDocument,
+    })),
+    ...evidence.map((item) => ({
+      location: `preuveLitige.urlFichier:${item.id}`,
+      value: item.urlFichier,
+    })),
+    ...messages.map((item) => ({
+      location: `message.urlMedia:${item.id}`,
+      value: item.urlMedia,
+    })),
+  ].filter((item) => item?.value);
 }
 
 async function orphanedPublicAssets(referencedAssets) {
@@ -201,7 +230,8 @@ async function migrateAsset(asset) {
 }
 
 try {
-  const urls = await sourceUrls();
+  const references = await sourceMediaReferences();
+  const urls = [...new Set(references.map((reference) => reference.value))];
   const referencedAssets = urls.map(parsePublicUrl).filter(Boolean);
   const orphanedAssets = process.argv.includes('--scan-cloudinary')
     ? await orphanedPublicAssets(referencedAssets)
@@ -219,10 +249,17 @@ try {
       return false;
     }
   }).length;
+  const alreadyProtectedApplicationMedia = urls.filter(
+    isProtectedApplicationMediaUrl,
+  ).length;
   const unrecognized =
-    urls.length - referencedAssets.length - alreadyAuthenticated;
+    urls.length -
+    referencedAssets.length -
+    alreadyAuthenticated -
+    alreadyProtectedApplicationMedia;
   const unexpectedKinds = urls
     .filter((value) => !parsePublicUrl(value))
+    .filter((value) => !isProtectedApplicationMediaUrl(value))
     .filter((value) => {
       try {
         const url = new URL(value);
@@ -245,6 +282,29 @@ try {
         return 'invalid-url';
       }
     });
+  const unrecognizedValues = new Set(
+    urls.filter((value) => {
+      if (parsePublicUrl(value)) return false;
+      if (isProtectedApplicationMediaUrl(value)) return false;
+      try {
+        const url = new URL(value);
+        return !(
+          url.hostname === 'res.cloudinary.com' &&
+          url.pathname.startsWith(`/${cloudName}/`) &&
+          url.pathname.includes('/authenticated/')
+        );
+      } catch {
+        return true;
+      }
+    }),
+  );
+  const unrecognizedLocations = [
+    ...new Set(
+      references
+        .filter((reference) => unrecognizedValues.has(reference.value))
+        .map((reference) => reference.location),
+    ),
+  ];
   console.log(
     JSON.stringify({
       databaseHost,
@@ -252,8 +312,10 @@ try {
       publicAssetsToSecure: assets.length,
       orphanedPublicAssets: orphanedAssets.length,
       alreadyAuthenticated,
+      alreadyProtectedApplicationMedia,
       unrecognized,
       unexpectedKinds,
+      unrecognizedLocations,
       mode: apply ? 'apply' : 'dry-run',
     }),
   );

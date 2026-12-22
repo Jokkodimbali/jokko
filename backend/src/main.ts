@@ -12,6 +12,7 @@ import { ApiExceptionFilter } from './core/http/api-exception.filter';
 import { buildValidationException } from './core/http/validation-exception.factory';
 import { API_DOCS } from './core/messages/api-docs.messages';
 import { buildCorsOptions, parseCorsOrigins } from './core/config/cors.config';
+import { isAllowedCookieMutation } from './core/http/cookie-csrf';
 
 function applyCorsHeaders(
   request: Request,
@@ -70,6 +71,15 @@ async function bootstrap() {
       return;
     }
 
+    if (!isAllowedCookieMutation(request, configuredCorsOrigins)) {
+      response.status(403).json({
+        statusCode: 403,
+        errorCode: 'AUTH_CSRF_FORBIDDEN',
+        message: 'Origine de la requête non autorisée.',
+      });
+      return;
+    }
+
     next();
   });
   app.use(
@@ -96,37 +106,50 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
 
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle(API_DOCS.swagger.title)
-    .setDescription(API_DOCS.swagger.description)
-    .setVersion(API_DOCS.swagger.version)
-    .addServer(
-      API_DOCS.swagger.localServerUrl,
-      API_DOCS.swagger.localServerDescription,
-    )
-    .addServer(
-      API_DOCS.swagger.renderServerUrl,
-      API_DOCS.swagger.renderServerDescription,
-    )
-    .addBearerAuth({
-      type: 'http',
-      scheme: 'bearer',
-      bearerFormat: 'JWT',
-      description: API_DOCS.swagger.bearerDescription,
-    })
-    .build();
+  // The API documentation maps every route for an attacker: it stays off in
+  // production unless ENABLE_API_DOCS=true is set explicitly.
+  const docsEnabled =
+    configService.get<string>('NODE_ENV') !== 'production' ||
+    configService.get<string>('ENABLE_API_DOCS') === 'true';
+  if (docsEnabled) {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle(API_DOCS.swagger.title)
+      .setDescription(API_DOCS.swagger.description)
+      .setVersion(API_DOCS.swagger.version)
+      .addServer(
+        API_DOCS.swagger.localServerUrl,
+        API_DOCS.swagger.localServerDescription,
+      )
+      .addServer(
+        API_DOCS.swagger.renderServerUrl,
+        API_DOCS.swagger.renderServerDescription,
+      )
+      .addBearerAuth({
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: API_DOCS.swagger.bearerDescription,
+      })
+      .build();
 
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup(API_DOCS.swagger.docsPath, app, swaggerDocument, {
-    swaggerOptions: {
-      persistAuthorization: true,
-      docExpansion: 'none',
-      tagsSorter: 'alpha',
-      operationsSorter: 'alpha',
-    },
-  });
+    const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup(API_DOCS.swagger.docsPath, app, swaggerDocument, {
+      swaggerOptions: {
+        persistAuthorization: true,
+        docExpansion: 'none',
+        tagsSorter: 'alpha',
+        operationsSorter: 'alpha',
+      },
+    });
+  }
 
   const port = configService.get<number>('PORT') ?? 3000;
-  await app.listen(port);
+  const server = await app.listen(port);
+  // Slow-connection (Slowloris) protection: a client has 15 s to send its
+  // headers and 60 s for a whole request; idle keep-alive sockets close early.
+  server.headersTimeout = 15_000;
+  server.requestTimeout = 60_000;
+  server.keepAliveTimeout = 5_000;
+  server.maxHeadersCount = 100;
 }
 void bootstrap();

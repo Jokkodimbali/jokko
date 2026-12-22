@@ -34,6 +34,43 @@ describe('CloudinaryMediaService.isManagedAssetUrl', () => {
     ).toBe(true);
   });
 
+  it('requires authenticated delivery for a private document', () => {
+    expect(
+      configured.isManagedAssetUrl(
+        'https://res.cloudinary.com/jokko-cloud/image/upload/v1/jokko/professionals/card.jpg',
+        folder,
+        'authenticated',
+      ),
+    ).toBe(false);
+    expect(
+      configured.isManagedAssetUrl(
+        'https://res.cloudinary.com/jokko-cloud/image/authenticated/v1/jokko/professionals/card.jpg',
+        folder,
+        'authenticated',
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects a private document uploaded under another user folder', () => {
+    const otherUserUrl =
+      'https://res.cloudinary.com/jokko-cloud/image/authenticated/v1/jokko/professionals/user-2/card.jpg';
+    expect(
+      configured.isManagedAssetUrl(
+        otherUserUrl,
+        'jokko/professionals/user-1',
+        'authenticated',
+      ),
+    ).toBe(false);
+  });
+
+  it('never signs a delivery URL from another host', () => {
+    expect(() =>
+      configured.createPrivateDownloadUrl(
+        'https://evil.example/jokko-cloud/image/authenticated/v1/jokko/conversation-media/file.jpg',
+      ),
+    ).toThrow('CLOUDINARY_DELIVERY_URL_INVALID');
+  });
+
   it.each([
     [
       'another host',
@@ -76,5 +113,51 @@ describe('CloudinaryMediaService.isManagedAssetUrl', () => {
     expect(service.isManagedAssetUrl('https://example.com/a.jpg', folder)).toBe(
       false,
     );
+  });
+});
+
+describe('CloudinaryMediaService.upload', () => {
+  const service = buildService({
+    CLOUDINARY_CLOUD_NAME: 'jokko-cloud',
+    CLOUDINARY_API_KEY: 'key',
+    CLOUDINARY_API_SECRET: 'signing-key-for-tests',
+  });
+  const originalFetch = globalThis.fetch;
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('sends sensitive uploads as authenticated and leaves public images public', async () => {
+    const types: string[] = [];
+    globalThis.fetch = jest.fn(async (_url, options) => {
+      const body = (options as RequestInit).body as FormData;
+      const type = body.get('type');
+      if (typeof type !== 'string') throw new Error('Missing delivery type');
+      types.push(type);
+      return new Response(
+        JSON.stringify({
+          secure_url: `https://res.cloudinary.com/jokko-cloud/image/${type}/v1/jokko/file.jpg`,
+          public_id: 'jokko/file',
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    }) as typeof fetch;
+
+    const file = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 16]);
+    await service.upload({
+      buffer: file,
+      originalName: 'card.jpg',
+      mimeType: 'image/jpeg',
+      folder: 'jokko/professionals',
+      visibility: 'authenticated',
+    });
+    await service.upload({
+      buffer: file,
+      originalName: 'portfolio.jpg',
+      mimeType: 'image/jpeg',
+      folder: 'jokko/professionals',
+    });
+    expect(types).toEqual(['authenticated', 'upload']);
   });
 });

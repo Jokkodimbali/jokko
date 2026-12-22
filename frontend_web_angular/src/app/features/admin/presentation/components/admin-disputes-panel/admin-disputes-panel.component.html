@@ -77,7 +77,7 @@
           <strong>Preuves ajoutées</strong>
           <a
             *ngFor="let evidence of dispute.evidence"
-            [href]="evidence.fileUrl"
+            [href]="privateAssetUrl(evidence.fileUrl)"
             target="_blank"
             rel="noreferrer"
           >
@@ -97,7 +97,7 @@
         >
           <strong>{{ message.author }}</strong>
           <p>{{ message.content }}</p>
-          <a *ngIf="message.mediaUrl" [href]="message.mediaUrl" target="_blank" rel="noreferrer"
+          <a *ngIf="message.mediaUrl" [href]="privateAssetUrl(message.mediaUrl)" target="_blank" rel="noreferrer"
             >Voir le média</a
           >
         </article>

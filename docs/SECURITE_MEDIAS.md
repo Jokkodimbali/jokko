@@ -1,0 +1,24 @@
+# Médias privés et migration Cloudinary
+
+Les nouveaux justificatifs KYC, diplômes médicaux, preuves de litige et pièces jointes de conversation sont envoyés avec le type Cloudinary `authenticated`. Les images de portfolio, bannières et avatars restent publiques. La lecture des fichiers privés passe par `GET /api/v1/media/private?url=...`, qui vérifie la référence du fichier en base et les droits du demandeur.
+
+Les fichiers déjà envoyés avec le type `upload` restent publics tant qu'ils ne sont pas déplacés dans Cloudinary. Le script `backend/scripts/secure-existing-media.mjs` prépare leur migration. Il couvre les références en base et les fichiers publics non référencés dans les dossiers dédiés aux pièces jointes, litiges et diplômes. Le dossier `jokko/professionals` contient aussi des images publiques : le script ne déplace dans ce dossier que les pièces KYC référencées en base.
+
+Depuis `backend/`, avec `DATABASE_URL` et `CLOUDINARY_URL` configurés :
+
+```bash
+node scripts/secure-existing-media.mjs --scan-cloudinary
+```
+
+Le mode par défaut est une simulation en lecture seule. Il affiche le serveur de base de données, le nom du compte Cloudinary et des nombres de fichiers, sans afficher les URL ni les documents. Vérifier ces trois valeurs et sauvegarder la base avant l'application. Le script refuse toute application si `unrecognized` est supérieur à zéro : chaque référence historique doit être identifiée et corrigée avant de déplacer les fichiers. Pour appliquer le lot **après validation de la cible et du nombre exact** :
+
+```bash
+node scripts/secure-existing-media.mjs --scan-cloudinary --apply \
+  --expected-db-host=<hote-confirme> \
+  --expected-cloud=<compte-confirme> \
+  --confirm-asset-count=<nombre-confirme>
+```
+
+Le script déplace chaque fichier avec `to_type=authenticated` et `invalidate=true`, puis met à jour ses références en base. Une reprise est possible : refaire une simulation et utiliser son nouveau nombre. Si un document sensible est aussi utilisé comme image publique de portfolio, bannière ou avatar, le script s'arrête pour éviter de casser ce parcours ; il faut alors séparer les deux usages avant de reprendre.
+
+Après l'application, refaire la simulation : `publicAssetsToSecure` et `unrecognized` doivent valoir zéro. Vérifier aussi qu'une ancienne URL Cloudinary sans signature est refusée, que le propriétaire et l'administrateur peuvent ouvrir le document via l'API, et qu'un autre compte reçoit `403`. L'invalidation du CDN peut prendre quelques minutes. Déployer ensemble le backend et le frontend qui utilisent la nouvelle route avant d'appliquer la migration.

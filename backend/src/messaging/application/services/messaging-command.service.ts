@@ -309,7 +309,8 @@ export class MessagingCommandService extends MessagingAppService {
       mediaUrl &&
       !this.cloudinaryMedia.isManagedAssetUrl(
         mediaUrl,
-        'jokko/conversation-media',
+        `jokko/conversation-media/${requestUser.sub}`,
+        'authenticated',
       )
     ) {
       throw appHttpException('MESSAGING_MEDIA_URL_FORBIDDEN');

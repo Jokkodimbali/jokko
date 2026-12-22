@@ -4,6 +4,7 @@ import { interval, map } from 'rxjs';
 import { Component, EventEmitter, Input, OnChanges, Output, computed, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { AdminDisputeCase, AdminDisputeMessage } from '../../../data-access/admin.models';
+import { privateAssetUrl } from '../../../../../shared/utils/private-asset-url';
 
 type DisputeAction =
   | 'review'
@@ -40,6 +41,7 @@ type FinancialDecisionState = {
   styleUrl: './admin-disputes-panel.component.scss',
 })
 export class AdminDisputesPanelComponent implements OnChanges {
+  protected readonly privateAssetUrl = privateAssetUrl;
   @Input({ required: true }) disputes: AdminDisputeCase[] = [];
   @Input() isLoading = false;
   @Input() isLoadingMore = false;

@@ -88,7 +88,7 @@ export function buildInvoiceDocument(data: InvoiceDocument): string {
 .invoice-heading{flex:0 0 230px;min-width:0;margin-left:auto;text-align:center}
 .invoice-reference{font-size:11px;overflow-wrap:anywhere;color:#667085}
 .invoice-status-slot{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px}
-.invoice-status{display:flex;align-items:center;justify-content:center;height:28px;line-height:1;text-align:center;white-space:nowrap;background:#f3e9df;color:#865221;font-size:12px;font-weight:700;padding:0 12px;border-radius:20px}
+.invoice-status{display:flex;align-items:center;justify-content:center;height:28px;line-height:1;text-align:center;white-space:nowrap;background:#f3e9df;color:#865221;font-size:12px;font-weight:700;padding:8px 12px 0;box-sizing:border-box;border-radius:20px}
 .invoice-badge-text{display:block;line-height:1;position:relative;top:-1px}
 /* html2canvas places glyphs lower than the browser in the PDF capture frame. */
 .invoice-sheet .invoice-badge-text{top:-7px}
@@ -102,14 +102,14 @@ export function buildInvoiceDocument(data: InvoiceDocument): string {
 .invoice-location{border:1px solid #e7ded3;border-radius:12px;padding:16px 20px;margin-bottom:25px;overflow-wrap:anywhere}
 .invoice-location__head{display:flex;align-items:center;justify-content:space-between;gap:14px}.invoice-location__head .invoice-caption{margin:0}
 .invoice-mode-slot{display:flex;align-items:center;justify-content:center;min-width:210px;max-width:60%}
-.invoice-mode{display:flex;align-items:center;justify-content:center;gap:5px;height:28px;line-height:1;text-align:center;white-space:nowrap;font-size:12px;font-weight:700;color:#865221;background:#f3e9df;border-radius:999px;padding:0 12px}
+.invoice-mode{display:flex;align-items:center;justify-content:center;gap:5px;height:28px;line-height:1;text-align:center;white-space:nowrap;font-size:12px;font-weight:700;color:#865221;background:#f3e9df;border-radius:999px;padding:8px 12px 0;box-sizing:border-box}
 .invoice-mode__icon{display:block;flex:none}
 .invoice-mode.is-client{background:#fadbd8;color:#a8322a}.invoice-mode.is-provider{background:#d6efd8;color:#1f6b33}.invoice-mode.is-parcel{background:#f3e6d6;color:#865221}
 .invoice-location p{color:#53636d;font-size:13px}
 .invoice-route{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:11px}
 .invoice-route strong{font-size:13px;color:#865221}.invoice-route>div+div strong{color:#287884}
 .invoice-route p{margin:3px 0;font-size:12px}
-.system-invoice table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.system-invoice table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px;line-height:1.5}
 .system-invoice th{text-align:left;background:#f7f3ee;color:#865221;padding:12px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;border:0}
 .system-invoice th:first-child{width:60%}.system-invoice th:nth-child(2){width:10%}
 .system-invoice td{padding:15px 14px;border:0;border-bottom:1px solid #ece7e1;vertical-align:top;overflow-wrap:anywhere}

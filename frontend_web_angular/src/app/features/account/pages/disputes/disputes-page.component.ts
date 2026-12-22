@@ -9,6 +9,7 @@ import { getHttpErrorMessage } from '../../../../core/http/api-response.utils';
 import { BackNavigationService } from '../../../../core/navigation/back-navigation.service';
 import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
 import { AppPaginationComponent } from '../../../../shared/ui/app-pagination/app-pagination.component';
+import { PrivateMediaSrcDirective } from '../../../../shared/ui/private-media-src.directive';
 import {
   reservationStatusLabel,
   reservationStatusTone,
@@ -40,6 +41,7 @@ const DISPUTE_EVIDENCE_MAX_SIZE_BYTES = 10 * 1024 * 1024;
     LucideAngularModule,
     AppFooterComponent,
     AppPaginationComponent,
+    PrivateMediaSrcDirective,
   ],
   templateUrl: './disputes-page.component.html',
   styleUrl: './disputes-page.component.scss',

@@ -30,6 +30,7 @@ import {
 import { createApiResponse } from '../../../shared/dto/api-response.dto';
 import { CloudinaryMediaService } from '../../../shared/media/cloudinary-media.service';
 import { DisputesFacade } from '../../application/services/disputes-facade.service';
+import { StrictRateLimit } from '../../../core/http/strict-rate-limit';
 
 type UploadedDisputeEvidenceFile = {
   buffer: Buffer;
@@ -76,6 +77,7 @@ export class UserDisputeEvidenceController {
 
   @Post('evidence')
   @HttpCode(HttpStatus.CREATED)
+  @StrictRateLimit(30)
   @UseInterceptors(
     FilesInterceptor('evidence', 4, {
       storage: memoryStorage(),
@@ -122,6 +124,7 @@ export class UserDisputeEvidenceController {
             originalName: file.originalname,
             mimeType: file.mimetype,
             folder: 'jokko/dispute-evidence',
+            visibility: 'authenticated',
           })
           .catch((error: unknown) => {
             const details =

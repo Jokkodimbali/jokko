@@ -17,6 +17,10 @@ export class AppointmentDocumentRendererService {
   <style>
     body{font-family:var(--font-app,Inter,system-ui,sans-serif);color:#111827;margin:0;background:#f8fafc}
     .sheet{background:#fff;margin:24px auto;max-width:820px;padding:42px;border:1px solid #e5e7eb}
+    /* html2canvas draws text glyph by glyph: it ignores word-spacing, kerning and ligatures,
+       which made words look unevenly spaced in the downloaded PDF. The layout is measured
+       with the same simple rules so what is measured is what is drawn. */
+    *{word-spacing:normal!important;font-kerning:none;font-variant-ligatures:none;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
     @media print{body{background:#fff}.sheet{border:0;margin:0;max-width:none}}
     body.invoice-document{background:#fff}.sheet.invoice-sheet{border:0;border-radius:0;box-shadow:none;margin:0;max-width:none;min-height:1123px;overflow:visible;padding:0;width:794px}
     .sheet.prescription-sheet{border-radius:0;box-shadow:none;max-width:none;width:794px}
@@ -109,22 +113,33 @@ export class AppointmentDocumentRendererService {
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
     const pageSliceHeight = Math.floor((canvas.width * pageHeight) / pageWidth);
-    const minimumSliceHeight = Math.floor(pageSliceHeight * 0.72);
+    // Continuation pages keep a clean margin above and below the content.
+    const pageMargin = Math.round((28 * canvas.width) / pageWidth);
     let sourceY = 0;
     let pageIndex = 0;
 
     while (sourceY < canvas.height) {
+      const topOffset = pageIndex > 0 ? pageMargin : 0;
+      const lastPageCapacity = pageSliceHeight - topOffset;
+      const capacity = lastPageCapacity - pageMargin;
       const remainingHeight = canvas.height - sourceY;
       const sliceHeight =
-        remainingHeight <= pageSliceHeight
+        // A 1 px rounding excess must not create an extra, blank page.
+        remainingHeight <= Math.ceil(lastPageCapacity * 1.01)
           ? remainingHeight
           : this.findSafePageSliceHeight(
               canvas,
               sourceY,
-              pageSliceHeight,
-              minimumSliceHeight,
+              capacity,
+              Math.floor(capacity * 0.72),
               protectedRanges,
             );
+
+      // The empty tail of a page (its minimum height) is not worth a page.
+      if (pageIndex > 0 && this.isBlankSlice(canvas, sourceY, sliceHeight)) {
+        break;
+      }
+
       const pageCanvas = document.createElement('canvas');
       pageCanvas.width = canvas.width;
       pageCanvas.height = sliceHeight;
@@ -153,10 +168,22 @@ export class AppointmentDocumentRendererService {
 
       const pageImage = pageCanvas.toDataURL('image/png', 1);
       const renderedHeight = (sliceHeight * pageWidth) / canvas.width;
-      pdf.addImage(pageImage, 'PNG', 0, 0, pageWidth, renderedHeight, undefined, 'FAST');
+      const renderedTop = (topOffset * pageWidth) / canvas.width;
+      pdf.addImage(pageImage, 'PNG', 0, renderedTop, pageWidth, renderedHeight, undefined, 'FAST');
       sourceY += sliceHeight;
       pageIndex += 1;
     }
+  }
+
+  private isBlankSlice(canvas: HTMLCanvasElement, sourceY: number, height: number): boolean {
+    const context = canvas.getContext('2d');
+    if (!context) return false;
+    for (let y = sourceY; y < sourceY + height; y += 6) {
+      if (!this.isMostlyBlankCanvasRow(context, canvas.width, Math.min(y, canvas.height - 1))) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private findSafePageSliceHeight(
@@ -178,18 +205,31 @@ export class AppointmentDocumentRendererService {
       preferredHeight,
       protectedRanges,
     );
-    if (protectedCut !== null) return protectedCut;
+    // The layout and the drawn canvas can drift by a few pixels over a long table:
+    // a cut announced by the layout is only kept if the pixels there are really blank.
+    let scanFrom = end;
+    if (protectedCut !== null) {
+      const cutY = sourceY + protectedCut;
+      const clearBand = [-6, 0, 6].every((delta) =>
+        this.isMostlyBlankCanvasRow(context, canvas.width, Math.max(0, Math.min(cutY + delta, canvas.height - 1))),
+      );
+      if (clearBand) return protectedCut;
+      scanFrom = Math.min(cutY, end);
+    }
 
     const scanStep = 4;
     const blankRunNeeded = 18;
-    let bestCut = end;
+    let bestCut = scanFrom;
     let blankRun = 0;
+    let found = false;
 
-    for (let y = end; y >= start; y -= scanStep) {
+    for (let y = scanFrom; y >= start; y -= scanStep) {
       if (this.isMostlyBlankCanvasRow(context, canvas.width, y)) {
         blankRun += scanStep;
         if (blankRun >= blankRunNeeded) {
-          bestCut = y + blankRun;
+          // Cut in the middle of the empty band, never against the next line of text.
+          bestCut = y + Math.floor(blankRun / 2);
+          found = true;
           break;
         }
       } else {
@@ -197,6 +237,7 @@ export class AppointmentDocumentRendererService {
       }
     }
 
+    if (!found && protectedCut !== null) return protectedCut;
     return Math.max(minimumHeight, Math.min(preferredHeight, bestCut - sourceY));
   }
 

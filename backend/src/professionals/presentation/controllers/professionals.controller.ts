@@ -55,6 +55,7 @@ import {
   ApiStandardSuccessResponse,
 } from '../../../shared/swagger/api-response-swagger.dto';
 import { SWAGGER_RESPONSE_EXAMPLES } from '../../../shared/swagger/swagger-response.examples';
+import { StrictRateLimit } from '../../../core/http/strict-rate-limit';
 
 type UploadedProfessionalAssetFile = {
   buffer: Buffer;
@@ -382,6 +383,7 @@ export class ProfessionalsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @HttpCode(HttpStatus.CREATED)
+  @StrictRateLimit(30)
   @UseInterceptors(
     FileInterceptor('file', {
       storage: memoryStorage(),
@@ -402,6 +404,7 @@ export class ProfessionalsController {
   async uploadMyProfessionalAsset(
     @CurrentUser() user: AuthUser,
     @UploadedFile() file: UploadedProfessionalAssetFile | undefined,
+    @Body('purpose') purpose?: string,
   ) {
     // These files are KYC documents, diplomas and portfolio pictures: only
     // professionals have a use for them.
@@ -412,13 +415,17 @@ export class ProfessionalsController {
     if (!file || !matchesDeclaredFileType(file.buffer, file.mimetype)) {
       throw appHttpException('VALIDATION_REQUEST_INVALID');
     }
+    if (purpose !== undefined && purpose !== 'kyc') {
+      throw appHttpException('VALIDATION_REQUEST_INVALID');
+    }
 
     const uploaded = await this.cloudinaryMedia
       .upload({
         buffer: file.buffer,
         originalName: file.originalname,
         mimeType: file.mimetype,
-        folder: 'jokko/professionals',
+        folder: `jokko/professionals/${user.sub}`,
+        visibility: purpose === 'kyc' ? 'authenticated' : 'public',
       })
       .catch(() => {
         throw appHttpException('VALIDATION_REQUEST_INVALID');

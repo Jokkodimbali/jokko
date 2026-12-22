@@ -3,12 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import { createHash, randomUUID } from 'node:crypto';
 import { parse } from 'node:path';
 import { v2 as cloudinary } from 'cloudinary';
+import { isSafeUploadContent } from './file-signature';
 
 export type CloudinaryUploadInput = {
   buffer: Buffer;
   originalName: string;
   mimeType: string;
   folder: string;
+  visibility?: 'public' | 'authenticated';
 };
 
 export type CloudinaryUploadResult = {
@@ -46,19 +48,25 @@ export class CloudinaryMediaService {
   constructor(private readonly configService: ConfigService) {}
 
   async upload(input: CloudinaryUploadInput): Promise<CloudinaryUploadResult> {
+    // Every upload of the platform goes through here: the real content must
+    // match the declared type and carry no active payload.
+    if (!isSafeUploadContent(input.buffer, input.mimeType)) {
+      this.logger.warn(
+        `Upload refusé : le contenu de "${input.originalName}" ne correspond pas au type ${input.mimeType} ou contient du contenu actif.`,
+      );
+      throw new Error('UNSAFE_UPLOAD_CONTENT');
+    }
+
     const config = this.readConfig();
     this.configureSdk(config);
     const timestamp = Math.floor(Date.now() / 1000).toString();
     const publicId = this.buildPublicId(input.originalName);
     const folder = this.normalizeFolder(input.folder);
     const resourceType = this.resourceTypeFor(input.mimeType);
+    const deliveryType =
+      input.visibility === 'authenticated' ? 'authenticated' : 'upload';
     const signature = this.sign(
-      {
-        access_mode: 'public',
-        folder,
-        public_id: publicId,
-        timestamp,
-      },
+      { folder, public_id: publicId, timestamp, type: deliveryType },
       config.apiSecret,
     );
 
@@ -70,7 +78,7 @@ export class CloudinaryMediaService {
     );
     formData.append('api_key', config.apiKey);
     formData.append('timestamp', timestamp);
-    formData.append('access_mode', 'public');
+    formData.append('type', deliveryType);
     formData.append('folder', folder);
     formData.append('public_id', publicId);
     formData.append('signature', signature);
@@ -150,7 +158,11 @@ export class CloudinaryMediaService {
    * Without Cloudinary credentials (local development) the check is skipped,
    * but it always fails closed in production.
    */
-  isManagedAssetUrl(rawUrl: string, folderPrefix: string): boolean {
+  isManagedAssetUrl(
+    rawUrl: string,
+    folderPrefix: string,
+    requiredDeliveryType?: 'authenticated',
+  ): boolean {
     let config: CloudinaryConfig;
     try {
       config = this.readConfig();
@@ -174,6 +186,12 @@ export class CloudinaryMediaService {
         .filter(Boolean)
         .map((part) => decodeURIComponent(part));
       if (parts[0] !== config.cloudName) return false;
+      if (!['image', 'video', 'raw'].includes(parts[1])) return false;
+      if (!['upload', 'private', 'authenticated'].includes(parts[2])) {
+        return false;
+      }
+      if (requiredDeliveryType && parts[2] !== requiredDeliveryType)
+        return false;
 
       // <cloud>/<resource_type>/<delivery_type>/[s--signature--/][v123/]<folder>/...
       let rest = parts.slice(3);
@@ -236,9 +254,17 @@ export class CloudinaryMediaService {
     fileName: string;
   } {
     const url = new URL(secureUrl);
+    if (
+      url.protocol !== 'https:' ||
+      url.hostname !== 'res.cloudinary.com' ||
+      url.username ||
+      url.password
+    ) {
+      throw new Error('CLOUDINARY_DELIVERY_URL_INVALID');
+    }
     const parts = url.pathname.split('/').filter(Boolean);
-    const cloudNameIndex = parts.indexOf(expectedCloudName);
-    if (cloudNameIndex < 0) {
+    const cloudNameIndex = 0;
+    if (parts[cloudNameIndex] !== expectedCloudName) {
       throw new Error('CLOUDINARY_DELIVERY_URL_INVALID');
     }
     const resourceType = parts[cloudNameIndex + 1];

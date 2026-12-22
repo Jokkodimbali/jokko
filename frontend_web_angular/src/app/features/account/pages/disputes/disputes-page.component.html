@@ -191,7 +191,7 @@
                   <div class="disputes-page__evidence-preview-container">
                     <img
                       *ngIf="isImageEvidence(file); else docIcon"
-                      [src]="file.fileUrl"
+                      [appPrivateMediaSrc]="file.fileUrl"
                       alt="Preuve"
                       class="disputes-page__evidence-img"
                     />

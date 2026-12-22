@@ -111,7 +111,7 @@
 }
 
 .appointment-detail__work-map {
-  background: #dbe7ef;
+  background: #e4edf6;
   height: 289px;
   overflow: hidden;
   position: relative;
@@ -121,7 +121,7 @@
   align-items: center;
   background: #ffffff;
   border-radius: 999px;
-  color: #11803c;
+  color: #008638;
   display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 850;
@@ -135,9 +135,9 @@
 }
 
 .appointment-detail__arrived-badge lucide-icon {
-  background: #e7f8ee;
+  background: #ecfdf3;
   border-radius: 50%;
-  color: #1aa355;
+  color: #00a85d;
 }
 
 .appointment-detail__work-radius {
@@ -164,7 +164,7 @@
 }
 
 .appointment-detail__work-avatar {
-  border: 3px solid #24a86d;
+  border: 3px solid #18a874;
   border-radius: 50%;
   bottom: 102px;
   height: 38px;
@@ -185,7 +185,7 @@
 
 .appointment-detail__work-icon {
   align-items: center;
-  background: #eef0ff;
+  background: #eef2ff;
   border-radius: 6px;
   color: #435cef;
   display: inline-flex;
@@ -201,7 +201,7 @@
 }
 
 .appointment-detail__work-info p {
-  color: #8b95a5;
+  color: #9299a4;
   font-size: delivery-type.$emphasis;
   font-weight: 650;
   margin: 0;
@@ -215,9 +215,9 @@
 }
 
 .appointment-detail__work-facts strong {
-  border: 1px solid #e6ecf4;
+  border: 1px solid #e4edf6;
   border-radius: 7px;
-  color: #05070b;
+  color: #000000;
   display: grid;
   font-size: delivery-type.$caption;
   font-weight: 950;
@@ -228,7 +228,7 @@
 
 .appointment-detail__work-facts small {
   align-items: center;
-  color: #929daa;
+  color: #9299a4;
   display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 900;
@@ -248,7 +248,7 @@
 
 .appointment-detail__route-layout--client .appointment-detail__live-map {
   background: #ffffff;
-  border: 1px solid #edf0f2;
+  border: 1px solid #edf0f4;
   border-radius: 28px;
   box-shadow: 0 12px 30px rgba(16, 24, 40, 0.04);
   grid-row: 1;
@@ -260,7 +260,7 @@
 
 .appointment-detail__route-layout--provider .appointment-detail__live-map {
   background: #ffffff;
-  border: 1px solid #edf0f2;
+  border: 1px solid #edf0f4;
   border-radius: 32px;
   box-shadow: 0 12px 30px rgba(16, 24, 40, 0.04);
   grid-column: 1;
@@ -378,7 +378,7 @@
 }
 
 .appointment-detail__provider-console-ready p {
-  color: #9da4b3;
+  color: #98a2b3;
   font-size: delivery-type.$caption;
   font-weight: 950;
   letter-spacing: 0.32em;
@@ -387,7 +387,7 @@
 }
 
 .appointment-detail__provider-console-ready h2 {
-  color: #955d24;
+  color: var(--color-brand);
   font-size: clamp(56px, 9vw, 120px);
   font-weight: 950;
   letter-spacing: 0;
@@ -414,7 +414,7 @@
 
 .appointment-detail__provider-console-ready small,
 .appointment-detail__provider-console-done p {
-  color: #7f8793;
+  color: #7b8490;
   display: block;
   font-size: delivery-type.$emphasis;
   font-weight: 500;
@@ -426,7 +426,7 @@
 .appointment-detail__provider-console-ready button,
 .appointment-detail__provider-console-done button {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border: 0;
   border-radius: 16px;
   box-shadow: 0 20px 42px rgba(149, 93, 36, 0.22);
@@ -482,9 +482,9 @@
 
 .appointment-detail__provider-console-ready button.is-outline {
   background: #ffffff;
-  border: 1px solid #eadccd;
+  border: 1px solid #ead7c4;
   box-shadow: none;
-  color: #955d24;
+  color: var(--color-brand);
   margin-top: 14px;
   min-height: 44px;
   padding: 0 28px;
@@ -504,7 +504,7 @@
 
 .appointment-detail__medical-head {
   align-items: flex-start;
-  border-bottom: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f4;
   display: flex;
   gap: 18px;
   justify-content: space-between;
@@ -532,7 +532,7 @@
 }
 
 .appointment-detail__medical-head h2 {
-  color: #05070b;
+  color: #000000;
   font-size: 34px;
   font-weight: 950;
   letter-spacing: 0;
@@ -549,10 +549,10 @@
 
 .appointment-detail__medical-head > strong {
   align-items: center;
-  background: #fff8f1;
-  border: 1px solid #eadccd;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 999px;
-  color: #865221;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 auto;
   font-size: delivery-type.$body;
@@ -570,8 +570,8 @@
 }
 
 .appointment-detail__medical-card {
-  background: #fbfaf8;
-  border: 1px solid #efe5dc;
+  background: #ffffff;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   display: grid;
   gap: 13px;
@@ -586,7 +586,7 @@
 
 .appointment-detail__medical-card-head {
   align-items: flex-start;
-  color: #865221;
+  color: var(--color-brand);
   display: flex;
   gap: 10px;
 }
@@ -614,7 +614,7 @@
 
 .appointment-detail__medical-input input {
   background: #ffffff;
-  border: 1px solid #e4d7ca;
+  border: 1px solid #ddcfc4;
   border-radius: 12px;
   color: #111827;
   font: inherit;
@@ -636,7 +636,7 @@
 }
 
 .appointment-detail__medical-input button {
-  background: #865221;
+  background: var(--color-brand);
   color: #ffffff;
   height: 42px;
   min-height: 42px;
@@ -651,9 +651,9 @@
 
 .appointment-detail__medical-suggestions button {
   background: #ffffff;
-  border: 1px solid #eadccd;
+  border: 1px solid #ead7c4;
   border-radius: 999px;
-  color: #865221;
+  color: var(--color-brand);
   cursor: pointer;
   font-size: delivery-type.$caption;
   font-weight: 850;
@@ -672,7 +672,7 @@
 .appointment-detail__medical-list li {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #edf0f2;
+  border: 1px solid #edf0f4;
   border-radius: 12px;
   color: #111827;
   display: grid;
@@ -695,7 +695,7 @@
 }
 
 .appointment-detail__medical-list button {
-  background: #fff1f2;
+  background: #fff0ee;
   color: #b4232f;
   height: 30px;
   width: 30px;
@@ -703,7 +703,7 @@
 
 .appointment-detail__medical-actions {
   align-items: center;
-  border-top: 1px solid #edf0f2;
+  border-top: 1px solid #edf0f4;
   display: flex;
   gap: 10px;
   justify-content: flex-end;
@@ -727,13 +727,13 @@
 
 .appointment-detail__medical-actions .is-soft,
 .appointment-detail__prescription-actions button:last-child {
-  background: #fff8f1;
-  color: #865221;
+  background: #fffaf4;
+  color: var(--color-brand);
 }
 
 .appointment-detail__medical-actions .is-primary,
 .appointment-detail__prescription-actions button:first-child {
-  background: #865221;
+  background: var(--color-brand);
   color: #ffffff;
 }
 
@@ -756,8 +756,8 @@
 .appointment-detail__prescription-card > header,
 .appointment-detail__prescription-actions {
   align-items: center;
-  background: #f9fafb;
-  border-bottom: 1px solid #edf0f2;
+  background: #ffffff;
+  border-bottom: 1px solid #edf0f4;
   display: flex;
   gap: 16px;
   justify-content: space-between;
@@ -766,7 +766,7 @@
 
 .appointment-detail__prescription-card > header div {
   align-items: center;
-  color: #865221;
+  color: var(--color-brand);
   display: flex;
   gap: 10px;
 }
@@ -781,7 +781,7 @@
 .appointment-detail__prescription-card > header button {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e5e7eb;
+  border: 1px solid #edf0f4;
   border-radius: 50%;
   color: #667085;
   cursor: pointer;
@@ -792,7 +792,7 @@
 }
 
 .appointment-detail__prescription-preview-content {
-  background: #f2eee9;
+  background: #f4ece6;
   display: flex;
   justify-content: center;
   min-height: 320px;
@@ -809,20 +809,20 @@
 
 .appointment-detail__prescription-preview-content > p {
   align-self: center;
-  color: #617283;
+  color: #627386;
   font-size: 14px;
   margin: 30px 0;
 }
 
 .appointment-detail__prescription-actions {
   border-bottom: 0;
-  border-top: 1px solid #edf0f2;
+  border-top: 1px solid #edf0f4;
   justify-content: flex-end;
 }
 
 .appointment-detail__provider-console-done > span {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border-radius: 50%;
   box-shadow: 0 16px 34px rgba(149, 93, 36, 0.2);
   color: #ffffff;
@@ -860,7 +860,7 @@
 }
 
 .appointment-detail__client-tracking-confirmed p {
-  color: #9da4b3;
+  color: #98a2b3;
   font-size: delivery-type.$caption;
   font-weight: 950;
   letter-spacing: 0.24em;
@@ -869,7 +869,7 @@
 }
 
 .appointment-detail__client-tracking-confirmed h2 {
-  color: #955d24;
+  color: var(--color-brand);
   font-size: clamp(64px, 11vw, 118px);
   font-weight: 950;
   letter-spacing: 0;
@@ -879,7 +879,7 @@
 
 .appointment-detail__client-tracking-confirmed strong {
   align-items: center;
-  color: #666f7b;
+  color: #6b7280;
   display: inline-flex;
   font-size: delivery-type.$emphasis;
   font-weight: 850;
@@ -888,13 +888,13 @@
 }
 
 .appointment-detail__client-tracking-confirmed strong lucide-icon {
-  color: #955d24;
+  color: var(--color-brand);
 }
 
 .appointment-detail__client-tracking-confirmed button,
 .appointment-detail__client-tracking-complete button {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border: 0;
   border-radius: 16px;
   color: #ffffff;
@@ -912,7 +912,7 @@
 
 .appointment-detail__client-tracking-work span {
   animation: appointment-work-spin 0.95s linear infinite;
-  border: 5px solid #955d24;
+  border: 5px solid var(--color-brand);
   border-top-color: transparent;
   border-radius: 50%;
   height: 94px;
@@ -922,7 +922,7 @@
 
 .appointment-detail__client-tracking-work h2,
 .appointment-detail__client-tracking-complete h2 {
-  color: #0c0d10;
+  color: #111318;
   font-size: clamp(25px, 3vw, 30px);
   font-family: var(--font-app);
   font-weight: 600;
@@ -941,7 +941,7 @@
 
 .appointment-detail__client-tracking-work p,
 .appointment-detail__client-tracking-complete p {
-  color: #818895;
+  color: #858d9a;
   font-size: delivery-type.$emphasis;
   font-weight: 500;
   line-height: 1.5;
@@ -951,7 +951,7 @@
 
 .appointment-detail__client-tracking-complete > span {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border-radius: 50%;
   box-shadow: 0 16px 34px rgba(149, 93, 36, 0.2);
   color: #ffffff;
@@ -982,8 +982,8 @@
 
 .appointment-detail__map-empty {
   align-items: center;
-  background: #edf2f4;
-  color: #425466;
+  background: #edf0f4;
+  color: #475467;
   display: grid;
   font-weight: 900;
   gap: 12px;
@@ -997,7 +997,7 @@
 .appointment-detail__route-topbar {
   align-items: center;
   background: rgba(255, 255, 255, 0.96);
-  border-bottom: 1px solid #d9dde1;
+  border-bottom: 1px solid #d9dee7;
   display: grid;
   grid-column: 1 / -1;
   grid-row: 1;
@@ -1018,9 +1018,9 @@
 
 .appointment-detail__route-status > span {
   align-items: center;
-  background: #f6eee7;
+  background: #fffaf4;
   border-radius: 999px;
-  color: #955d24;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: delivery-type.$body;
   font-weight: 850;
@@ -1030,7 +1030,7 @@
 }
 
 .appointment-detail__route-status > span i {
-  background: #955d24;
+  background: var(--color-brand);
   border-radius: 50%;
   height: 7px;
   width: 7px;
@@ -1053,7 +1053,7 @@
 }
 
 .appointment-detail__route-status > b i {
-  background: #955d24;
+  background: var(--color-brand);
   border-radius: inherit;
   display: block;
   height: 100%;
@@ -1068,9 +1068,9 @@
 .appointment-detail__route-status button {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #dcdfe4;
+  border: 1px solid #d9dee7;
   border-radius: 999px;
-  color: #9a9fa8;
+  color: #a0a5ad;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -1113,7 +1113,7 @@
 
 .appointment-detail__client-route-status-card {
   background: #ffffff;
-  border: 1px solid #f0e8df;
+  border: 1px solid #f4ece6;
   border-radius: 18px;
   box-shadow: 0 10px 28px rgba(141, 85, 39, 0.06);
   display: grid;
@@ -1137,7 +1137,7 @@
 }
 
 .appointment-detail__client-route-status-card p {
-  color: #7f8793;
+  color: #7b8490;
   font-size: delivery-type.$body;
   font-weight: 700;
   line-height: 1.45;
@@ -1146,10 +1146,10 @@
 
 .appointment-detail__route-client-avatar {
   align-items: center;
-  background: #e4f8ee;
+  background: #dcf2e8;
   border: 1px solid #9ee5c4;
   border-radius: 50%;
-  color: #0aa768;
+  color: #00a85d;
   display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 900;
@@ -1205,7 +1205,7 @@
 }
 
 .appointment-detail__route-bottom strong {
-  background: #955d24;
+  background: var(--color-brand);
   color: #ffffff;
 }
 
@@ -1249,7 +1249,7 @@
   background: #ffffff;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(30, 45, 62, 0.16);
-  color: #955d24;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 850;
@@ -1263,7 +1263,7 @@
 }
 
 .appointment-detail__map-avatar {
-  border: 4px solid #21bd7a;
+  border: 4px solid #1eb980;
   border-radius: 50%;
   bottom: 6px;
   height: 42px;

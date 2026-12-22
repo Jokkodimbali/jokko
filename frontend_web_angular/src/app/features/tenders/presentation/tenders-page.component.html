@@ -5,7 +5,7 @@
 >
   <header class="tender-hero">
     <div class="tender-hero__copy">
-      <a *ngIf="detailId()" class="back-link" routerLink="/appels-offres">
+      <a *ngIf="detailId()" class="back-link app-back-button" routerLink="/appels-offres">
         <lucide-icon name="arrow-left" size="16" />
         {{ isClient() ? 'Mes appels d’offres' : 'Appels d’offres' }}
       </a>

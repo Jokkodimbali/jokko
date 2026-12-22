@@ -10,8 +10,8 @@
 }
 
 .doctor-space {
-  background: #fbf6ed;
-  color: #111;
+  background: #fffaf4;
+  color: #000000;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100vh;
@@ -46,8 +46,8 @@
 }
 
 .doctor-space__header h1 {
-  color: #915a22;
-  font-size: 42px;
+  color: var(--color-brand);
+  font-size: var(--title-page);
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1.1;
@@ -55,7 +55,7 @@
 }
 
 .doctor-space__header--agenda h1 {
-  color: #111827;
+  color: var(--color-title);
   font-weight: 900;
 }
 
@@ -80,7 +80,7 @@
   }
 
   .doctor-space__header h1 {
-    font-size: clamp(20px, 6.4vw, 25px);
+    font-size: var(--title-page);
     line-height: 1.15;
     max-width: 100%;
     overflow: hidden;
@@ -109,7 +109,7 @@
   border: 1px solid transparent;
   border-bottom: 0;
   border-radius: 13px 13px 0 0;
-  color: #815b3a;
+  color: var(--color-brand);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -123,20 +123,20 @@
 }
 
 .doctor-space__management-tabs button:hover {
-  color: #3d2511;
+  color: #3b2413;
 }
 
 .doctor-space__management-tabs button.doctor-space__management-tab--active {
   background: #fffaf4;
   border-color: #ead7c4;
-  color: #21150d;
+  color: #24170d;
   font-weight: 800;
   margin-bottom: -1px;
   padding-bottom: 13px;
 }
 
 .doctor-space__management-tabs button:focus-visible {
-  outline: 3px solid #915a22;
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
   z-index: 1;
 }
@@ -171,7 +171,7 @@
 .doctor-space__requests-tabs button {
   border: 0;
   border-radius: 12px;
-  color: #6f5945;
+  color: #73583f;
   font-size: 14px;
   font-weight: 750;
   margin: 0;
@@ -180,7 +180,7 @@
 }
 
 .doctor-space__requests-tabs button.doctor-space__management-tab--active {
-  background: var(--color-brand, #865221);
+  background: var(--color-brand);
   box-shadow: 0 5px 12px rgb(87 53 20 / 18%);
   color: #fff;
   margin: 0;
@@ -196,14 +196,14 @@
 }
 
 .doctor-space__requests-heading h2 {
-  color: #21150d;
+  color: #24170d;
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 850;
   margin: 0 0 4px;
 }
 
 .doctor-space__requests-heading p {
-  color: #786b60;
+  color: #7a6b63;
   font-size: 14px;
   margin: 0;
 }
@@ -224,7 +224,7 @@
   background: #fff;
   border: 0;
   border-radius: 9px;
-  color: var(--color-brand, #865221);
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   height: 34px;
@@ -240,7 +240,7 @@
 .doctor-space__requests-month select {
   background: transparent;
   border: 0;
-  color: #21150d;
+  color: #24170d;
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -287,7 +287,7 @@
 }
 
 .doctor-space__management-section-header h2 {
-  color: #915a22;
+  color: var(--color-brand);
   font-size: clamp(21px, 2.2vw, 28px);
   font-weight: 800;
   line-height: 1.2;
@@ -295,7 +295,7 @@
 }
 
 .doctor-space__management-section-header p {
-  color: #5f6875;
+  color: #5d6675;
   font-size: 14px;
   line-height: 1.45;
   margin: 0;
@@ -317,7 +317,7 @@
 
 .doctor-space__travel-mode {
   background: #fff;
-  border: 1px solid #ecdccb;
+  border: 1px solid #ead7c4;
   border-radius: 16px;
   box-shadow: 0 18px 40px rgba(99, 64, 29, 0.05);
   margin: 28px 0;
@@ -334,9 +334,9 @@
 .doctor-space__travel-mode-icon,
 .doctor-space__travel-option-icon {
   align-items: center;
-  background: #f5eadf;
+  background: #fff3e5;
   border-radius: 9px;
-  color: #955d24;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 auto;
   height: 34px;
@@ -345,7 +345,7 @@
 }
 
 .doctor-space__travel-mode h2 {
-  color: #151922;
+  color: #111923;
   font-size: 18px;
   font-weight: 900;
   line-height: 1.2;
@@ -372,10 +372,10 @@
 }
 
 .doctor-space__travel-option {
-  background: #f8f4ef;
-  border: 1px solid #eadccd;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 13px;
-  color: #181c25;
+  color: #111923;
   cursor: pointer;
   display: grid;
   gap: 10px;
@@ -391,20 +391,20 @@
 
 .doctor-space__travel-option:hover,
 .doctor-space__travel-option:focus-visible {
-  border-color: #b37538;
+  border-color: #b87943;
   box-shadow: 0 14px 32px rgba(149, 93, 36, 0.13);
   outline: 0;
   transform: translateY(-1px);
 }
 
 .doctor-space__travel-option--active {
-  background: #f3eadf;
-  border-color: #955d24;
+  background: #f4ece6;
+  border-color: var(--color-brand);
   box-shadow: inset 0 0 0 1px rgba(149, 93, 36, 0.2);
 }
 
 .doctor-space__travel-option--active .doctor-space__travel-option-icon {
-  background: #955d24;
+  background: var(--color-brand);
   color: #fff;
 }
 
@@ -422,7 +422,7 @@
 
 .doctor-space__travel-option-check {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #fff;
   display: inline-flex;
@@ -436,7 +436,7 @@
 
 .doctor-space__travel-save {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border: 0;
   border-radius: 10px;
   color: #fff;
@@ -456,7 +456,7 @@
 
 .doctor-space__vehicle-choice {
   align-items: center;
-  border-top: 1px solid #f0e2d4;
+  border-top: 1px solid #efe2d1;
   display: grid;
   gap: 28px;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -472,7 +472,7 @@
 }
 
 .doctor-space__vehicle-choice h3 {
-  color: #2b2119;
+  color: #251d18;
   font-size: 18px;
   font-weight: 900;
   margin: 0;
@@ -493,9 +493,9 @@
 .doctor-space__vehicle-option {
   align-content: center;
   background: #fff;
-  border: 2px solid #eadccd;
+  border: 2px solid #ead7c4;
   border-radius: 24px;
-  color: #2d241d;
+  color: #251d18;
   cursor: pointer;
   display: grid;
   gap: 12px;
@@ -511,16 +511,16 @@
 }
 
 .doctor-space__vehicle-option--active {
-  background: #f5ecdf;
-  border-color: #9a5f27;
+  background: #fff3e5;
+  border-color: var(--color-brand);
 }
 
 .doctor-space__vehicle-option--active strong {
-  color: #9a5f27;
+  color: var(--color-brand);
 }
 
 .doctor-space__vehicle-image {
-  background: #efe2cf;
+  background: #efe2d1;
   border-radius: 24px;
   display: flex;
   height: 78px;
@@ -543,7 +543,7 @@
 
 .doctor-space__vehicle-check {
   align-items: center;
-  background: #9a5f27;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #fff;
   display: inline-flex;
@@ -562,8 +562,8 @@
 }
 
 .doctor-space__intervention-map {
-  background: #fbf8f4;
-  border: 1px solid #eadccd;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
   display: grid;
   gap: 12px;
@@ -581,7 +581,7 @@
 
 .doctor-space__intervention-map > header span {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border-radius: 8px;
   color: #fff;
   display: inline-flex;
@@ -598,14 +598,14 @@
 }
 
 .doctor-space__intervention-map > header strong {
-  color: #171717;
+  color: #151515;
   font-size: 13px;
   font-weight: 900;
   line-height: 1.2;
 }
 
 .doctor-space__intervention-map > header small {
-  color: #6f655b;
+  color: #70665c;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.35;
@@ -644,8 +644,8 @@
 }
 
 .doctor-space__calendar {
-  background: #fffaf5;
-  border: 1px solid #ecdac7;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 18px;
   box-shadow: 0 18px 42px rgba(86, 50, 18, 0.1);
   font-size: 13px;
@@ -664,7 +664,7 @@
 
 .doctor-space__calendar-head {
   align-items: center;
-  color: #8b6a4e;
+  color: #8a6a50;
   grid-template-columns: 30px 30px minmax(0, 1fr) 30px 30px;
   gap: 4px;
   margin-bottom: 18px;
@@ -676,7 +676,7 @@
   border: 1px solid rgba(134, 82, 33, 0.08);
   border-radius: 10px;
   box-shadow: 0 6px 16px rgba(86, 50, 18, 0.06);
-  color: #9b6a3c;
+  color: #9b6a43;
   cursor: pointer;
   display: inline-flex;
   font-size: 14px;
@@ -694,8 +694,8 @@
 
 .doctor-space__calendar-head button:hover,
 .doctor-space__calendar-head button:focus-visible {
-  background: #865221;
-  border-color: #865221;
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
   box-shadow: 0 12px 22px rgba(134, 82, 33, 0.22);
   color: #ffffff;
   outline: none;
@@ -703,7 +703,7 @@
 }
 
 .doctor-space__calendar-head strong {
-  color: #2b1608;
+  color: #2c190c;
   font-size: 16px;
   font-weight: 950;
   text-transform: capitalize;
@@ -728,7 +728,7 @@
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid transparent;
   border-radius: 16px;
-  color: #2d2117;
+  color: #342720;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -750,8 +750,8 @@
 
 .doctor-space__calendar-grid button:hover:not(:disabled),
 .doctor-space__calendar-grid button:focus-visible:not(:disabled) {
-  background: #fff4e8;
-  border-color: #e7c9aa;
+  background: #fff3e5;
+  border-color: #e3c8af;
   box-shadow: 0 10px 22px rgba(86, 50, 18, 0.12);
   outline: none;
   transform: translateY(-3px) scale(1.04);
@@ -773,8 +773,8 @@
 }
 
 .doctor-space__calendar-day--selected {
-  background: #8c4a12 !important;
-  border-color: #8c4a12;
+  background: var(--color-brand) !important;
+  border-color: var(--color-brand);
   border-radius: 18px;
   box-shadow: 0 18px 32px rgba(140, 74, 18, 0.28);
   color: #ffffff !important;
@@ -783,19 +783,19 @@
 }
 
 .doctor-space__calendar-day--today:not(.doctor-space__calendar-day--selected) {
-  border-color: #865221;
+  border-color: var(--color-brand);
   box-shadow: inset 0 0 0 1px rgba(134, 82, 33, 0.2);
 }
 
 .doctor-space__calendar-day--working:not(.doctor-space__calendar-day--selected) {
-  background: #f7eadc;
-  color: #6e3e16 !important;
+  background: #fff3e5;
+  color: #6f3c16 !important;
   font-weight: 950;
 }
 
 .doctor-space__calendar-day--blocked:not(.doctor-space__calendar-day--selected) {
   background: rgba(255, 255, 255, 0.42);
-  color: #b6a596 !important;
+  color: #bda895 !important;
 }
 
 .doctor-space__blocked-summary {
@@ -807,7 +807,7 @@
 }
 
 .doctor-space__blocked-summary > span {
-  color: #8b5421;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 850;
 }
@@ -820,10 +820,10 @@
 
 .doctor-space__blocked-summary button {
   align-items: center;
-  background: #ffdfbd;
+  background: #ffdfb7;
   border: 1px solid rgba(134, 82, 33, 0.12);
   border-radius: 999px;
-  color: #6f3c12;
+  color: #6f3c16;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -853,9 +853,9 @@
 
 .doctor-space__params-card input[type='range'] {
   --progress: 0%;
-  accent-color: #915a22;
+  accent-color: var(--color-brand);
   appearance: none;
-  background: #e4d7cb;
+  background: #eadfd6;
   border-radius: 999px;
   height: 6px;
   width: 100%;
@@ -864,7 +864,7 @@
 .doctor-space__params-card input[type='range']::-webkit-slider-thumb {
   appearance: none;
   background: #d8b99d;
-  border: 1px solid #915a22;
+  border: 1px solid var(--color-brand);
   border-radius: 50%;
   cursor: pointer;
   height: 17px;
@@ -873,7 +873,7 @@
 
 .doctor-space__params-card input[type='range']::-moz-range-thumb {
   background: #d8b99d;
-  border: 1px solid #915a22;
+  border: 1px solid var(--color-brand);
   border-radius: 50%;
   cursor: pointer;
   height: 17px;
@@ -881,7 +881,7 @@
 }
 
 .doctor-space__appointment-rule {
-  background: #fff7ed;
+  background: #fffaf4;
   border: 1px solid #ead7c4;
   border-radius: 10px;
   display: grid;
@@ -891,7 +891,7 @@
 }
 
 .doctor-space__appointment-rule strong {
-  color: #7d4c22;
+  color: var(--color-brand);
   font-size: 24px;
   font-weight: 900;
   line-height: 1;
@@ -929,7 +929,7 @@
 
 .doctor-space__loading > p {
   align-items: center;
-  color: #75685c;
+  color: #70665c;
   display: inline-flex;
   font-size: 14px;
   font-weight: 700;
@@ -939,9 +939,9 @@
 
 .doctor-space__loading-spinner {
   animation: doctor-space-loading-spin 0.8s linear infinite;
-  border: 2px solid #ead8c6;
+  border: 2px solid #ead7c4;
   border-radius: 50%;
-  border-top-color: #915a22;
+  border-top-color: var(--color-brand);
   height: 18px;
   width: 18px;
 }
@@ -953,8 +953,8 @@
 }
 
 .doctor-space__loading-cards span {
-  background: #f4ecdf;
-  border: 1px solid #ecdfd1;
+  background: #fff3e5;
+  border: 1px solid #efe2d1;
   border-radius: 18px;
   display: block;
   min-height: 190px;
@@ -992,7 +992,7 @@
 .doctor-space__profile-card,
 .doctor-space__profile-panel,
 .doctor-space__portfolio-panel {
-  background: #fffefd;
+  background: #ffffff;
   border: 1px solid #ead7c4;
   border-radius: 10px;
 }
@@ -1006,7 +1006,7 @@
 }
 
 .doctor-space__profile-eyebrow {
-  color: #986026;
+  color: var(--color-brand);
   display: block;
   font-size: 12px;
   font-weight: 900;
@@ -1045,11 +1045,11 @@
 }
 
 .doctor-space__profile-card--hero .doctor-space__profile-eyebrow {
-  color: #7d4c22;
+  color: var(--color-brand);
 }
 
 .doctor-space__completion {
-  background: #fffefd;
+  background: #ffffff;
   border: 1px solid #ead7c4;
   border-radius: 12px;
   display: grid;
@@ -1058,7 +1058,7 @@
 }
 
 .doctor-space__completion-meter {
-  background: #f5eadf;
+  background: #fff3e5;
   border-radius: 10px;
   display: grid;
   gap: 6px;
@@ -1093,7 +1093,7 @@
 
 .doctor-space__completion-items article {
   align-items: center;
-  background: #fbfbfa;
+  background: #ffffff;
   border: 1px solid #ead7c4;
   border-radius: 12px;
   display: flex;
@@ -1104,9 +1104,9 @@
 
 .doctor-space__completion-items article > span {
   align-items: center;
-  background: #f5eadf;
+  background: #fff3e5;
   border-radius: 50%;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 24px;
   height: 24px;
@@ -1120,7 +1120,7 @@
 
 .doctor-space__completion-item--done > span {
   background: #ecfdf3 !important;
-  color: #027a48 !important;
+  color: #287644 !important;
 }
 
 .doctor-space__completion-items strong,
@@ -1146,10 +1146,10 @@
 
 .doctor-space__kyc-badge {
   align-items: center;
-  background: #fff7ed;
+  background: #fffaf4;
   border: 1px solid #ead7c4;
   border-radius: 999px;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 13px;
@@ -1161,7 +1161,7 @@
 .doctor-space__kyc-badge--verified {
   background: #ecfdf3;
   border-color: #b7e5c8;
-  color: #027a48;
+  color: #287644;
 }
 
 .doctor-space__profile-grid {
@@ -1186,10 +1186,10 @@
 
 .doctor-space__profile-panel header > span {
   align-items: center;
-  background: #fff7ed;
+  background: #fffaf4;
   border: 1px solid #ead7c4;
   border-radius: 10px;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   height: 32px;
   justify-content: center;
@@ -1202,7 +1202,7 @@
 }
 
 .doctor-space__profile-panel label span {
-  color: #2b2926;
+  color: #282522;
   font-size: 12px;
   font-weight: 850;
 }
@@ -1212,7 +1212,7 @@
 .doctor-space__motif-field select,
 .doctor-space__portfolio-form input {
   background: #fff;
-  border: 1px solid #e4d7cb;
+  border: 1px solid #eadfd6;
   border-radius: 8px;
   color: #1f1f1f;
   font: inherit;
@@ -1228,7 +1228,7 @@
 }
 
 .doctor-space__profile-panel label small {
-  color: #7d4c22;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 800;
   overflow-wrap: anywhere;
@@ -1241,10 +1241,10 @@
 
 .doctor-space__upload-box {
   align-items: center;
-  background: #fbfbfa;
+  background: #ffffff;
   border: 1px dashed #cda987;
   border-radius: 10px;
-  color: #7d4c22;
+  color: var(--color-brand);
   cursor: pointer;
   display: grid;
   gap: 4px;
@@ -1257,7 +1257,7 @@
 }
 
 .doctor-space__upload-box--ready {
-  background: #f1fbf8;
+  background: #f2f6f4;
   border-color: #8bd9c6;
   color: #0f766e;
 }
@@ -1309,14 +1309,14 @@
 .doctor-space__profile-panel input:focus,
 .doctor-space__profile-panel textarea:focus,
 .doctor-space__portfolio-form input:focus {
-  border-color: #986026;
+  border-color: var(--color-brand);
   outline: 2px solid rgba(152, 96, 38, 0.14);
 }
 
 .doctor-space__profile-panel button,
 .doctor-space__portfolio-form button {
   align-items: center;
-  background: #915a22;
+  background: var(--color-brand);
   border: 0;
   border-radius: 8px;
   color: #fff;
@@ -1338,7 +1338,7 @@
 }
 
 .doctor-space__profile-status {
-  background: #fff7ed;
+  background: #fffaf4;
   border: 1px solid #ead7c4;
   border-radius: 9px;
   display: grid;
@@ -1347,7 +1347,7 @@
 }
 
 .doctor-space__profile-status strong {
-  color: #7d4c22;
+  color: var(--color-brand);
   font-size: 13px;
 }
 
@@ -1366,9 +1366,9 @@
 }
 
 .doctor-space__portfolio-panel header > span {
-  background: #f5eadf;
+  background: #fff3e5;
   border-radius: 999px;
-  color: #7d4c22;
+  color: var(--color-brand);
   flex: 0 0 auto;
   font-size: 12px;
   font-weight: 900;
@@ -1386,7 +1386,7 @@
   background: #fff;
   border: 1px dashed #cda987;
   border-radius: 8px;
-  color: #7d4c22;
+  color: var(--color-brand);
   cursor: pointer;
   display: flex;
   gap: 8px;
@@ -1462,7 +1462,7 @@
 .doctor-space__portfolio-item button {
   align-items: center;
   background: #fff;
-  border: 1px solid #f1c9c4;
+  border: 1px solid #f1cbc6;
   border-radius: 50%;
   color: #b42318;
   cursor: pointer;
@@ -1495,13 +1495,13 @@
 
 .doctor-space__motif-field > span,
 .doctor-space__specialty-selector > div:first-child span {
-  color: #2b2926;
+  color: #282522;
   font-size: 12px;
   font-weight: 850;
 }
 
 .doctor-space__specialty-selector {
-  background: #fbfbfa;
+  background: #ffffff;
   border: 1px solid #ead7c4;
   border-radius: 10px;
   padding: 10px;
@@ -1536,9 +1536,9 @@
 .doctor-space__specialty-chip {
   align-items: center;
   background: #fff;
-  border: 1px solid #e4d7cb;
+  border: 1px solid #eadfd6;
   border-radius: 999px;
-  color: #4d463f;
+  color: #514c43;
   cursor: pointer;
   display: inline-flex;
   font-size: 12px;
@@ -1703,8 +1703,8 @@
   .doctor-space__motif-row,
   .doctor-space__motif-table--medical .doctor-space__motif-row {
     align-items: center;
-    background: #fffdf9;
-    border-bottom: 1px solid #eee0d2;
+    background: #fffaf4;
+    border-bottom: 1px solid #efe2d1;
     display: grid;
     gap: 3px 10px;
     grid-template-columns: 56px minmax(0, 1fr) auto;
@@ -1713,7 +1713,7 @@
   }
 
   .doctor-space__motif-row:nth-child(odd) {
-    background: #fffaf5;
+    background: #fffaf4;
   }
 
   .doctor-space__motif-image-cell {

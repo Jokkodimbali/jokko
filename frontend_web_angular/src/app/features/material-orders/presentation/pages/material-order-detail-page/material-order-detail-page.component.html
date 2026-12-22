@@ -1,6 +1,6 @@
 <main class="material-order-space" [class.material-order-space--hardware]="isHardwareStore()">
   <section class="material-order">
-    <button *ngIf="isHardwareStore()" type="button" class="material-order__back" (click)="goBack()">
+    <button *ngIf="isHardwareStore()" type="button" class="material-order__back app-back-button" (click)="goBack()">
       <lucide-icon name="arrow-left" size="17"></lucide-icon>
       Retour aux demandes
     </button>
@@ -95,7 +95,11 @@
                 <h2>Articles demandés</h2>
               </div>
             </div>
-            <strong>{{ editableItems().length }} article{{ editableItems().length === 1 ? '' : 's' }}</strong>
+            <strong
+              >{{ editableItems().length }} article{{
+                editableItems().length > 1 ? 's' : ''
+              }}</strong
+            >
           </header>
 
           <section class="material-sheet__items">

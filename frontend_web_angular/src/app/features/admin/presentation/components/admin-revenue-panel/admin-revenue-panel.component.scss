@@ -3,7 +3,7 @@
 }
 
 .admin-revenue-page {
-  color: #2f261f;
+  color: #342720;
   display: grid;
   gap: 22px;
 }
@@ -35,7 +35,7 @@
 .admin-revenue-kpis span,
 .admin-revenue-card header span,
 .admin-revenue-card > small {
-  color: #915a22;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -48,8 +48,8 @@
 }
 
 .admin-revenue-hero h1 {
-  color: #2d231c;
-  font-size: clamp(32px, 4vw, 52px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
   line-height: 1;
@@ -59,14 +59,14 @@
 .admin-revenue-hero p,
 .admin-revenue-card p,
 .admin-revenue-kpis small {
-  color: #7c6e65;
+  color: #7a6b63;
   font-size: 14px;
   line-height: 1.55;
   margin: 0;
 }
 
 .admin-revenue-hero nav {
-  background: #f5eee8;
+  background: #fffaf4;
   border: 1px solid #eadfd6;
   border-radius: 16px;
   display: flex;
@@ -78,7 +78,7 @@
   background: transparent;
   border: 0;
   border-radius: 12px;
-  color: #745f51;
+  color: #746252;
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -88,7 +88,7 @@
 }
 
 .admin-revenue-period--active {
-  background: #915a22 !important;
+  background: var(--color-brand) !important;
   color: #fff !important;
 }
 
@@ -106,14 +106,14 @@
 }
 
 .admin-revenue-kpis strong {
-  color: #241d18;
+  color: #251d18;
   font-size: clamp(23px, 2.1vw, 34px);
   font-weight: 950;
   letter-spacing: 0;
 }
 
 .admin-revenue-kpi--primary {
-  background: #915a22 !important;
+  background: var(--color-brand) !important;
   color: #fff;
 }
 
@@ -164,7 +164,7 @@
 
 .admin-revenue-legend li {
   align-items: center;
-  color: #6c5f57;
+  color: #6f625c;
   display: inline-flex;
   font-size: 12px;
   font-weight: 800;
@@ -181,11 +181,11 @@
 .admin-revenue-dot--gross,
 .admin-revenue-line--gross,
 .admin-revenue-point circle {
-  stroke: #915a22;
+  stroke: var(--color-brand);
 }
 
 .admin-revenue-dot--gross {
-  background: #915a22;
+  background: var(--color-brand);
 }
 
 .admin-revenue-dot--net {
@@ -212,12 +212,12 @@
 }
 
 .admin-revenue-grid-lines line {
-  stroke: #efe5dc;
+  stroke: #eadfd6;
   stroke-width: 1;
 }
 
 .admin-revenue-axis text {
-  fill: #8a7b72;
+  fill: #8b776b;
   font-size: 12px;
   font-weight: 800;
   text-anchor: middle;
@@ -236,7 +236,7 @@
 }
 
 .admin-revenue-area--gross {
-  fill: #915a22;
+  fill: var(--color-brand);
 }
 
 .admin-revenue-area--net {
@@ -293,7 +293,7 @@
 
 .admin-revenue-card--health div,
 .admin-revenue-methods div {
-  border: 1px solid #f0e6df;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   padding: 14px;
 }
@@ -340,7 +340,7 @@
 }
 
 .admin-revenue-methods i {
-  background: #f0e6df;
+  background: #eadfd6;
   border-radius: 999px;
   display: block;
   grid-column: 1 / -1;
@@ -349,7 +349,7 @@
 }
 
 .admin-revenue-methods em {
-  background: #915a22;
+  background: var(--color-brand);
   border-radius: inherit;
   display: block;
   height: 100%;
@@ -365,7 +365,7 @@
 
 .admin-revenue-providers li {
   align-items: center;
-  border: 1px solid #f0e6df;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   display: grid;
   gap: 4px 14px;
@@ -380,13 +380,13 @@
 }
 
 .admin-revenue-providers small {
-  color: #83756d;
+  color: #81746d;
   font-size: 12px;
   font-weight: 700;
 }
 
 .admin-revenue-providers strong {
-  color: #915a22;
+  color: var(--color-brand);
   font-size: 15px;
   font-weight: 950;
   grid-row: span 2;
@@ -404,7 +404,7 @@
 }
 
 .admin-revenue-table th {
-  color: #8a7b72;
+  color: #8b776b;
   font-size: 12px;
   font-weight: 900;
   padding: 0 12px;
@@ -413,28 +413,28 @@
 }
 
 .admin-revenue-table td {
-  background: #fbf8f4;
-  border-bottom: 1px solid #efe5dc;
-  border-top: 1px solid #efe5dc;
-  color: #302720;
+  background: #fffaf4;
+  border-bottom: 1px solid #eadfd6;
+  border-top: 1px solid #eadfd6;
+  color: #342720;
   font-size: 13px;
   font-weight: 760;
   padding: 14px 12px;
 }
 
 .admin-revenue-table td:first-child {
-  border-left: 1px solid #efe5dc;
+  border-left: 1px solid #eadfd6;
   border-radius: 14px 0 0 14px;
 }
 
 .admin-revenue-table td:last-child {
   border-radius: 0 14px 14px 0;
-  border-right: 1px solid #efe5dc;
+  border-right: 1px solid #eadfd6;
 }
 
 .admin-revenue-pagination {
   align-items: center;
-  border-top: 1px solid #eadbcf;
+  border-top: 1px solid #eadfd6;
   color: #806b5e;
   display: flex;
   justify-content: space-between;
@@ -448,14 +448,14 @@
 }
 
 .admin-revenue-pagination b {
-  color: #31241d;
+  color: #342720;
 }
 
 .admin-revenue-pagination button {
   background: #fff;
-  border: 1px solid #decfc3;
+  border: 1px solid #ddcfc4;
   border-radius: 12px;
-  color: #925b24;
+  color: var(--color-brand);
   cursor: pointer;
   font: inherit;
   font-weight: 900;
@@ -477,29 +477,29 @@
 }
 
 .admin-revenue-status--succes {
-  background: #def7e9;
-  color: #168257;
+  background: #dcf2e8;
+  color: #16845c;
 }
 
 .admin-revenue-status--rembourse {
-  background: #ffe2e2;
-  color: #b83232;
+  background: #ffe5e8;
+  color: #b33f34;
 }
 
 .admin-revenue-status--en_attente {
-  background: #fff1d9;
-  color: #9a5c22;
+  background: #ffedd5;
+  color: var(--color-brand);
 }
 
 .admin-revenue-status--echec {
-  background: #f1e7e3;
+  background: #f4ece6;
   color: #674235;
 }
 
 .admin-revenue-empty,
 .admin-revenue-empty-chart {
   align-items: center;
-  color: #7b6d65;
+  color: #81746d;
   display: grid;
   justify-items: center;
   min-height: 360px;
@@ -508,7 +508,7 @@
 }
 
 .admin-revenue-empty h1 {
-  color: #251d18;
+  color: var(--color-title);
   margin: 0;
 }
 
@@ -517,7 +517,7 @@
 }
 
 .admin-revenue-empty-chart {
-  border: 1px dashed #dbc7b8;
+  border: 1px dashed #d7c6b4;
   border-radius: 18px;
   min-height: 260px;
 }

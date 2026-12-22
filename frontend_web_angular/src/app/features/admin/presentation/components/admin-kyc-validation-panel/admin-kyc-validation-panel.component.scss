@@ -3,7 +3,7 @@
 }
 
 .admin-validation-page {
-  color: #31241d;
+  color: #342720;
   display: grid;
   gap: 20px;
 }
@@ -12,8 +12,8 @@
 .admin-validation-list,
 .admin-validation-detail,
 .admin-validation-empty {
-  background: #fffefd;
-  border: 1px solid #eadbcf;
+  background: #ffffff;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   box-shadow: 0 18px 44px rgba(56, 33, 17, 0.08);
 }
@@ -28,7 +28,7 @@
 
 .admin-validation-hero span {
   align-items: center;
-  color: #925b24;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 13px;
   font-weight: 950;
@@ -45,15 +45,15 @@
 }
 
 .admin-validation-hero h1 {
-  color: #24170d;
-  font-size: clamp(30px, 3.2vw, 44px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   line-height: 1.05;
   margin-top: 10px;
 }
 
 .admin-validation-hero p {
-  color: #7b6759;
+  color: #806b5e;
   font-size: 15px;
   line-height: 1.55;
   margin-top: 10px;
@@ -66,8 +66,8 @@
 }
 
 .admin-validation-stats article {
-  background: #f8efe6;
-  border: 1px solid #ead8c7;
+  background: #f4ece6;
+  border: 1px solid #ead7c4;
   border-radius: 12px;
   display: grid;
   gap: 4px;
@@ -128,7 +128,7 @@
 .admin-validation-card {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #efe3d9;
+  border: 1px solid #eadfd6;
   border-radius: 10px;
   cursor: pointer;
   display: grid;
@@ -164,7 +164,7 @@
 .admin-validation-card > span,
 .admin-validation-profile > span {
   align-items: center;
-  background: #925b24;
+  background: var(--color-brand);
   color: #ffffff;
   display: inline-flex;
   font-size: 16px;
@@ -183,7 +183,7 @@
 
 .admin-validation-card small,
 .admin-validation-card time {
-  color: #806f63;
+  color: #806b5e;
   font-size: 12px;
   font-weight: 750;
 }
@@ -195,7 +195,7 @@
 }
 
 .admin-validation-card em {
-  background: #fff1dc;
+  background: #fff3e5;
   border-radius: 999px;
   color: #b56513;
   font-size: 12px;
@@ -221,7 +221,7 @@
 
 .admin-validation-profile {
   align-items: center;
-  background: #2a1a10;
+  background: #24170d;
   border-radius: 12px;
   color: #fff;
   display: grid;
@@ -238,7 +238,7 @@
 }
 
 .admin-validation-profile small {
-  color: #ffe0bb;
+  color: #ffdfb7;
   display: block;
   font-size: 12px;
   font-weight: 950;
@@ -260,9 +260,9 @@
 }
 
 .admin-validation-profile b {
-  background: #fff1dc;
+  background: #fff3e5;
   border-radius: 999px;
-  color: #925b24;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 950;
   padding: 8px 12px;
@@ -278,8 +278,8 @@
 .admin-validation-summary article,
 .admin-validation-bio,
 .admin-validation-documents {
-  background: #fffaf5;
-  border: 1px solid #efe3d9;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
 }
 
@@ -291,11 +291,11 @@
 }
 
 .admin-validation-summary lucide-icon {
-  color: #925b24;
+  color: var(--color-brand);
 }
 
 .admin-validation-summary span {
-  color: #806f63;
+  color: #806b5e;
   font-size: 12px;
   font-weight: 950;
   text-transform: uppercase;
@@ -329,7 +329,7 @@
 .admin-validation-bio p,
 .admin-validation-documents p,
 .admin-validation-checklist p {
-  color: #806f63;
+  color: #806b5e;
   font-size: 13px;
   font-weight: 750;
   line-height: 1.55;
@@ -357,9 +357,9 @@
 
 .admin-validation-checklist article > lucide-icon {
   align-items: center;
-  background: #f5eee8;
+  background: #fffaf4;
   border-radius: 10px;
-  color: #925b24;
+  color: var(--color-brand);
   display: inline-flex;
   height: 38px;
   justify-content: center;
@@ -379,7 +379,7 @@
 }
 
 .admin-validation-checklist article small {
-  color: #806f63;
+  color: #806b5e;
   font-size: 12px;
   font-weight: 750;
   overflow: hidden;
@@ -413,9 +413,9 @@
 
 .admin-validation-documents a > lucide-icon:first-child {
   align-items: center;
-  background: #f5eee8;
+  background: #fffaf4;
   border-radius: 10px;
-  color: #925b24;
+  color: var(--color-brand);
   display: inline-flex;
   height: 38px;
   justify-content: center;
@@ -435,7 +435,7 @@
 }
 
 .admin-validation-documents a small {
-  color: #806f63;
+  color: #806b5e;
   font-size: 12px;
   font-weight: 750;
 }
@@ -456,8 +456,8 @@
 }
 
 .admin-document--missing b {
-  background: #fff1dc !important;
-  color: #a45d13 !important;
+  background: #fff3e5 !important;
+  color: #9a5b10 !important;
 }
 
 .admin-validation-detail footer {
@@ -491,19 +491,19 @@
 .admin-validation-reject {
   background: #ffffff;
   border: 1px solid #eadfd6;
-  color: #8b2e2a;
+  color: #8e2f25;
 }
 
 .admin-validation-approve,
 .admin-validation-modal footer button[type='submit'] {
-  background: #925b24;
-  border: 1px solid #925b24;
+  background: var(--color-brand);
+  border: 1px solid var(--color-brand);
   color: #ffffff;
 }
 
 .admin-validation-empty {
   align-items: center;
-  color: #7b6d65;
+  color: #81746d;
   display: grid;
   gap: 8px;
   justify-items: center;
@@ -513,7 +513,7 @@
 }
 
 .admin-validation-empty lucide-icon {
-  color: #925b24;
+  color: var(--color-brand);
 }
 
 .admin-validation-empty strong {
@@ -541,8 +541,8 @@
 }
 
 .admin-validation-modal form {
-  background: #fffefd;
-  border: 1px solid #eadbcf;
+  background: #ffffff;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   box-shadow: 0 28px 80px rgba(17, 11, 7, 0.28);
   display: grid;
@@ -560,9 +560,9 @@
 
 .admin-validation-modal header > span {
   align-items: center;
-  background: #fff1dc;
+  background: #fff3e5;
   border-radius: 12px;
-  color: #9f302b;
+  color: #a8322a;
   display: inline-flex;
   height: 48px;
   justify-content: center;
@@ -577,7 +577,7 @@
 }
 
 .admin-validation-modal p {
-  color: #806f63;
+  color: #806b5e;
   font-size: 13px;
   margin: 0;
 }
@@ -601,7 +601,7 @@
 }
 
 .admin-validation-modal textarea:focus {
-  border-color: #925b24;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 4px rgba(146, 91, 36, 0.12);
 }
 
@@ -612,7 +612,7 @@
 }
 
 .admin-validation-modal footer button[type='button'] {
-  background: #f4eee9;
+  background: #fffaf4;
   border: 1px solid #eadfd6;
   color: #56463c;
 }

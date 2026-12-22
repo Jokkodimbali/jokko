@@ -14,7 +14,7 @@
   }
 
   .doctor-space__header h1 {
-    font-size: clamp(27px, 7vw, 34px);
+    font-size: var(--title-page);
     font-weight: 750;
     line-height: 1.08;
     overflow-wrap: anywhere;
@@ -89,7 +89,7 @@
   }
 
   .doctor-space__header h1 {
-    font-size: clamp(24px, 7.4vw, 29px);
+    font-size: var(--title-page);
   }
 
   .doctor-space__header--negotiations h1 {

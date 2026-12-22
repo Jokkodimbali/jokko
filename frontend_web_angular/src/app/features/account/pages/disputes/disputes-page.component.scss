@@ -4,7 +4,7 @@
 
 .disputes-page {
   background: #ffffff;
-  color: #08090b;
+  color: #000000;
   min-height: 100vh;
 }
 
@@ -16,29 +16,7 @@
   padding: 0 32px;
 }
 
-.disputes-page__back {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: #667085;
-  cursor: pointer;
-  display: inline-flex;
-  font-size: 16px;
-  font-weight: 750;
-  gap: 10px;
-  padding: 0;
-}
 
-.disputes-page__back lucide-icon {
-  align-items: center;
-  border: 1px solid #d9dee7;
-  border-radius: 50%;
-  color: #64748b;
-  display: inline-flex;
-  height: 42px;
-  justify-content: center;
-  width: 42px;
-}
 
 .disputes-page__content {
   margin: 0 auto;
@@ -47,7 +25,8 @@
 }
 
 .disputes-page__heading h1 {
-  font-size: clamp(34px, 4vw, 45px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
   line-height: 1;
@@ -72,7 +51,7 @@
 .disputes-page__filters button {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #08090b;
+  border: 1px solid #000000;
   border-radius: 999px;
   color: #111318;
   cursor: pointer;
@@ -85,7 +64,7 @@
 }
 
 .disputes-page__filters button.active {
-  background: #050505;
+  background: #000000;
   color: #ffffff;
 }
 
@@ -98,7 +77,7 @@
 
 .disputes-page__filter-dispute {
   border-color: #c45a4b !important;
-  color: #a94639 !important;
+  color: #b33f34 !important;
 }
 
 .disputes-page__filter-dispute.active {
@@ -129,7 +108,7 @@
 .disputes-page__card {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #dbe6f1;
+  border: 1px solid #e4edf6;
   border-radius: 22px;
   display: grid;
   gap: 16px;
@@ -154,9 +133,9 @@
 
 .disputes-page__service-icon {
   align-items: center;
-  background: #edf0f3;
+  background: #edf0f4;
   border-radius: 50%;
-  color: #0d1015;
+  color: #111318;
   display: inline-flex;
   height: 48px;
   justify-content: center;
@@ -188,7 +167,7 @@
 }
 
 .disputes-page__reservation b {
-  color: #0b0c0f;
+  color: #111318;
   font-size: 18px;
   font-weight: 950;
   line-height: 1.1;
@@ -199,7 +178,7 @@
 }
 
 .disputes-page__amount strong {
-  color: #0b0c0f;
+  color: #111318;
   font-size: 17px;
   font-weight: 950;
   white-space: nowrap;
@@ -219,17 +198,17 @@
 }
 
 .disputes-page__status--upcoming {
-  background: #ece7e2;
+  background: #e9e6df;
   color: #111318;
 }
 
 .disputes-page__status--active {
-  background: #eaf2ff;
+  background: #eef2ff;
   color: #2b72f6;
 }
 
 .disputes-page__status--done {
-  background: #e8faf0;
+  background: #ecfdf3;
   color: #16a34a;
 }
 
@@ -261,13 +240,13 @@
 }
 
 .disputes-page__status--neutral {
-  background: #f1f2f4;
+  background: #edf0f4;
   color: #667085;
 }
 
 .disputes-page__action {
   align-items: center;
-  background: #42d774;
+  background: #20d66b;
   border: 0;
   border-radius: 50%;
   color: #ffffff;
@@ -292,14 +271,14 @@
 }
 
 .disputes-page__action:disabled {
-  background: #edf0f3;
+  background: #edf0f4;
   color: #98a2b3;
   cursor: not-allowed;
 }
 
 .disputes-page__summary-panel {
-  background: #fffaf6;
-  border: 1px solid #eadbcf;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 22px;
   display: grid;
   gap: 18px;
@@ -315,7 +294,7 @@
 
 .disputes-page__summary-panel header span {
   align-items: center;
-  color: #a94639;
+  color: #b33f34;
   display: inline-flex;
   font-size: 12px;
   font-weight: 950;
@@ -354,7 +333,7 @@
 
 .disputes-page__summary-panel dl div {
   align-items: center;
-  border-bottom: 1px solid #eadbcf;
+  border-bottom: 1px solid #eadfd6;
   display: flex;
   gap: 12px;
   justify-content: space-between;
@@ -388,7 +367,7 @@
 .disputes-page__summary-metrics span {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   color: #5f5148;
   display: grid;
@@ -427,8 +406,8 @@
 
 .disputes-page__summary-actions label {
   background: #ffffff;
-  border: 1px solid #d7c3b4;
-  color: #8d5527;
+  border: 1px solid #d6bdab;
+  color: var(--color-brand);
 }
 
 .disputes-page__summary-actions input {
@@ -436,7 +415,7 @@
 }
 
 .disputes-page__summary-evidence {
-  border-top: 1px solid #eadbcf;
+  border-top: 1px solid #eadfd6;
   margin-top: 14px;
   padding-top: 16px;
 
@@ -466,9 +445,9 @@
 .disputes-page__evidence-preview-container {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
-  color: #8d5527;
+  color: var(--color-brand);
   display: flex;
   height: 72px;
   justify-content: center;
@@ -486,7 +465,7 @@
 .disputes-page__delete-evidence {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   border-radius: 50%;
   color: #b45246;
   cursor: pointer;
@@ -502,7 +481,7 @@
   padding: 0;
 
   &:hover {
-    background: #fff5f5;
+    background: #fff7f7;
   }
 
   &:disabled {
@@ -550,7 +529,7 @@
 
 .disputes-page__empty {
   align-items: center;
-  border: 1px dashed #d6dde7;
+  border: 1px dashed #d9dee7;
   border-radius: 22px;
   color: #667085;
   display: grid;
@@ -563,7 +542,7 @@
 
 .disputes-page__empty h1,
 .disputes-page__empty h2 {
-  color: #0b0c0f;
+  color: #111318;
   font-size: 24px;
   font-weight: 950;
   margin: 0;
@@ -577,7 +556,7 @@
 
 .disputes-page__empty a {
   align-items: center;
-  background: #9a5c20;
+  background: var(--color-brand);
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;

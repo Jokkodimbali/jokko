@@ -11,10 +11,10 @@
 }
 
 .provider-card {
-  background: #fffdfb;
-  border: 1px solid #e4d5c7;
+  background: #ffffff;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
-  color: #201715;
+  color: #251d18;
   cursor: pointer;
   display: grid;
   gap: 12px;
@@ -47,9 +47,9 @@
 
 .provider-card__favorite {
   background: #fff;
-  border: 1px solid #9a5a20;
+  border: 1px solid var(--color-brand);
   border-radius: 12px;
-  color: #9a5a20;
+  color: var(--color-brand);
   cursor: pointer;
   height: 40px;
   padding: 0;
@@ -66,7 +66,7 @@
 }
 
 .provider-card__favorite--active {
-  background: #9a5a20;
+  background: var(--color-brand);
   color: #fff;
 }
 
@@ -78,10 +78,10 @@
 }
 
 .provider-card__avatar {
-  background: #ead8c8;
+  background: #ead7c4;
   border: 3px solid #ffffff;
   border-radius: 50%;
-  color: #935b22;
+  color: var(--color-brand);
   height: 58px;
   overflow: visible;
   position: relative;
@@ -133,7 +133,7 @@
 }
 
 .provider-card__identity a {
-  color: #21150d;
+  color: #24170d;
   font-size: 19px;
   font-weight: 950;
   line-height: 1.12;
@@ -196,7 +196,7 @@
 }
 
 .provider-card__body h3 {
-  color: #89817b;
+  color: #8a8279;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -214,8 +214,8 @@
 
 .provider-card__service-main {
   aspect-ratio: 2.35 / 1;
-  background: #f2ede8;
-  border: 1px solid #e4d5c7;
+  background: #e9e6df;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
   box-sizing: border-box;
   margin: 0;
@@ -267,15 +267,15 @@
 
 .provider-card__service-image-fallback {
   aspect-ratio: 16 / 9;
-  background: #f3e8dc;
+  background: #eadfd6;
   color: var(--service-gallery-placeholder-text);
   flex-direction: column;
   gap: 10px;
 }
 
 .provider-card__empty-service {
-  background: #fffdfb;
-  color: #9a5a20;
+  background: #ffffff;
+  color: var(--color-brand);
 }
 
 .provider-card__service-image-fallback lucide-icon {
@@ -324,7 +324,7 @@
 
 .provider-card__service-thumbs span {
   background: transparent;
-  border: 2px solid #e4d5c7;
+  border: 2px solid #ead7c4;
   border-radius: 12px;
   display: block;
   height: 54px;
@@ -341,7 +341,7 @@
 }
 
 .provider-card__service-thumbs img {
-  background: #f2ede8;
+  background: #e9e6df;
   filter: none;
   image-rendering: auto;
   object-fit: contain;
@@ -360,7 +360,7 @@
 }
 
 .provider-card__service-thumb--active span {
-  border-color: #9a5a20;
+  border-color: var(--color-brand);
   box-shadow: none;
 }
 
@@ -390,10 +390,10 @@
 }
 
 .provider-card__service-labels button {
-  background: #fff8f1;
-  border: 1px solid #e2c5aa;
+  background: #fffaf4;
+  border: 1px solid #e3c8af;
   border-radius: 999px;
-  color: #8a4f1d;
+  color: var(--color-brand);
   cursor: pointer;
   flex: 0 0 auto;
   font: inherit;
@@ -409,14 +409,14 @@
 }
 
 .provider-card__service-label--active {
-  background: #fff3e7 !important;
-  border-color: #b9793d !important;
+  background: #fff3e5 !important;
+  border-color: #b87943 !important;
   box-shadow: inset 0 0 0 1px rgba(185, 121, 61, 0.18);
-  color: #7a4318 !important;
+  color: var(--color-brand) !important;
 }
 
 .provider-card__empty-service {
-  border: 1px solid #e4d5c7;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
   min-height: 170px;
 }
@@ -454,13 +454,13 @@
 
 .provider-card__action--message {
   background: #fff;
-  border: 1px solid #9a5a20;
-  color: #9a5a20;
+  border: 1px solid var(--color-brand);
+  color: var(--color-brand);
 }
 
 .provider-card__action--primary {
-  background: #4f8b3d;
-  border: 1px solid #4f8b3d;
+  background: var(--color-action);
+  border: 1px solid var(--color-action);
   color: #fff;
 }
 

@@ -50,7 +50,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid #b88957;
+  outline: 3px solid #bd8a58;
   outline-offset: 3px;
 }
 .two-columns {
@@ -63,7 +63,7 @@ select:focus-visible {
   min-width: 0;
   padding: 24px;
   background: #fff;
-  border: 1px solid #e9e4de;
+  border: 1px solid #e9e6df;
   border-radius: 22px;
   box-shadow: 0 8px 24px -12px rgba(14, 15, 21, 0.14);
 }
@@ -85,7 +85,7 @@ select:focus-visible {
   letter-spacing: 0.08em;
   font-size: 12px;
   font-weight: 800;
-  color: #865221;
+  color: var(--color-brand);
 }
 .muted {
   color: #627386;
@@ -101,7 +101,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #5a6d80;
+  color: #627386;
   font-size: 14px;
   overflow-wrap: anywhere;
 }
@@ -114,19 +114,19 @@ select:focus-visible {
   align-items: center;
   padding: 7px 12px;
   border-radius: 999px;
-  background: #f5ead9;
-  color: #78481e;
+  background: #efe2d1;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 700;
 }
 .chip.green {
-  background: #e2f1e6;
-  color: #256c42;
+  background: #dcf2e8;
+  color: #226a47;
 }
 .count {
   min-width: 30px;
   justify-content: center;
-  background: #eef3f8;
+  background: #edf0f4;
   color: #294056;
 }
 .field {
@@ -142,7 +142,7 @@ select:focus-visible {
   width: 100%;
   min-width: 0;
   padding: 13px 14px;
-  border: 1px solid #dbe2e8;
+  border: 1px solid #d9dee7;
   border-radius: 12px;
   color: #172433;
   background: #fff;
@@ -169,7 +169,7 @@ select:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid #865221;
+  border: 1px solid var(--color-brand);
   border-radius: 12px;
   padding: 13px 18px;
   min-height: 46px;
@@ -178,19 +178,19 @@ select:focus-visible {
   text-align: center;
 }
 .primary {
-  background: #865221;
+  background: var(--color-brand);
   color: #fff;
 }
 .primary:hover:not(:disabled) {
-  background: #6e4319;
+  background: #704319;
 }
 .secondary {
   background: #fff;
-  border-color: #e2d8cd;
-  color: #6e4319;
+  border-color: #eadfd6;
+  color: #704319;
 }
 .secondary:hover:not(:disabled) {
-  background: #faf5ef;
+  background: #fffaf4;
 }
 .full {
   width: 100%;
@@ -210,17 +210,17 @@ select:focus-visible {
   border: 0;
   background: none;
   padding: 14px 0;
-  color: #64758a;
+  color: #627386;
   font-size: 13px;
   text-decoration: underline;
 }
 .danger,
 .error {
-  color: #a2382b;
+  color: #a8322a;
 }
 .notice {
   border-radius: 12px;
-  background: #faf5ef;
+  background: #fffaf4;
   padding: 16px;
   margin: 16px 0;
   line-height: 1.6;
@@ -229,7 +229,7 @@ select:focus-visible {
   background: #fff0ee;
 }
 .job-search {
-  border: 1px solid #ececec;
+  border: 1px solid #edf0f4;
   border-radius: 18px;
   background: #fff;
   margin-bottom: 18px;
@@ -248,12 +248,12 @@ select:focus-visible {
   height: 42px;
   padding: 0 12px;
   gap: 10px;
-  border: 1px solid #e6e9ee;
+  border: 1px solid #edf0f4;
   border-radius: 12px;
   color: #778ba3;
 }
 .job-search__field:focus-within {
-  border-color: #c9a27a;
+  border-color: #c99d77;
 }
 .job-search__field input {
   flex: 1;
@@ -277,7 +277,7 @@ select:focus-visible {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #e2ebef;
+  background: #e4edf6;
   color: #294056;
 }
 .job-search__submit {
@@ -286,7 +286,7 @@ select:focus-visible {
   padding: 0 20px;
   border: 0;
   border-radius: 12px;
-  background: #865221;
+  background: var(--color-brand);
   color: #fff;
   font-size: 15px;
   font-weight: 700;
@@ -297,7 +297,7 @@ select:focus-visible {
   max-height: 260px;
   overflow-y: auto;
   padding: 10px 6px 12px;
-  border-top: 1px solid #f0ebe4;
+  border-top: 1px solid #e9e6df;
 }
 .job-search__suggestion {
   display: block;
@@ -312,8 +312,8 @@ select:focus-visible {
 }
 .job-search__suggestion:hover,
 .job-search__suggestion--active {
-  background: #faf5ef;
-  color: #865221;
+  background: #fffaf4;
+  color: var(--color-brand-hover);
 }
 .job-search__empty {
   margin: 0;
@@ -329,7 +329,7 @@ select:focus-visible {
   padding: 8px;
   margin: 18px 0 6px;
   border-radius: 14px;
-  background: #f7f7f5;
+  background: #ffffff;
 }
 .schedule-fields label {
   flex: 1;
@@ -350,14 +350,14 @@ select:focus-visible {
   min-width: 0;
   height: 44px;
   padding: 0 8px;
-  border: 1.5px solid #e4e4e4;
+  border: 1.5px solid #dedede;
   border-radius: 12px;
   background: #fff;
   color: #172433;
   font-size: 14px;
 }
 .schedule-fields input:focus {
-  border-color: #865221;
+  border-color: var(--color-brand);
 }
 .schedule-status {
   display: flex;
@@ -370,7 +370,7 @@ select:focus-visible {
 .schedule-status button {
   border: 0;
   background: none;
-  color: #865221;
+  color: var(--color-brand);
   font-size: 12px;
   text-decoration: underline;
 }
@@ -439,8 +439,8 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f1e3d4;
-  color: #865221;
+  background: #efe2d1;
+  color: var(--color-brand);
   font-size: 20px;
   font-weight: 800;
 }
@@ -454,7 +454,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #f2f7fb;
+  background: #edf0f4;
   border-radius: 18px;
   padding: 20px;
 }
@@ -470,7 +470,7 @@ select:focus-visible {
   height: 44px;
   background: #fff;
   border-radius: 50%;
-  color: #865221;
+  color: var(--color-brand);
 }
 .empty {
   text-align: center;
@@ -482,7 +482,7 @@ select:focus-visible {
   margin-top: 18px;
 }
 .empty > lucide-icon {
-  color: #b48a60;
+  color: #b98f67;
 }
 .empty p {
   font-size: 14px;
@@ -498,14 +498,14 @@ select:focus-visible {
   height: 58px;
   border-radius: 50%;
   color: #287644;
-  background: #e2f1e6;
+  background: #dcf2e8;
   margin-bottom: 20px;
 }
 .steps {
   display: grid;
   gap: 18px;
   padding-left: 24px;
-  color: #7b8796;
+  color: #7b8490;
   margin: 24px 0;
 }
 .steps .done {
@@ -519,7 +519,7 @@ select:focus-visible {
     box-shadow 160ms ease;
 }
 .request-link:hover {
-  border-color: #b88957;
+  border-color: #bd8a58;
   box-shadow: 0 10px 28px -14px #86522166;
 }
 .request-link h3 {
@@ -534,7 +534,7 @@ select:focus-visible {
 }
 .view-link {
   display: block;
-  color: #865221;
+  color: var(--color-brand);
   font-size: 13px;
   font-weight: 700;
   margin-top: 16px;
@@ -598,10 +598,10 @@ select:focus-visible {
 }
 .composer__intro {
   padding-bottom: 15px;
-  border-bottom: 1px solid #efede8;
+  border-bottom: 1px solid #e9e6df;
 }
 .composer__intro .eyebrow {
-  color: #865221;
+  color: var(--color-brand);
   font-size: 0.75rem;
   letter-spacing: 0.1em;
 }
@@ -611,11 +611,11 @@ select:focus-visible {
   height: 3px;
   margin: 0 5px 3px;
   border-radius: 50%;
-  background: #b8a38e;
+  background: #bda895;
 }
 .composer__intro h2 {
   margin: 7px 0 4px;
-  color: #252720;
+  color: #292a24;
   font-size: 1.28rem;
   font-weight: 740;
   letter-spacing: -0.035em;
@@ -638,30 +638,30 @@ select:focus-visible {
 }
 .composer .job-search__field {
   min-height: 48px;
-  border: 1px solid #e5e2da;
+  border: 1px solid #e9e6df;
   border-radius: 11px;
-  background: #fbfaf7;
+  background: #ffffff;
 }
 .composer .job-search__field:focus-within {
   border-color: #b99876;
   box-shadow: 0 0 0 3px rgba(134, 82, 33, 0.08);
 }
 .composer .job-search__field > lucide-icon {
-  color: #8d8d82;
+  color: #929188;
 }
 .composer .job-search__field input {
   min-width: 0;
-  color: #252720;
+  color: #292a24;
   font-size: 0.84rem;
 }
 .composer .job-search__field input::placeholder {
-  color: #92938a;
+  color: #929188;
 }
 .composer .job-search__submit {
   min-width: 84px;
   border: 0;
   border-radius: 10px;
-  background: #865221;
+  background: var(--color-brand);
   color: #fff;
   font-size: 0.78rem;
   font-weight: 700;
@@ -671,7 +671,7 @@ select:focus-visible {
   z-index: 5;
   border: 1px solid #e9e6df;
   border-radius: 12px;
-  box-shadow: 0 14px 30px -18px #24231f;
+  box-shadow: 0 14px 30px -18px #282522;
 }
 .composer .job-search__suggestion {
   padding: 11px 13px;
@@ -679,37 +679,37 @@ select:focus-visible {
 }
 .composer .job-search__suggestion:hover,
 .composer .job-search__suggestion--active {
-  background: #f8f4ef;
-  color: #78481e;
+  background: #fffaf4;
+  color: var(--color-brand-hover);
 }
 .composer > .chip {
   width: fit-content;
   margin: -7px 0 0;
   padding: 6px 10px;
-  border: 1px solid #eadbca;
-  background: #faf5ef;
-  color: #78481e;
-  font-size: 0.7rem;
+  border: 1px solid #efe2d1;
+  background: #fffaf4;
+  color: var(--color-brand);
+  font-size: 0.75rem;
 }
 .composer .field {
   gap: 7px;
   margin: 0;
-  color: #35362f;
+  color: #33342e;
   font-size: 0.78rem;
   font-weight: 700;
 }
 .composer .field small {
-  color: #85867d;
+  color: #85857c;
   font-size: 0.75rem;
   font-weight: 500;
 }
 .composer .field textarea {
   min-height: 88px;
   padding: 11px 12px;
-  border-color: #e5e2da;
+  border-color: #e9e6df;
   border-radius: 10px;
   background: #fff;
-  color: #282923;
+  color: #292a24;
   font-size: 0.81rem;
 }
 .composer .field textarea:focus {
@@ -729,10 +729,10 @@ select:focus-visible {
   width: 29px;
   height: 29px;
   flex: 0 0 29px;
-  border: 1px solid #e9dfd3;
+  border: 1px solid #eadfd6;
   border-radius: 50%;
-  background: #faf7f3;
-  color: #865221;
+  background: #fffaf4;
+  color: var(--color-brand);
   font-size: 0.75rem;
   font-weight: 750;
 }
@@ -741,12 +741,12 @@ select:focus-visible {
   gap: 2px;
 }
 .composer__section-heading strong {
-  color: #2e302a;
+  color: #33342e;
   font-size: 0.81rem;
 }
 .composer__section-heading small {
-  color: #777970;
-  font-size: 0.7rem;
+  color: #74766e;
+  font-size: 0.75rem;
 }
 .composer .schedule-fields {
   gap: 9px;
@@ -758,13 +758,13 @@ select:focus-visible {
 }
 .composer .schedule-fields label > span {
   color: #4a4b44;
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .composer .schedule-fields input {
   min-height: 43px;
   padding: 9px 10px;
-  border: 1px solid #e5e2da;
+  border: 1px solid #e9e6df;
   border-radius: 9px;
   background: #fff;
   color: #33342e;
@@ -775,7 +775,7 @@ select:focus-visible {
   align-items: flex-start;
   gap: 7px;
   margin: -5px 0 0;
-  color: #777970;
+  color: #74766e;
   font-size: 0.75rem;
   line-height: 1.45;
 }
@@ -784,7 +784,7 @@ select:focus-visible {
   color: #8b765d;
 }
 .composer .field-error {
-  color: #a63f32;
+  color: #a8322a;
 }
 
 .map-card {
@@ -801,40 +801,40 @@ select:focus-visible {
   margin: 0 0 8px;
   min-height: 36px;
   padding: 8px 11px;
-  border: 1px solid #e7e3dc;
+  border: 1px solid #e9e6df;
   border-radius: 9px;
   background: #fff;
-  color: #5b5d54;
-  font-size: 0.71rem;
+  color: #59594f;
+  font-size: 0.75rem;
   box-shadow: none;
 }
 .map-position:hover:not(:disabled) {
-  border-color: #ccb49a;
-  background: #fbf8f4;
+  border-color: #d8b99d;
+  background: #fffaf4;
 }
 .map-card ::ng-deep .interactive-map__toolbar {
-  background: #f2f1ed;
+  background: #f2f6f4;
 }
 .map-card ::ng-deep .interactive-map__canvas-wrap {
   height: 240px;
   border-radius: 10px;
-  background: #efeee9;
+  background: #e9e6df;
 }
 .map-card ::ng-deep .interactive-map__status {
-  background: #f7f6f2;
+  background: #fffaf4;
   color: #686a62;
 }
 .map-address {
   min-height: auto;
   margin: 10px 0 0;
   padding: 10px 11px;
-  border: 1px solid #eeece6;
+  border: 1px solid #e9e6df;
   border-radius: 10px;
-  background: #faf9f6;
-  color: #865221;
+  background: #ffffff;
+  color: var(--color-brand);
 }
 .map-address small {
-  color: #777970;
+  color: #74766e;
   font-size: 0.75rem;
 }
 .map-address strong {
@@ -868,8 +868,8 @@ select:focus-visible {
 }
 .price-card__heading p {
   margin: 4px 0 0;
-  color: #777970;
-  font-size: 0.72rem;
+  color: #74766e;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 .price-card .negotiable {
@@ -877,9 +877,9 @@ select:focus-visible {
   top: 17px;
   right: 17px;
   padding: 5px 8px;
-  border-color: #e8e5de;
-  background: #faf9f6;
-  color: #63655c;
+  border-color: #e9e6df;
+  background: #ffffff;
+  color: #686a62;
   font-size: 0.75rem;
 }
 .price-card .negotiable::before {
@@ -891,25 +891,25 @@ select:focus-visible {
   gap: 7px;
   margin: 0 !important;
   color: #62685c;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .price-card__assurance lucide-icon {
-  color: #557447;
+  color: #547447;
 }
 .price-card__checking {
   margin: 0;
   color: #74766e;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 .price-card__no-providers {
   margin: 0;
   padding: 10px 11px;
-  border: 1px solid #eadfd0;
+  border: 1px solid #efe2d1;
   border-radius: 9px;
-  background: #faf6f0;
-  color: #76532f;
-  font-size: 0.72rem;
+  background: #fffaf4;
+  color: var(--color-brand);
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 .price-card > .error {
@@ -917,8 +917,8 @@ select:focus-visible {
   padding: 10px 11px;
   border: 1px solid #ecd5ce;
   border-radius: 9px;
-  background: #fff8f5;
-  font-size: 0.72rem;
+  background: #fff7f7;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 .price-card .primary {
@@ -926,16 +926,16 @@ select:focus-visible {
   margin: 0;
   border: 0;
   border-radius: 10px;
-  background: #865221;
+  background: var(--color-brand);
   font-size: 0.81rem;
   font-weight: 720;
   text-transform: none;
 }
 .price-card .primary:hover:not(:disabled) {
-  background: #70431d;
+  background: #704319;
 }
 .price-card .primary:disabled {
-  background: #b5a593;
+  background: #bda895;
   opacity: 1;
 }
 

@@ -3,14 +3,14 @@
 }
 
 .account-shell {
-  background: var(--color-auth-surface, #e7eef2);
+  background: var(--color-auth-surface, #edf0f4);
   color: var(--color-text, #172433);
   min-height: 100vh;
 }
 
 .account-shell__nav,
 .account-shell__header {
-  background: var(--color-brand, #865221);
+  background: var(--color-brand);
   color: var(--color-white, #fff);
 }
 
@@ -36,14 +36,14 @@
 }
 
 .account-shell__header p {
-  color: #ffe4c4;
+  color: #ffdfb7;
   font-size: 13px;
   font-weight: 900;
   text-transform: uppercase;
 }
 
 .account-shell__header h1 {
-  font-size: clamp(34px, 5vw, 58px);
+  font-size: var(--title-hero);
   font-weight: 900;
   line-height: 1;
   margin-top: 12px;
@@ -78,7 +78,7 @@
   }
 
   .account-shell__header h1 {
-    font-size: clamp(28px, 9vw, 32px);
+    font-size: var(--title-hero);
     line-height: 1.05;
   }
 
@@ -104,7 +104,7 @@
   }
 
   .account-shell__header h1 {
-    font-size: 48px;
+    font-size: var(--title-hero);
   }
 }
 

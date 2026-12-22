@@ -6,8 +6,8 @@
 
 .doctor-space__motif-form,
 .doctor-space__motif-list {
-  background: #fffefd;
-  border: 1px solid #e8d9ca;
+  background: #ffffff;
+  border: 1px solid #ead7c4;
   border-radius: 18px;
   box-shadow: 0 1px 2px rgba(18, 15, 12, 0.03);
   margin: 0;
@@ -21,7 +21,7 @@
 .doctor-space__motif-form header,
 .doctor-space__motif-list header {
   align-items: center;
-  color: #111;
+  color: #000000;
   display: flex;
   justify-content: space-between;
   margin-bottom: 24px;
@@ -42,7 +42,7 @@
 
 .doctor-space__motif-form header div span {
   display: block;
-  color: #697386;
+  color: #667085;
   font-size: 12px;
   margin-top: 6px;
 }
@@ -51,9 +51,9 @@
 .doctor-space__motif-list-icon,
 .doctor-space__motif-row-icon {
   align-items: center;
-  background: #f4eadf;
+  background: #fff3e5;
   border-radius: 50%;
-  color: #9a5c20;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 auto;
   justify-content: center;
@@ -83,7 +83,7 @@
 }
 
 .doctor-space__motif-field > span:first-child {
-  color: #697386;
+  color: #667085;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.03em;
@@ -91,8 +91,8 @@
 }
 
 .doctor-space__motif-field input {
-  background: #f8f3ee;
-  border: 1px solid #e3d7cc;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   color: #5d6675;
   font: inherit;
@@ -117,7 +117,7 @@
 }
 
 .doctor-space__motif-field input:focus {
-  border-color: #915a22;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(154, 92, 32, 0.12);
 }
 
@@ -129,8 +129,8 @@
 
 .doctor-space__motif-image-preview {
   align-items: center;
-  background: #f8f3ee;
-  border: 1px solid #e3d7cc;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   display: flex;
   gap: 10px;
@@ -149,14 +149,14 @@
 
 .doctor-space__motif-image-preview > lucide-icon {
   align-items: center;
-  background: #efe5dc;
-  color: #9a5c20;
+  background: #eadfd6;
+  color: var(--color-brand);
   display: inline-flex;
   justify-content: center;
 }
 
 .doctor-space__motif-image-preview strong {
-  color: #374151;
+  color: #344054;
   font-size: 12px;
   font-weight: 850;
   min-width: 0;
@@ -173,8 +173,8 @@
 
 .doctor-space__motif-input-wrap lucide-icon {
   align-items: center;
-  background: #f8f3ee;
-  color: #9a5c20;
+  background: #fffaf4;
+  color: var(--color-brand);
   display: flex;
   height: 24px;
   justify-content: center;
@@ -188,7 +188,7 @@
 }
 
 .doctor-space__motif-field small {
-  color: #7c8491;
+  color: #7b8490;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
@@ -197,8 +197,8 @@
 .doctor-space__motif-required-card {
   align-items: center;
   align-self: stretch;
-  background: #f8f3ee;
-  border: 1px solid #e7dbcf;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   display: flex;
   gap: 10px;
@@ -215,7 +215,7 @@
 }
 
 .doctor-space__motif-required-card div span {
-  color: #7c8491;
+  color: #7b8490;
   display: block;
   font-size: 12px;
   font-weight: 600;
@@ -224,7 +224,7 @@
 .doctor-space__motif-switch {
   align-items: center;
   align-self: center;
-  background: #ded8d0;
+  background: #eadfd6;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
@@ -246,7 +246,7 @@
 }
 
 .doctor-space__motif-switch--active {
-  background: #9a5c20;
+  background: var(--color-brand);
 }
 
 .doctor-space__motif-switch--active span {
@@ -261,7 +261,7 @@
 .doctor-space__motif-submit {
   align-items: center;
   align-self: center;
-  background: #9a5c20;
+  background: var(--color-brand);
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -277,8 +277,8 @@
 }
 
 .doctor-space__motif-cancel {
-  background: #f3f0ed;
-  border: 1px solid #dfd5cb;
+  background: #fffaf4;
+  border: 1px solid #ddcfc4;
   border-radius: 999px;
   color: #5d6675;
   cursor: pointer;
@@ -301,7 +301,7 @@
 }
 
 .doctor-space__motif-list header {
-  border-bottom: 1px solid #e8edf2;
+  border-bottom: 1px solid #edf0f4;
   margin: 0;
   padding: 18px 24px;
 }
@@ -319,9 +319,9 @@
 
 .doctor-space__motif-count {
   align-items: center;
-  background: #f1eee9;
+  background: #e9e6df;
   border-radius: 999px;
-  color: #7b6e63;
+  color: #7a6b63;
   display: inline-flex;
   font-size: 12px;
   font-weight: 900;
@@ -333,7 +333,7 @@
 
 .doctor-space__motif-list header p {
   align-items: center;
-  color: #697386;
+  color: #667085;
   display: inline-flex;
   font-size: 12px;
   gap: 6px;
@@ -341,7 +341,7 @@
 }
 
 .doctor-space__motif-empty {
-  color: #697386;
+  color: #667085;
   margin: 0;
   padding: 24px 28px;
 }
@@ -363,9 +363,9 @@
 }
 
 .doctor-space__motif-table-head {
-  background: #faf6f1;
-  border-bottom: 1px solid #e8edf2;
-  color: #697386;
+  background: #fffaf4;
+  border-bottom: 1px solid #edf0f4;
+  color: #667085;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -375,13 +375,13 @@
 }
 
 .doctor-space__motif-row {
-  border-bottom: 1px solid #e8edf2;
+  border-bottom: 1px solid #edf0f4;
   min-height: 68px;
   padding: 0 24px;
 }
 
 .doctor-space__motif-row:nth-child(odd) {
-  background: #fdfaf7;
+  background: #fffaf4;
 }
 
 .doctor-space__motif-name,
@@ -428,20 +428,20 @@
 
 .doctor-space__motif-image-cell span {
   align-items: center;
-  background: #f1e8dc;
-  color: #9a5c20;
+  background: #eadfd6;
+  color: var(--color-brand);
   display: inline-flex;
   justify-content: center;
 }
 
 .doctor-space__motif-price strong {
-  color: #9a5c20;
+  color: var(--color-brand);
   font-size: 13px;
   font-weight: 900;
 }
 
 .doctor-space__motif-price span {
-  color: #8a8f98;
+  color: #858d9a;
   font-size: 12px;
 }
 
@@ -457,7 +457,7 @@
 
 .doctor-space__motif-action {
   align-items: center;
-  background: #f0eeee;
+  background: #edf0f4;
   border: 1px solid transparent;
   border-radius: 50%;
   color: #6b7280;
@@ -470,14 +470,14 @@
 
 .doctor-space__motif-action--delete {
   align-items: center;
-  background: #fff0ea;
+  background: #fff0ee;
   border-color: #ffd6c9;
-  color: #b3261e;
+  color: #b42318;
 }
 
 .doctor-space__motif-table-foot {
   align-items: center;
-  color: #697386;
+  color: #667085;
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
@@ -494,7 +494,7 @@
 }
 
 .doctor-space__motif-table-foot strong {
-  color: #9a5c20;
+  color: var(--color-brand);
   margin-left: auto;
 }
 

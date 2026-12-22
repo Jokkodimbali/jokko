@@ -271,7 +271,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     },
     {
       value: 'TRANSPORT_COLIS',
-      label: 'Trajet personnalise',
+      label: 'Trajet personnalisé',
       imageUrl: '/mode travel/livraisonde_colis-removebg-preview.png',
       tone: 'route' as const,
     },
@@ -1401,7 +1401,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'CLIENT_SE_DEPLACE':
         return 'Vous vous déplacez chez lui';
       case 'TRANSPORT_COLIS':
-        return 'Trajet personnalise';
+        return 'Trajet personnalisé';
       case 'PRESTATAIRE_SE_DEPLACE':
       default:
         return 'Il se déplace chez vous';

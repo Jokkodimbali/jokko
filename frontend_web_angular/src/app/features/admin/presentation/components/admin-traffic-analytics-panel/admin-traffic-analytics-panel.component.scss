@@ -3,15 +3,15 @@
 }
 
 .admin-traffic-page {
-  color: #2d231c;
+  color: #342720;
   display: grid;
   gap: 22px;
 }
 
 .admin-traffic-hero {
   align-items: stretch;
-  background: #f5eee8;
-  border: 1px solid #eadacf;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 22px;
   display: grid;
   gap: 18px;
@@ -27,7 +27,7 @@
 
 .admin-traffic-hero span {
   align-items: center;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 13px;
   font-weight: 900;
@@ -36,8 +36,8 @@
 }
 
 .admin-traffic-hero h1 {
-  color: #2f261f;
-  font-size: clamp(31px, 4vw, 52px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
   line-height: 1;
@@ -45,7 +45,7 @@
 }
 
 .admin-traffic-hero p {
-  color: #7b6c62;
+  color: #7a6b63;
   font-size: 15px;
   line-height: 1.55;
   margin: 0;
@@ -54,7 +54,7 @@
 
 .admin-traffic-hero aside {
   align-content: center;
-  background: #9a5c22;
+  background: var(--color-brand);
   border-radius: 20px;
   color: #fff;
   display: grid;
@@ -101,14 +101,14 @@
 .admin-traffic-kpis span,
 .admin-platform-card span,
 .admin-traffic-quality span {
-  color: #84756c;
+  color: #81746d;
   font-size: 12px;
   font-weight: 850;
   text-transform: uppercase;
 }
 
 .admin-traffic-kpis strong {
-  color: #2f261f;
+  color: #342720;
   font-size: 32px;
   font-weight: 950;
   letter-spacing: 0;
@@ -116,7 +116,7 @@
 
 .admin-traffic-kpis small,
 .admin-platform-card small {
-  color: #7f7168;
+  color: #81746d;
   font-size: 13px;
   font-weight: 650;
 }
@@ -154,7 +154,7 @@
 
 .admin-traffic-chart-card p,
 .admin-traffic-quality p {
-  color: #81736b;
+  color: #81746d;
   font-size: 13px;
   line-height: 1.55;
   margin: 5px 0 0;
@@ -172,7 +172,7 @@
 
 .admin-traffic-legend li {
   align-items: center;
-  color: #6e625c;
+  color: #6f625c;
   display: inline-flex;
   font-size: 12px;
   font-weight: 800;
@@ -187,7 +187,7 @@
 }
 
 .admin-traffic-dot--web {
-  background: #9a5c22;
+  background: var(--color-brand);
 }
 
 .admin-traffic-dot--ios {
@@ -234,7 +234,7 @@
 }
 
 .admin-traffic-bars__bar--web {
-  background: #9a5c22;
+  background: var(--color-brand);
 }
 
 .admin-traffic-bars__bar--ios {
@@ -250,7 +250,7 @@
 }
 
 .admin-traffic-bars__stack b {
-  background: #2b241f;
+  background: #251d18;
   border-radius: 12px;
   bottom: calc(100% + 10px);
   box-shadow: 0 14px 30px rgba(42, 30, 24, 0.16);
@@ -284,7 +284,7 @@
 }
 
 .admin-traffic-bars small {
-  color: #2f261f;
+  color: #342720;
   font-size: 13px;
   font-weight: 950;
 }
@@ -297,7 +297,7 @@
 }
 
 .admin-platform-card {
-  border: 1px solid #efe3da;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   display: grid;
   gap: 10px;
@@ -311,20 +311,20 @@
 }
 
 .admin-platform-card lucide-icon {
-  background: #f3ebe5;
+  background: #f4ece6;
   border-radius: 12px;
-  color: #9a5c22;
+  color: var(--color-brand);
   padding: 8px;
 }
 
 .admin-platform-card strong {
-  color: #261e19;
+  color: #251d18;
   font-size: 30px;
   font-weight: 950;
 }
 
 .admin-platform-card i {
-  background: #f0e6df;
+  background: #eadfd6;
   border-radius: 999px;
   display: block;
   height: 8px;
@@ -332,7 +332,7 @@
 }
 
 .admin-platform-card i b {
-  background: #9a5c22;
+  background: var(--color-brand);
   border-radius: inherit;
   display: block;
   height: 100%;
@@ -359,9 +359,9 @@
 }
 
 .admin-traffic-activity header span {
-  background: #f4ebe5;
+  background: #eadfd6;
   border-radius: 999px;
-  color: #915a22;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 900;
   padding: 8px 12px;
@@ -377,7 +377,7 @@
 
 .admin-traffic-activity li {
   align-items: center;
-  border: 1px solid #f0e6df;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -393,20 +393,20 @@
 }
 
 .admin-traffic-activity strong {
-  color: #2b241f;
+  color: #251d18;
   font-size: 14px;
   font-weight: 900;
 }
 
 .admin-traffic-activity p {
-  color: #83756d;
+  color: #81746d;
   font-size: 12px;
   line-height: 1.35;
   margin: 3px 0 0;
 }
 
 .admin-traffic-activity time {
-  color: #9a5c22;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 850;
   white-space: nowrap;
@@ -421,7 +421,7 @@
 
 .admin-traffic-quality div {
   align-items: center;
-  border: 1px solid #f0e6df;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   display: flex;
   justify-content: space-between;
@@ -429,7 +429,7 @@
 }
 
 .admin-traffic-quality strong {
-  color: #2d231c;
+  color: #342720;
   font-size: 22px;
   font-weight: 950;
 }

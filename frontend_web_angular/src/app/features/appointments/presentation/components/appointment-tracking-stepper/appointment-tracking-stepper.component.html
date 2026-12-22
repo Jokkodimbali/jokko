@@ -5,7 +5,12 @@
   [class.appointment-tracking-stepper--back-only]="backOnly"
   [attr.aria-label]="ariaLabel"
 >
-  <button *ngIf="showBack" type="button" class="appointment-tracking-stepper__back" (click)="back.emit()">
+  <button
+    *ngIf="showBack"
+    type="button"
+    class="appointment-tracking-stepper__back app-back-button"
+    (click)="back.emit()"
+  >
     <lucide-icon name="arrow-left" size="16" [strokeWidth]="2.5"></lucide-icon>
     Retour
   </button>
@@ -35,9 +40,14 @@
           [strokeWidth]="2.7"
         ></lucide-icon>
         <ng-template #stepNumber>
-          <ng-container *ngIf="!(hideLastStepContent && index === steps.length - 1)">{{
-            index + 1
-          }}</ng-container>
+          <ng-container
+            *ngIf="!(hideLastStepContent && index === steps.length - 1); else finishFlag"
+            >{{ index + 1 }}</ng-container
+          >
+          <!-- The open-ended follow-up step shows a flag rather than an empty circle. -->
+          <ng-template #finishFlag>
+            <lucide-icon name="flag" size="15" [strokeWidth]="2.5" aria-hidden="true"></lucide-icon>
+          </ng-template>
         </ng-template>
       </span>
       <strong>{{ step.label }}</strong>

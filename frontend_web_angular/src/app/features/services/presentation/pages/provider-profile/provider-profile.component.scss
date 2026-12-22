@@ -4,7 +4,7 @@
 
 .provider-profile {
   background: #fff;
-  color: #161616;
+  color: #151515;
   font-family: var(--font-app, system-ui, sans-serif);
   min-height: 100vh;
 }
@@ -75,13 +75,12 @@
   position: absolute;
 }
 
-.provider-profile__back,
 .provider-profile__online,
 .provider-profile__actions button {
   align-items: center;
   background: #fff;
   border: 1px solid rgba(151, 128, 109, 0.2);
-  color: #161616;
+  color: #151515;
   display: inline-flex;
   justify-content: center;
   position: relative;
@@ -89,18 +88,11 @@
 }
 
 .provider-profile__back {
-  border-radius: 50%;
-  cursor: pointer;
-  height: 48px;
   left: 22px;
   position: absolute;
   top: 22px;
-  width: 48px;
 }
 
-.provider-profile__back span {
-  display: none;
-}
 
 .provider-profile__identity-card {
   align-items: center;
@@ -138,7 +130,7 @@
 }
 
 .provider-profile__avatar {
-  background: #9a5f28;
+  background: var(--color-brand);
   border: 6px solid #fff;
   border-radius: 26px;
   box-shadow: 0 14px 30px rgba(42, 36, 31, 0.22);
@@ -157,8 +149,8 @@
 }
 
 .provider-profile__name h1 {
-  color: #141414;
-  font-size: clamp(28px, 2.2vw, 40px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 900;
   letter-spacing: 0;
   line-height: 1.05;
@@ -166,7 +158,7 @@
 }
 
 .provider-profile__name p {
-  color: #955d24;
+  color: var(--color-brand);
   font-size: 16px;
   font-weight: 800;
   line-height: 1.35;
@@ -174,7 +166,7 @@
 }
 
 .provider-profile__name small {
-  color: #858585;
+  color: #8b8b8b;
   display: block;
   font-size: 16px;
   font-weight: 650;
@@ -193,8 +185,8 @@
   max-width: 100%;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #f5e8d5;
-  color: #915a25;
+  background: #efe2d1;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 750;
   line-height: 1.3;
@@ -219,8 +211,8 @@
 }
 
 .provider-profile__favorite--active {
-  background: #fff4ea !important;
-  color: #9a5f28 !important;
+  background: #fff3e5 !important;
+  color: var(--color-brand) !important;
 }
 
 .provider-profile__favorite--active lucide-icon {
@@ -262,7 +254,7 @@
 }
 
 .provider-profile__about h2 {
-  color: #161616;
+  color: #151515;
   font-size: clamp(28px, 2vw, 36px);
   font-weight: 900;
   letter-spacing: 0;
@@ -271,7 +263,7 @@
 }
 
 .provider-profile__about p {
-  color: #898989;
+  color: #8b8b8b;
   font-size: 17px;
   font-weight: 500;
   line-height: 1.58;
@@ -306,9 +298,9 @@
 
 .provider-profile__tags span {
   align-items: center;
-  background: #eee5dd;
+  background: #eadfd6;
   border-radius: 999px;
-  color: #965c24;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 14px;
   font-weight: 750;
@@ -329,7 +321,7 @@
 .provider-profile__reviews h2,
 .provider-profile__contact h2,
 .provider-profile__hours h2 {
-  color: #181818;
+  color: #151515;
   font-size: clamp(24px, 1.6vw, 30px);
   font-weight: 900;
   letter-spacing: 0;
@@ -346,8 +338,8 @@
 
 .provider-profile__service-visual-main {
   aspect-ratio: 2.35 / 1;
-  background: #f2ede8;
-  border: 1px solid #e4d5c7;
+  background: #e9e6df;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
   box-sizing: border-box;
   margin: 0;
@@ -389,7 +381,7 @@
 
 .provider-profile__gallery-fallback {
   align-items: center;
-  background: #f3e8dc;
+  background: #eadfd6;
   color: var(--service-gallery-placeholder-text);
   display: inline-flex;
   font-size: 28px;
@@ -428,7 +420,7 @@
 
 .provider-profile__service-thumb-image {
   background: transparent;
-  border: 2px solid #e4d5c7;
+  border: 2px solid #ead7c4;
   border-radius: 12px;
   box-shadow: none;
   display: block;
@@ -449,7 +441,7 @@
 }
 
 .provider-profile__service-thumb-image img {
-  background: #f2ede8;
+  background: #e9e6df;
   object-fit: contain;
   object-position: center;
 }
@@ -475,10 +467,10 @@
 }
 
 .provider-profile__service-labels button {
-  background: #fff8f1;
-  border: 1px solid #e2c5aa;
+  background: #fffaf4;
+  border: 1px solid #e3c8af;
   border-radius: 999px;
-  color: #8a4f1d;
+  color: var(--color-brand);
   cursor: pointer;
   flex: 0 0 auto;
   font: inherit;
@@ -492,13 +484,13 @@
 }
 
 .provider-profile__service-thumb--active .provider-profile__service-thumb-image {
-  border-color: #9a5a20;
+  border-color: var(--color-brand);
   box-shadow: none;
 }
 
 .provider-profile__service-label--active {
-  background: #fff3e7 !important;
-  border-color: #b9793d !important;
+  background: #fff3e5 !important;
+  border-color: #b87943 !important;
   box-shadow: inset 0 0 0 1px rgba(185, 121, 61, 0.18);
 }
 
@@ -542,7 +534,7 @@
 }
 
 .provider-profile__reviews header small {
-  color: #8c8c8c;
+  color: #8b8b8b;
   font-size: 16px;
   font-weight: 650;
 }
@@ -556,7 +548,7 @@
 
 .provider-profile__review {
   align-items: start;
-  border: 1px solid #e9ddd2;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   display: grid;
   gap: 12px;
@@ -578,7 +570,7 @@
 
 .provider-profile__review-avatar {
   align-items: center;
-  background: #9a5f28;
+  background: var(--color-brand);
   color: #fff;
   display: inline-flex;
   font-weight: 900;
@@ -591,7 +583,7 @@
 }
 
 .provider-profile__review strong {
-  color: #1b1b1b;
+  color: #1f1f1f;
   font-size: 15px;
   font-weight: 900;
 }
@@ -611,7 +603,7 @@
 }
 
 .provider-profile__review > small {
-  color: #9c9c9c;
+  color: #a4a4a4;
   font-size: 12px;
   white-space: nowrap;
 }
@@ -645,14 +637,14 @@
 }
 
 .provider-profile__price-action--negotiable {
-  background: #4f8b3d;
-  border-color: #4f8b3d;
+  background: var(--color-action);
+  border-color: var(--color-action);
 }
 
 .provider-profile__price-action--message {
   background: #fff;
-  border: 1px solid #e4d5c7;
-  color: #111;
+  border: 1px solid #ead7c4;
+  color: #000000;
 }
 
 .provider-profile__price-action:not(:disabled):hover {
@@ -684,7 +676,7 @@
 }
 
 .provider-profile__contact lucide-icon {
-  color: #918f8a;
+  color: #929188;
   flex: 0 0 auto;
 }
 
@@ -701,7 +693,7 @@
 
 .provider-profile__map-empty {
   align-items: center;
-  background: #f6f2ee;
+  background: #fffaf4;
   color: #8b8b8b;
   display: flex;
   justify-content: center;
@@ -723,7 +715,7 @@
 }
 
 .provider-profile__schedule-row strong {
-  color: #43515d;
+  color: #4b575f;
   font-size: 15px;
   font-weight: 900;
 }
@@ -737,9 +729,9 @@
 
 .provider-profile__schedule-row span {
   align-items: center;
-  background: #ecf7ec;
+  background: #edf3e9;
   border-radius: 999px;
-  color: #244f32;
+  color: #1f5130;
   display: inline-flex;
   font-size: 14px;
   font-weight: 800;
@@ -783,10 +775,8 @@
   }
 
   .provider-profile__back {
-    height: 42px;
     left: 14px;
     top: 14px;
-    width: 42px;
   }
 
   .provider-profile__identity-card {
@@ -828,7 +818,7 @@
   }
 
   .provider-profile__name h1 {
-    font-size: 24px;
+    font-size: var(--title-page);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -939,20 +929,10 @@
   }
 
   .provider-profile__back {
-    border-radius: 8px;
-    gap: 5px;
-    height: 34px;
     left: 4px;
-    padding: 0 10px;
     top: -43px;
-    width: auto;
   }
 
-  .provider-profile__back span {
-    display: inline;
-    font-size: 12px;
-    font-weight: 700;
-  }
 
   .provider-profile__online {
     font-size: 12px;
@@ -964,7 +944,7 @@
   }
 
   .provider-profile__identity-card {
-    border-bottom: 1px solid #eee6df;
+    border-bottom: 1px solid #eadfd6;
     border-radius: 0;
     box-shadow: none;
     gap: 6px 9px;
@@ -1002,7 +982,7 @@
   }
 
   .provider-profile__name h1 {
-    font-size: 18px;
+    font-size: var(--title-page);
     margin-bottom: 2px;
   }
 
@@ -1027,7 +1007,7 @@
   }
 
   .provider-profile__mobile-price-action--negotiable {
-    background: #4f8b3d;
+    background: var(--color-action);
   }
 
   .provider-profile__layout {
@@ -1092,7 +1072,7 @@
   min-height: 64px;
   padding: 12px 16px;
   border-radius: 14px;
-  background: #f1f7fd;
+  background: #edf0f4;
 
   p {
     display: grid;
@@ -1102,14 +1082,14 @@
   }
 
   strong {
-    color: #24364b;
+    color: #263142;
     font-size: 20px;
     font-weight: 800;
     line-height: 1.1;
   }
 
   small {
-    color: #66758a;
+    color: #627386;
     font-size: 12px;
     line-height: 1.3;
   }
@@ -1123,18 +1103,18 @@
   height: 38px;
   border-radius: 10px;
   background: #fff;
-  color: #955d24;
+  color: var(--color-brand);
 }
 
 .provider-profile__summary-card--rating .provider-profile__summary-icon {
-  color: #f5a623;
+  color: #f59e0b;
 }
 
 .provider-profile__summary-card--travel {
-  background: #d4eaca;
+  background: #d8edd6;
 
   strong {
-    color: #315f40;
+    color: #356644;
     font-size: 14px;
     line-height: 1.25;
   }

@@ -1,5 +1,5 @@
 .admin-reservations {
-  color: #30241d;
+  color: #342720;
   display: grid;
   gap: 20px;
 }
@@ -12,11 +12,11 @@
 }
 
 .admin-reservations header span {
-  color: #925b24;
+  color: var(--color-brand);
 }
 
 .admin-reservations h1 {
-  font-size: clamp(28px, 3vw, 40px);
+  font-size: var(--title-page);
   margin: 6px 0;
 }
 
@@ -26,8 +26,8 @@
 }
 
 .admin-reservations__error {
-  background: #fde9e7;
-  border: 1px solid #f4c8c1;
+  background: #fff0ee;
+  border: 1px solid #f1cbc6;
   border-radius: 16px;
   color: #9c2926 !important;
   padding: 14px 16px;
@@ -41,7 +41,7 @@
 .admin-reservations label,
 .admin-reservations form button {
   background: #fff;
-  border: 1px solid #decfc3;
+  border: 1px solid #ddcfc4;
   border-radius: 14px;
   min-height: 46px;
   padding: 0 14px;
@@ -67,7 +67,7 @@
 }
 
 .admin-reservations form button {
-  background: #925b24;
+  background: var(--color-brand);
   color: #fff;
   cursor: pointer;
   font-weight: 900;
@@ -81,7 +81,7 @@
 
 .admin-reservations__stats article {
   background: #fff;
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   border-radius: 20px;
   display: grid;
   gap: 8px;
@@ -90,7 +90,7 @@
 }
 
 .admin-reservations__stats small {
-  color: #8a7568;
+  color: #8b776b;
   font-weight: 850;
   text-transform: uppercase;
 }
@@ -100,7 +100,7 @@
 }
 
 .admin-reservations__stats b {
-  background: #f4ece4;
+  background: #f4ece6;
   border-radius: 999px;
   display: inline-flex;
   font-size: 12px;
@@ -117,7 +117,7 @@
 .admin-reservations__table,
 .admin-reservations__detail {
   background: #fff;
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   border-radius: 24px;
   box-shadow: 0 18px 44px rgba(56, 33, 17, 0.08);
   overflow: hidden;
@@ -131,7 +131,7 @@
 
 .admin-reservations th,
 .admin-reservations td {
-  border-bottom: 1px solid #eee2d8;
+  border-bottom: 1px solid #eadfd6;
   padding: 16px;
   text-align: left;
   vertical-align: top;
@@ -147,14 +147,14 @@
 }
 
 .admin-reservations td small {
-  color: #8a7568;
+  color: #8b776b;
   margin-top: 4px;
 }
 
 .admin-reservations em {
-  background: #efe2d3;
+  background: #efe2d1;
   border-radius: 999px;
-  color: #7a4317;
+  color: var(--color-brand);
   font-size: 12px;
   font-style: normal;
   font-weight: 900;
@@ -163,8 +163,8 @@
 
 .admin-reservations__pagination {
   align-items: center;
-  background: #fffaf6;
-  border-top: 1px solid #eee2d8;
+  background: #fffaf4;
+  border-top: 1px solid #eadfd6;
   color: #806b5e;
   display: flex;
   justify-content: space-between;
@@ -178,14 +178,14 @@
 }
 
 .admin-reservations__pagination b {
-  color: #30241d;
+  color: #342720;
 }
 
 .admin-reservations__pagination button {
   background: #fff;
-  border: 1px solid #ddcabd;
+  border: 1px solid #ddcfc4;
   border-radius: 12px;
-  color: #7a4317;
+  color: var(--color-brand);
   cursor: pointer;
   font: inherit;
   font-weight: 900;
@@ -207,7 +207,7 @@
 }
 
 .admin-reservations__detail > button {
-  background: #f5eee8;
+  background: #fffaf4;
   border: 0;
   border-radius: 12px;
   cursor: pointer;
@@ -229,7 +229,7 @@
 }
 
 .admin-reservations dl div {
-  background: #fcf7f2;
+  background: #fffaf4;
   border-radius: 14px;
   display: grid;
   gap: 4px;
@@ -237,7 +237,7 @@
 }
 
 .admin-reservations dt {
-  color: #8a7568;
+  color: #8b776b;
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -249,7 +249,7 @@
 }
 
 .admin-reservations aside {
-  background: #fff1de;
+  background: #fff3e5;
   border-radius: 16px;
   padding: 15px;
 }

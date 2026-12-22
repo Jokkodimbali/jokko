@@ -13,16 +13,6 @@
   <strong class="app-feedback__copy">{{ message.text }}</strong>
 </div>
 
-@if (locationNotice(); as notice) {
-  <aside class="app-location-notice" role="status">
-    <div>
-      <strong>{{ notice.title }}</strong>
-      <span>{{ notice.description }}</span>
-    </div>
-    <button type="button" (click)="retryLocation()">Réessayer</button>
-  </aside>
-}
-
 @if (showNavbar()) {
   <app-navbar
     [mobileLocationLabel]="navbarPresentation.mobileLocationLabel()"

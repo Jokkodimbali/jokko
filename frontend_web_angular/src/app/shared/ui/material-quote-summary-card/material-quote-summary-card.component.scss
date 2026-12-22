@@ -4,14 +4,14 @@
 }
 .material-quote-card {
   background: #fff;
-  border: 1px solid #e7e1db;
+  border: 1px solid #e9e6df;
   border-radius: 18px;
   box-shadow: 0 3px 10px rgba(48, 38, 29, 0.08);
   padding: 18px;
 }
 .material-quote-card--attention {
   animation: material-quote-attention 1.25s ease-in-out 8;
-  border-color: #b67535;
+  border-color: #b87943;
 }
 .material-quote-card header {
   align-items: center;
@@ -44,7 +44,7 @@
 }
 .material-quote-card__count {
   align-items: center;
-  background: #eeeae4;
+  background: #e9e6df;
   border-radius: 999px;
   color: #5f574f;
   display: inline-flex;
@@ -59,7 +59,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #625b55;
+  color: #5f574f;
   cursor: pointer;
   display: flex;
   font: inherit;
@@ -70,22 +70,22 @@
   width: 100%;
 }
 .material-quote-card__toggle lucide-icon {
-  color: #9a5d20;
+  color: var(--color-brand);
   transition: transform 0.18s ease;
 }
 .material-quote-card__chevron--open {
   transform: rotate(90deg);
 }
 .material-quote-card__items {
-  border-top: 1px solid #eee8e2;
+  border-top: 1px solid #f4ece6;
   display: grid;
   gap: 7px;
   padding-top: 9px;
 }
 .material-quote-card__item {
   align-items: center;
-  background: #fcfaf7;
-  border: 1px solid #eee1d5;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 9px;
   display: grid;
   gap: 8px;
@@ -95,9 +95,9 @@
 }
 .material-quote-card__item > span {
   align-items: center;
-  background: #f2e5d8;
+  background: #efe2d1;
   border-radius: 7px;
-  color: #91571f;
+  color: var(--color-brand);
   display: flex;
   height: 26px;
   justify-content: center;
@@ -110,16 +110,16 @@
   white-space: nowrap;
 }
 .material-quote-card__item small {
-  background: #f4eadf;
+  background: #fff3e5;
   border-radius: 999px;
-  color: #87511e;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 900;
   padding: 3px 7px;
 }
 .material-quote-card__delivery {
   align-items: center;
-  background: #985b20;
+  background: var(--color-brand);
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -136,7 +136,7 @@
   width: 100%;
 }
 .material-quote-card__delivery:hover {
-  background: #7f4717;
+  background: var(--color-brand-hover);
 }
 @keyframes material-quote-attention {
   0%,

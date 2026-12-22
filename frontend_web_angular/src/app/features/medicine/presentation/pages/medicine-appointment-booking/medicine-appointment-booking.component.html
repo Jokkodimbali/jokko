@@ -76,7 +76,10 @@
                 <span>
                   <strong>Téléconsultation</strong>
                   <small>
-                    Consultation vidéo · {{ teleconsultationServices().length }} motif{{ teleconsultationServices().length === 1 ? '' : 's' }} disponible{{ teleconsultationServices().length === 1 ? '' : 's' }}
+                    Consultation vidéo · {{ teleconsultationServices().length }} motif{{
+                      teleconsultationServices().length > 1 ? 's' : ''
+                    }}
+                    disponible{{ teleconsultationServices().length > 1 ? 's' : '' }}
                   </small>
                 </span>
               </button>

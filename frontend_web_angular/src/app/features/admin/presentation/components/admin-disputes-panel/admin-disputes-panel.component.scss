@@ -32,14 +32,14 @@
 }
 
 .admin-disputes-heading h1 {
-  color: #111;
-  font-size: clamp(26px, 3vw, 32px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 900;
 }
 
 .admin-disputes-heading lucide-icon,
 .admin-dispute-summary lucide-icon {
-  color: #915a22;
+  color: var(--color-brand);
 }
 
 .admin-disputes-heading p {
@@ -58,7 +58,7 @@
 
 .admin-disputes-list {
   align-content: start;
-  border-right: 1px solid #eee5df;
+  border-right: 1px solid #eadfd6;
   display: grid;
   gap: 12px;
   min-height: 0;
@@ -69,7 +69,7 @@
 
 .admin-dispute-card {
   background: #fff;
-  border: 1px solid #eee5df;
+  border: 1px solid #eadfd6;
   border-radius: 11px;
   cursor: pointer;
   display: grid;
@@ -87,7 +87,7 @@
 }
 
 .admin-dispute-card strong {
-  color: #111;
+  color: #000000;
   font-size: 13px;
   font-weight: 850;
   line-height: 1.18;
@@ -117,25 +117,25 @@
 .admin-dispute-detail__fixed > header .admin-dispute-status--resolu {
   background: #dcfce7;
   border-color: #86efac;
-  color: #15803d;
+  color: #008638;
 }
 
 .admin-dispute-card .admin-dispute-status--rejete,
 .admin-dispute-detail__fixed > header .admin-dispute-status--rejete {
-  background: #f4f0ed;
-  border-color: #ded5ce;
-  color: #6b5b52;
+  background: #f4ece6;
+  border-color: #eadfd6;
+  color: #6a5a50;
 }
 
 .admin-dispute-card .admin-dispute-status--en-revue,
 .admin-dispute-detail__fixed > header .admin-dispute-status--en-revue {
-  background: #fff4db;
+  background: #fff5dc;
   border-color: #f2c66d;
-  color: #a35e00;
+  color: #9a5b10;
 }
 
 .admin-dispute-card small {
-  color: #776a63;
+  color: #7a6b63;
   font-size: 12px;
   grid-column: 1 / -1;
   overflow: hidden;
@@ -154,7 +154,7 @@
 
 .admin-dispute-card time {
   align-items: center;
-  color: #776a63;
+  color: #7a6b63;
   display: inline-flex;
   font-size: 12px;
   gap: 5px;
@@ -166,7 +166,7 @@
 
 .admin-dispute-detail {
   background: #fff;
-  border: 1px solid #eadfd8;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   display: grid;
   grid-template-rows: auto minmax(180px, 300px) auto;
@@ -190,7 +190,7 @@
 }
 
 .admin-dispute-detail h2 {
-  color: #111;
+  color: #000000;
   font-size: 22px;
   font-weight: 900;
 }
@@ -215,7 +215,7 @@
 .admin-dispute-parties div {
   align-items: center;
   background: #fff;
-  border: 1px solid #f0e6de;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   display: grid;
   gap: 3px;
@@ -225,20 +225,20 @@
 }
 
 .admin-dispute-parties small {
-  color: #8a7b74;
+  color: #897c74;
   font-size: 12px;
 }
 
 .admin-dispute-parties strong {
-  color: #111;
+  color: #000000;
   font-size: 12px;
   font-weight: 850;
 }
 
 .admin-dispute-summary {
   align-self: center;
-  background: #fff8ef;
-  border: 1px solid #ecd8c6;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
   display: grid;
   gap: 5px;
@@ -249,13 +249,13 @@
 }
 
 .admin-dispute-summary strong {
-  color: #b55d35;
+  color: #b95f34;
   font-size: 13px;
 }
 
 .admin-dispute-summary p,
 .admin-dispute-summary b {
-  color: #3b302b;
+  color: #3d3027;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -271,7 +271,7 @@
 }
 
 .admin-dispute-evidence strong {
-  color: #8a5a2c;
+  color: var(--color-brand);
   flex: 0 0 100%;
   font-size: 12px;
   font-weight: 900;
@@ -279,10 +279,10 @@
 
 .admin-dispute-evidence a {
   align-items: center;
-  background: #f7f1ea;
-  border: 1px solid #ead8c7;
+  background: #f4ece6;
+  border: 1px solid #ead7c4;
   border-radius: 999px;
-  color: #7b4a1f;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 12px;
   font-weight: 800;
@@ -308,7 +308,7 @@
 }
 
 .admin-dispute-message {
-  border: 1px solid #efe6df;
+  border: 1px solid #f4ece6;
   border-radius: 12px;
   display: grid;
   gap: 5px;
@@ -317,14 +317,14 @@
 }
 
 .admin-dispute-message strong {
-  color: #b55d35;
+  color: #b95f34;
   font-size: 12px;
   text-transform: uppercase;
 }
 
 .admin-dispute-message p,
 .admin-dispute-message a {
-  color: #352923;
+  color: #342720;
   font-size: 12px;
   line-height: 1.45;
 }
@@ -340,14 +340,14 @@
 }
 
 .admin-dispute-message--moderation {
-  background: #fff8ef;
+  background: #fffaf4;
   justify-self: center;
 }
 
 .admin-dispute-composer {
   align-self: end;
-  background: #faf8f6;
-  border-top: 1px solid #eee5df;
+  background: #ffffff;
+  border-top: 1px solid #eadfd6;
   display: grid;
   gap: 9px;
   min-height: 0;
@@ -381,12 +381,12 @@
 }
 
 .admin-dispute-actions button {
-  background: #eaf7ef;
-  color: #308e65;
+  background: #ecfdf3;
+  color: #248c5b;
 }
 
 .admin-dispute-actions button:nth-child(3) {
-  background: #f5e8df;
+  background: #eadfd6;
   color: #ae5a38;
 }
 
@@ -398,7 +398,7 @@
 
 .admin-dispute-detail textarea {
   background: #fff;
-  border: 1px solid #eee2d8;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   color: #342720;
   font: inherit;
@@ -409,17 +409,17 @@
 }
 
 .admin-dispute-detail textarea:focus {
-  border-color: #915a22;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(145, 90, 34, 0.1);
 }
 
 .admin-dispute-send button {
-  background: #2f9165;
+  background: #248c5b;
   color: #fff;
 }
 
 .admin-dispute-send button:nth-child(2) {
-  background: #a95434;
+  background: #ae5a38;
 }
 
 .admin-dispute-send button:nth-child(3) {
@@ -516,7 +516,7 @@
 }
 
 .admin-financial-recipient > span {
-  border: 1px solid #b8784a;
+  border: 1px solid #b87943;
   border-radius: 999px;
   height: 12px;
   position: relative;
@@ -524,7 +524,7 @@
 }
 
 .admin-financial-recipient--selected > span::after {
-  background: #9a5d25;
+  background: var(--color-brand);
   border-radius: inherit;
   content: '';
   height: 6px;
@@ -540,13 +540,13 @@
 }
 
 .admin-financial-recipient small {
-  color: #8d7c74;
+  color: #897c74;
   font-size: 12px;
   grid-column: 3;
 }
 
 .admin-financial-recipient--selected {
-  background: #fffdf9;
+  background: #fffaf4;
   border-color: #6fc19d;
 }
 
@@ -557,7 +557,7 @@
 
 .admin-financial-input input {
   background: #fff;
-  border: 1px solid #eee1d8;
+  border: 1px solid #eadfd6;
   border-radius: 11px;
   color: #7d5e53;
   font: inherit;
@@ -568,7 +568,7 @@
 }
 
 .admin-financial-input input:focus {
-  border-color: #9a5d25;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(154, 93, 37, 0.12);
 }
 
@@ -594,12 +594,12 @@
 }
 
 .admin-financial-cancel {
-  background: #f4f0ed;
-  color: #5d4b43;
+  background: #f4ece6;
+  color: #56463c;
 }
 
 .admin-financial-confirm {
-  background: #955c25;
+  background: var(--color-brand);
   color: #fff;
 }
 

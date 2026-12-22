@@ -1,9 +1,9 @@
 .doctor-space__wallet {
-  --wallet-ink: #30261d;
+  --wallet-ink: #342720;
   --wallet-muted: #817467;
-  --wallet-line: #eadfd3;
-  --wallet-accent: #985f22;
-  --wallet-green: #148454;
+  --wallet-line: #eadfd6;
+  --wallet-accent: var(--color-brand);
+  --wallet-green: #16845c;
   display: grid;
   gap: 22px;
   margin-inline: auto;
@@ -44,8 +44,8 @@
 
 .doctor-space__wallet-heading-icon {
   align-items: center;
-  background: #fff1e2;
-  border: 1px solid #f1dcc5;
+  background: #fff3e5;
+  border: 1px solid #ead7c4;
   border-radius: 16px;
   color: var(--wallet-accent);
   display: flex;
@@ -71,7 +71,7 @@
 }
 
 .doctor-space__wallet-balance {
-  background: #79491f;
+  background: var(--color-brand);
   border: 0;
   color: #fff;
   min-height: 230px;
@@ -156,7 +156,7 @@
   background: #fff;
   border: 0;
   border-radius: 10px;
-  color: #79491f;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -172,7 +172,7 @@
 }
 
 .doctor-space__wallet-open-withdraw:hover:not(:disabled) {
-  background: #fff1e2;
+  background: #fff3e5;
 }
 
 .doctor-space__wallet-open-withdraw:disabled {
@@ -191,7 +191,7 @@
 
 .doctor-space__wallet-revenue header lucide-icon {
   align-items: center;
-  background: #e8f7ef;
+  background: #ecfdf3;
   border-radius: 10px;
   color: var(--wallet-green);
   display: flex;
@@ -225,7 +225,7 @@
 
 .doctor-space__wallet-revenue dl div {
   align-items: center;
-  background: #faf7f2;
+  background: #fffaf4;
   border-radius: 8px;
   display: flex;
   justify-content: space-between;
@@ -233,8 +233,8 @@
 }
 
 .doctor-space__wallet-secured {
-  background: #fbf8f4;
-  border: 1px solid #eadfce;
+  background: #fffaf4;
+  border: 1px solid #efe2d1;
   border-radius: 18px;
   box-shadow: 0 8px 24px rgba(67, 45, 24, 0.06);
   min-height: 230px;
@@ -252,7 +252,7 @@
 
 .doctor-space__wallet-secured-icon {
   align-items: center;
-  background: #fff0df;
+  background: #fff3e5;
   border-radius: 10px;
   color: var(--wallet-accent);
   display: flex;
@@ -305,9 +305,9 @@
 }
 
 .doctor-space__wallet-escrow-count {
-  background: #f5f0e9;
+  background: #fffaf4;
   border-radius: 999px;
-  color: #716456;
+  color: #70665c;
   font-size: 12px;
   font-weight: 750;
   padding: 7px 10px;
@@ -336,7 +336,7 @@
 
 .doctor-space__wallet-escrow-item {
   align-items: center;
-  background: #fdfbf8;
+  background: #fffaf4;
   border: 1px solid var(--wallet-line);
   border-radius: 13px;
   display: grid;
@@ -348,18 +348,18 @@
 }
 
 .doctor-space__wallet-escrow-item:hover {
-  border-color: #d7b993;
+  border-color: #d3b994;
   transform: translateY(-1px);
 }
 
 .doctor-space__wallet-escrow-item--ready {
-  background: #f4fbf7;
-  border-color: #c7e8d5;
+  background: #f2f6f4;
+  border-color: #c9ead6;
 }
 
 .doctor-space__wallet-escrow-icon {
   align-items: center;
-  background: #fff1e2;
+  background: #fff3e5;
   border-radius: 12px;
   color: var(--wallet-accent);
   display: inline-flex;
@@ -369,7 +369,7 @@
 }
 
 .doctor-space__wallet-escrow-item--ready .doctor-space__wallet-escrow-icon {
-  background: #e1f4e9;
+  background: #dcf2e8;
   color: var(--wallet-green);
 }
 
@@ -419,7 +419,7 @@
 
 .doctor-space__wallet-escrow-item button {
   background: #fff;
-  border: 1px solid #d9c3ad;
+  border: 1px solid #d7c6b4;
   border-radius: 9px;
   color: var(--wallet-accent);
   cursor: pointer;
@@ -432,13 +432,13 @@
 }
 
 .doctor-space__wallet-escrow-item button:hover:not(:disabled) {
-  background: #fff4e8;
+  background: #fff3e5;
 }
 
 .doctor-space__wallet-escrow-item button:disabled {
-  background: #f4f0eb;
-  border-color: #e8dfd4;
-  color: #8b7c6b;
+  background: #f4ece6;
+  border-color: #eadfd6;
+  color: #8d7a68;
   cursor: not-allowed;
 }
 
@@ -459,7 +459,7 @@
 }
 
 .doctor-space__wallet-history-heading > span {
-  background: #f5f0e9;
+  background: #fffaf4;
   border-radius: 999px;
   color: #665747;
   font-size: 12px;
@@ -482,7 +482,7 @@
   background: #fff;
   border: 1px solid var(--wallet-line);
   border-radius: 10px;
-  color: #8a7b6b;
+  color: #8d7a68;
   display: flex;
   gap: 9px;
   min-height: 43px;
@@ -521,8 +521,8 @@
 }
 
 .doctor-space__wallet-empty {
-  background: #fcfaf7;
-  border: 1px dashed #e5d9cb;
+  background: #fffaf4;
+  border: 1px dashed #efe2d1;
   border-radius: 12px;
   color: var(--wallet-muted);
   margin: 0;
@@ -532,7 +532,7 @@
 
 .doctor-space__wallet-transaction {
   align-items: center;
-  border-top: 1px solid #f0e9e0;
+  border-top: 1px solid #f4ece6;
   display: grid;
   gap: 14px;
   grid-template-columns: 42px minmax(0, 1fr) auto;
@@ -542,12 +542,12 @@
 }
 
 .doctor-space__wallet-transaction:hover {
-  background: #fcfaf7;
+  background: #fffaf4;
 }
 
 .doctor-space__wallet-transaction-icon {
   align-items: center;
-  background: #e8f7ef;
+  background: #ecfdf3;
   border-radius: 12px;
   color: var(--wallet-green);
   display: inline-flex;
@@ -557,7 +557,7 @@
 }
 
 .doctor-space__wallet-transaction--out .doctor-space__wallet-transaction-icon {
-  background: #fff0ef;
+  background: #fff0ee;
   color: #c44845;
 }
 
@@ -586,9 +586,9 @@
 }
 
 .doctor-space__wallet-transaction small span {
-  background: #f5f0e9;
+  background: #fffaf4;
   border-radius: 999px;
-  color: #75685b;
+  color: #70665c;
   font-size: 12px;
   font-weight: 700;
   padding: 3px 7px;
@@ -625,7 +625,7 @@
 
 .doctor-space__withdraw-panel {
   background: #fff;
-  border: 1px solid #eadfd3;
+  border: 1px solid #eadfd6;
   border-radius: 20px;
   box-shadow: 0 25px 80px rgba(48, 35, 22, 0.24);
   max-height: min(90vh, 760px);
@@ -639,10 +639,10 @@
 
 .doctor-space__withdraw-close {
   align-items: center;
-  background: #f5f0e9;
+  background: #fffaf4;
   border: 0;
   border-radius: 10px;
-  color: #6e6255;
+  color: #70665c;
   cursor: pointer;
   display: flex;
   height: 38px;
@@ -654,7 +654,7 @@
 }
 
 .doctor-space__withdraw-panel h2 {
-  color: var(--wallet-ink, #30261d);
+  color: var(--wallet-ink, #342720);
   font-size: 24px;
   font-weight: 800;
   margin: 0 45px 8px 0;
@@ -668,7 +668,7 @@
 }
 
 .doctor-space__withdraw-panel > p strong {
-  color: #30261d;
+  color: #342720;
 }
 
 .doctor-space__withdraw-amount,
@@ -685,9 +685,9 @@
 }
 
 .doctor-space__withdraw-amount input {
-  border: 1px solid #e5d9cb;
+  border: 1px solid #efe2d1;
   border-radius: 10px;
-  color: #30261d;
+  color: #342720;
   font: inherit;
   min-height: 46px;
   padding: 0 12px;
@@ -712,9 +712,9 @@
 .doctor-space__withdraw-methods button {
   align-items: center;
   background: #fff;
-  border: 1px solid #eadfd3;
+  border: 1px solid #eadfd6;
   border-radius: 11px;
-  color: #30261d;
+  color: #342720;
   cursor: pointer;
   display: flex;
   gap: 11px;
@@ -724,7 +724,7 @@
 }
 
 .doctor-space__withdraw-methods button.doctor-space__withdraw-method--active {
-  background: #fff9f2;
+  background: #fffaf4;
   border-color: #bd8a58;
 }
 
@@ -734,21 +734,21 @@
 }
 
 .doctor-space__withdraw-radio {
-  border: 2px solid #cfc1b1;
+  border: 2px solid #d7c6b4;
   border-radius: 50%;
   flex: 0 0 16px;
   height: 16px;
 }
 
 .doctor-space__withdraw-method--active .doctor-space__withdraw-radio {
-  border: 5px solid var(--wallet-accent, #a76326);
+  border: 5px solid var(--wallet-accent, #a66a2c);
 }
 
 .doctor-space__withdraw-logo {
   align-items: center;
-  background: #f5f0e9;
+  background: #fffaf4;
   border-radius: 9px;
-  color: #716456;
+  color: #70665c;
   display: flex;
   height: 38px;
   justify-content: center;
@@ -783,7 +783,7 @@
 }
 
 .doctor-space__withdraw-actions button {
-  border: 1px solid #eadfd3;
+  border: 1px solid #eadfd6;
   border-radius: 10px;
   cursor: pointer;
   flex: 1;
@@ -794,14 +794,14 @@
 }
 
 .doctor-space__withdraw-actions button:first-child {
-  background: #79491f;
-  border-color: #79491f;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #fff;
 }
 
 .doctor-space__withdraw-actions button:last-child {
   background: #fff;
-  color: #6e6255;
+  color: #70665c;
 }
 
 .doctor-space__withdraw-actions button:disabled {

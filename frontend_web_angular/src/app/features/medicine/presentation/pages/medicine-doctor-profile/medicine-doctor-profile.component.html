@@ -1,8 +1,9 @@
 <main class="doctor-profile">
   <div class="doctor-profile__shell">
     <section class="doctor-profile__hero" [style.backgroundImage]="'url(' + coverUrl() + ')'">
-      <button type="button" class="doctor-profile__back" aria-label="Retour" (click)="goBack()">
+      <button type="button" class="doctor-profile__back app-back-button" (click)="goBack()">
         <lucide-icon name="arrow-left" size="23" [strokeWidth]="2.5"></lucide-icon>
+        <span>Retour</span>
       </button>
 
       <app-presence-status

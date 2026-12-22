@@ -3,8 +3,8 @@
 }
 
 .doctor-profile {
-  background: #dfeaf0;
-  color: #161616;
+  background: #e4edf6;
+  color: #151515;
   min-height: 100vh;
 }
 
@@ -36,13 +36,12 @@
   position: absolute;
 }
 
-.doctor-profile__back,
 .doctor-profile__online,
 .doctor-profile__actions button {
   align-items: center;
   background: #fff;
   border: 1px solid rgba(151, 128, 109, 0.2);
-  color: #161616;
+  color: #151515;
   display: inline-flex;
   justify-content: center;
   position: relative;
@@ -50,13 +49,9 @@
 }
 
 .doctor-profile__back {
-  border-radius: 50%;
-  cursor: pointer;
-  height: 48px;
   left: 22px;
   position: absolute;
   top: 22px;
-  width: 48px;
 }
 
 .doctor-profile__online {
@@ -87,7 +82,7 @@
 
 .doctor-profile__avatar {
   align-items: center;
-  background: #9a5f28;
+  background: var(--color-brand);
   border: 6px solid #fff;
   border-radius: 26px;
   box-shadow: 0 14px 30px rgba(42, 36, 31, 0.22);
@@ -105,8 +100,8 @@
 }
 
 .doctor-profile__name h1 {
-  color: #141414;
-  font-size: clamp(28px, 2.2vw, 40px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 900;
   letter-spacing: 0;
   line-height: 1.05;
@@ -114,7 +109,7 @@
 }
 
 .doctor-profile__name p {
-  color: #858585;
+  color: #8b8b8b;
   font-size: 19px;
   font-weight: 650;
   margin: 0;
@@ -146,8 +141,8 @@
 }
 
 .doctor-profile__favorite--active {
-  background: #fff4ea !important;
-  color: #9a5f28 !important;
+  background: #fff3e5 !important;
+  color: var(--color-brand) !important;
 }
 
 .doctor-profile__favorite--active lucide-icon {
@@ -155,7 +150,7 @@
 }
 
 .doctor-profile__stats {
-  border-top: 1px solid #edf0f2;
+  border-top: 1px solid #edf0f4;
   display: grid;
   gap: 0;
   grid-column: 1 / -1;
@@ -168,7 +163,7 @@
 
 .doctor-profile__stats div {
   align-items: center;
-  border-right: 1px solid #e4e8ea;
+  border-right: 1px solid #edf0f4;
   display: flex;
   gap: 16px;
   min-height: 58px;
@@ -185,9 +180,9 @@
 
 .doctor-profile__stats span {
   align-items: center;
-  background: #f0e6dc;
+  background: #eadfd6;
   border-radius: 50%;
-  color: #9a5f28;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 48px;
   height: 48px;
@@ -208,8 +203,8 @@
 
 .doctor-profile__stats .doctor-profile__vehicle-badge {
   align-items: center;
-  background: #f1e8dc;
-  border: 1px solid #ded0bd;
+  background: #eadfd6;
+  border: 1px solid #ead7c4;
   border-radius: 16px;
   box-shadow:
     0 1px 3px rgb(95 66 31 / 8%),
@@ -245,7 +240,7 @@
   align-items: center;
   background: #f5c0bd;
   border-radius: 999px;
-  color: #d7141f;
+  color: #d7192c;
   display: inline-flex;
   flex: initial;
   gap: 4px;
@@ -260,7 +255,7 @@
 
 .doctor-profile__stats .doctor-profile__movement-badge--parcel {
   background: #efe2d1;
-  color: #94612d;
+  color: var(--color-brand);
 }
 
 .doctor-profile__stats .doctor-profile__movement-badge--provider {
@@ -270,7 +265,7 @@
 
 .doctor-profile__stats .doctor-profile__movement-badge--flexible {
   background: #efe2d1;
-  color: #7a4318;
+  color: var(--color-brand);
 }
 
 .doctor-profile__stats .doctor-profile__movement-badge strong {
@@ -298,14 +293,14 @@
 }
 
 .doctor-profile__stats strong {
-  color: #171717;
+  color: #151515;
   font-size: 21px;
   font-weight: 900;
   line-height: 1;
 }
 
 .doctor-profile__stats small {
-  color: #8c8c8c;
+  color: #8b8b8b;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
@@ -340,7 +335,7 @@
 .doctor-profile__contact h2,
 .doctor-profile__hours h2,
 .doctor-profile__expertise h2 {
-  color: #181818;
+  color: #151515;
   font-size: clamp(26px, 1.8vw, 34px);
   font-weight: 900;
   letter-spacing: 0;
@@ -349,7 +344,7 @@
 }
 
 .doctor-profile__about p {
-  color: #898989;
+  color: #8b8b8b;
   font-size: 19px;
   font-weight: 500;
   line-height: 1.78;
@@ -372,7 +367,7 @@
 }
 
 .doctor-profile__price p {
-  color: #898989;
+  color: #8b8b8b;
   display: block;
   font-size: 18px;
   font-weight: 500;
@@ -388,7 +383,7 @@
 }
 
 .doctor-profile__price em {
-  color: #8e8e8e;
+  color: #8b8b8b;
   font-size: 20px;
   font-style: normal;
   font-weight: 750;
@@ -433,7 +428,7 @@
 }
 
 .doctor-profile__contact lucide-icon {
-  color: #918f8a;
+  color: #929188;
   flex: 0 0 auto;
 }
 
@@ -457,7 +452,7 @@
 
 .doctor-profile__map-empty {
   align-items: center;
-  background: #f6f2ee;
+  background: #fffaf4;
   color: #8b8b8b;
   display: flex;
   justify-content: center;
@@ -479,7 +474,7 @@
 }
 
 .doctor-profile__card-head lucide-icon {
-  color: #9a5f28;
+  color: var(--color-brand);
   transform: rotate(180deg);
 }
 
@@ -491,9 +486,9 @@
 
 .doctor-profile__tags span {
   align-items: center;
-  background: #eee5dd;
+  background: #eadfd6;
   border-radius: 999px;
-  color: #965c24;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 17px;
   font-weight: 750;
@@ -503,7 +498,7 @@
 
 .doctor-profile__hours-head {
   align-items: start;
-  border-bottom: 1px solid #edf0f2;
+  border-bottom: 1px solid #edf0f4;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
   justify-content: stretch;
@@ -512,9 +507,9 @@
 
 .doctor-profile__hours-head > span {
   align-items: center;
-  background: #f0e6dc;
+  background: #eadfd6;
   border-radius: 50%;
-  color: #9a5f28;
+  color: var(--color-brand);
   display: inline-flex;
   height: 48px;
   justify-content: center;
@@ -547,7 +542,7 @@
 }
 
 .doctor-profile__hours-list strong {
-  color: #43515d;
+  color: #4b575f;
   font-size: 15px;
   font-weight: 900;
 }
@@ -561,9 +556,9 @@
 
 .doctor-profile__schedule-row span {
   align-items: center;
-  background: #ecf7ec;
+  background: #edf3e9;
   border-radius: 999px;
-  color: #244f32;
+  color: #1f5130;
   display: inline-flex;
   font-size: 14px;
   font-weight: 800;
@@ -572,8 +567,8 @@
 }
 
 .doctor-profile__schedule-row .doctor-profile__schedule-unavailable {
-  background: #eef2f5;
-  color: #7b8794;
+  background: #edf0f4;
+  color: #7b8490;
 }
 
 .doctor-profile__schedule-empty {
@@ -616,10 +611,8 @@
   }
 
   .doctor-profile__back {
-    height: 42px;
     left: 14px;
     top: 14px;
-    width: 42px;
   }
 
   .doctor-profile__identity {
@@ -651,7 +644,7 @@
 
   .doctor-profile__stats div {
     border-right: 0;
-    border-top: 1px solid #edf0f2;
+    border-top: 1px solid #edf0f4;
     padding: 16px 0;
   }
 

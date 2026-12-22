@@ -1,6 +1,6 @@
 @use '../../../../../shared/styles/delivery-typography' as delivery-type;
 .pharmacy-review__medicine-editor {
-  border: 1px solid #e4e6e9;
+  border: 1px solid #edf0f4;
   border-radius: 12px;
   margin-bottom: 16px;
   overflow: hidden;
@@ -8,7 +8,7 @@
 
 .pharmacy-review__medicine-editor > header {
   align-items: center;
-  background: #faf8f5;
+  background: #fffaf4;
   display: flex;
   justify-content: space-between;
   padding: 13px 14px;
@@ -20,24 +20,24 @@
 }
 
 .pharmacy-review__medicine-editor > header strong {
-  color: #263244;
+  color: #263142;
   font-size: delivery-type.$caption;
 }
 
 .pharmacy-review__medicine-editor > header > strong {
-  color: #955b22;
+  color: var(--color-brand);
   font-size: delivery-type.$body;
   white-space: nowrap;
 }
 
 .pharmacy-review__medicine-editor > header small {
-  color: #8d949f;
+  color: #9299a4;
   font-size: delivery-type.$caption;
 }
 
 .pharmacy-review__medicine-editor > article {
   align-items: center;
-  border-top: 1px solid #eceef0;
+  border-top: 1px solid #edf0f4;
   display: grid;
   gap: 10px;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -45,7 +45,7 @@
 }
 
 .pharmacy-review__medicine-editor > article.is-unavailable {
-  background: #fff8f7;
+  background: #fff7f7;
 }
 
 .pharmacy-review__medicine-name {
@@ -57,9 +57,9 @@
 
 .pharmacy-review__medicine-name > span {
   align-items: center;
-  background: #f4eadf;
+  background: #fff3e5;
   border-radius: 50%;
-  color: #955b22;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 25px;
   font-size: delivery-type.$caption;
@@ -75,7 +75,7 @@
 
 .pharmacy-review__availability {
   align-items: center;
-  color: #308950;
+  color: #248c5b;
   cursor: pointer;
   display: flex;
   font-size: delivery-type.$caption;
@@ -102,13 +102,13 @@
 }
 
 .pharmacy-review__item-price > span {
-  color: #7d8591;
+  color: #7b8490;
   font-size: delivery-type.$caption;
 }
 
 .pharmacy-review__item-price > div {
   align-items: center;
-  border: 1px solid #d8dce1;
+  border: 1px solid #d9dee7;
   border-radius: 8px;
   display: flex;
   overflow: hidden;
@@ -125,8 +125,8 @@
 }
 
 .pharmacy-review__item-price strong {
-  background: #f5f6f7;
-  color: #596273;
+  background: #ffffff;
+  color: #5d6675;
   font-size: delivery-type.$caption;
   padding: 12px 9px;
 }
@@ -142,25 +142,25 @@
 }
 
 .prescription-card__medicines > div.is-unavailable {
-  background: #fff8f7;
+  background: #fff7f7;
   margin-inline: -22px;
   padding-inline: 22px;
 }
 
 .prescription-card__medicines > div.is-unavailable .prescription-card__pill {
-  background: #feeceb;
+  background: #fff0ee;
   color: #b42318;
 }
 
 .prescription-card__price {
-  color: #237a45;
+  color: #287644;
   font-size: delivery-type.$caption;
   margin-left: auto;
   white-space: nowrap;
 }
 
 .prescription-card__unavailable-label {
-  background: #feeceb;
+  background: #fff0ee;
   border-radius: 999px;
   color: #b42318;
   font-size: delivery-type.$caption;
@@ -197,10 +197,10 @@
 }
 .accepted-panel__partial-summary {
   align-items: flex-start;
-  background: #fff8ed;
-  border: 1px solid #edcfaa;
+  background: #fffaf4;
+  border: 1px solid #e4cba6;
   border-radius: 10px;
-  color: #975b22;
+  color: var(--color-brand);
   display: flex;
   gap: 10px;
   padding: 12px 14px;
@@ -223,19 +223,19 @@
 }
 
 .accepted-panel__partial-summary strong {
-  color: #754216;
+  color: var(--color-brand);
   font-size: delivery-type.$body;
 }
 
 .accepted-panel__partial-summary span {
-  color: #85694e;
+  color: #8a6a50;
   font-size: delivery-type.$caption;
   line-height: 1.4;
 }
 .pharmacy-order__pickup-ready {
   align-items: center;
   background: #fff;
-  border: 1px solid #e2e5e9;
+  border: 1px solid #edf0f4;
   border-radius: 18px;
   box-shadow: 0 12px 34px rgb(24 34 48 / 8%);
   display: flex;
@@ -248,7 +248,7 @@
 
 .pharmacy-order__pickup-ready > lucide-icon,
 .pharmacy-order__pickup-ready > span {
-  color: #287a50;
+  color: #287644;
 }
 
 .pharmacy-order__pickup-ready > span {
@@ -259,20 +259,20 @@
 }
 
 .pharmacy-order__pickup-ready h1 {
-  color: #1b2636;
-  font-size: delivery-type.$title;
+  color: var(--color-title);
+  font-size: var(--title-flow);
   margin: 10px 0;
 }
 
 .pharmacy-order__pickup-ready > p {
-  color: #747e8d;
+  color: #7b8490;
   line-height: 1.6;
   margin: 0;
   max-width: 540px;
 }
 
 .pharmacy-order__pickup-ready > div {
-  background: #f7f8fa;
+  background: #ffffff;
   border-radius: 10px;
   display: grid;
   gap: 4px;
@@ -282,10 +282,10 @@
 }
 
 .pharmacy-order__pickup-ready small {
-  color: #858e9a;
+  color: #858d9a;
 }
 
 .pharmacy-order__pickup-ready strong {
-  color: #975b22;
+  color: var(--color-brand);
   font-size: 20px;
 }

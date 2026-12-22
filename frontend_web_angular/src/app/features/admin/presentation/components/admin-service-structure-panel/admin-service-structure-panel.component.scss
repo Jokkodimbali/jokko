@@ -3,7 +3,7 @@
 }
 
 .admin-service-structure {
-  color: #2d241d;
+  color: #251d18;
   display: grid;
   gap: 16px;
 }
@@ -33,7 +33,7 @@
 
 .service-structure-hero span {
   align-items: center;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 28px;
   font-weight: 950;
@@ -41,7 +41,7 @@
 }
 
 .service-structure-hero p {
-  color: #74665d;
+  color: #7a6b63;
   font-size: 14px;
   line-height: 1.6;
   margin: 0;
@@ -50,7 +50,7 @@
 
 .service-structure-primary {
   align-items: center;
-  background: #915a22;
+  background: var(--color-brand);
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -87,8 +87,8 @@
 }
 
 .service-structure-actions > button:not(.service-structure-primary):hover {
-  border-color: #915a22;
-  color: #915a22;
+  border-color: var(--color-brand);
+  color: var(--color-brand);
 }
 
 .service-structure-list {
@@ -116,13 +116,13 @@
 }
 
 .service-structure-filters span {
-  color: #2b211a;
+  color: #251d18;
   font-size: 14px;
   font-weight: 950;
 }
 
 .service-structure-filters small {
-  color: #7d6e65;
+  color: #7a6b63;
   font-size: 12px;
   font-weight: 800;
 }
@@ -141,7 +141,7 @@
 }
 
 .service-filter-group button {
-  background: #fffefd;
+  background: #ffffff;
   border-radius: 999px;
   color: #5f5148;
   font-size: 12px;
@@ -153,28 +153,28 @@
 .service-filter-group button:hover,
 .service-filter-group button:focus-visible,
 .service-filter-group .service-filter-chip--active {
-  background: #fff3e8;
-  border-color: #b77a3b;
-  color: #8a4f1d;
+  background: #fff3e5;
+  border-color: #b87943;
+  color: var(--color-brand-hover);
   outline: none;
 }
 
 .service-filter-group--secondary {
-  border-top: 1px solid #f1e7df;
+  border-top: 1px solid #f4ece6;
   padding-top: 12px;
 }
 
 .service-filter-reset {
-  background: #3c3028 !important;
-  border-color: #3c3028 !important;
+  background: #3d3027 !important;
+  border-color: #3d3027 !important;
   color: #fff !important;
 }
 
 .service-filter-summary {
-  background: #fbf7f3;
+  background: #fffaf4;
   border: 1px dashed #d6bdab;
   border-radius: 12px;
-  color: #62544b;
+  color: #5f5148;
   font-size: 12px;
   font-weight: 800;
   margin: 0;
@@ -182,7 +182,7 @@
 }
 
 .service-filter-summary b {
-  color: #2f251e;
+  color: #342720;
 }
 
 .service-free-subcategories header {
@@ -198,22 +198,22 @@
 }
 
 .service-free-subcategories strong {
-  color: #2d241d;
+  color: #251d18;
   font-size: 14px;
   font-weight: 950;
 }
 
 .service-free-subcategories header span {
-  color: #7d6e65;
+  color: #7a6b63;
   font-size: 12px;
   font-weight: 800;
 }
 
 .service-free-subcategories header button {
   align-items: center;
-  background: #fff7ef;
+  background: #fffaf4;
   border-radius: 999px;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 12px;
   font-weight: 900;
@@ -230,8 +230,8 @@
 
 .service-free-subcategories > div:not(:first-child) > span {
   align-items: center;
-  background: #fbf8f5;
-  border: 1px solid #efe4dc;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 13px;
   display: grid;
   gap: 4px 10px;
@@ -240,7 +240,7 @@
 }
 
 .service-free-subcategories > div:not(:first-child) > span > lucide-icon {
-  color: #915a22;
+  color: var(--color-brand);
   grid-row: span 2;
 }
 
@@ -253,23 +253,23 @@
 }
 
 .service-free-subcategories b {
-  color: #312820;
+  color: #342720;
   font-size: 12px;
   font-weight: 950;
 }
 
 .service-free-subcategories small {
-  color: #7f7168;
+  color: #81746d;
   font-size: 12px;
   font-weight: 750;
 }
 
 .service-free-subcategories > div:not(:first-child) button {
   align-items: center;
-  background: #fff3f2;
-  border-color: #f1c4bf;
+  background: #fff0ee;
+  border-color: #f5c0bd;
   border-radius: 10px;
-  color: #a9342f;
+  color: #a8322a;
   display: inline-flex;
   grid-column: 3;
   grid-row: span 2;
@@ -311,9 +311,9 @@
 
 .service-category-icon {
   align-items: center;
-  background: #f4ece5;
+  background: #f4ece6;
   border-radius: 13px;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   height: 42px;
   justify-content: center;
@@ -328,14 +328,14 @@
 }
 
 .service-category-main strong {
-  color: #241c17;
+  color: #251d18;
   display: block;
   font-size: 15px;
   font-weight: 950;
 }
 
 .service-category-main small {
-  color: #7c6d64;
+  color: #7a6b63;
   display: block;
   font-size: 12px;
   font-weight: 800;
@@ -353,7 +353,7 @@
   background: #fff;
   border: 1px solid transparent;
   border-radius: 12px;
-  color: #6d625a;
+  color: #6f625c;
   cursor: pointer;
   display: inline-flex;
   height: 36px;
@@ -369,10 +369,10 @@
 
 .service-category-actions .service-category-action--price {
   align-items: center;
-  background: #fff7ed;
-  border: 1px solid #ead8c8;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 12px;
-  color: #8b5428;
+  color: var(--color-brand);
   display: inline-flex;
   gap: 5px;
   height: 36px;
@@ -399,8 +399,8 @@
 
 .service-category-actions .service-category-action--space {
   align-items: center;
-  background: #f6f1ed;
-  border: 1px solid #dfd0c4;
+  background: #f4ece6;
+  border: 1px solid #ddcfc4;
   border-radius: 12px;
   color: #65442c;
   display: inline-flex;
@@ -428,21 +428,21 @@
 }
 
 .service-category-actions .service-category-action--price.service-category-action--fixed {
-  background: #edf8f2;
-  border-color: #b9e4c8;
-  color: #197448;
+  background: #edf3e9;
+  border-color: #b7e5c8;
+  color: #287644;
 }
 
 .service-category-actions .service-category-action--danger {
-  background: #fff3f2;
-  border-color: #f3c7c3;
-  color: #a9342f;
+  background: #fff0ee;
+  border-color: #f1cbc6;
+  color: #a8322a;
 }
 
 .service-category-actions .service-category-action--activate {
-  background: #edf8f2;
-  border-color: #b9e4c8;
-  color: #197448;
+  background: #edf3e9;
+  border-color: #b7e5c8;
+  color: #287644;
 }
 
 .service-category-action--assign span {
@@ -451,9 +451,9 @@
 }
 
 .service-category-actions button:hover {
-  background: #f8f1eb;
+  background: #fffaf4;
   border-color: #eadfd6;
-  color: #915a22;
+  color: var(--color-brand);
 }
 
 .service-category-actions button:disabled {
@@ -480,14 +480,14 @@
 }
 
 .service-category-body {
-  border-top: 1px solid #f0e6df;
+  border-top: 1px solid #eadfd6;
   display: grid;
   gap: 20px;
   padding: 22px 30px 24px 72px;
 }
 
 .service-branch {
-  border-left: 2px solid #ebe1da;
+  border-left: 2px solid #eadfd6;
   display: grid;
   gap: 12px;
   padding-left: 18px;
@@ -495,7 +495,7 @@
 
 .service-branch h3 {
   align-items: center;
-  color: #312820;
+  color: #342720;
   display: flex;
   font-size: 14px;
   font-weight: 950;
@@ -504,9 +504,9 @@
 }
 
 .service-branch h3 small {
-  background: #f3ede8;
+  background: #f4ece6;
   border-radius: 999px;
-  color: #7c6d64;
+  color: #7a6b63;
   font-size: 12px;
   font-weight: 850;
   padding: 4px 8px;
@@ -522,13 +522,13 @@
 
 .service-branch li {
   align-items: start;
-  color: #6b5e55;
+  color: #6a5a50;
   display: flex;
   gap: 10px;
 }
 
 .service-branch li::before {
-  background: #8a7b71;
+  background: #897c74;
   border-radius: 999px;
   content: '';
   flex: 0 0 auto;
@@ -538,7 +538,7 @@
 }
 
 .service-branch b {
-  color: #4a3a31;
+  color: #4b3c32;
   display: block;
   font-size: 13px;
   font-weight: 900;
@@ -546,13 +546,13 @@
 
 .service-branch small,
 .service-category-empty {
-  color: #887970;
+  color: #8b776b;
   font-size: 12px;
   font-weight: 750;
 }
 
 .service-branch p {
-  color: #75675e;
+  color: #7a6b63;
   font-size: 12px;
   font-weight: 750;
   line-height: 1.5;
@@ -560,8 +560,8 @@
 }
 
 .service-declared-options {
-  background: #fbf8f5;
-  border: 1px solid #eee4dc;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -569,7 +569,7 @@
 }
 
 .service-declared-options h3 {
-  color: #2f251f;
+  color: #342720;
   font-size: 13px;
   font-weight: 950;
   margin: 0;
@@ -591,13 +591,13 @@
 }
 
 .service-declared-options span {
-  color: #3f322a;
+  color: #3d3027;
   font-size: 13px;
   font-weight: 900;
 }
 
 .service-declared-options small {
-  color: #7f7168;
+  color: #81746d;
   font-size: 12px;
   font-weight: 800;
   text-align: right;
@@ -605,10 +605,10 @@
 
 .service-add-subcategory {
   align-items: center;
-  background: #f7f2ee;
+  background: #f4ece6;
   border: 0;
   border-radius: 12px;
-  color: #3b2c22;
+  color: #3d3027;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -621,13 +621,13 @@
 }
 
 .service-add-subcategory:hover {
-  background: #efe3da;
-  color: #915a22;
+  background: #eadfd6;
+  color: var(--color-brand);
 }
 
 .service-add-subcategory--assign {
-  background: #fff7ef;
-  color: #915a22;
+  background: #fffaf4;
+  color: var(--color-brand);
 }
 
 .service-category-empty,
@@ -652,7 +652,7 @@
 }
 
 .service-category-empty span {
-  color: #887970;
+  color: #8b776b;
   font-size: 12px;
   font-weight: 750;
 }
@@ -662,14 +662,14 @@
 }
 
 .service-structure-state h1 {
-  color: #241c17;
-  font-size: 28px;
+  color: var(--color-title);
+  font-size: var(--title-flow);
   font-weight: 950;
   margin: 0;
 }
 
 .service-structure-state p {
-  color: #7b6d65;
+  color: #81746d;
   margin: 0;
 }
 
@@ -687,8 +687,8 @@
 }
 
 .service-structure-modal form {
-  background: #fffefd;
-  border: 1px solid #efe2d8;
+  background: #ffffff;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   box-shadow: 0 28px 80px rgba(17, 11, 7, 0.28);
   display: grid;
@@ -710,7 +710,7 @@
 }
 
 .service-structure-modal h2 {
-  color: #211a15;
+  color: #251d18;
   font-size: 23px;
   font-weight: 950;
   margin: 0;
@@ -725,9 +725,9 @@
 
 .service-modal-title > span {
   align-items: center;
-  background: #f5eee8;
+  background: #fffaf4;
   border-radius: 12px;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 auto;
   height: 44px;
@@ -742,7 +742,7 @@
 }
 
 .service-modal-title small {
-  color: #7a6b62;
+  color: #7a6b63;
   font-size: 12px;
   font-weight: 750;
   line-height: 1.35;
@@ -760,21 +760,21 @@
 }
 
 .service-structure-modal header button {
-  background: #f5eee8;
-  color: #49372b;
+  background: #fffaf4;
+  color: #4e3827;
   padding: 0;
   width: 40px;
 }
 
 .service-structure-modal header button:hover,
 .service-structure-modal header button:focus-visible {
-  background: #efe2d8;
+  background: #eadfd6;
   outline: none;
 }
 
 .service-modal-section {
-  background: #fbf7f3;
-  border: 1px solid #efe4dc;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   display: grid;
   gap: 14px;
@@ -782,7 +782,7 @@
 }
 
 .service-structure-modal label {
-  color: #4d3d31;
+  color: #4b3c32;
   display: grid;
   font-size: 13px;
   font-weight: 900;
@@ -818,22 +818,22 @@
 }
 
 .service-structure-modal textarea:focus {
-  border-color: #915a22;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 4px rgba(145, 90, 34, 0.12);
 }
 
 .service-structure-modal p {
-  color: #74665d;
+  color: #7a6b63;
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
 }
 
 .service-modal-lead {
-  background: #faf4ef;
-  border: 1px solid #eedfd3;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
-  color: #49372b;
+  color: #4e3827;
   padding: 13px;
 }
 
@@ -849,7 +849,7 @@
 }
 
 .service-assignment-summary > div span {
-  background: #f4eee9;
+  background: #fffaf4;
   border: 1px solid #eadfd6;
   border-radius: 999px;
   color: #5d4535;
@@ -871,8 +871,8 @@
 }
 
 .service-assignment-toolbar button {
-  background: #fffefd;
-  border: 1px solid #d8c4b4;
+  background: #ffffff;
+  border: 1px solid #d7c6b4;
   border-radius: 999px;
   color: #5d4535;
   cursor: pointer;
@@ -885,9 +885,9 @@
 
 .service-assignment-toolbar button:hover,
 .service-assignment-toolbar button:focus-visible {
-  background: #fff7ef;
-  border-color: #915a22;
-  color: #915a22;
+  background: #fffaf4;
+  border-color: var(--color-brand-hover);
+  color: var(--color-brand-hover);
   outline: none;
 }
 
@@ -898,7 +898,7 @@
 
 .service-structure-modal input:focus,
 .service-structure-modal select:focus {
-  border-color: #915a22;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 4px rgba(145, 90, 34, 0.12);
 }
 
@@ -919,17 +919,17 @@
 }
 
 .service-icon-field > div:first-child small {
-  color: #86786f;
+  color: #81746d;
   font-size: 12px;
   font-weight: 750;
 }
 
 .service-icon-field figure {
   align-items: center;
-  background: #f4ece5;
+  background: #f4ece6;
   border: 1px solid #eadfd6;
   border-radius: 12px;
-  color: #915a22;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 auto;
   height: 64px;
@@ -947,7 +947,7 @@
 
 .service-icon-options button {
   align-items: center;
-  background: #fffefd;
+  background: #ffffff;
   border: 1px solid #eadfd6;
   border-radius: 12px;
   color: #5d4535;
@@ -990,12 +990,12 @@
 }
 
 .service-checkbox-list label:has(input:checked) {
-  background: #fff7ef;
+  background: #fffaf4;
   border-color: rgba(145, 90, 34, 0.45);
 }
 
 .service-checkbox-list input {
-  accent-color: #915a22;
+  accent-color: var(--color-brand);
   flex: 0 0 auto;
   height: 18px;
   min-height: 0;
@@ -1004,14 +1004,14 @@
 }
 
 .service-checkbox-list b {
-  color: #2f251e;
+  color: #342720;
   display: block;
   font-size: 13px;
   font-weight: 950;
 }
 
 .service-checkbox-list small {
-  color: #86786f;
+  color: #81746d;
   display: block;
   font-size: 12px;
   font-weight: 750;
@@ -1019,9 +1019,9 @@
 }
 
 .service-checkbox-list em {
-  background: #f4eee9;
+  background: #fffaf4;
   border-radius: 999px;
-  color: #6f5f54;
+  color: #6a5a50;
   font-size: 12px;
   font-style: normal;
   font-weight: 950;
@@ -1030,16 +1030,16 @@
 }
 
 .service-checkbox-list label:has(input:checked) em {
-  background: #915a22;
+  background: var(--color-brand);
   color: #fff;
 }
 
 .service-subcategory-delete {
   align-items: center;
-  background: #fff3f2;
-  border: 1px solid #f1c4bf;
+  background: #fff0ee;
+  border: 1px solid #f5c0bd;
   border-radius: 10px;
-  color: #a9342f;
+  color: #a8322a;
   cursor: pointer;
   display: inline-flex;
   height: 34px;
@@ -1053,13 +1053,13 @@
 }
 
 .service-structure-modal footer button:first-child {
-  background: #f4eee9;
+  background: #fffaf4;
   color: #56463c;
 }
 
 .service-structure-secondary:hover,
 .service-structure-secondary:focus-visible {
-  background: #e9ddd4 !important;
+  background: #eadfd6 !important;
   outline: none;
 }
 
@@ -1070,13 +1070,13 @@
 }
 
 .service-structure-danger {
-  background: #b83e38;
+  background: #b33f34;
   color: #fff;
 }
 
 .service-structure-danger:hover,
 .service-structure-danger:focus-visible {
-  background: #9f302b;
+  background: #a8322a;
   outline: none;
 }
 
@@ -1150,7 +1150,7 @@
 
 .service-branch h3 select {
   background: #fff;
-  border: 1px solid #dcc9ba;
+  border: 1px solid #d7c6b4;
   border-radius: 9px;
   color: #5d4535;
   font: inherit;

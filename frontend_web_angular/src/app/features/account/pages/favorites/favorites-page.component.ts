@@ -299,7 +299,7 @@ export class FavoritesPageComponent {
       case 'CLIENT_SE_DEPLACE':
         return 'Vous vous déplacez chez lui';
       case 'TRANSPORT_COLIS':
-        return 'Trajet personnalise';
+        return 'Trajet personnalisé';
       case 'PRESTATAIRE_SE_DEPLACE':
       default:
         return 'Il se déplace chez vous';

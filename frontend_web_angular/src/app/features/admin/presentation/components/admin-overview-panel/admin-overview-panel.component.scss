@@ -7,12 +7,12 @@
 .admin-kpi,
 .admin-platforms article,
 .admin-panel {
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   box-shadow: 0 14px 32px rgba(68, 39, 17, 0.06);
 }
 
 .admin-hero {
-  background: #f4ebe4;
+  background: #f4ece6;
   border-radius: 16px;
   display: grid;
   gap: 16px;
@@ -30,9 +30,9 @@
 .admin-hero span {
   align-items: center;
   background: #fff3e5;
-  border: 1px solid #e2c8b0;
+  border: 1px solid #e3c8af;
   border-radius: 6px;
-  color: #7e441e;
+  color: var(--color-brand);
   display: inline-flex;
   gap: 8px;
   justify-self: start;
@@ -47,8 +47,8 @@
 }
 
 .admin-hero h1 {
-  color: #342720;
-  font-size: clamp(26px, 3vw, 31px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 850;
   letter-spacing: 0;
 }
@@ -74,7 +74,7 @@
 .admin-kpi,
 .admin-platforms article,
 .admin-panel {
-  background: #f4ebe4;
+  background: #f4ece6;
   border-radius: 13px;
 }
 
@@ -86,11 +86,11 @@
 }
 
 .admin-kpi--success {
-  background: #e9f4ef;
+  background: #edf3e9;
 }
 
 .admin-kpi--danger {
-  background: #fde8e6;
+  background: #fff0ee;
 }
 
 .admin-kpi span {
@@ -107,7 +107,7 @@
 
 .admin-kpi small {
   align-items: center;
-  color: #30a46c;
+  color: #18a874;
   display: flex;
   font-size: 12px;
   gap: 5px;
@@ -120,7 +120,7 @@
 }
 
 .admin-trend--down {
-  color: #dc2626 !important;
+  color: #d9362e !important;
 }
 
 .admin-platforms article {
@@ -140,7 +140,7 @@
   align-items: center;
   background: #fff;
   border-radius: 50%;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   height: 34px;
   justify-content: center;
@@ -163,7 +163,7 @@
 }
 
 .admin-platforms div i {
-  background: #915a22;
+  background: var(--color-brand);
   border-radius: inherit;
   display: block;
   height: 100%;
@@ -176,7 +176,7 @@
 }
 
 .admin-panel {
-  background: #fffdf9;
+  background: #fffaf4;
   min-width: 0;
   overflow: visible;
   padding: 24px;
@@ -208,7 +208,7 @@
 }
 
 .admin-chart-legend i {
-  background: #d58a38;
+  background: #d98b2b;
   border-radius: 50%;
   height: 6px;
   width: 6px;
@@ -224,7 +224,7 @@
 }
 
 .admin-line-chart {
-  background: #fffaf5;
+  background: #fffaf4;
   border-radius: 14px;
   margin: 18px 0 0;
   padding: 4px 4px 0;
@@ -242,7 +242,7 @@
 }
 
 .admin-y-axis text {
-  fill: #9b8d85;
+  fill: #96877d;
   font-size: 12px;
   text-anchor: end;
 }
@@ -252,7 +252,7 @@
 }
 
 .admin-area--gross {
-  fill: #d58a38;
+  fill: #d98b2b;
 }
 
 .admin-area--commission {
@@ -267,7 +267,7 @@
 }
 
 .admin-line--gross {
-  stroke: #d58a38;
+  stroke: #d98b2b;
 }
 
 .admin-line--commission {
@@ -288,7 +288,7 @@
 }
 
 .admin-svg-point--gross circle {
-  stroke: #d58a38;
+  stroke: #d98b2b;
 }
 
 .admin-svg-point--commission circle {
@@ -330,7 +330,7 @@
 }
 
 .admin-bar-chart__group span {
-  background: #d58a38;
+  background: #d98b2b;
   border-radius: 5px 5px 0 0;
   display: block;
   min-height: 2px;
@@ -396,7 +396,7 @@
 }
 
 .admin-donut__track {
-  stroke: #efe4dd;
+  stroke: #eadfd6;
 }
 
 .admin-donut__segment {
@@ -412,7 +412,7 @@
 }
 
 .admin-donut__hole {
-  fill: #fffdf9;
+  fill: #fffaf4;
 }
 
 .admin-donut__legend,
@@ -432,7 +432,7 @@
 }
 
 .admin-donut__legend li {
-  color: #5f514b;
+  color: #5f5148;
   font-size: 12px;
   grid-template-columns: 9px 1fr auto;
 }
@@ -449,7 +449,7 @@
 }
 
 .admin-activity li i {
-  background: #30a46c;
+  background: #18a874;
   height: 6px;
   width: 6px;
 }

@@ -9,8 +9,8 @@
 }
 
 .service-proposal__parcel-card {
-  background: #fbfcfe;
-  border: 1px solid #e3e7ed;
+  background: #ffffff;
+  border: 1px solid #edf0f4;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -43,7 +43,7 @@
 
 .service-proposal__parcel-card h2 {
   align-items: center;
-  color: #07111f;
+  color: #111827;
   display: flex;
   flex-wrap: wrap;
   font-size: delivery-type.$caption;
@@ -55,7 +55,7 @@
 }
 
 .service-proposal__parcel-card h2 b {
-  background: #07111f;
+  background: #111827;
   border-radius: 999px;
   color: #ffffff;
   font-size: delivery-type.$caption;
@@ -80,7 +80,7 @@
 }
 
 .service-proposal__parcel-head {
-  color: #9aa3af;
+  color: #98a2b3;
   font-size: delivery-type.$caption;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -89,9 +89,9 @@
 }
 
 .service-proposal__parcel-empty {
-  border: 1px dashed #dfe5ee;
+  border: 1px dashed #d9dee7;
   border-radius: 12px;
-  color: #8b95a1;
+  color: #9299a4;
   font-size: delivery-type.$caption;
   font-weight: 700;
   margin: 10px 0 0;
@@ -100,9 +100,9 @@
 }
 
 .service-proposal__parcel-row strong {
-  background: #f3f6fa;
+  background: #edf0f4;
   border-radius: 8px;
-  color: #07111f;
+  color: #111827;
   display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 700;
@@ -112,7 +112,7 @@
 
 .service-proposal__parcel-preview {
   align-items: center;
-  color: #07111f;
+  color: #111827;
   display: inline-grid;
   font-size: delivery-type.$caption;
   font-weight: 700;
@@ -122,7 +122,7 @@
 
 .service-proposal__parcel-row input {
   background: #ffffff;
-  border: 1px solid #dfe5ee;
+  border: 1px solid #d9dee7;
   border-radius: 10px;
   color: #111827;
   font: inherit;
@@ -143,9 +143,9 @@
 .service-proposal__parcel-add {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e0e5ec;
+  border: 1px solid #d9dee7;
   border-radius: 10px;
-  color: #8b95a1;
+  color: #9299a4;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -163,7 +163,7 @@
 }
 
 .service-proposal__parcel-add {
-  color: #07111f;
+  color: #111827;
   font-size: delivery-type.$caption;
   font-weight: 700;
   gap: 7px;
@@ -200,8 +200,8 @@
 }
 
 .service-proposal__summary-row--pickup > span {
-  background: #eafff6;
-  color: #00a56a;
+  background: #ecfdf3;
+  color: #18a874;
 }
 
 .service-proposal__locate-button {
@@ -220,8 +220,8 @@
 
 .service-proposal__locate-button:hover,
 .service-proposal__locate-button:focus-visible {
-  background: #eef6f0;
-  color: #4f883a;
+  background: #edf3e9;
+  color: var(--color-action-hover);
 }
 
 .service-proposal__locate-button:disabled {
@@ -241,7 +241,7 @@
 
 .service-proposal__address-suggestions {
   background: #ffffff;
-  border: 1px solid #d9e0ea;
+  border: 1px solid #d9dee7;
   border-radius: 14px;
   box-shadow: 0 18px 38px rgba(17, 24, 39, 0.16);
   display: grid;
@@ -296,9 +296,9 @@
 
 .service-proposal__address-suggestions button > span:first-child {
   align-items: center;
-  background: #eef6f0;
+  background: #edf3e9;
   border-radius: 50%;
-  color: #4f883a;
+  color: var(--color-action);
   display: inline-flex;
   height: 30px;
   justify-content: center;

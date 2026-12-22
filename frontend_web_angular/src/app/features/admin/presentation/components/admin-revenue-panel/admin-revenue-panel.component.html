@@ -159,7 +159,7 @@
       <div *ngFor="let method of data.methods">
         <p>
           <strong>{{ method.label }}</strong>
-          <small>{{ method.transactions }} paiement{{ method.transactions === 1 ? '' : 's' }}</small>
+          <small>{{ method.transactions }} paiement{{ method.transactions > 1 ? 's' : '' }}</small>
         </p>
         <b>{{ formatMoney(method.gross) }} FCFA</b>
         <i><em [style.width.%]="method.share"></em></i>
@@ -220,7 +220,12 @@
       </table>
     </div>
     <footer class="admin-revenue-pagination" *ngIf="data.recentPayments.length > 0">
-      <span>{{ data.recentPayments.length }} paiement{{ data.recentPayments.length === 1 ? '' : 's' }} récent{{ data.recentPayments.length === 1 ? '' : 's' }}</span>
+      <span
+        >{{ data.recentPayments.length }} paiement{{
+          data.recentPayments.length > 1 ? 's' : ''
+        }}
+        récent{{ data.recentPayments.length > 1 ? 's' : '' }}</span
+      >
       <nav aria-label="Pagination des paiements récents">
         <button
           type="button"

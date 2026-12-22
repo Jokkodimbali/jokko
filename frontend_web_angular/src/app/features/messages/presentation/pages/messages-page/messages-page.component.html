@@ -275,7 +275,7 @@
         />
         <small *ngIf="threadSearch().trim()"
           >{{ filteredMessages().length }} résultat{{
-            filteredMessages().length === 1 ? '' : 's'
+            filteredMessages().length > 1 ? 's' : ''
           }}</small
         >
       </label>

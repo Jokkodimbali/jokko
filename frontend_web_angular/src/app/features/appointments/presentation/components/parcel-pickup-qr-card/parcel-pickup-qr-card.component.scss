@@ -7,8 +7,8 @@
 
 .pickup-qr {
   align-items: center;
-  background: #fff7ef;
-  border: 1px solid #ead7c5;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -25,7 +25,7 @@
 }
 .pickup-qr header > span {
   align-items: center;
-  background: #965c23;
+  background: var(--color-brand);
   border-radius: 10px;
   color: #fff;
   display: inline-flex;
@@ -34,7 +34,7 @@
   width: 38px;
 }
 .pickup-qr small {
-  color: #965c23;
+  color: var(--color-brand);
   font-size: delivery-type.$caption;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -47,7 +47,7 @@
 .pickup-qr__image {
   align-items: center;
   background: #fff;
-  border: 1px solid #e5d5c6;
+  border: 1px solid #ead7c4;
   border-radius: 14px;
   display: flex;
   height: 184px;
@@ -64,7 +64,7 @@
 }
 .pickup-qr__image p,
 .pickup-qr > p {
-  color: #526273;
+  color: #4f6175;
   font-size: delivery-type.$caption;
   line-height: 1.5;
   margin: 0;
@@ -72,7 +72,7 @@
 .pickup-qr__manual-code {
   align-items: center;
   background: #fff;
-  border: 1px dashed #c89e77;
+  border: 1px dashed #c99d77;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -81,7 +81,7 @@
   width: min(100%, 250px);
 }
 .pickup-qr__manual-code strong {
-  color: #6f421b;
+  color: #704319;
   font-size: 23px;
   letter-spacing: 0.2em;
   line-height: 1.25;
@@ -95,9 +95,9 @@
 .pickup-qr__download {
   align-items: center;
   background: #fff;
-  border: 1px solid #d6b99e;
+  border: 1px solid #d8b99d;
   border-radius: 10px;
-  color: #7d4a20;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -111,7 +111,7 @@
 }
 
 .pickup-qr__download:hover:not(:disabled) {
-  background: #fff8f1;
+  background: #fffaf4;
 }
 .pickup-qr__download:disabled {
   cursor: wait;
@@ -119,7 +119,7 @@
 }
 .pickup-qr > strong {
   align-items: center;
-  color: #14713c;
+  color: #287644;
   display: inline-flex;
   font-size: delivery-type.$caption;
   gap: 6px;
@@ -127,9 +127,9 @@
 }
 .pickup-qr__loader {
   animation: pickup-qr-spin 0.8s linear infinite;
-  border: 3px solid #ead7c5;
+  border: 3px solid #ead7c4;
   border-radius: 50%;
-  border-top-color: #965c23;
+  border-top-color: var(--color-brand);
   height: 34px;
   width: 34px;
 }

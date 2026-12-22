@@ -31,7 +31,11 @@
               <span>Ordonnance médicale</span>
               <small>Réf. {{ prescriptionReference(current) }}</small>
             </div>
-            <strong>{{ medicines(current).length }} élément{{ medicines(current).length === 1 ? '' : 's' }}</strong>
+            <strong
+              >{{ medicines(current).length }} élément{{
+                medicines(current).length > 1 ? 's' : ''
+              }}</strong
+            >
           </header>
 
           <div class="pharmacy-review__patient">

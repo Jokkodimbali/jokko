@@ -3,8 +3,8 @@
 }
 
 .about-page {
-  background: #f6f7f9;
-  color: #07111f;
+  background: #edf0f4;
+  color: #111827;
   font-family: var(--font-app, system-ui, sans-serif);
   min-height: 100vh;
 }
@@ -14,7 +14,7 @@
 }
 
 .about-hero {
-  background: #75471f;
+  background: var(--color-brand);
   color: #fff;
   min-height: 376px;
   overflow: hidden;
@@ -32,7 +32,7 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 230, 199, 0.26);
   border-radius: 999px;
-  color: #ffe2bd;
+  color: #ffdfb7;
   display: inline-flex;
   font-size: 12px;
   font-weight: 950;
@@ -44,7 +44,7 @@
 }
 
 .about-hero h1 {
-  font-size: clamp(36px, 4vw, 56px);
+  font-size: var(--title-hero);
   font-weight: 950;
   line-height: 1.04;
   margin: 24px auto 0;
@@ -94,7 +94,7 @@
 
 .about-button--primary {
   background: #fff;
-  color: #865221;
+  color: var(--color-brand);
 }
 
 .about-button--ghost {
@@ -116,7 +116,7 @@
 
 .about-card {
   background: #fff;
-  border: 1px solid #eef1f4;
+  border: 1px solid #edf0f4;
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(9, 20, 31, 0.12);
   min-height: 156px;
@@ -135,7 +135,7 @@
   align-items: center;
   background: #fff3e5;
   border-radius: 13px;
-  color: #865221;
+  color: var(--color-brand);
   display: inline-flex;
   height: 44px;
   justify-content: center;
@@ -154,7 +154,7 @@
 }
 
 .about-card p {
-  color: #536174;
+  color: #4f6175;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.55;
@@ -181,7 +181,7 @@
 .about-processes,
 .about-network {
   background: #fff;
-  border: 1px solid #ebeff3;
+  border: 1px solid #edf0f4;
   border-radius: 22px;
   box-shadow: 0 10px 34px rgba(9, 20, 31, 0.08);
   padding: clamp(26px, 3vw, 38px);
@@ -203,7 +203,7 @@
 .about-explain__header h2,
 .about-strengths h2,
 .about-processes__header h2 {
-  color: #07111f;
+  color: #111827;
   font-size: clamp(26px, 2.4vw, 34px);
   font-weight: 950;
   line-height: 1.12;
@@ -213,7 +213,7 @@
 .about-explain__header p,
 .about-strengths p,
 .about-processes__header p {
-  color: #536174;
+  color: #4f6175;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.7;
@@ -236,7 +236,7 @@
 }
 
 .about-process-grid article {
-  background: #fbfcfe;
+  background: #ffffff;
   border: 1px solid #edf0f4;
   border-radius: 17px;
   padding: 22px;
@@ -246,7 +246,7 @@
   align-items: center;
   background: #fff3e5;
   border-radius: 14px;
-  color: #865221;
+  color: var(--color-brand);
   display: inline-flex;
   height: 46px;
   justify-content: center;
@@ -255,7 +255,7 @@
 }
 
 .about-process-grid h3 {
-  color: #07111f;
+  color: #111827;
   font-size: 17px;
   font-weight: 950;
   line-height: 1.2;
@@ -263,7 +263,7 @@
 }
 
 .about-process-grid p {
-  color: #536174;
+  color: #4f6175;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.65;
@@ -278,14 +278,14 @@
 }
 
 .about-audiences article {
-  background: #fbfcfe;
+  background: #ffffff;
   border: 1px solid #edf0f4;
   border-radius: 16px;
   padding: 20px;
 }
 
 .about-audiences strong {
-  color: #865221;
+  color: var(--color-brand);
   display: block;
   font-size: 16px;
   font-weight: 950;
@@ -293,7 +293,7 @@
 }
 
 .about-audiences p {
-  color: #536174;
+  color: #4f6175;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.6;
@@ -314,10 +314,10 @@
 
 .about-strengths li {
   align-items: center;
-  background: #fbfcfe;
+  background: #ffffff;
   border: 1px solid #edf0f4;
   border-radius: 14px;
-  color: #07111f;
+  color: #111827;
   display: flex;
   font-size: 14px;
   font-weight: 850;
@@ -327,13 +327,13 @@
 }
 
 .about-strengths li lucide-icon {
-  color: #865221;
+  color: var(--color-brand);
   flex: 0 0 auto;
 }
 
 .about-section-kicker {
   align-items: center;
-  color: #865221;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 14px;
   font-weight: 950;
@@ -344,7 +344,7 @@
 .about-story h2,
 .about-journey h2,
 .about-network h2 {
-  color: #07111f;
+  color: #111827;
   font-size: clamp(26px, 2.4vw, 34px);
   font-weight: 950;
   line-height: 1.12;
@@ -353,7 +353,7 @@
 
 .about-story p,
 .about-network p {
-  color: #536174;
+  color: #4f6175;
   font-size: 15px;
   font-weight: 600;
   line-height: 1.7;
@@ -367,7 +367,7 @@
 
 .about-journey article {
   align-items: center;
-  background: #fbfcfe;
+  background: #ffffff;
   border: 1px solid #edf0f4;
   border-radius: 15px;
   display: grid;
@@ -379,7 +379,7 @@
 
 .about-journey article span {
   align-items: center;
-  background: #865221;
+  background: var(--color-brand);
   border-radius: 13px;
   color: #fff;
   display: inline-flex;
@@ -391,13 +391,13 @@
 }
 
 .about-journey article strong {
-  color: #07111f;
+  color: #111827;
   font-size: 15px;
   font-weight: 950;
 }
 
 .about-network__map {
-  background: #f6f7f9;
+  background: #edf0f4;
   border: 1px solid #edf0f4;
   border-radius: 22px;
   min-height: 320px;
@@ -418,7 +418,7 @@
 }
 
 .about-network__node--center {
-  background: #865221;
+  background: var(--color-brand);
   color: #fff;
   left: 50%;
   top: 48%;
@@ -434,7 +434,7 @@
 
 .about-network__node--provider {
   background: #fff3e5;
-  color: #865221;
+  color: var(--color-brand);
   right: 8%;
   top: 22%;
 }
@@ -447,7 +447,7 @@
 }
 
 .about-network__line {
-  background: #d8c4af;
+  background: #d7c6b4;
   border-radius: 999px;
   height: 5px;
   position: absolute;

@@ -179,11 +179,11 @@ export class AdminDashboardService {
         ),
       },
       overview: {
-        status: 'operationnel',
+        status: 'opérationnel',
         kpis: [
           {
             key: 'revenue',
-            label: "CHIFFRE D'AFFAIRE",
+            label: "CHIFFRE D'AFFAIRES",
             value: revenueGross,
             unit: 'FCFA',
             trend: this.calculateTrend(monthlyRevenue, previousMonthlyRevenue),
@@ -230,7 +230,7 @@ export class AdminDashboardService {
           },
           {
             key: 'ios',
-            label: 'Application IOS',
+            label: 'Application iOS',
             value: platformTotals.ios,
             share: this.percentage(platformTotals.ios, platformTotals.total),
           },

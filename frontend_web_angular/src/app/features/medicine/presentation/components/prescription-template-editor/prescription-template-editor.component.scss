@@ -17,13 +17,13 @@
   margin: 0 0 5px;
 }
 .prescription-editor__heading p {
-  color: #617283;
+  color: #627386;
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
 }
 .prescription-editor__heading > button {
-  background: #865221;
+  background: var(--color-brand);
   border: 0;
   border-radius: 10px;
   color: white;
@@ -52,7 +52,7 @@
 }
 .prescription-editor__card {
   background: #fff;
-  border: 1px solid #eadfd4;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   padding: 20px;
 }
@@ -79,8 +79,8 @@
   grid-column: 1 / -1;
 }
 .prescription-editor input:not([type='file']):not([type='checkbox']) {
-  background: #f5f9fc;
-  border: 1px solid #cbd9e4;
+  background: #edf0f4;
+  border: 1px solid #cbd9df;
   border-radius: 10px;
   color: #294056;
   font: inherit;
@@ -92,7 +92,7 @@
 }
 .prescription-editor input:focus-visible,
 .prescription-editor button:focus-visible {
-  outline: 2px solid #865221;
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
 .prescription-editor__assets {
@@ -102,12 +102,12 @@
 }
 .prescription-editor__asset {
   min-width: 0;
-  border: 1px solid #eadfd4;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   padding: 10px;
 }
 .prescription-editor__hint {
-  color: #617283;
+  color: #627386;
   font-size: 12px;
   line-height: 1.5;
   margin: 14px 0;
@@ -118,7 +118,7 @@
   top: calc(var(--app-navbar-height, 104px) + 16px);
 }
 .prescription-editor__preview-label {
-  color: #617283;
+  color: #627386;
   font-size: 12px;
   font-weight: 800;
   margin-bottom: 10px;
@@ -130,7 +130,7 @@
   box-shadow: 0 12px 36px #29405620;
   display: flex;
   flex-direction: column;
-  font-size: clamp(8px, 0.82vw, 11px);
+  font-size: clamp(12px, 0.82vw, 12px);
   padding: 7.5% 6% 4%;
 }
 .prescription-editor__sheet-top {
@@ -172,7 +172,7 @@
 }
 .prescription-editor__sheet h3 {
   align-self: center;
-  border: 1px solid #1d2b38;
+  border: 1px solid #172433;
   font-size: 1.5em;
   letter-spacing: 0.06em;
   margin: 24px 0 20px;
@@ -204,7 +204,7 @@
   object-fit: contain;
 }
 .prescription-editor__sheet footer {
-  border-top: 1px solid #1d2b38;
+  border-top: 1px solid #172433;
   font-style: italic;
   padding-top: 5px;
   text-align: center;
@@ -219,7 +219,7 @@
     width: 100%;
   }
   .prescription-editor__sheet {
-    font-size: clamp(8px, 1.5vw, 11px);
+    font-size: clamp(12px, 1.5vw, 12px);
   }
 }
 @media (max-width: 620px) {
@@ -234,6 +234,6 @@
     grid-template-columns: 1fr;
   }
   .prescription-editor__sheet {
-    font-size: clamp(6px, 1.8vw, 9px);
+    font-size: clamp(12px, 1.8vw, 12px);
   }
 }

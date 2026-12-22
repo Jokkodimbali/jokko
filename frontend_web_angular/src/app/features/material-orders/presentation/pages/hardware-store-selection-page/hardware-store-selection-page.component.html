@@ -16,7 +16,12 @@
   </header>
 
   <div class="hardware-selection__layout">
-    <div #map class="hardware-selection__map" aria-label="Carte des quincailleries proches"></div>
+    <div
+      #map
+      class="hardware-selection__map"
+      [hidden]="needsManualLocation()"
+      aria-label="Carte des quincailleries proches"
+    ></div>
 
     <section class="hardware-selection__panel" aria-label="Quincailleries disponibles">
       <p *ngIf="loading()" class="hardware-selection__state">Recherche en cours…</p>
@@ -47,6 +52,27 @@
       ></app-pagination>
 
       <p *ngIf="error()" class="hardware-selection__error" role="alert">{{ error() }}</p>
+
+      <form
+        *ngIf="needsManualLocation()"
+        class="hardware-selection__manual"
+        (submit)="$event.preventDefault(); searchByAddress()"
+      >
+        <label for="hardware-selection-address">Votre quartier ou votre ville</label>
+        <div class="hardware-selection__manual-row">
+          <input
+            id="hardware-selection-address"
+            type="text"
+            autocomplete="address-level2"
+            placeholder="Ex. Médina, Dakar"
+            [value]="manualAddress()"
+            (input)="manualAddress.set($any($event.target).value)"
+          />
+          <button type="submit" [disabled]="locatingAddress() || !manualAddress().trim()">
+            {{ locatingAddress() ? 'Recherche…' : 'Voir les quincailleries' }}
+          </button>
+        </div>
+      </form>
 
       <button
         type="button"

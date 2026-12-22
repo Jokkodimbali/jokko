@@ -4,7 +4,7 @@
 }
 .material-entry {
   background: #ffffff;
-  border: 1px solid #e7e1db;
+  border: 1px solid #e9e6df;
   border-radius: 18px;
   box-shadow: 0 3px 10px rgba(48, 38, 29, 0.08);
   display: grid;
@@ -22,9 +22,9 @@
 }
 .material-entry header > span {
   align-items: center;
-  background: #f2e5d8;
+  background: #efe2d1;
   border-radius: 8px;
-  color: #91571f;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 auto;
   height: 34px;
@@ -39,14 +39,14 @@
   margin: 1px 0 5px;
 }
 .material-entry p {
-  color: #625b55;
+  color: #5f574f;
   font-size: 12px;
   line-height: 1.4;
   margin: 0;
 }
 .material-entry a {
   align-items: center;
-  background: #995d20;
+  background: var(--color-brand);
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -64,7 +64,7 @@
   right: 18px;
 }
 .material-entry a:hover {
-  background: #7f4717;
+  background: var(--color-brand-hover);
 }
 @media (max-width: 420px) {
   .material-entry {

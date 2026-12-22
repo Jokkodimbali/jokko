@@ -10,11 +10,16 @@
   ></app-appointment-tracking-stepper>
 
   <div class="pharmacy-selection__content">
-    <div #map class="pharmacy-selection__map" aria-label="Carte des pharmacies à proximité"></div>
+    <div
+      #map
+      class="pharmacy-selection__map"
+      [hidden]="needsManualLocation()"
+      aria-label="Carte des pharmacies à proximité"
+    ></div>
 
     <section class="pharmacy-selection__panel" aria-labelledby="pharmacy-selection-title">
       <header>
-        <h1 id="pharmacy-selection-title">Pharmacies à<br />proximité</h1>
+        <h1 id="pharmacy-selection-title">Pharmacies à proximité</h1>
         <p>Sélectionnez la pharmacie qui recevra votre ordonnance et préparera votre commande.</p>
       </header>
 
@@ -59,6 +64,27 @@
       </div>
 
       <p *ngIf="error()" class="pharmacy-selection__error" role="alert">{{ error() }}</p>
+
+      <form
+        *ngIf="needsManualLocation()"
+        class="pharmacy-selection__manual"
+        (submit)="$event.preventDefault(); searchByAddress()"
+      >
+        <label for="pharmacy-selection-address">Votre quartier ou votre ville</label>
+        <div class="pharmacy-selection__manual-row">
+          <input
+            id="pharmacy-selection-address"
+            type="text"
+            autocomplete="address-level2"
+            placeholder="Ex. Médina, Dakar"
+            [value]="manualAddress()"
+            (input)="manualAddress.set($any($event.target).value)"
+          />
+          <button type="submit" [disabled]="locatingAddress() || !manualAddress().trim()">
+            {{ locatingAddress() ? 'Recherche…' : 'Voir les pharmacies' }}
+          </button>
+        </div>
+      </form>
 
       <button
         class="pharmacy-selection__send"

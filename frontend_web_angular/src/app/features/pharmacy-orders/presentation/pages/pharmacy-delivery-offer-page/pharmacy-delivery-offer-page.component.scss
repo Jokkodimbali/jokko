@@ -11,20 +11,12 @@
 }
 
 .delivery-offer__back {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: #4f5968;
-  cursor: pointer;
-  display: inline-flex;
-  font-size: delivery-type.$body;
-  gap: 8px;
   margin-bottom: 28px;
 }
 
 .delivery-offer__card {
   background: #fff;
-  border: 1px solid #e2e4e7;
+  border: 1px solid #dedede;
   border-radius: 16px;
   box-shadow: 0 18px 48px rgba(31, 41, 55, 0.1);
   overflow: hidden;
@@ -39,9 +31,9 @@
 
 .delivery-offer__card header > span {
   align-items: center;
-  background: #f5e9dd;
+  background: #fff3e5;
   border-radius: 12px;
-  color: #965b23;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 52px;
   height: 52px;
@@ -54,30 +46,30 @@
 
 .delivery-offer__card header small,
 .delivery-offer__route small {
-  color: #9a6027;
+  color: var(--color-brand);
   font-size: delivery-type.$caption;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
 
 .delivery-offer__card h1 {
-  color: #172131;
-  font-size: delivery-type.$title;
+  color: var(--color-title);
+  font-size: var(--title-page);
   margin: 4px 0 0;
 }
 
 .delivery-offer__card header > strong {
-  background: #f7f1eb;
+  background: #f4ece6;
   border-radius: 999px;
-  color: #86501f;
+  color: var(--color-brand);
   font-size: delivery-type.$caption;
   padding: 8px 11px;
   white-space: nowrap;
 }
 
 .delivery-offer__route {
-  background: #faf9f7;
-  border: 1px solid #ece8e3;
+  background: #ffffff;
+  border: 1px solid #e9e6df;
   border-radius: 12px;
   margin-top: 26px;
   padding: 20px;
@@ -96,13 +88,13 @@
 }
 
 .delivery-offer__route strong {
-  color: #273243;
+  color: #263142;
   font-size: delivery-type.$body;
   margin-top: 4px;
 }
 
 .delivery-offer__route i {
-  border-left: 2px dashed #c99d74;
+  border-left: 2px dashed #c99d77;
   display: block;
   height: 28px;
   margin-left: 6px;
@@ -110,7 +102,7 @@
 
 .delivery-offer__dot {
   background: #fff;
-  border: 3px solid #273243;
+  border: 3px solid #263142;
   border-radius: 50%;
   flex: 0 0 14px;
   height: 14px;
@@ -118,11 +110,11 @@
 }
 
 .delivery-offer__dot--pickup {
-  border-color: #9a6027;
+  border-color: var(--color-brand);
 }
 
 .delivery-offer__notice {
-  color: #747d8a;
+  color: #737c89;
   font-size: delivery-type.$caption;
   line-height: 1.55;
   margin: 20px 0;
@@ -136,7 +128,7 @@
 }
 
 .delivery-offer__pricing p {
-  background: #fbf7f2;
+  background: #fffaf4;
   border-radius: 9px;
   display: flex;
   flex-direction: column;
@@ -145,20 +137,20 @@
 }
 
 .delivery-offer__pricing small {
-  color: #8a7868;
+  color: #8d7a68;
   font-size: delivery-type.$caption;
   font-weight: 700;
 }
 
 .delivery-offer__pricing strong {
-  color: #8f561f;
+  color: var(--color-brand);
   font-size: delivery-type.$body;
   margin-top: 5px;
 }
 
 .delivery-offer__card > button {
   align-items: center;
-  background: #965b23;
+  background: var(--color-brand);
   border: 0;
   border-radius: 9px;
   color: #fff;
@@ -188,9 +180,9 @@
 
 .delivery-offer__spinner {
   animation: offer-spin 800ms linear infinite;
-  border: 3px solid #eadfd5;
+  border: 3px solid #eadfd6;
   border-radius: 50%;
-  border-top-color: #965b23;
+  border-top-color: var(--color-brand);
   display: inline-block;
   height: 30px;
   width: 30px;

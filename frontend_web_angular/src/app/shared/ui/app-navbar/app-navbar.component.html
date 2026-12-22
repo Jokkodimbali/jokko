@@ -157,7 +157,12 @@
           <header>
             <div>
               <strong>Notifications</strong>
-              <small>{{ unreadNotificationsCount() }} notification{{ unreadNotificationsCount() === 1 ? '' : 's' }} non lue{{ unreadNotificationsCount() === 1 ? '' : 's' }}</small>
+              <small
+                >{{ unreadNotificationsCount() }} notification{{
+                  unreadNotificationsCount() > 1 ? 's' : ''
+                }}
+                non lue{{ unreadNotificationsCount() > 1 ? 's' : '' }}</small
+              >
             </div>
             <a routerLink="/notifications" (click)="closeNotificationsMenu()">Tout voir</a>
           </header>
@@ -408,7 +413,12 @@
     <header>
       <div>
         <strong>Notifications</strong>
-        <small>{{ unreadNotificationsCount() }} notification{{ unreadNotificationsCount() === 1 ? '' : 's' }} non lue{{ unreadNotificationsCount() === 1 ? '' : 's' }}</small>
+        <small
+          >{{ unreadNotificationsCount() }} notification{{
+            unreadNotificationsCount() > 1 ? 's' : ''
+          }}
+          non lue{{ unreadNotificationsCount() > 1 ? 's' : '' }}</small
+        >
       </div>
       <a routerLink="/notifications" (click)="closeNotificationsMenu()">Tout voir</a>
     </header>

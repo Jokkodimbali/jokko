@@ -31,8 +31,8 @@
 }
 
 .admin-providers-heading h1 {
-  color: #111;
-  font-size: clamp(28px, 3.2vw, 36px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 900;
 }
 
@@ -42,12 +42,12 @@
 }
 
 .admin-providers-heading lucide-icon {
-  color: #915a22;
+  color: var(--color-brand);
 }
 
 .admin-provider-detail-heading {
   align-items: center;
-  border-bottom: 1px solid #eadfd8;
+  border-bottom: 1px solid #eadfd6;
   display: flex;
   gap: 18px;
   margin-bottom: 22px;
@@ -56,7 +56,7 @@
 
 .admin-provider-detail-heading button {
   align-items: center;
-  background: #915a22;
+  background: var(--color-brand);
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -75,8 +75,8 @@
 }
 
 .admin-provider-detail-heading h1 {
-  color: #111;
-  font-size: clamp(27px, 3vw, 36px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 900;
 }
 
@@ -94,8 +94,8 @@
 }
 
 .admin-providers-kpis article {
-  background: #faf3ed;
-  border: 1px solid #eadfd8;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   display: grid;
   gap: 6px;
@@ -104,7 +104,7 @@
 }
 
 .admin-providers-kpis lucide-icon {
-  color: #915a22;
+  color: var(--color-brand);
 }
 
 .admin-providers-kpis span,
@@ -122,8 +122,8 @@
 
 .admin-provider-toolbar {
   align-items: center;
-  background: #fbf7f3;
-  border: 1px solid #eadfd8;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -141,7 +141,7 @@
 .admin-provider-search {
   align-items: center;
   background: #fff;
-  border: 1px solid #e6d9cf;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   display: flex;
   gap: 10px;
@@ -149,7 +149,7 @@
 }
 
 .admin-provider-search lucide-icon {
-  color: #915a22;
+  color: var(--color-brand);
 }
 
 .admin-provider-search input,
@@ -163,7 +163,7 @@
 }
 
 .admin-provider-toolbar select {
-  border: 1px solid #e6d9cf;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   padding: 0 12px;
 }
@@ -183,7 +183,7 @@
 }
 
 .admin-provider-table-card {
-  border: 1px solid #eadfd8;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   display: grid;
   gap: 0;
@@ -203,9 +203,9 @@
 }
 
 .admin-provider-table th {
-  background: #fbf7f3;
-  border-bottom: 1px solid #eadfd8;
-  color: #7c665b;
+  background: #fffaf4;
+  border-bottom: 1px solid #eadfd6;
+  color: #806b5e;
   font-size: 12px;
   font-weight: 900;
   padding: 15px 14px;
@@ -214,7 +214,7 @@
 }
 
 .admin-provider-table td {
-  border-bottom: 1px solid #f1e8e1;
+  border-bottom: 1px solid #f4ece6;
   color: #342720;
   font-size: 13px;
   padding: 14px;
@@ -230,8 +230,8 @@
 
 .admin-provider-table tbody tr:hover,
 .admin-provider-table__row--active {
-  background: #fff8f2;
-  box-shadow: inset 4px 0 0 #915a22;
+  background: #fffaf4;
+  box-shadow: inset 4px 0 0 var(--color-brand);
 }
 
 .admin-provider-identity {
@@ -252,7 +252,7 @@
 
 .admin-provider-identity > span {
   align-items: center;
-  background: #915a22;
+  background: var(--color-brand);
   color: #fff;
   display: inline-flex;
   font-size: 15px;
@@ -261,7 +261,7 @@
 }
 
 .admin-provider-identity strong {
-  color: #111;
+  color: #000000;
   display: block;
   font-size: 14px;
   font-weight: 900;
@@ -283,9 +283,9 @@
 }
 
 .admin-provider-pill {
-  background: #fff0d7;
+  background: #fff5dc;
   border-radius: 999px;
-  color: #c77913;
+  color: #cf7d22;
   display: inline-flex;
   font-size: 12px;
   font-weight: 850;
@@ -294,7 +294,7 @@
 }
 
 .admin-provider-pill--success {
-  background: #dff4e9;
+  background: #ecfdf3;
   color: #248c5b;
 }
 
@@ -314,9 +314,9 @@
 .admin-provider-action {
   align-items: center;
   background: #fff;
-  border: 1px solid #eadfd8;
+  border: 1px solid #eadfd6;
   border-radius: 999px;
-  color: #915a22;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   font-size: 12px;
@@ -327,14 +327,14 @@
 }
 
 .admin-provider-action--view {
-  background: #915a22;
-  border-color: #915a22;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #fff;
 }
 
 .admin-provider-action--danger {
   background: #ffe1dd;
-  border-color: #ffd2cc;
+  border-color: #f1cbc6;
   color: #ef4b3e;
 }
 
@@ -353,10 +353,10 @@
 
 .admin-provider-pagination button {
   align-items: center;
-  background: #faf3ed;
-  border: 1px solid #eadfd8;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
-  color: #915a22;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   height: 36px;
@@ -389,7 +389,7 @@
 }
 
 .admin-provider-detail {
-  border: 1px solid #eadfd8;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   display: grid;
   gap: 20px;
@@ -398,10 +398,10 @@
 }
 
 .admin-provider-detail-state {
-  background: #fbf7f3;
-  border: 1px solid #eadfd8;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
-  color: #915a22;
+  color: var(--color-brand);
   font-size: 14px;
   font-weight: 850;
   margin-top: 20px;
@@ -414,7 +414,7 @@
 
 .admin-provider-detail header {
   align-items: center;
-  background: #faf8f6;
+  background: #ffffff;
   border-radius: 16px;
   display: grid;
   gap: 16px;
@@ -431,7 +431,7 @@
 
 .admin-provider-detail header > span {
   align-items: center;
-  background: #915a22;
+  background: var(--color-brand);
   color: #fff;
   display: inline-flex;
   font-size: 18px;
@@ -440,7 +440,7 @@
 }
 
 .admin-provider-detail h2 {
-  color: #111;
+  color: #000000;
   font-size: 24px;
   font-weight: 900;
 }
@@ -459,7 +459,7 @@
 
 .admin-provider-detail header b,
 .admin-provider-tags span {
-  background: #dff4e9;
+  background: #ecfdf3;
   border-radius: 999px;
   color: #248c5b;
   font-size: 12px;
@@ -479,7 +479,7 @@
 }
 
 .admin-provider-toggle {
-  background: #dff4e9;
+  background: #ecfdf3;
   color: #248c5b;
 }
 
@@ -507,7 +507,7 @@
 .admin-provider-metrics article,
 .admin-provider-grid article,
 .admin-provider-contact {
-  border: 1px solid #f0e6de;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   display: grid;
   gap: 8px;
@@ -532,7 +532,7 @@
 }
 
 .admin-provider-grid h3 {
-  color: #111;
+  color: #000000;
   font-size: 17px;
   font-weight: 900;
 }
@@ -565,7 +565,7 @@
 
 .admin-provider-contact div {
   align-items: center;
-  color: #915a22;
+  color: var(--color-brand);
   display: flex;
   font-weight: 850;
   gap: 9px;
@@ -578,7 +578,7 @@
 }
 
 .admin-provider-deep-grid article {
-  border: 1px solid #f0e6de;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   display: grid;
   gap: 12px;
@@ -590,7 +590,7 @@
 }
 
 .admin-provider-deep-grid h3 {
-  color: #111;
+  color: #000000;
   font-size: 17px;
   font-weight: 900;
   margin: 0;
@@ -605,7 +605,7 @@
 }
 
 .admin-provider-deep-grid li {
-  background: #faf8f6;
+  background: #ffffff;
   border-radius: 12px;
   display: grid;
   gap: 4px;

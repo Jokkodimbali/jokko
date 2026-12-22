@@ -33,6 +33,8 @@ export class TenderMatchingService {
         radiusKm: Math.min(input.radiusKm, 25),
         travelMode: 'PRESTATAIRE_SE_DEPLACE',
         excludeStores: true,
+        // Providers are often offline: their registered address still counts.
+        includeRegisteredLocation: true,
         page,
         limit: 50,
       });

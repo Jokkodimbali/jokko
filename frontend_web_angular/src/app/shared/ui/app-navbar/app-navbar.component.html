@@ -205,6 +205,7 @@
               <time *ngIf="notificationDate(notification)">{{
                 notificationDate(notification) | date: 'd MMM, HH:mm'
               }}</time>
+              <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay">Payer</em>
             </span>
           </button>
         </section>
@@ -459,6 +460,7 @@
         <time *ngIf="notificationDate(notification)">{{
           notificationDate(notification) | date: 'd MMM, HH:mm'
         }}</time>
+              <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay">Payer</em>
       </span>
     </button>
   </section>

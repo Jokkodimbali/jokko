@@ -1498,3 +1498,52 @@
     width: 40px;
   }
 }
+
+.messages-page__pay-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 16px 8px;
+  padding: 10px 12px 10px 14px;
+  border: 1px solid #cfe3c6;
+  border-radius: 14px;
+  background: #f1f8ee;
+  color: #24461a;
+  font-size: 14px;
+  font-weight: 600;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  lucide-icon {
+    color: var(--color-action);
+    flex: none;
+  }
+
+  button {
+    flex: none;
+    min-height: 40px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-action);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-action-hover);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+  }
+}

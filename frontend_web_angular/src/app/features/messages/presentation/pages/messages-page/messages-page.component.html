@@ -574,6 +574,22 @@
         </section>
       </article>
 
+      @if (canPayAcceptedProposal()) {
+        <div class="messages-page__pay-banner" role="status">
+          <span>
+            <lucide-icon name="circle-check" size="18" [strokeWidth]="2.2" aria-hidden="true"></lucide-icon>
+            Prix accepté : {{ visibleProposalStep()?.amount | number: '1.0-0' : 'fr-FR' }} FCFA
+          </span>
+          <button
+            type="button"
+            [disabled]="isPreparingPayment()"
+            (click)="payAcceptedProposal()"
+          >
+            {{ acceptedPaymentActionLabel() }}
+          </button>
+        </div>
+      }
+
       <app-message-composer
         [draft]="draft()"
         [pendingMediaUrl]="pendingMediaUrl()"

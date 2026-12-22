@@ -21,6 +21,19 @@ export function parseCorsOrigins(value: string): string[] {
   );
 }
 
+/**
+ * The origins actually trusted, shared by CORS and the cookie CSRF check so
+ * they never disagree. Outside production the local front (port 4200) is
+ * always trusted; with nothing configured, every origin is ('*').
+ */
+export function effectiveCorsOrigins(config: CorsRuntimeConfig): string[] {
+  const configured = parseCorsOrigins(config.corsOrigins);
+  if (configured.includes('*')) return ['*'];
+  if (config.nodeEnv === 'production') return configured;
+  if (configured.length === 0) return ['*'];
+  return Array.from(new Set([...configured, ...DEVELOPMENT_CORS_ORIGINS]));
+}
+
 export function buildCorsOptionsFromValues(
   config: CorsRuntimeConfig,
 ): CorsOptions {

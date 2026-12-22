@@ -2,6 +2,8 @@ export const SEARCH_REPOSITORY_PORT = Symbol('SEARCH_REPOSITORY_PORT');
 
 export type SearchProfessionalsInput = {
   excludeStores?: boolean;
+  /** When no live position is shared, fall back on the address saved on the profile. */
+  includeRegisteredLocation?: boolean;
   city?: string;
   categoryId?: string;
   subCategoryId?: string;

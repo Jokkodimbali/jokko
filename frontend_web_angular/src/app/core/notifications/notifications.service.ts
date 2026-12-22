@@ -147,9 +147,9 @@ export function formatNotificationTitle(
     RESERVATION_CONFIRMEE: `Réservation confirmée${withPerson}`,
     RESERVATION_ANNULEE: `Réservation annulée${withPerson}`,
     RESERVATION_FINALISEE: `Prestation terminée${withPerson}`,
-    AJUSTEMENT_PRIX_PROPOSE: `Ajustement de prix proposé${by}`,
-    AJUSTEMENT_PRIX_ACCEPTE: `Ajustement de prix accepté${by}`,
-    AJUSTEMENT_PRIX_REFUSE: `Ajustement de prix refusé${by}`,
+    AJUSTEMENT_PRIX_PROPOSE: `Nouveau prix proposé${by}`,
+    AJUSTEMENT_PRIX_ACCEPTE: `Prix accepté${by}`,
+    AJUSTEMENT_PRIX_REFUSE: `Prix refusé${by}`,
     // The client pays: the other person did not confirm anything, the payment concerns them.
     PAIEMENT_CONFIRME: `Paiement confirmé${withPerson}`,
     PAIEMENT_LIBERE: `Paiement libéré${by}`,

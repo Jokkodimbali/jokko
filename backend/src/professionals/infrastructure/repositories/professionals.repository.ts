@@ -136,6 +136,7 @@ type RawProfessionalProfile = {
     adresse: string | null;
     urlAvatar: string | null;
     estActif: boolean;
+    role?: string;
   };
 };
 
@@ -901,6 +902,8 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
             adresse: profile.utilisateur.adresse,
             urlAvatar: profile.utilisateur.urlAvatar,
             estActif: profile.utilisateur.estActif,
+            // Lets the front send a doctor to the medical booking flow.
+            role: profile.utilisateur.role,
           }
         : {
             id: '',

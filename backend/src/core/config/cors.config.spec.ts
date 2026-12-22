@@ -1,4 +1,7 @@
-import { buildCorsOptionsFromValues } from './cors.config';
+import {
+  buildCorsOptionsFromValues,
+  effectiveCorsOrigins,
+} from './cors.config';
 
 describe('buildCorsOptionsFromValues', () => {
   it('allows only configured frontend origins', () => {
@@ -60,5 +63,35 @@ describe('buildCorsOptionsFromValues', () => {
       origin: ['https://site.example', 'https://admin.site.example'],
       credentials: true,
     });
+  });
+});
+
+describe('effectiveCorsOrigins', () => {
+  it('adds the local front outside production', () => {
+    expect(
+      effectiveCorsOrigins({
+        nodeEnv: 'development',
+        corsOrigins: 'https://jokko-dimbali.vercel.app/',
+      }),
+    ).toEqual([
+      'https://jokko-dimbali.vercel.app',
+      'http://localhost:4200',
+      'http://127.0.0.1:4200',
+    ]);
+  });
+
+  it('keeps only the configured origins in production', () => {
+    expect(
+      effectiveCorsOrigins({
+        nodeEnv: 'production',
+        corsOrigins: 'https://jokko-dimbali.vercel.app',
+      }),
+    ).toEqual(['https://jokko-dimbali.vercel.app']);
+  });
+
+  it('trusts every origin in development when none is configured', () => {
+    expect(
+      effectiveCorsOrigins({ nodeEnv: 'development', corsOrigins: '' }),
+    ).toEqual(['*']);
   });
 });

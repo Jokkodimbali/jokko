@@ -557,6 +557,15 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected readonly notificationWalletAmount = notificationWalletAmount;
   protected readonly notificationWalletTitlePrefix = notificationWalletTitlePrefix;
   protected readonly notificationSubtitle = notificationSubtitle;
+  // An accepted offer is the client's cue to pay: the row opens the payment.
+  // Only on unread ones: once opened, the offer has moved on to its payment.
+  protected notificationNeedsPayment(notification: UserNotificationView): boolean {
+    return (
+      this.currentUser()?.role === 'CLIENT' &&
+      notification.type === 'AJUSTEMENT_PRIX_ACCEPTE' &&
+      !this.isRead(notification)
+    );
+  }
 
   protected readonly notificationIcon = notificationIcon;
 

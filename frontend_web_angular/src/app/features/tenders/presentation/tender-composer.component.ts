@@ -6,6 +6,7 @@ import { MapCoordinate } from '../../../shared/maps/map.models';
 import { normalizeSearchText } from '../../../shared/utils/normalize-search-text';
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   EventEmitter,
@@ -58,6 +59,8 @@ export class TenderComposerComponent {
   private readonly geolocation = inject(SenegalGeolocationService);
   private readonly appLocation = inject(AppActiveLocationService);
   private readonly maps = inject(MapsApiService);
+  // Zoneless app: plain fields changed after a request must ask for a refresh.
+  private readonly cdr = inject(ChangeDetectorRef);
   protected locating = false;
   protected audienceLoading = false;
   protected mapExpanded = false;
@@ -213,6 +216,7 @@ export class TenderComposerComponent {
     this.coordinate = { lat: selection.coordinate.latitude, lng: selection.coordinate.longitude };
     this.validation.address = '';
     this.loadAudience();
+    this.cdr.markForCheck();
   }
   protected addressEdited(address: string) {
     if (address !== this.address) {
@@ -245,12 +249,14 @@ export class TenderComposerComponent {
             this.audienceLoading = false;
             this.audienceChange.emit(audience);
           }
+          this.cdr.markForCheck();
         },
         error: () => {
           if (requestId === this.previewRequest) {
             this.audienceLoading = false;
             this.audienceChange.emit(null);
           }
+          this.cdr.markForCheck();
         },
       });
   }
@@ -271,6 +277,7 @@ export class TenderComposerComponent {
         'Position indisponible. Autorisez la localisation ou recherchez une adresse sur la carte.';
     } finally {
       this.locating = false;
+      this.cdr.markForCheck();
     }
   }
   protected submit() {

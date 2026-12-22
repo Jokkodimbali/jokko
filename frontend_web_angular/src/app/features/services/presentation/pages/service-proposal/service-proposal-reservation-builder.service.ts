@@ -1,4 +1,3 @@
-import { paymentMethodLabel } from '../../../../../shared/utils/payment-status-labels';
 import { Injectable } from '@angular/core';
 import {
   CreateReservationFromNegotiationPayload,
@@ -33,7 +32,6 @@ export class ServiceProposalReservationBuilderService {
       `Date souhaitée: ${input.proposalDateLabel}.`,
       `Adresse: ${input.draft.adresseClient}.`,
       `Durée: ${input.draft.dureeMinutes} minutes.`,
-      `Paiement choisi: ${paymentMethodLabel(input.draft.paymentMethod)}.`,
     ];
 
     if (input.isParcelDeliveryService) {

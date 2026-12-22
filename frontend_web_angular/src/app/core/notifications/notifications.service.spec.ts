@@ -90,9 +90,9 @@ describe('shared notification presentation', () => {
     ['APPEL_ENTRANT', 'Appel entrant de Mamadou Dia', 'phone-incoming'],
     ['RESERVATION_CONFIRMEE', 'Réservation confirmée avec Mamadou Dia', 'calendar-check'],
     ['RESERVATION_ANNULEE', 'Réservation annulée avec Mamadou Dia', 'calendar-x'],
-    ['AJUSTEMENT_PRIX_PROPOSE', 'Ajustement de prix proposé par Mamadou Dia', 'banknote'],
-    ['AJUSTEMENT_PRIX_ACCEPTE', 'Ajustement de prix accepté par Mamadou Dia', 'circle-check'],
-    ['AJUSTEMENT_PRIX_REFUSE', 'Ajustement de prix refusé par Mamadou Dia', 'circle-x'],
+    ['AJUSTEMENT_PRIX_PROPOSE', 'Nouveau prix proposé par Mamadou Dia', 'banknote'],
+    ['AJUSTEMENT_PRIX_ACCEPTE', 'Prix accepté par Mamadou Dia', 'circle-check'],
+    ['AJUSTEMENT_PRIX_REFUSE', 'Prix refusé par Mamadou Dia', 'circle-x'],
   ])('identifies the person and event for %s', (type, title, icon) => {
     const notification = { id: 'n', type, data: { actorName: 'Mamadou Dia' } };
     expect(formatNotificationTitle(notification)).toBe(title);

@@ -1067,7 +1067,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const steps = this.isTeleconsultation()
       ? [
           { label: 'Confirmé', description: 'Rendez-vous vidéo planifié', icon: 'calendar-days' },
-          { label: 'Téléconsultation', description: 'Session vidéo sécurisée', icon: 'video' },
+          { label: 'Consultation', description: 'Session vidéo sécurisée', icon: 'video' },
           { label: 'Prescription', description: 'Ordonnance médicale', icon: 'file-text' },
           { label: 'Terminé', description: 'Consultation clôturée', icon: 'check' },
         ]
@@ -1106,7 +1106,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const steps = this.isTeleconsultation()
       ? [
           { label: 'Planifié', description: 'Rendez-vous vidéo confirmé', icon: 'calendar-days' },
-          { label: 'Téléconsultation', description: 'Session vidéo sécurisée', icon: 'video' },
+          { label: 'Consultation', description: 'Session vidéo sécurisée', icon: 'video' },
           { label: 'Prescription', description: 'Ordonnance médicale', icon: 'file-text' },
           { label: 'Clôture', description: 'Consultation terminée', icon: 'check' },
         ]
@@ -1244,7 +1244,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
     if (this.isProviderWorking()) return "Clôturer l'intervention";
     if (this.clientTravelsToProvider() && this.hasTravelerArrivalConfirmation()) {
-      return 'Commencer la prestation';
+      return this.isMedicalAppointment() ? 'Commencer la consultation' : 'Commencer la prestation';
     }
     if (this.isProviderOnTheWay()) {
       return this.activeTrackingScenario().providerOnTheWayActionLabel(
@@ -1322,7 +1322,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   }));
   protected readonly clientTrackingTitle = computed(() => {
     if (this.isTeleconsultation()) {
-      if (this.isAppointmentCompleted()) return 'Téléconsultation terminée';
+      if (this.isAppointmentCompleted()) return 'Terminé';
       if (this.isProviderWorking()) return 'Téléconsultation en cours';
       return 'Téléconsultation programmée';
     }
@@ -1649,6 +1649,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
     const totalSeconds = Math.max(0, Math.ceil((scheduledAtMs - this.nowMs()) / 1000));
     const hours = Math.floor(totalSeconds / 3600);
+    // Beyond a day a ticking "405:59:18" is unreadable: show days and hours.
+    if (hours >= 24) {
+      return `${Math.floor(hours / 24)} j ${hours % 24} h`;
+    }
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
     const minuteSeconds = `${minutes.toString().padStart(2, '0')}:${seconds
@@ -2348,9 +2352,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return;
     }
 
-    const reason = this.isProviderViewer()
-      ? 'Signalement prestataire : incident constaté sur le rendez-vous.'
-      : "Signalement client : le prestataire ne s'est pas présenté ou la prestation n'a pas été honorée.";
+    // The client describes the problem on the report form (reason + evidence),
+    // straight for this appointment instead of going through the disputes list.
+    if (!this.isProviderViewer()) {
+      void this.router.navigate(['/litiges', appointment.id]);
+      return;
+    }
+
+    const reason = 'Signalement prestataire : incident constaté sur le rendez-vous.';
 
     this.isUpdatingStatus.set(true);
     this.appointmentsService.openDispute(appointment.id, reason).subscribe({

@@ -55,7 +55,9 @@ export class SearchRepository implements SearchRepositoryPort {
     const role = input.role ?? 'PRESTATAIRE';
     const travelMode = input.travelMode;
 
-    const effectiveLocation = professionalEffectiveLocationSql;
+    const effectiveLocation = input.includeRegisteredLocation
+      ? Prisma.sql`COALESCE((${professionalEffectiveLocationSql}), pp.localisation)`
+      : professionalEffectiveLocationSql;
     const searchPoint = hasGeo
       ? Prisma.sql`ST_SetSRID(ST_MakePoint(${input.longitude}, ${input.latitude}), 4326)::geography`
       : Prisma.empty;

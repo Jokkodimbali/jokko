@@ -1535,7 +1535,7 @@
               [disabled]="isUpdatingStatus() || !canProviderStartWork()"
             >
               <lucide-icon name="circle-check" size="16" [strokeWidth]="2.8"></lucide-icon>
-              Commencer la prestation
+              {{ isMedicalAppointment() ? 'Commencer la consultation' : 'Commencer la prestation' }}
             </button>
           </ng-container>
         </div>
@@ -1695,6 +1695,7 @@
         </button>
 
         <app-reservation-material-list
+          *ngIf="!isMedicalAppointment()"
           [reservationId]="appointment.id"
           [status]="appointment.status"
           [isProvider]="false"
@@ -1804,6 +1805,7 @@
           </div>
 
           <app-reservation-material-list
+            *ngIf="!isMedicalAppointment()"
             class="appointment-detail__summary-materials"
             [reservationId]="appointment.id"
             [status]="appointment.status"

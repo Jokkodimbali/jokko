@@ -3316,3 +3316,20 @@
     --app-navbar-height: 108px;
   }
 }
+
+.app-navbar__notification-item .app-navbar__notification-pay {
+  display: inline-flex;
+  width: fit-content;
+  max-width: max-content;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--color-action);
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.4;
+  -webkit-line-clamp: unset;
+}

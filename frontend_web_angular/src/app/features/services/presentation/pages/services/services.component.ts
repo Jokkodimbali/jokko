@@ -1409,7 +1409,9 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   providerProfileCommands(provider: Professional): unknown[] {
-    return ['/services', provider.id];
+    return provider.profileType === 'MEDECIN'
+      ? ['/medecine', provider.id]
+      : ['/services', provider.id];
   }
 
   providerActionLabel(provider: Professional): string {
@@ -1502,7 +1504,9 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       .map((service) => ({
         id: service.id,
         name: service.name,
-        imageUrl: service.urlImage?.trim() || null,
+        // A thumbnail that already failed to load falls back to the initials:
+        // retrying it would loop (error -> redraw -> new request -> error).
+        imageUrl: this.visibleImageUrl(service.urlImage),
       }));
   }
 

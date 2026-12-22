@@ -423,6 +423,12 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
     return status === 'ACCEPTEE' || status === 'CONVERTIE_EN_RESERVATION';
   });
 
+  // The client pays straight from the conversation once the price is accepted.
+  protected readonly canPayAcceptedProposal = computed(
+    () =>
+      this.currentUser()?.role === 'CLIENT' && this.visibleProposalStep()?.status === 'ACCEPTEE',
+  );
+
   protected readonly canRespondToProposal = computed(() => {
     const proposal = this.visibleProposalStep();
     return (
@@ -477,10 +483,6 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       (message.content ?? '').toLocaleLowerCase('fr').includes(query),
     );
   });
-
-  protected readonly canPayAcceptedProposal = computed(
-    () => this.currentUser()?.role === 'CLIENT' && this.isProposalAccepted(),
-  );
 
   protected readonly counterOfferAmountLabel = computed(() =>
     this.formatAmount(this.counterOfferAmount() ?? this.visibleProposalStep()?.amount ?? 0),

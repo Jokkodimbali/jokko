@@ -144,7 +144,7 @@
                   ><lucide-icon name="circle-check" size="24" [strokeWidth]="1.9"></lucide-icon
                 ></span>
                 <div>
-                  <small>Offre acceptée</small>
+                  <small>{{ isNegotiatedOffer() ? 'Offre acceptée' : 'Récapitulatif' }}</small>
                   <strong>{{ acceptedOfferBannerTitle() }}</strong>
                 </div>
               </header>

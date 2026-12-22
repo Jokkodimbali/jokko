@@ -235,6 +235,8 @@ export class NegotiationCommandService extends NegotiationAppService {
           : `${actorName} propose maintenant ${formattedAmount} FCFA pour ${serviceName}.`,
       data: {
         negotiationId: negotiation.id,
+        // Public profile id: lets the notification open the offer, then payment.
+        professionalId: negotiation.professionnelId,
         serviceId: negotiation.serviceId,
         serviceName,
         ...(event === 'COUNTER' && previousAmount !== undefined

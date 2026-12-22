@@ -221,8 +221,8 @@ export class SettingsPageComponent implements OnInit {
   protected readonly modalPaymentMethods = computed(() =>
     this.selectedPaymentType() === 'CARD' ? this.savedCards() : this.savedWaveNumbers(),
   );
-  protected readonly defaultCard = computed(() => this.savedCards()[0] ?? null);
-  protected readonly defaultWaveNumber = computed(() => this.savedWaveNumbers()[0] ?? null);
+  protected readonly defaultCard = computed(() => this.savedCards().at(0) ?? null);
+  protected readonly defaultWaveNumber = computed(() => this.savedWaveNumbers().at(0) ?? null);
   protected readonly defaultCardLabel = computed(
     () => this.defaultCard()?.maskedValue || 'Aucune carte',
   );

@@ -206,10 +206,20 @@ export class AppointmentPaymentPageComponent implements OnInit {
     }
     return 'Votre réservation est prête à être finalisée';
   });
+  // "Offre acceptée" only makes sense when a price was actually agreed on: a fixed
+  // price has no offer, it is just the reservation summary.
+  protected readonly isNegotiatedOffer = computed(() => {
+    const appointment = this.appointment();
+    const servicePrice = this.toPositiveAmount(appointment?.servicePrice);
+    const agreedPrice = this.toPositiveAmount(appointment?.agreedPrice);
+    return !!servicePrice && !!agreedPrice && servicePrice !== agreedPrice;
+  });
   protected readonly acceptedOfferBannerTitle = computed(() => {
     const appointment = this.appointment();
     const name = appointment?.doctorName || this.counterpartRoleLabel().toLowerCase();
-    return `Vous avez accepté l'offre de ${name}`;
+    return this.isNegotiatedOffer()
+      ? `Vous avez accepté l'offre de ${name}`
+      : `Votre réservation avec ${name}`;
   });
   protected readonly providerRatingShortLabel = computed(() => {
     const appointment = this.appointment();
@@ -431,6 +441,15 @@ export class AppointmentPaymentPageComponent implements OnInit {
     });
   }
 
+  // Paid: skip the confirmation screen and open the appointment tracking directly.
+  private openTrackingAfterPayment(appointment: AppointmentView): void {
+    this.feedback.success('Paiement confirmé. Votre rendez-vous est réservé.');
+    void this.router.navigate(['/appointments', appointment.id], {
+      queryParams: { returnUrl: this.safeReturnUrl() ?? '/appointments' },
+      replaceUrl: true,
+    });
+  }
+
   private handlePaidAppointment(appointment: AppointmentView): void {
     this.isPaying.set(false);
     if (this.route.snapshot.queryParamMap.get('source') === 'tender') {
@@ -439,6 +458,10 @@ export class AppointmentPaymentPageComponent implements OnInit {
     }
     if (!this.shouldReturnToMessages()) {
       this.appointment.set(this.withPaymentDisplayLabels(appointment));
+      if (!this.isMedicineFlow()) {
+        this.openTrackingAfterPayment(appointment);
+        return;
+      }
       this.router.navigateByUrl(
         this.withQueryParams(this.paymentConfirmationPath(appointment), {
           confirmed: '1',
@@ -492,6 +515,10 @@ export class AppointmentPaymentPageComponent implements OnInit {
     conversationId?: string,
   ): void {
     if (!this.shouldReturnToMessages()) {
+      if (!this.isMedicineFlow()) {
+        this.openTrackingAfterPayment(appointment);
+        return;
+      }
       this.router.navigateByUrl(this.paymentConfirmationPath(appointment));
       return;
     }

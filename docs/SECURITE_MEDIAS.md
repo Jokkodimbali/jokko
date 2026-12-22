@@ -2,7 +2,7 @@
 
 Les nouveaux justificatifs KYC, diplômes médicaux, preuves de litige et pièces jointes de conversation sont envoyés avec le type Cloudinary `authenticated`. Les images de portfolio, bannières et avatars restent publiques. La lecture des fichiers privés passe par `GET /api/v1/media/private?url=...`, qui vérifie la référence du fichier en base et les droits du demandeur. Les URL de devis PDF générés par Jokko restent des routes API protégées par JWT et vérifient le participant à la négociation; elles ne sont pas déplacées dans Cloudinary.
 
-Les fichiers déjà envoyés avec le type `upload` restent publics tant qu'ils ne sont pas déplacés dans Cloudinary. Le script `backend/scripts/secure-existing-media.mjs` prépare leur migration. Il couvre les références en base et les fichiers publics non référencés dans les dossiers dédiés aux pièces jointes, litiges et diplômes. Le dossier `jokko/professionals` contient aussi des images publiques : le script ne déplace dans ce dossier que les pièces KYC référencées en base.
+Les fichiers déjà envoyés avec le type `upload` restent publics tant qu'ils ne sont pas déplacés dans Cloudinary. Le script `backend/scripts/secure-existing-media.mjs` prépare leur migration. Il couvre les références sensibles en base et les fichiers publics non référencés dans les quatre dossiers gérés. Comme `jokko/professionals` contient aussi des images publiques, le script compare les identifiants Cloudinary des pièces candidates aux bannières, portfolios et avatars en base, puis refuse la migration d'un fichier encore utilisé publiquement.
 
 Depuis `backend/`, avec `DATABASE_URL` et `CLOUDINARY_URL` configurés :
 

@@ -90,7 +90,7 @@
 
   .service-proposal__steps {
     grid-template-columns: 1fr;
-    max-width: 100%;
+    max-width: calc(100% - 32px);
   }
 
   .service-proposal__steps-title,

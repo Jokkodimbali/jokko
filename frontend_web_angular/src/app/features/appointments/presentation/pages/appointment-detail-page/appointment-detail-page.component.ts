@@ -1039,20 +1039,20 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const status = this.appointment()?.status;
     if (status === 'PAYEE_SEQUESTRE') return 'Prêt à démarrer';
     if (status === 'EN_COURS') return 'Prestation en cours';
-    if (status === 'CONFIRMEE') return 'Paiement a finaliser';
+    if (status === 'CONFIRMEE') return 'Paiement à finaliser';
     return 'Statut du rendez-vous';
   });
   protected readonly operationalStatusDescription = computed(() => {
     const status = this.appointment()?.status;
     if (status === 'PAYEE_SEQUESTRE') {
-      return 'Le paiement est séquestre. Le prestataire peut activer le trajet puis commencer la prestation le jour du rendez-vous.';
+      return 'Le paiement est séquestré. Le prestataire peut activer le trajet puis commencer la prestation le jour du rendez-vous.';
     }
     if (status === 'EN_COURS') {
       return 'La prestation a démarré. Le prestataire peut la marquer comme terminée après intervention.';
     }
     if (status === 'CONFIRMEE') {
       return this.isProviderViewer()
-        ? "Le partage de position et les actions de trajet restent bloques tant que le client n'a pas finalise le paiement."
+        ? "Le partage de position et les actions de trajet restent bloqués tant que le client n'a pas finalisé le paiement."
         : 'Finalisez le paiement pour débloquer le bouton de partage de position et les actions de trajet.';
     }
     return 'Consultez le statut avant de poursuivre les actions sur ce rendez-vous.';
@@ -1132,8 +1132,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           { label: 'Terminé', description: 'Consultation clôturée', icon: 'check' },
         ]
       : baseSteps;
-    return steps.map((step, index) => ({
+    // Unpaid bookings are not confirmed yet.
+    const unpaid = this.isPaymentRequired();
+    return steps.map((step, index): TrackingStepView => ({
       ...step,
+      label: unpaid && index === 0 ? 'À payer' : step.label,
       state: index < activeIndex ? 'done' : index === activeIndex ? 'active' : 'pending',
     }));
   });
@@ -1209,6 +1212,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly providerConsoleDescription = computed(() => {
     if (this.isTeleconsultation() && this.isAppointmentCompleted()) {
       return 'La téléconsultation est terminée. Le dossier médical et les documents du patient restent accessibles.';
+    }
+    if (this.isPaymentRequired() && !this.isAppointmentClosed()) {
+      return 'En attente du paiement du client. Vous pourrez démarrer dès qu’il aura payé.';
     }
     if (this.isAppointmentCompleted()) {
       return `Paiement de ${this.finalPriceLabel()} libéré, commission Jokko déduite. Le client recevra sa facture PDF immédiatement.`;
@@ -1381,6 +1387,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     travelerName: this.trackedTravelerName(),
   }));
   protected readonly clientTrackingTitle = computed(() => {
+    if (this.canClientPayAppointment()) return 'Paiement à finaliser';
     if (this.isTeleconsultation()) {
       if (this.isAppointmentCompleted()) return 'Terminé';
       if (this.isProviderWorking()) return 'Téléconsultation en cours';
@@ -1399,6 +1406,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     return this.activeTrackingScenario().clientTrackingTitle(this.trackingScenarioContext());
   });
   protected readonly clientTrackingDescription = computed(() => {
+    if (this.canClientPayAppointment()) {
+      return 'Payez pour confirmer votre réservation. Le prestataire ne peut pas se mettre en route avant le paiement.';
+    }
     if (this.isTeleconsultation()) {
       if (this.isAppointmentCompleted()) {
         return 'Votre téléconsultation est terminée. Vous pouvez consulter vos documents médicaux.';

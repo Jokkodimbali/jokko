@@ -228,10 +228,11 @@
             </section>
 
             <section
+              *ngIf="appointment.travelMode !== 'CLIENT_SE_DEPLACE'"
               class="appointment-payment__delivery-address"
-              aria-label="Adresse de livraison"
+              [attr.aria-label]="isParcel() ? 'Adresse de remise' : 'Adresse d’intervention'"
             >
-              <small>Adresse de livraison</small>
+              <small>{{ isParcel() ? 'Adresse de remise' : 'Adresse d’intervention' }}</small>
               <p>
                 <lucide-icon name="map-pin" size="15" [strokeWidth]="2.1"></lucide-icon>
                 <span>{{ appointment.addressLabel }}</span>

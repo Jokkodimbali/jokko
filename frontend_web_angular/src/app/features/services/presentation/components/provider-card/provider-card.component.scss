@@ -579,3 +579,37 @@
     grid-template-columns: 42px minmax(0, 1fr) auto;
   }
 }
+
+// Narrow phones: the price goes under the name instead of cutting it.
+@media (max-width: 420px) {
+  .provider-card__head {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .provider-card__meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    grid-column: 2;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  .provider-card__identity > span {
+    white-space: normal;
+  }
+
+  // Leaves the top of an empty gallery to the vehicle label.
+  .provider-card__service-image-fallback {
+    box-sizing: border-box;
+    padding-top: 40px;
+  }
+}
+
+// The vehicle label and the thumbnails fill an empty gallery on their own.
+@media (max-width: 420px) {
+  .provider-card__service-main:has(app-provider-travel-badge) .provider-card__service-image-fallback {
+    visibility: hidden;
+  }
+}

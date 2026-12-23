@@ -1751,6 +1751,15 @@
 
 
 
+        <button
+          type="button"
+          class="appointment-detail__pay-now"
+          *ngIf="canClientPayAppointment()"
+          (click)="payAppointment(appointment)"
+        >
+          <lucide-icon name="wallet-cards" size="16" [strokeWidth]="2.4"></lucide-icon>
+          Payer {{ finalPriceLabel() }}
+        </button>
         <div
           *ngIf="isClientViewer() && isParcelDeliveryFlow() && isParcelPickupValidated() && !isParcelDropoffValidated()"
           class="appointment-detail__client-summary-qr"

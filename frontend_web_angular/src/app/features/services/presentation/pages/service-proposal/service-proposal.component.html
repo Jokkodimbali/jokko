@@ -188,8 +188,8 @@
                 <div class="service-proposal__waiting-copy">
                   <h1>N&eacute;gociation en cours…</h1>
                   <p>
-                    Veuillez patienter pendant que {{ proposalClientName() }} examine votre
-                    contre-offre sur son application client.
+                    {{ proposalClientName() }} examine votre contre-offre. Sa réponse
+                    s’affichera ici.
                   </p>
                 </div>
 
@@ -301,7 +301,7 @@
                         [strokeWidth]="2.2"
                       ></lucide-icon>
                       <span>
-                        <small>Offre du client {{ shortOfferName(proposalClientName()) }}</small>
+                        <small>Offre de {{ shortOfferName(proposalClientName()) }}</small>
                         <strong>{{ providerCurrentClientOfferLabel() }} <em>FCFA</em></strong>
                       </span>
                     </div>
@@ -533,7 +533,7 @@
             >
               <header class="service-proposal__hero">
                 <div>
-                  <h1>Réservation finale</h1>
+                  <h1>{{ bookingHeading() }}</h1>
                   <p>
                     avec <strong>{{ displayName() }}</strong>
                     <span class="service-proposal__online-badge">
@@ -1043,7 +1043,7 @@
               >
                 <header class="service-proposal__hero">
                   <div>
-                    <h1>Réservation finale</h1>
+                    <h1>{{ bookingHeading() }}</h1>
                     <p>
                       avec <strong>{{ displayName() }}</strong>
                       <span class="service-proposal__online-badge">
@@ -1075,8 +1075,8 @@
                       <div class="service-proposal__waiting-copy">
                         <h1>N&eacute;gociation en cours…</h1>
                         <p>
-                          Veuillez patienter pendant que {{ displayName() }} examine votre
-                          proposition sur son application prestataire.
+                          {{ displayName() }} examine votre proposition. La réponse
+                          s’affichera ici.
                         </p>
                       </div>
 
@@ -1740,7 +1740,7 @@
           </div>
           <span class="service-proposal__confirmed-status">
             <i aria-hidden="true"></i>
-            Confirmé
+            Paiement attendu
           </span>
         </footer>
       </section>
@@ -1764,7 +1764,7 @@
         Me faire livrer ce matériel
       </button>
 
-      <p class="service-proposal__confirmed-note">Un récapitulatif a été envoyé par SMS et e-mail</p>
+      <p class="service-proposal__confirmed-note">Retrouvez-le à tout moment dans « Rendez-vous ».</p>
     </article>
   </ng-template>
 </main>

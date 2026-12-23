@@ -1479,12 +1479,18 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   providerPriceRangeLabel(provider: Professional): string {
-    const prices = provider.services
+    // A parcel tariff is per kilometre: it cannot share a range with flat prices.
+    const flat = provider.services.filter((service) => service.travelMode !== 'TRANSPORT_COLIS');
+    const comparable = flat.length ? flat : provider.services;
+    const prices = comparable
       .map((service) => Number(service.price))
       .filter((price) => Number.isFinite(price) && price > 0);
     const min = prices.length ? Math.min(...prices) : provider.servicePriceMin;
     const max = prices.length ? Math.max(...prices) : provider.servicePriceMax;
-    const suffix = provider.serviceTravelMode === 'TRANSPORT_COLIS' ? ' FCFA/KM' : ' FCFA';
+    const perKilometre = provider.services.length
+      ? !flat.length
+      : provider.serviceTravelMode === 'TRANSPORT_COLIS';
+    const suffix = perKilometre ? ' FCFA/KM' : ' FCFA';
 
     if (!min && !max) {
       return provider.servicePriceType === 'NEGOCIABLE' ? 'Prix négociable' : 'Tarif à confirmer';

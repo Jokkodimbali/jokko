@@ -738,6 +738,12 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     return (label || 'Prix équitable du service').trim().replace(/^[+-]\s*/, '');
   }
 
+  protected readonly bookingHeading = computed(() =>
+    (this.negotiationId || this.pendingProposal()) && !this.providerProposalFinalized()
+      ? 'Négociation'
+      : 'Réservation finale',
+  );
+
   protected shortOfferName(name: string | null | undefined): string {
     return (name || '').trim().split(/\s+/)[0] || 'prestataire';
   }

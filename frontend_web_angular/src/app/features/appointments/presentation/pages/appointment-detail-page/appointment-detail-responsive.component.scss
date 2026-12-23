@@ -651,3 +651,27 @@
   min-height: 44px;
   padding: 8px 12px;
 }
+
+.appointment-detail__pay-now {
+  align-items: center;
+  background: var(--color-action);
+  border: 0;
+  border-radius: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  width: 100%;
+}
+
+// Three rows of pills on the narrowest phones.
+@media (max-width: 380px) {
+  *:has(> .appointment-detail__route-bottom) > .appointment-detail__map-primary-actions {
+    bottom: calc(154px + env(safe-area-inset-bottom, 0px));
+  }
+}

@@ -435,7 +435,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       return appointment.refund?.simulated ? 'Simulation terminée' : 'Remboursé';
     if (appointment.status === 'LITIGE') return 'Litige';
     if (appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT') return 'Urgent';
-    if (appointment.status === 'CONFIRMEE') return 'Confirmé';
+    if (appointment.status === 'CONFIRMEE') return 'À payer';
     if (appointment.status === 'TERMINEE') return 'Terminé';
 
     return reservationStatusLabel(appointment.status);

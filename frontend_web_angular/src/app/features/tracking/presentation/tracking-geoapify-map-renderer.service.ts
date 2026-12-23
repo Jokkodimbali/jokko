@@ -543,7 +543,12 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     const hasHeading = state.headingDegrees !== null ||
       state.routes.some((route) => route.selected && route.coordinates.length > 1);
     const heading = this.navigationHeading(state) * Math.PI / 180;
-    const lookAheadMeters = hasHeading ? 75 : 0;
+    // Ahead of the traveller by a share of the screen: a fixed distance pushes
+    // the arrow under the bottom buttons of a small phone.
+    const height = this.mapElement?.clientHeight ?? 0;
+    const metersPerPixel =
+      156_543 * Math.cos(position.lat * Math.PI / 180) / 2 ** ((state.speedKmh ?? 0) >= 45 ? 16 : 17);
+    const lookAheadMeters = !hasHeading ? 0 : height ? Math.min(75, height * 0.07 * metersPerPixel) : 75;
     const latitude = position.lat + Math.cos(heading) * lookAheadMeters / 111_320;
     const longitude = position.lng + Math.sin(heading) * lookAheadMeters /
       (111_320 * Math.max(0.1, Math.cos(position.lat * Math.PI / 180)));

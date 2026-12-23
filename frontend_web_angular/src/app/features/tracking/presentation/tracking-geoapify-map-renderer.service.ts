@@ -1,4 +1,4 @@
-import { geoapifyTileUrl, GEOAPIFY_ATTRIBUTION } from '../../../shared/maps/geoapify-tiles';
+import { geoapifyTileUrl } from '../../../shared/maps/geoapify-tiles';
 import { Injectable, inject } from '@angular/core';
 import type * as Leaflet from 'leaflet';
 import { loadLeaflet } from '../../../shared/maps/leaflet-loader';
@@ -9,6 +9,16 @@ import type { TrackingMapRendererPort } from './tracking-map-renderer.port';
 import { MERCHANT_MAP_IMAGES } from '../../../shared/maps/merchant-map-assets';
 import { createNavigationArrowIcon } from './navigation-arrow-icon';
 import { interpolateTrackingPosition } from './tracking-route-interpolation';
+import { TrackingMapRotor } from './tracking-map-rotor';
+import { tilesAhead } from './route-tiles-ahead';
+
+/** Below this the direction of travel is unknown: the compass says where one looks. */
+const STANDING_SPEED_KMH = 3;
+/** A moving traveller silent this long has lost the signal: tunnel, dead zone. */
+const SILENCE_MS = 1_500;
+/** Never guess a position further than this. */
+const MAX_COASTING_MS = 30_000;
+const TILES_AHEAD_METERS = 700;
 
 @Injectable()
 export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPort {
@@ -43,6 +53,13 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
   private lastTravelerSourceAt: number | null = null;
   private lastCameraFrameAt = 0;
   private travelerMotionGeneration = 0;
+  private travelerPredicted = false;
+  private rotor: TrackingMapRotor | null = null;
+  private compassHeading: number | null = null;
+  private coastingTimer: ReturnType<typeof setTimeout> | null = null;
+  private travelerSampleAt: number | null = null;
+  private tileUrl = '';
+  private readonly prefetchedTiles = new Set<string>();
 
   async initializeRouteMap(element: HTMLElement, _satellite: boolean, onRouteSelected: (id: string) => void, initialCenter?: MapPoint): Promise<void> {
     if (this.map && this.mapElement === element) return;
@@ -63,16 +80,26 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     this.leaflet = leaflet;
     this.onRouteSelected = onRouteSelected;
     const center = initialCenter ?? { lat: 14.7167, lng: -17.4677 };
-    this.map = this.leaflet.map(element).setView([center.lat, center.lng], 15);
-    this.leaflet.tileLayer(geoapifyTileUrl(config.geoapifyBrowserApiKey), {
+    this.rotor = new TrackingMapRotor(element);
+    this.map = this.leaflet
+      .map(this.rotor.element, { zoomControl: false, attributionControl: false })
+      .setView([center.lat, center.lng], 15);
+    this.tileUrl = geoapifyTileUrl(config.geoapifyBrowserApiKey);
+    this.leaflet.tileLayer(this.tileUrl, {
       maxZoom: 19,
-      attribution: GEOAPIFY_ATTRIBUTION,
+      // Phones otherwise load tiles only once the map stops, which a driver's
+      // never does; the margin also fills the corners while it turns.
+      updateWhenIdle: false,
+      keepBuffer: 4,
     }).addTo(this.map);
+    this.rotor.attach(this.map);
     this.mode = this.topView ? 'OVERVIEW' : 'FOLLOWING';
     this.lastOverviewKey = '';
     this.lastMapSize = '';
     this.map.on('dragstart zoomstart', () => {
-      if (!this.cameraUpdateInProgress) this.mode = 'FREE';
+      if (this.cameraUpdateInProgress) return;
+      this.mode = 'FREE';
+      this.rotor?.faceNorth();
     });
     setTimeout(() => this.map?.invalidateSize(), 0);
   }
@@ -82,6 +109,7 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     const map = this.map;
     const leaflet = this.leaflet;
     if (!map || !leaflet) return;
+    this.rotor?.refit();
     const mapSize = map.getSize();
     const sizeKey = `${mapSize.x}x${mapSize.y}`;
     if (sizeKey !== this.lastMapSize) {
@@ -145,6 +173,9 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       this.destinationRenderKey = '';
     }
     this.updateCamera(state);
+    if ((state.driverView ?? state.travelerMarker.kind === 'navigation') && !state.arrived) {
+      this.prefetchTiles(state);
+    }
   }
 
   setSatellite(_enabled: boolean): void { /* Geoapify raster styles do not provide Google's satellite layer. */ }
@@ -169,11 +200,24 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     const root = this.traveler?.getElement();
     const arrow = root?.querySelector<HTMLElement>('.jokko-tracking-navigation-arrow');
     if (arrow) arrow.style.transform = `rotate(${this.rotationDegrees}deg)`;
+    // A vehicle drawn from above turns itself; a face gets a wedge around it.
+    const vehicle = root?.querySelector<HTMLElement>('.jokko-tracking-vehicle');
+    if (vehicle) vehicle.style.transform = `rotate(${this.rotationDegrees}deg)`;
     const pointer = root?.querySelector<HTMLElement>('.jokko-tracking-heading');
     if (pointer) {
       pointer.style.display = 'block';
       pointer.style.transform = `rotate(${this.rotationDegrees}deg)`;
     }
+  }
+
+  /** Turns the marker and the driver's map while standing still. */
+  setCompassHeading(degrees: number): void {
+    if (!Number.isFinite(degrees)) return;
+    this.compassHeading = degrees;
+    const state = this.lastState;
+    if (!state?.provider || state.arrived || (state.speedKmh ?? 0) >= STANDING_SPEED_KMH) return;
+    this.setHeading(degrees);
+    this.applyBearing(state);
   }
 
   private trackMovement(position: MapPoint): void {
@@ -199,14 +243,18 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
    * actually move. Null while neither is known.
    */
   private travelerHeading(state: TrackingMapRenderState): number | null {
-    const moved = state.headingDegrees ?? this.movementHeading;
+    if (this.compassHeading !== null && state.speedKmh !== null && state.speedKmh !== undefined &&
+        state.speedKmh < STANDING_SPEED_KMH) return this.compassHeading;
+    // The way positions really move beats a compass, which follows the phone.
+    const moved = this.movementHeading ?? state.headingDegrees;
     const road = this.roadHeading(state);
     if (road === null) return moved;
     if (moved === null) return road;
     const gap = Math.abs(((road - moved) % 360 + 540) % 360 - 180);
-    // The road stays the reference for a phone held sideways; only a clearly
-    // different direction (U-turn, leaving the road) overrides it.
-    return gap <= 100 ? road : moved;
+    // The road smooths small GPS noise; a clearly different direction (turn,
+    // U-turn, leaving the road) must show at once. A compass alone is trusted
+    // less: a phone held sideways must not turn the arrow.
+    return gap <= (this.movementHeading === null ? 100 : 50) ? road : moved;
   }
 
   private roadHeading(state: TrackingMapRenderState): number | null {
@@ -271,6 +319,8 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     this.destination = null;
     this.map?.remove();
     this.map = null;
+    this.rotor?.destroy();
+    this.rotor = null;
     this.mapElement = null;
     this.initialization = null;
     this.lastOverviewKey = '';
@@ -278,7 +328,15 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
   }
   destroy(): void { this.destroyRouteMap(); }
 
+  /** Heading-up, like a driver's GPS: only for the person travelling. */
+  private applyBearing(state: TrackingMapRenderState): void {
+    const driver = (state.driverView ?? state.travelerMarker.kind === 'navigation') && !state.arrived;
+    this.rotor?.lowerZoomControls(driver ? 80 : 0);
+    this.rotor?.turnTo(driver && !this.topView && this.mode !== 'FREE' ? this.rotationDegrees : null);
+  }
+
   private updateCamera(state: TrackingMapRenderState): void {
+    this.applyBearing(state);
     if (this.mode === 'FREE') return;
     if (state.arrived && state.destination) {
       this.mode = 'ARRIVAL';
@@ -304,7 +362,11 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       marker.setLatLng([target.lat, target.lng]);
       return;
     }
-    if (this.travelerTarget && map.distance(this.travelerTarget, target) < 0.5) return;
+    const speedMs = (state.speedKmh ?? 0) / 3.6;
+    const predicting = (state.speedKmh ?? 0) >= 15 && state.routeMatchMode !== 'REROUTING';
+    if (this.travelerTarget && predicting === this.travelerPredicted &&
+        map.distance(this.travelerTarget, target) < 0.5 &&
+        (state.positionTimestampMs ?? null) === this.travelerSampleAt) return;
     const currentLatLng = marker.getLatLng();
     const from = { lat: currentLatLng.lat, lng: currentLatLng.lng };
     const distance = map.distance(from, target);
@@ -322,6 +384,20 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     }
 
     this.travelerTarget = target;
+    this.travelerPredicted = predicting;
+    this.travelerSampleAt = state.positionTimestampMs ?? null;
+    // The fix is already one interval old when the glide ends: aim where a fast
+    // vehicle will be by then, at most 60 m ahead.
+    const heading = this.travelerHeading(state);
+    const lead = predicting && heading !== null
+      ? Math.min(60, speedMs * Math.min(2, sourceInterval / 1000))
+      : 0;
+    const radians = (heading ?? 0) * Math.PI / 180;
+    const aim = lead === 0 ? target : {
+      lat: target.lat + Math.cos(radians) * lead / 111_320,
+      lng: target.lng + Math.sin(radians) * lead /
+        (111_320 * Math.max(0.1, Math.cos(target.lat * Math.PI / 180))),
+    };
     const generation = this.travelerMotionGeneration;
     const startedAt = performance.now();
     // Glide for the whole gap between two samples: stopping early makes the
@@ -334,8 +410,9 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     const frame = (now: number): void => {
       if (generation !== this.travelerMotionGeneration || !this.map || !this.traveler) return;
       const fraction = Math.max(0, Math.min(1, (now - startedAt) / durationMs));
-      const position = interpolateTrackingPosition(from, target, fraction, selectedRoute);
+      const position = interpolateTrackingPosition(from, aim, fraction, selectedRoute);
       marker.setLatLng([position.lat, position.lng]);
+      if (selectedRoute) this.turnWithRoad(state, position);
       if (!this.topView && this.mode === 'FOLLOWING' &&
           (fraction === 1 || now - this.lastCameraFrameAt >= 120)) {
         this.lastCameraFrameAt = now;
@@ -344,10 +421,107 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       if (fraction < 1) this.travelerFrame = requestAnimationFrame(frame);
       else {
         this.travelerFrame = null;
-        this.travelerTarget = null;
+        if (predicting && selectedRoute) {
+          this.coastingTimer = setTimeout(
+            () => this.coast(state, position, speedMs, selectedRoute), SILENCE_MS,
+          );
+        }
       }
     };
     this.travelerFrame = requestAnimationFrame(frame);
+  }
+
+  /** Turns the map through a bend as the marker drives it, not one fix later. */
+  private turnWithRoad(state: TrackingMapRenderState, position: MapPoint): void {
+    const road = this.roadHeading({ ...state, provider: position });
+    if (road === null) return;
+    const moved = this.movementHeading ?? state.headingDegrees;
+    // Driving the other way or turning off: the positions know better than the road.
+    if (moved !== null && Math.abs(((road - moved) % 360 + 540) % 360 - 180) > 100) return;
+    this.setHeading(road);
+    this.applyBearing(state);
+  }
+
+  /**
+   * No news from a moving vehicle: keep it driving along the road at its last
+   * speed, as navigation apps do in a tunnel. The next real position replaces it.
+   */
+  private coast(
+    state: TrackingMapRenderState,
+    from: MapPoint,
+    speedMs: number,
+    route: readonly MapPoint[],
+  ): void {
+    const startedAt = performance.now();
+    const generation = this.travelerMotionGeneration;
+    let previousAt = startedAt;
+    let position = from;
+    const frame = (now: number): void => {
+      if (generation !== this.travelerMotionGeneration || !this.map || !this.traveler) return;
+      const step = speedMs * Math.max(0, Math.min(1, (now - previousAt) / 1000));
+      previousAt = now;
+      position = this.advanceAlong(route, position, step);
+      this.traveler.setLatLng([position.lat, position.lng]);
+      this.turnWithRoad(state, position);
+      if (!this.topView && this.mode === 'FOLLOWING' && now - this.lastCameraFrameAt >= 120) {
+        this.lastCameraFrameAt = now;
+        this.followTraveler(this.lastState ?? state, false, position, false);
+      }
+      this.travelerFrame = now - startedAt < MAX_COASTING_MS ? requestAnimationFrame(frame) : null;
+    };
+    this.travelerFrame = requestAnimationFrame(frame);
+  }
+
+  private advanceAlong(route: readonly MapPoint[], from: MapPoint, meters: number): MapPoint {
+    const map = this.map!;
+    const scale = Math.max(0.1, Math.cos(from.lat * Math.PI / 180));
+    // The segment the vehicle is on, then forward from there.
+    let index = 1;
+    let closest = Number.POSITIVE_INFINITY;
+    let onRoad = from;
+    for (let i = 1; i < route.length; i += 1) {
+      const start = route[i - 1];
+      const east = (route[i].lng - start.lng) * scale;
+      const north = route[i].lat - start.lat;
+      const squared = east * east + north * north;
+      if (!squared) continue;
+      const progress = Math.max(0, Math.min(1,
+        ((from.lng - start.lng) * scale * east + (from.lat - start.lat) * north) / squared));
+      const point = {
+        lat: start.lat + north * progress,
+        lng: start.lng + (route[i].lng - start.lng) * progress,
+      };
+      const distance = map.distance(from, point);
+      if (distance < closest) { closest = distance; index = i; onRoad = point; }
+    }
+    let position = onRoad;
+    let left = meters;
+    for (; index < route.length; index += 1) {
+      const length = map.distance(position, route[index]);
+      if (length >= left && length > 0) {
+        return {
+          lat: position.lat + (route[index].lat - position.lat) * left / length,
+          lng: position.lng + (route[index].lng - position.lng) * left / length,
+        };
+      }
+      left -= length;
+      position = route[index];
+    }
+    return position;
+  }
+
+  private prefetchTiles(state: TrackingMapRenderState): void {
+    if ((state.speedKmh ?? 0) < 15 || !state.provider || !this.map || typeof Image === 'undefined') return;
+    const route = state.routes.find((candidate) => candidate.selected)?.coordinates ?? [];
+    for (const tile of tilesAhead(route, state.provider, this.map.getZoom(), TILES_AHEAD_METERS)) {
+      const url = this.tileUrl.replace('{z}', `${tile.z}`).replace('{x}', `${tile.x}`)
+        .replace('{y}', `${tile.y}`);
+      if (this.prefetchedTiles.has(url)) continue;
+      this.prefetchedTiles.add(url);
+      new Image().src = url;
+    }
+    // Tiles are billed: remember what was asked, without growing forever.
+    if (this.prefetchedTiles.size > 2_000) this.prefetchedTiles.clear();
   }
 
   private cancelTravelerMotion(): void {
@@ -357,12 +531,15 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     }
     this.travelerFrame = null;
     this.travelerTarget = null;
+    if (this.coastingTimer !== null) clearTimeout(this.coastingTimer);
+    this.coastingTimer = null;
   }
 
   private followTraveler(state: TrackingMapRenderState, force = false, visiblePosition?: MapPoint, animate = true): void {
     const position = visiblePosition ?? state.provider;
     const map = this.map;
     if (!position || !map || this.mode === 'FREE') return;
+    this.applyBearing(state);
     const hasHeading = state.headingDegrees !== null ||
       state.routes.some((route) => route.selected && route.coordinates.length > 1);
     const heading = this.navigationHeading(state) * Math.PI / 180;
@@ -375,7 +552,12 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     if (!force && map.distance(map.getCenter(), focus) < 8 && map.getZoom() === zoom) return;
     this.cameraUpdateInProgress = true;
     try {
-      map.setView(focus, zoom, { animate: !force && animate, duration: 0.4 });
+      // An animated zoom fires `zoomstart` a frame later, after the flag below is
+      // cleared: it would pass for a user gesture and stop the camera for good.
+      map.setView(focus, zoom, {
+        animate: !force && animate && zoom === map.getZoom(),
+        duration: 0.4,
+      });
     } finally {
       this.cameraUpdateInProgress = false;
     }
@@ -464,7 +646,7 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       shell.setAttribute('aria-label', marker.name || 'Navigation');
       shell.style.cssText = state.routeCalculating
         ? 'display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:rgba(134,82,33,.22);'
-        : 'display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid rgba(15,23,42,.1);border-radius:50%;background:#fff;box-shadow:0 9px 18px rgba(15,23,42,.22);box-sizing:border-box;transition:transform 500ms ease;';
+        : 'display:flex;align-items:center;justify-content:center;width:42px;height:42px;border:1px solid rgba(15,23,42,.1);border-radius:50%;background:#fff;box-shadow:0 9px 18px rgba(15,23,42,.22);box-sizing:border-box;transition:transform 250ms linear;';
       if (state.routeCalculating) {
         const dot = document.createElement('span');
         dot.style.cssText = 'display:block;width:28px;height:28px;border:3px solid #fff;border-radius:50%;background:#865221;box-shadow:0 2px 5px rgba(15,23,42,.35);box-sizing:border-box;';
@@ -485,7 +667,10 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       image.src = marker.imageUrl;
       image.alt = marker.name;
       image.referrerPolicy = 'no-referrer';
-      image.style.cssText = vehicle ? 'width:100%;height:100%;object-fit:contain;' : 'width:100%;height:100%;object-fit:cover;';
+      if (vehicle) image.className = 'jokko-tracking-vehicle';
+      image.style.cssText = vehicle
+        ? 'width:100%;height:100%;object-fit:contain;transition:transform 250ms linear;'
+        : 'width:100%;height:100%;object-fit:cover;';
       image.onerror = () => { image.replaceWith(this.initials(marker.initials)); };
       circle.appendChild(image);
     } else circle.appendChild(this.initials(marker.initials));
@@ -494,11 +679,11 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     // A wedge orbiting the marker shows where the traveller is heading.
     const pointer = document.createElement('span');
     pointer.className = 'jokko-tracking-heading';
-    pointer.style.cssText = 'display:none;position:absolute;inset:-13px;transition:transform 500ms ease;';
+    pointer.style.cssText = 'display:none;position:absolute;inset:-13px;transition:transform 250ms linear;';
     const wedge = document.createElement('span');
     wedge.style.cssText = 'position:absolute;top:0;left:50%;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid #2f80ff;filter:drop-shadow(0 1px 2px #0f172a66);';
     pointer.appendChild(wedge);
-    anchor.append(pointer, circle);
+    anchor.append(...(vehicle ? [circle] : [pointer, circle]));
     root.appendChild(anchor);
     if (marker.kind === 'avatar' && marker.roleLabel) {
       const badge = document.createElement('span');
@@ -513,7 +698,7 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     const marker = state.destinationMarker;
     const color = marker.accent === 'red' ? '#ff3b30' : '#2f80ff';
     const root = document.createElement('div');
-    root.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:188px;pointer-events:none;';
+    root.style.cssText = 'display:flex;flex-direction:column;align-items:center;width:188px;pointer-events:none;transform:rotate(var(--jokko-map-bearing, 0deg));transform-origin:94px 112px;';
     const card = document.createElement('div');
     card.style.cssText = 'display:flex;align-items:center;gap:7px;width:100%;box-sizing:border-box;background:white;border:1px solid #e2e8f0;border-radius:14px;padding:7px;box-shadow:0 8px 20px #0f172a33;';
     const eta = document.createElement('strong');

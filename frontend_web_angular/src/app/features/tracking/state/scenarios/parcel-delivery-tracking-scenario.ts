@@ -34,24 +34,24 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
       return 'Votre colis a été livré avec succès au destinataire.';
     }
     if (context.parcelAwaitingDropoffScan) {
-      return 'Le livreur est sur place chez le destinataire. Le QR dépôt doit être scanné pour valider la livraison.';
+      return 'Le livreur est sur place chez le destinataire. Le QR de remise doit être scanné pour valider la livraison.';
     }
     if (context.travelerArrived) {
       return 'Le livreur est sur place. La prochaine validation peut être effectuée.';
     }
     if (context.parcelDropoffNavigationActive) {
-      return 'Le livreur transporte le colis vers le destinataire. Le QR dépôt sera demandé à son arrivée.';
+      return 'Le livreur transporte le colis vers le destinataire. Le QR de remise sera demandé à son arrivée.';
     }
     if (context.parcelPickupValidated) {
       return 'Le retrait est confirmé. Le livreur peut maintenant rejoindre le destinataire.';
     }
     if (context.parcelAwaitingPickupScan) {
-      return "Le livreur est sur place chez l'expéditeur. Le QR retrait doit être scanné pour confirmer la prise en charge.";
+      return "Le livreur est sur place chez l'expéditeur. Le QR de retrait doit être scanné pour confirmer la prise en charge.";
     }
     if (context.providerOnTheWay) {
-      return "Le livreur rejoint l'expéditeur. Préparez le QR retrait pour confirmer la prise en charge.";
+      return "Le livreur rejoint l'expéditeur. Préparez le QR de retrait pour confirmer la prise en charge.";
     }
-    return "Votre colis est pris en charge. Téléchargez les QR codes à remettre à l'expéditeur et au destinataire.";
+    return "Livraison réservée. Envoyez les QR codes à l'expéditeur et au destinataire avant l'arrivée du livreur.";
   }
 
   override clientTimelineSteps(context: TrackingScenarioViewContext): TrackingScenarioStep[] {
@@ -63,7 +63,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   override providerIdleEyebrow(): string {
-    return 'Arrivée client souhaitée';
+    return 'Retrait prévu à';
   }
 
   override providerIdleDescription(): string {
@@ -81,7 +81,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected workStepLabel(): string {
-    return 'QR retrait';
+    return 'QR de retrait';
   }
 
   protected workStepDescription(): string {
@@ -101,7 +101,7 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
   }
 
   protected idleClientDescription(): string {
-    return "Votre colis est pris en charge. Téléchargez les QR codes à remettre à l'expéditeur et au destinataire.";
+    return "Livraison réservée. Envoyez les QR codes à l'expéditeur et au destinataire avant l'arrivée du livreur.";
   }
 
   protected completedClientDescription(): string {
@@ -123,28 +123,28 @@ export class ParcelDeliveryTrackingScenario extends BaseServiceTrackingScenario 
         icon: 'calendar-days',
       },
       {
-        label: 'Vers expéditeur',
+        label: 'Collecte',
         description: providerMode
           ? "Rejoignez l'expéditeur pour récupérer le colis"
           : "Le livreur est en route vers l'expéditeur",
         icon: 'send',
       },
       {
-        label: 'QR retrait',
+        label: 'Retrait',
         description: context.parcelPickupValidated
           ? 'Retrait validé, colis pris en charge'
           : "Scan chez l'expéditeur attendu",
         icon: 'maximize-2',
       },
       {
-        label: 'Vers destinataire',
+        label: 'Trajet',
         description: providerMode
           ? 'Livrez le colis au destinataire'
           : 'Le livreur transporte le colis au destinataire',
         icon: 'map-pin',
       },
       {
-        label: context.appointmentCompleted ? 'Livré' : 'QR dépôt',
+        label: context.appointmentCompleted ? 'Livré' : 'Remise',
         description:
           context.parcelDropoffValidated || context.appointmentCompleted
             ? 'Livraison validée chez le destinataire'

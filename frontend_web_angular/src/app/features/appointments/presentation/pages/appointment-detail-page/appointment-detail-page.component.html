@@ -217,7 +217,7 @@
             (click)="openQrCodePage(appointment, 'expediteur')"
           >
             <lucide-icon name="download" size="16" [strokeWidth]="2.4"></lucide-icon>
-            Page de téléchargement QR
+            Voir mes QR codes
           </button>
         </section>
       </aside>
@@ -1310,7 +1310,11 @@
                 {{
                   isTeleconsultation()
                     ? 'La consultation vidéo est terminée. Vous pouvez consulter votre ordonnance et vos documents médicaux.'
-                    : "L'intervention est terminée. Vous pouvez télécharger vos justificatifs ou contacter le prestataire."
+                    : isParcelReturned()
+                      ? 'Le destinataire était absent : le colis vous a été rapporté.'
+                      : isParcelDeliveryFlow()
+                      ? 'Votre colis a été livré au destinataire. Vous pouvez télécharger la facture.'
+                      : "L'intervention est terminée. Vous pouvez télécharger vos justificatifs ou contacter le prestataire."
                 }}
               </p>
               <button
@@ -1369,12 +1373,12 @@
               <p
                 *ngIf="!isTeleconsultation() && !isProviderOnTheWay() && !clientTravelsToProvider()"
               >
-                Arrivée prévue
+                {{ isParcelDeliveryFlow() ? 'Retrait prévu' : 'Arrivée prévue' }}
               </p>
               <h2>{{ appointment.timeLabel }}</h2>
               <strong *ngIf="!isTeleconsultation()">
                 <lucide-icon name="map-pin" size="18" [strokeWidth]="2.5"></lucide-icon>
-                {{ appointment.addressLabel }}
+                {{ (isParcelDeliveryFlow() && parcelPickupAddress()) || appointment.addressLabel }}
               </strong>
             </div>
           </ng-template>
@@ -1568,7 +1572,7 @@
             <strong>{{ navigationInstruction().instruction }}</strong>
             <small *ngIf="navigationDistanceLabel()"> Dans {{ navigationDistanceLabel() }} </small>
             <em
-              *ngIf="upcomingNavigationManeuvers()[1] as nextManeuver"
+              *ngIf="followingNavigationManeuver() as nextManeuver"
               class="appointment-detail__navigation-up-next"
             >
               <lucide-icon [name]="nextManeuver.icon" size="14" [strokeWidth]="2.8"></lucide-icon>
@@ -1756,6 +1760,10 @@
             Afficher le QR code
           </button>
           <p>Présentez ce QR code au livreur à son arrivée pour confirmer la remise.</p>
+          <button type="button" (click)="openQrCodePage(appointment, 'retour')">
+            <lucide-icon name="rotate-ccw" size="16" [strokeWidth]="2.4"></lucide-icon>
+            Destinataire absent : code de retour
+          </button>
         </div>
         <div
           *ngIf="isClientViewer() && isParcelTransportAppointment(appointment) && !isMedicineDelivery() && !isParcelPickupValidated()"
@@ -1763,11 +1771,10 @@
         >
           <button type="button" (click)="openQrCodePage(appointment, 'expediteur')">
             <lucide-icon name="download" size="16" [strokeWidth]="2.4"></lucide-icon>
-            Page de téléchargement QR
+            Voir mes QR codes
           </button>
           <p>
-            Remettez le QR expéditeur avant l'enlèvement et le QR destinataire avant la livraison.
-            Le livreur devra les scanner.
+            Donnez le QR de retrait à l'expéditeur et le QR de remise au destinataire. Le livreur les scannera.
           </p>
         </div>
       </aside>
@@ -1791,8 +1798,30 @@
               </ng-template>
               <div>
                 <h2>{{ appointment.clientName }}</h2>
-                <p *ngIf="!isTeleconsultation()">{{ appointment.addressLabel }}</p>
+                <p *ngIf="!isTeleconsultation() && !isParcelDeliveryFlow()">
+                  {{ appointment.addressLabel }}
+                </p>
               </div>
+            </div>
+          </section>
+
+          <section *ngIf="isParcelDeliveryFlow()" aria-label="Points de la livraison">
+            <button
+              type="button"
+              class="appointment-detail__parcel-return"
+              *ngIf="isParcelPickupValidated() && !isParcelDropoffValidated()"
+              (click)="openQrCodePage(appointment, 'retour', true)"
+            >
+              Destinataire absent ? Rapporter à l’expéditeur
+            </button>
+            <div class="appointment-detail__parcel-stop" *ngFor="let stop of parcelStops()">
+              <span>{{ stop.label }}</span>
+              <strong>{{ stop.name }}</strong>
+              <p>{{ stop.address }}</p>
+              <a *ngIf="phoneHref(stop.phone) as href" [href]="href">
+                <lucide-icon name="phone" size="15" [strokeWidth]="2.5"></lucide-icon>
+                {{ stop.phone }}
+              </a>
             </div>
           </section>
 
@@ -1800,7 +1829,7 @@
             <span>Détails mission</span>
             <strong>{{ appointment.serviceName }}</strong>
             <p>
-              Forfait d'intervention :
+              {{ isParcelDeliveryFlow() ? 'Prix de la livraison' : "Forfait d'intervention" }} :
               <b>{{ finalPriceLabel() }}</b>
             </p>
           </section>
@@ -1812,12 +1841,12 @@
             </button>
             <button type="button" (click)="messageProvider(appointment)">
               <lucide-icon name="message-circle" size="16" [strokeWidth]="2.5"></lucide-icon>
-              SMS
+              Message
             </button>
           </div>
 
           <app-reservation-material-list
-            *ngIf="!isMedicalAppointment()"
+            *ngIf="!isMedicalAppointment() && !isParcelDeliveryFlow()"
             class="appointment-detail__summary-materials"
             [reservationId]="appointment.id"
             [status]="appointment.status"

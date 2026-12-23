@@ -592,3 +592,62 @@
     padding-top: 140px;
   }
 }
+
+// Narrow phones wrap the ETA bar on two rows: the trip button sits above them.
+@media (max-width: 430px) {
+  *:has(> .appointment-detail__route-bottom) > .appointment-detail__map-primary-actions {
+    bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.appointment-detail__parcel-stop {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+}
+
+.appointment-detail__parcel-stop + .appointment-detail__parcel-stop {
+  border-top: 1px solid #edf0f4;
+}
+
+.appointment-detail__parcel-stop p {
+  margin: 0;
+}
+
+.appointment-detail__parcel-stop a {
+  align-items: center;
+  color: var(--color-brand);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 6px;
+  min-height: 40px;
+  text-decoration: none;
+}
+
+// The courier's column with both stops is tall: start it under the step rail.
+@media (min-width: 921px) {
+  .appointment-detail__provider-console-sidebar:has(.appointment-detail__parcel-stop) {
+    align-content: start;
+    gap: 20px;
+    padding-top: 140px;
+  }
+}
+
+@media (max-width: 430px) {
+  .appointment-detail__provider-console-ready button,
+  .appointment-detail__provider-console button {
+    letter-spacing: 0.02em;
+  }
+}
+
+.appointment-detail__parcel-return {
+  background: transparent;
+  border: 1px solid var(--color-brand);
+  border-radius: 12px;
+  color: var(--color-brand);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 12px;
+}

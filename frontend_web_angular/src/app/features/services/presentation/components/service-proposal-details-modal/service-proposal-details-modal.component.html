@@ -18,7 +18,7 @@
         <small *ngIf="mode === 'schedule'">Calendrier</small>
         <small *ngIf="isAddressMode">Localisation</small>
         <h2 *ngIf="mode === 'service'">Motif de prestation</h2>
-        <h2 *ngIf="mode === 'schedule'">Planifier le rendez-vous</h2>
+        <h2 *ngIf="mode === 'schedule'">{{ scheduleTitle }}</h2>
         <h2 *ngIf="isAddressMode">{{ addressHeaderTitle }}</h2>
       </div>
       <button type="button" (click)="close.emit()" aria-label="Fermer la modale">
@@ -122,9 +122,18 @@
         />
         {{ availabilityLabel }}
       </p>
+      <button
+        type="button"
+        class="details-modal__gps"
+        *ngIf="!loadingSlots && firstFreeSlot as slot"
+        (click)="slotSelected.emit(slot)"
+      >
+        <lucide-icon name="zap" size="15" [strokeWidth]="2.5" />
+        Dès que possible : {{ slot.label }}
+      </button>
       <div class="details-modal__slots">
         <button
-          *ngFor="let slot of slots"
+          *ngFor="let slot of upcomingSlots"
           type="button"
           [class.active]="isSelectedSlot(slot)"
           [class.unavailable]="!slot.available"
@@ -142,9 +151,7 @@
       *ngIf="isAddressMode"
     >
       <div class="details-modal__address-copy">
-        <p>
-          Déplacez la carte pour définir votre zone d’intervention ou recherchez une adresse dans la liste de suggestions.
-        </p>
+        <p>{{ addressHelp }}</p>
         <button
           type="button"
           class="details-modal__gps"
@@ -161,6 +168,15 @@
       </div>
 
       <div *ngIf="isParcelAddressMode" class="details-modal__parcel-contact">
+        <button
+          type="button"
+          class="details-modal__gps"
+          *ngIf="selfContact"
+          (click)="useSelfContact()"
+        >
+          <lucide-icon name="user" size="15" [strokeWidth]="2.5" />
+          {{ selfContactLabel }}
+        </button>
         <label>
           <span>{{ contactNameLabel }}</span>
           <input

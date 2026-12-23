@@ -343,3 +343,10 @@
     justify-content: flex-start;
   }
 }
+
+/* Room for a fingertip. */
+.app-footer__column a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 36px;
+}

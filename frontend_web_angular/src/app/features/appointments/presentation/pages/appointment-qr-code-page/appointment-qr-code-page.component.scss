@@ -580,3 +580,37 @@
     box-shadow: none;
   }
 }
+
+.parcel-qr__code-input {
+  border: 1px solid #d6d6d6;
+  border-radius: 14px;
+  box-sizing: border-box;
+  font: 800 24px/1 inherit;
+  letter-spacing: 0.3em;
+  min-height: 56px;
+  padding: 12px;
+  text-align: center;
+  width: 100%;
+}
+
+.parcel-qr__code-input::placeholder {
+  font-size: 14px;
+  letter-spacing: normal;
+}
+
+.parcel-qr__short-code {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 20px;
+  text-align: center;
+}
+
+.parcel-qr__short-code small {
+  color: #5f5f5f;
+  font-size: 13px;
+}
+
+.parcel-qr__short-code strong {
+  font-size: 34px;
+  letter-spacing: 0.24em;
+}

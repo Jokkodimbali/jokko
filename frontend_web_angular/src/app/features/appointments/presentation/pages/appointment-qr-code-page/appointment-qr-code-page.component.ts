@@ -18,16 +18,10 @@ import { AuthSessionService } from '../../../../../core/auth/auth-session.servic
 import { BackNavigationService } from '../../../../../core/navigation/back-navigation.service';
 import { AppointmentsService } from '../../../data-access/appointments.service';
 import { AppointmentView } from '../../../domain/appointments.models';
-import { buildParcelQrUrl } from './parcel-qr-token.util';
+import { buildParcelQrUrl, readParcelCode } from './parcel-qr-token.util';
 
-type QrMode = 'expediteur' | 'destinataire';
-type ParcelCheckpoint = 'RETRAIT' | 'DEPOT';
-
-interface QrStep {
-  icon: string;
-  title: string;
-  text: string;
-}
+type QrMode = 'expediteur' | 'destinataire' | 'retour';
+type ParcelCheckpoint = 'RETRAIT' | 'DEPOT' | 'RETOUR';
 
 interface ParcelLine {
   index: number;
@@ -88,21 +82,27 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   protected readonly scanMode = signal(false);
   protected readonly qrImageUrl = signal<string | null>(null);
   protected readonly scannedPayload = signal('');
+  protected readonly codes = signal<{
+    pickupCode: string | null;
+    dropoffCode: string | null;
+    returnCode: string | null;
+  } | null>(null);
   protected readonly validationMessage = signal<string | null>(null);
   protected readonly validationError = signal<string | null>(null);
   protected readonly isCameraActive = signal(false);
   protected readonly isCameraStarting = signal(false);
   protected readonly cameraError = signal<string | null>(null);
 
-  protected readonly title = computed(() =>
-    this.scanMode()
-      ? this.mode() === 'expediteur'
-        ? 'Réception de Colis'
-        : 'Livraison de Colis'
-      : 'QR code colis unique',
-  );
-  protected readonly checkpoint = computed<ParcelCheckpoint>(() =>
-    this.mode() === 'expediteur' ? 'RETRAIT' : 'DEPOT',
+  protected readonly title = computed(() => {
+    const step = { expediteur: 'retrait', destinataire: 'remise', retour: 'retour' }[this.mode()];
+    const scanned = { expediteur: 'le retrait', destinataire: 'la remise', retour: 'le retour' }[
+      this.mode()
+    ];
+    return this.scanMode() ? `Valider ${scanned}` : `QR code de ${step}`;
+  });
+  protected readonly checkpoint = computed<ParcelCheckpoint>(
+    () =>
+      (({ expediteur: 'RETRAIT', destinataire: 'DEPOT', retour: 'RETOUR' }) as const)[this.mode()],
   );
   protected readonly targetRoleLabel = computed(() =>
     this.mode() === 'expediteur' ? 'expediteur' : 'destinataire',
@@ -134,70 +134,35 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     return count > 1 ? `${count} colis` : '1 colis';
   });
   protected readonly infoText = computed(() => {
+    if (this.mode() === 'retour') {
+      return this.scanMode()
+        ? 'Destinataire absent ? Rapportez le colis à l’expéditeur et saisissez le code de retour.'
+        : 'Destinataire absent ? Le livreur vous rapporte le colis : donnez-lui ce code une fois le colis récupéré.';
+    }
     const name = this.targetName() || `le ${this.targetRoleLabel()}`;
-    const action =
-      this.mode() === 'expediteur'
-        ? "le présenter à l'expéditeur afin que le livreur puisse confirmer le retrait avant de partir."
-        : 'le présenter ou le transmettre au destinataire afin que le livreur puisse le scanner avant de déposer votre colis.';
-
-    return `QR code unique du colis pour ${name}. Vous devez ${action}`;
+    if (this.scanMode()) {
+      return `Scannez le QR code présenté par ${name}, ou saisissez son code à 6 chiffres.`;
+    }
+    return this.mode() === 'expediteur'
+      ? `QR code de retrait pour ${name}. Présentez-le au livreur quand il vient chercher le colis.`
+      : `QR code de remise pour ${name}. Transmettez-le à la personne qui reçoit : le livreur en a besoin pour terminer la livraison.`;
   });
   protected readonly sideNotice = computed(() =>
-    this.scanMode()
-      ? this.mode() === 'expediteur'
-        ? "Scannez le QR code présenté par l'expéditeur pour confirmer la prise en charge du colis."
-        : 'Scannez le QR code présenté par le destinataire pour confirmer le dépôt du colis.'
-      : "Le même QR code sert au retrait chez l'expéditeur et à la livraison chez le destinataire.",
+    this.mode() === 'retour'
+      ? 'La course est alors terminée et payée au livreur.'
+      : this.mode() === 'expediteur'
+        ? 'Le retrait et la remise ont chacun leur code.'
+      : 'Ne donnez ce code au livreur qu’une fois le colis entre vos mains.',
   );
-  protected readonly statusLabel = computed(() =>
-    this.mode() === 'expediteur' ? 'En attente de validation' : 'En attente de validation',
-  );
-  protected readonly steps = computed<QrStep[]>(() => {
-    const role = this.targetRoleLabel();
-    const action = this.mode() === 'expediteur' ? 'retiré' : 'remis';
-    return [
-      {
-        icon: 'smartphone',
-        title: 'ÉTAPE 1',
-        text: `Transmettez ce QR code au ${role}`,
-      },
-      {
-        icon: 'maximize-2',
-        title: 'ÉTAPE 2',
-        text: `Le livreur scanne le QR code pour confirmer l'identité du ${role}.`,
-      },
-      {
-        icon: 'archive',
-        title: 'ÉTAPE 3',
-        text: `Votre colis est ${action} une fois la validation effectuée.`,
-      },
-    ];
-  });
-  protected readonly qrPayload = computed(() => {
-    const appointment = this.appointment();
-    if (!appointment) return '';
-
-    const reference = this.parcelNumber();
-    return [
-      'JOKKO COLIS',
-      `Numero: ${reference}`,
-      `Expediteur: ${this.manifest().pickupName || appointment.clientName}`,
-      `Destinataire: ${this.manifest().dropoffName || appointment.clientName}`,
-      `Reservation: ${appointment.id}`,
-      `Signature: ${this.parcelTokenSignature(appointment, reference)}`,
-    ].join('\n');
-  });
-  protected readonly qrCodeValue = computed(() => {
-    const appointment = this.appointment();
-    if (!appointment) return this.qrPayload();
-    if (typeof window === 'undefined') return this.qrPayload();
-
-    return buildParcelQrUrl({
-      reservationId: appointment.id,
-      serviceId: appointment.serviceId,
-      checkpoint: this.checkpoint(),
-      origin: window.location.origin,
-    });
+  protected readonly statusLabel = computed(() => 'En attente de validation');
+  protected readonly parcelCode = computed(() => {
+    const codes = this.codes();
+    if (!codes) return null;
+    return {
+      expediteur: codes.pickupCode,
+      destinataire: codes.dropoffCode,
+      retour: codes.returnCode,
+    }[this.mode()];
   });
   protected readonly isDeliveryPersonView = computed(() => {
     const role = this.authSession.currentUser()?.role;
@@ -206,19 +171,14 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   protected readonly canRevealParcelDetails = computed(
     () => !this.isDeliveryPersonView() || this.isCheckpointValidated(),
   );
-  protected readonly canRevealParcelCodes = computed(() => !this.isDeliveryPersonView());
   protected readonly manualScanValue = signal('');
-  protected readonly validationStorageKey = computed(() => {
-    const appointment = this.appointment();
-    return appointment ? `jokko:parcel:${appointment.id}:${this.checkpoint()}` : '';
-  });
   protected readonly isCheckpointValidated = computed(() => {
-    const key = this.validationStorageKey();
-    return !!key && globalThis.localStorage?.getItem(key) === 'validated';
+    const status = this.appointment()?.status;
+    return status === 'TERMINEE' || (status === 'EN_COURS' && this.checkpoint() === 'RETRAIT');
   });
   ngOnInit(): void {
     const type = this.route.snapshot.paramMap.get('type');
-    this.mode.set(type === 'destinataire' ? 'destinataire' : 'expediteur');
+    this.mode.set(type === 'destinataire' || type === 'retour' ? type : 'expediteur');
     this.scanMode.set(this.route.snapshot.queryParamMap.get('scan') === '1');
 
     const reservationId = this.route.snapshot.paramMap.get('id');
@@ -240,15 +200,33 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
 
         this.appointment.set(appointment);
         this.restoreValidationState();
-        this.restoreScannedValueFromUrl();
-        void this.generateQrImage();
-        if (this.scanMode()) {
+        if (this.isDeliveryPersonView()) {
+          // The courier has no code to show: this screen is where one is entered.
+          this.scanMode.set(true);
+          this.restoreScannedValueFromUrl();
+          this.isLoading.set(false);
           window.setTimeout(() => void this.startCamera(), 120);
+          return;
         }
+        this.scanMode.set(false);
+        this.loadCodes(appointment.id);
       },
       error: () => {
         this.isLoading.set(false);
         this.errorMessage.set('Impossible de charger le QR code de ce colis.');
+      },
+    });
+  }
+
+  private loadCodes(reservationId: string): void {
+    this.appointmentsService.getParcelCodes(reservationId).subscribe({
+      next: (codes) => {
+        this.codes.set(codes);
+        void this.generateQrImage();
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set('Impossible de charger le code de cette livraison.');
       },
     });
   }
@@ -284,6 +262,8 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
 
   protected switchMode(mode: QrMode): void {
     if (this.mode() === mode) return;
+    this.isFinalizingScan = false;
+    this.manualScanValue.set('');
     this.mode.set(mode);
     this.autoReturnScheduled = false;
     this.validationMessage.set(null);
@@ -350,101 +330,93 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
 
   protected validateScannedQr(): void {
     const appointment = this.appointment();
-    if (!appointment) return;
+    if (!appointment || !this.isDeliveryPersonView() || this.isFinalizingScan) return;
 
-    const rawPayload = this.scannedPayload().trim();
-    if (!rawPayload) {
-      this.validationError.set('Scannez ou collez le contenu du QR code avant de valider.');
+    const rawValue = this.scannedPayload().trim();
+    if (!rawValue) {
+      this.validationError.set('Scannez le QR code ou saisissez le code à 6 chiffres.');
       return;
     }
-
-    const tokenValidation = this.validateQrToken(rawPayload, appointment);
-    if (tokenValidation === 'valid') {
-      this.confirmCheckpointValidation(
-        this.mode() === 'expediteur'
-          ? 'Retrait confirmé. Les informations colis correspondent à cette réservation.'
-          : 'Dépôt confirmé. Les informations colis correspondent à cette réservation.',
+    if (this.isCheckpointValidated()) {
+      this.restoreValidationState();
+      return;
+    }
+    const read = readParcelCode(rawValue, appointment.id, this.checkpoint());
+    if ('error' in read) {
+      this.validationError.set(
+        read.error === 'other-checkpoint'
+          ? 'Ce QR code ne correspond pas à l’étape affichée.'
+          : read.error === 'other-reservation'
+            ? 'Ce QR code appartient à une autre livraison.'
+            : 'Saisissez le code à 6 chiffres ou scannez le QR code de cette livraison.',
       );
       return;
     }
-    if (tokenValidation === 'invalid') {
-      this.validationError.set('QR code invalide ou non conforme a cette réservation.');
-      return;
-    }
+    this.submitCode(appointment.id, read.code);
+  }
 
-    const extractedPayload = this.extractLegacyPayloadFromScannedValue(rawPayload);
-    if (!extractedPayload) {
-      this.validateManualParcelReference(rawPayload);
-      return;
-    }
+  private submitCode(reservationId: string, code: string): void {
+    this.isFinalizingScan = true;
+    this.validationError.set(null);
+    const pickup = this.checkpoint() === 'RETRAIT';
+    const request = pickup
+      ? this.appointmentsService.startAppointment(reservationId, code)
+      : this.appointmentsService.completeAppointment(reservationId, undefined, code);
 
-    try {
-      const payload = JSON.parse(extractedPayload) as Record<string, unknown>;
-      const expectedChecksum = this.payloadChecksum({
-        issuer: payload['issuer'],
-        version: payload['version'],
-        type: payload['type'],
-        checkpoint: payload['checkpoint'],
-        reservationId: payload['reservationId'],
-        serviceId: payload['serviceId'],
-        serviceName: payload['serviceName'],
-        scheduledAt: payload['scheduledAt'],
-        parcelReference: payload['parcelReference'],
-        parcels: payload['parcels'],
-        pickup: payload['pickup'],
-        dropoff: payload['dropoff'],
-        generatedAt: payload['generatedAt'],
-      });
-
-      if (
-        payload['type'] !== 'JOKKO_PARCEL_CHECKPOINT' ||
-        payload['reservationId'] !== appointment.id ||
-        payload['checkpoint'] !== this.checkpoint() ||
-        payload['checksum'] !== expectedChecksum
-      ) {
-        this.validationError.set('QR code invalide ou non conforme a cette réservation.');
-        return;
-      }
-
-      this.confirmCheckpointValidation(
-        this.mode() === 'expediteur'
-          ? 'Retrait confirmé. Les informations colis correspondent à cette réservation.'
-          : 'Dépôt confirmé. Les informations colis correspondent à cette réservation.',
-      );
-    } catch {
-      this.validationError.set('Le QR code scanné est illisible ou incomplet.');
-    }
+    request.subscribe({
+      next: (updated) => {
+        this.stopCamera();
+        this.appointment.set(updated);
+        this.validationMessage.set(
+          pickup
+            ? 'Retrait confirmé. Trajet vers le destinataire activé.'
+            : this.checkpoint() === 'RETOUR'
+              ? 'Retour confirmé. La course est terminée.'
+              : 'Remise confirmée. Livraison terminée.',
+        );
+        this.scheduleAutoReturnAfterScan(pickup ? 0 : 800);
+      },
+      error: (error: unknown) => {
+        this.isFinalizingScan = false;
+        const message = (error as { error?: { message?: unknown } })?.error?.message;
+        this.validationError.set(
+          typeof message === 'string' && message
+            ? message
+            : 'Validation impossible. Vérifiez votre connexion puis réessayez.',
+        );
+      },
+    });
   }
 
   protected trackByIndex(index: number): number {
     return index;
   }
 
-  protected parcelDisplayNumber(parcel: ParcelLine): string {
-    const appointment = this.appointment();
-    if (!appointment) return parcel.number;
-    return this.toFourDigitParcelNumber(parcel.number, appointment, parcel.index);
-  }
 
   private async generateQrImage(): Promise<void> {
-    const payload = this.qrCodeValue();
-    if (!payload) {
+    const appointment = this.appointment();
+    const code = this.parcelCode();
+    if (!appointment || !code) {
       this.qrImageUrl.set(null);
       this.isLoading.set(false);
-      this.errorMessage.set('Données de réservation insuffisantes pour générer le code QR.');
       return;
     }
 
     try {
-      const dataUrl = await QRCode.toDataURL(payload, {
-        errorCorrectionLevel: 'M',
-        margin: 2,
-        scale: 9,
-        color: {
-          dark: '#111111',
-          light: '#ffffff',
+      const dataUrl = await QRCode.toDataURL(
+        buildParcelQrUrl({
+          reservationId: appointment.id,
+          checkpoint: this.checkpoint(),
+          code,
+          origin: window.location.origin,
+        }),
+        {
+          errorCorrectionLevel: 'M',
+          margin: 2,
+          scale: 9,
+          color: { dark: '#111111', light: '#ffffff' },
         },
-      });
+      );
       this.qrImageUrl.set(dataUrl);
       this.isLoading.set(false);
     } catch {
@@ -462,19 +434,12 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     }
   }
 
+  /** A QR read by the phone's own camera opens this page with the code. */
   private restoreScannedValueFromUrl(): void {
-    const tokenValue = this.currentShortQrUrlFromRoute();
-    if (tokenValue) {
-      this.scannedPayload.set(tokenValue);
-      return;
-    }
-
-    const encodedPayload = this.route.snapshot.queryParamMap.get('payload');
-    if (!encodedPayload) return;
-    const payload = this.decodePayloadFromUrl(encodedPayload);
-    if (payload) {
-      this.scannedPayload.set(payload);
-    }
+    const code = this.route.snapshot.queryParamMap.get('code');
+    if (!code) return;
+    this.scannedPayload.set(code);
+    this.manualScanValue.set(code);
   }
 
   private prepareBarcodeDetector(): void {
@@ -625,240 +590,6 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     return "Impossible d'activer la caméra. Autorisez l'accès à la caméra ou saisissez le numéro de colis manuellement.";
   }
 
-  private validateManualParcelReference(rawReference: string): void {
-    const appointment = this.appointment();
-    if (!appointment) return;
-    const expectedReferences = [
-      this.parcelNumber(),
-      ...this.currentParcelNumbers(appointment),
-      ...this.manifest().parcels.map((parcel) => parcel.number),
-    ]
-      .map((reference) => this.normalizeParcelReference(reference))
-      .filter(Boolean);
-    const submittedReference = this.normalizeParcelReference(rawReference);
-
-    if (
-      !submittedReference ||
-      !expectedReferences.some((reference) => reference === submittedReference)
-    ) {
-      this.validationError.set('Numéro de colis invalide pour cette réservation.');
-      return;
-    }
-
-    this.confirmCheckpointValidation(
-      this.mode() === 'expediteur'
-        ? 'Retrait confirmé. Le numéro de colis correspond à cette réservation.'
-        : 'Dépôt confirmé. Le numéro de colis correspond à cette réservation.',
-    );
-  }
-
-  private normalizeParcelReference(value: string): string {
-    return value.trim().replace(/\s+/g, '').toUpperCase();
-  }
-
-  private validateQrToken(
-    value: string,
-    appointment: AppointmentView,
-  ): 'valid' | 'invalid' | 'none' {
-    const token = this.extractQrTokenFromScannedValue(value);
-    if (!token) return 'none';
-
-    const reference = this.normalizeParcelReference(token.reference);
-    const expectedSignature = this.parcelTokenSignature(appointment, token.reference);
-    const legacyExpectedSignature = token.checkpoint
-      ? this.legacyParcelTokenSignature(appointment, token.checkpoint, token.reference)
-      : '';
-    const referenceMatches = [
-      this.parcelNumber(),
-      ...this.currentParcelNumbers(appointment),
-      ...this.manifest().parcels.map((parcel) => parcel.number),
-    ]
-      .map((item) => this.normalizeParcelReference(item))
-      .includes(reference);
-
-    return token.reservationId === appointment.id &&
-      (!token.checkpoint || token.checkpoint === this.checkpoint()) &&
-      (token.signature === expectedSignature || token.signature === legacyExpectedSignature) &&
-      referenceMatches
-      ? 'valid'
-      : 'invalid';
-  }
-
-  private extractQrTokenFromScannedValue(value: string): {
-    reservationId: string;
-    checkpoint: ParcelCheckpoint | null;
-    reference: string;
-    signature: string;
-  } | null {
-    try {
-      const url = new URL(value.trim());
-      const reservationId = url.searchParams.get('r') ?? '';
-      const rawCheckpoint = url.searchParams.get('c') ?? '';
-      const reference = url.searchParams.get('ref') ?? '';
-      const signature = url.searchParams.get('sig') ?? '';
-      if (
-        !reservationId ||
-        !reference ||
-        !signature ||
-        (!!rawCheckpoint && rawCheckpoint !== 'RETRAIT' && rawCheckpoint !== 'DEPOT')
-      ) {
-        return null;
-      }
-
-      return {
-        reservationId,
-        checkpoint: rawCheckpoint === 'RETRAIT' || rawCheckpoint === 'DEPOT' ? rawCheckpoint : null,
-        reference,
-        signature,
-      };
-    } catch {
-      const trimmed = value.trim();
-      const reservationId = this.extractQrTextField(trimmed, 'Reservation');
-      const rawCheckpoint = this.extractQrTextField(trimmed, 'Point');
-      const reference = this.extractQrTextField(trimmed, 'Numero');
-      const signature = this.extractQrTextField(trimmed, 'Signature');
-      if (
-        !reservationId ||
-        !reference ||
-        !signature ||
-        (!!rawCheckpoint && rawCheckpoint !== 'RETRAIT' && rawCheckpoint !== 'DEPOT')
-      ) {
-        return null;
-      }
-
-      return {
-        reservationId,
-        checkpoint: rawCheckpoint === 'RETRAIT' || rawCheckpoint === 'DEPOT' ? rawCheckpoint : null,
-        reference,
-        signature,
-      };
-    }
-  }
-
-  private extractQrTextField(value: string, label: string): string {
-    const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const match = value.match(new RegExp(`^${escapedLabel}\\s*:\\s*(.+)$`, 'im'));
-    return match?.[1]?.trim() ?? '';
-  }
-
-  private extractLegacyPayloadFromScannedValue(value: string): string | null {
-    const trimmed = value.trim();
-    if (trimmed.startsWith('{')) return trimmed;
-
-    try {
-      const url = new URL(trimmed);
-      const encodedPayload = url.searchParams.get('payload');
-      return encodedPayload ? this.decodePayloadFromUrl(encodedPayload) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private currentShortQrUrlFromRoute(): string | null {
-    if (typeof window === 'undefined') return null;
-    const reservationId = this.route.snapshot.queryParamMap.get('r');
-    const checkpoint = this.route.snapshot.queryParamMap.get('c');
-    const reference = this.route.snapshot.queryParamMap.get('ref');
-    const signature = this.route.snapshot.queryParamMap.get('sig');
-    if (!reservationId || !checkpoint || !reference || !signature) return null;
-
-    const url = new URL(
-      `/appointments/${this.route.snapshot.paramMap.get('id')}/qr/${this.mode()}`,
-      window.location.origin,
-    );
-    url.searchParams.set('r', reservationId);
-    url.searchParams.set('c', checkpoint);
-    url.searchParams.set('ref', reference);
-    url.searchParams.set('sig', signature);
-    return url.toString();
-  }
-
-  private confirmCheckpointValidation(message: string): void {
-    this.stopCamera();
-    this.validationMessage.set(message);
-    this.validationError.set(null);
-    this.advanceReservationAfterScan(message);
-  }
-
-  private advanceReservationAfterScan(message: string): void {
-    const appointment = this.appointment();
-    if (!appointment || !this.scanMode() || !this.isDeliveryPersonView() || this.isFinalizingScan) {
-      if (!this.isFinalizingScan) {
-        this.persistCheckpointValidation();
-      }
-      this.scheduleAutoReturnAfterScan();
-      return;
-    }
-
-    this.isFinalizingScan = true;
-    const request =
-      this.checkpoint() === 'RETRAIT'
-        ? this.appointmentsService.startAppointment(appointment.id)
-        : this.appointmentsService.completeAppointment(appointment.id);
-
-    request.subscribe({
-      next: (updated) => {
-        // Le marqueur local est seulement un cache d'interface. L'etat
-        // partage entre les appareils reste celui confirme par le backend.
-        this.persistCheckpointValidation();
-        this.appointment.set(updated);
-        if (this.checkpoint() === 'RETRAIT') {
-          this.activateDropoffTrackingAfterPickup(message);
-          return;
-        }
-
-        this.validationMessage.set(`${message} Livraison terminée, réservation clôturée.`);
-        this.scheduleAutoReturnAfterScan();
-      },
-      error: () => {
-        this.isFinalizingScan = false;
-        this.validationMessage.set(null);
-        this.validationError.set(
-          this.checkpoint() === 'RETRAIT'
-            ? "QR valide, mais impossible d'activer le trajet vers le destinataire. Vérifiez que le livreur est bien sur place."
-            : "QR valide, mais impossible de clôturer la réservation. Vérifiez l'état de la livraison.",
-        );
-      },
-    });
-  }
-
-  private persistCheckpointValidation(): void {
-    const key = this.validationStorageKey();
-    if (key) {
-      globalThis.localStorage?.setItem(key, 'validated');
-    }
-  }
-
-  private activateDropoffTrackingAfterPickup(message: string): void {
-    // Le serveur relance deja le suivi au retrait. La page de rendez-vous
-    // reprend ensuite le GPS en continu sans attendre une seconde acquisition.
-    this.validationMessage.set(`${message} Trajet vers le destinataire active.`);
-    this.scheduleAutoReturnAfterScan(0);
-  }
-
-  private sanitizeOptionalNumber(
-    value: number | null | undefined,
-    min: number,
-    max: number,
-  ): number | null {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max) {
-      return null;
-    }
-
-    return value;
-  }
-
-  private isValidCoordinate(latitude: number, longitude: number): boolean {
-    return (
-      Number.isFinite(latitude) &&
-      Number.isFinite(longitude) &&
-      latitude >= -90 &&
-      latitude <= 90 &&
-      longitude >= -180 &&
-      longitude <= 180
-    );
-  }
-
   private scheduleAutoReturnAfterScan(delayMilliseconds = 800): void {
     if (this.isDestroyed || !this.scanMode() || this.autoReturnScheduled) return;
     this.autoReturnScheduled = true;
@@ -871,55 +602,6 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       this.autoReturnTimerId = undefined;
     }
     this.autoReturnScheduled = false;
-  }
-
-  private parcelTokenSignature(appointment: AppointmentView, reference: string): string {
-    return this.checksum(
-      [
-        'JOKKO_PARCEL_CHECKPOINT',
-        appointment.id,
-        appointment.serviceId,
-        this.normalizeParcelReference(reference),
-      ].join('|'),
-    )
-      .toString(36)
-      .toUpperCase();
-  }
-
-  private legacyParcelTokenSignature(
-    appointment: AppointmentView,
-    checkpoint: ParcelCheckpoint,
-    reference: string,
-  ): string {
-    return this.checksum(
-      [
-        'JOKKO_PARCEL_CHECKPOINT',
-        appointment.id,
-        appointment.serviceId,
-        checkpoint,
-        this.normalizeParcelReference(reference),
-      ].join('|'),
-    )
-      .toString(36)
-      .toUpperCase();
-  }
-
-  private encodePayloadForUrl(value: string): string {
-    const bytes = new TextEncoder().encode(value);
-    const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
-    return window.btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
-  }
-
-  private decodePayloadFromUrl(value: string): string | null {
-    try {
-      const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, '=');
-      const binary = window.atob(padded);
-      const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-      return new TextDecoder().decode(bytes);
-    } catch {
-      return null;
-    }
   }
 
   private parseParcelManifest(notes: string | null): ParcelManifest {
@@ -977,32 +659,11 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     return parcels;
   }
 
-  private payloadChecksum(value: unknown): number {
-    return this.checksum(JSON.stringify(value));
-  }
-
+  /** The numbers printed at booking; a delivery without a list gets one from its id. */
   private currentParcelNumbers(appointment: AppointmentView): string[] {
-    const manifestNumbers = this.manifest().parcels.map((parcel) =>
-      this.toFourDigitParcelNumber(parcel.number, appointment, parcel.index),
-    );
-    const numbers =
-      manifestNumbers.length > 0
-        ? manifestNumbers
-        : [this.toFourDigitParcelNumber(appointment.id, appointment, 1)];
-
-    return [...new Set(numbers)];
-  }
-
-  private toFourDigitParcelNumber(
-    value: string,
-    appointment: AppointmentView,
-    index: number,
-  ): string {
-    const digits = value.replace(/\D/g, '');
-    if (/^\d{4}$/.test(digits)) return digits;
-
-    const hash = this.checksum(`${appointment.id}|${appointment.serviceId}|${index}|${value}`);
-    return String(1000 + (hash % 9000));
+    const numbers = this.manifest().parcels.map((parcel) => parcel.number);
+    if (numbers.length > 0) return [...new Set(numbers)];
+    return [String(1000 + (this.checksum(appointment.id) % 9000))];
   }
 
   private checksum(value: string): number {

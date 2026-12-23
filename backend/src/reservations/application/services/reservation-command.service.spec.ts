@@ -1,3 +1,4 @@
+import { parcelCode } from './parcel-code';
 import { HttpException } from '@nestjs/common';
 import { ReservationCommandService } from './reservation-command.service';
 import type { AuthUser } from '../../../auth/security/auth-user.type';
@@ -123,6 +124,7 @@ describe('ReservationCommandService', () => {
       notifyReservationRescheduled: jest.fn(),
       notifyReservationCreatedForProfessional: jest.fn(),
       notifyReservationCompleted: jest.fn(),
+      notifyParcelReturned: jest.fn(),
       notifyTripStatus: jest.fn(),
       notifyReservationCancelled: jest.fn(),
       notifyReservationRefunded: jest.fn(),
@@ -161,6 +163,8 @@ describe('ReservationCommandService', () => {
       appel: {
         findFirst: jest.fn().mockResolvedValue(null),
       },
+      commandePharmacie: { findFirst: jest.fn().mockResolvedValue(null) },
+      commandeMateriel: { findFirst: jest.fn().mockResolvedValue(null) },
     };
     const realtimeEvents = {
       emitAsync: jest.fn().mockResolvedValue([undefined]),
@@ -190,6 +194,10 @@ describe('ReservationCommandService', () => {
         reservationQueryService as never,
         {
           get: jest.fn((key: string) => overrides?.env?.[key] ?? 'mock'),
+          getOrThrow: jest.fn(() => 'parcel-secret'),
+        } as never,
+        {
+          quote: jest.fn().mockResolvedValue({ distanceKm: 4, amount: 6000 }),
         } as never,
       ),
       reservationsRepository,
@@ -366,6 +374,30 @@ describe('ReservationCommandService', () => {
     expect(
       liveTrackingFacade.finalizeReservationTracking,
     ).not.toHaveBeenCalled();
+  });
+
+  it('refuses to book a service whose price is not set yet', async () => {
+    const { service, reservationsRepository, professionalsRepository } =
+      buildService();
+    professionalsRepository.getServiceById.mockResolvedValue({
+      id: 'service-id',
+      profilProfessionnelId: 'professional-id',
+      nom: 'Informatique',
+      prix: 0,
+      estDisponible: true,
+      typePrix: 'NEGOCIABLE',
+    });
+
+    await expect(
+      service.createReservation(clientUser, {
+        professionnelId: 'professional-id',
+        serviceId: 'service-id',
+        dateHeure: '2030-06-20T10:00:00.000Z',
+        adresseClient: 'Dakar Plateau',
+        dureeMinutes: 60,
+      }),
+    ).rejects.toThrow('Le tarif de cette prestation');
+    expect(reservationsRepository.save).not.toHaveBeenCalled();
   });
 
   it('notifies both the client and the professional when a reservation is created', async () => {
@@ -1040,5 +1072,125 @@ describe('ReservationCommandService', () => {
       reservationClientNotificationService.notifyReservationCompleted.mock
         .invocationCallOrder[0],
     ).toBeLessThan(eventBus.publier.mock.invocationCallOrder[0]);
+  });
+
+  describe('parcel hand-overs', () => {
+    const parcel = (statut: 'PAYEE_SEQUESTRE' | 'EN_COURS') =>
+      buildService({
+        reservation: buildReservation({
+          statut,
+          notes:
+            'Depart colis: Plateau. Arrivee destinataire: Yoff. Note livraison: fragile.',
+        }),
+        professionalId: 'professional-id',
+      });
+
+    it('never releases the delivery without the drop-off code', async () => {
+      const { service, reservationsRepository } = parcel('EN_COURS');
+
+      for (const [parcelCodeInput, code] of [
+        [undefined, 'RESERVATIONS_PARCEL_CODE_REQUIRED'],
+        ['000000', 'RESERVATIONS_PARCEL_CODE_INVALID'],
+        // The pickup code is not the drop-off one.
+        [
+          parcelCode('parcel-secret', 'reservation-id', 'RETRAIT'),
+          'RESERVATIONS_PARCEL_CODE_INVALID',
+        ],
+      ]) {
+        await expect(
+          service.completeReservation(professionalUser, 'reservation-id', {
+            parcelCode: parcelCodeInput,
+          }),
+        ).rejects.toMatchObject({ response: { errorCode: code } });
+      }
+      expect(reservationsRepository.update).not.toHaveBeenCalled();
+    });
+
+    it('completes with the code shown by the recipient', async () => {
+      const { service } = parcel('EN_COURS');
+
+      const result = await service.completeReservation(
+        professionalUser,
+        'reservation-id',
+        {
+          parcelCode: parcelCode('parcel-secret', 'reservation-id', 'DEPOT'),
+        },
+      );
+
+      expect(result.statut).toBe('TERMINEE');
+    });
+
+    it('never gives the codes to the courier', async () => {
+      const { service, prisma } = parcel('PAYEE_SEQUESTRE');
+      Object.assign(prisma, {
+        commandePharmacie: { findFirst: jest.fn().mockResolvedValue(null) },
+        commandeMateriel: { findFirst: jest.fn().mockResolvedValue(null) },
+      });
+
+      await expect(
+        service.getParcelCodes(professionalUser, 'reservation-id'),
+      ).rejects.toMatchObject({
+        response: { errorCode: 'RESERVATIONS_FORBIDDEN_ROLE' },
+      });
+      await expect(
+        service.getParcelCodes(clientUser, 'reservation-id'),
+      ).resolves.toEqual({
+        pickupCode: parcelCode('parcel-secret', 'reservation-id', 'RETRAIT'),
+        dropoffCode: parcelCode('parcel-secret', 'reservation-id', 'DEPOT'),
+        returnCode: null,
+      });
+    });
+
+    it('closes the run when the parcel goes back to an absent recipient’s sender', async () => {
+      const { service, reservationsRepository } = parcel('EN_COURS');
+
+      const result = await service.completeReservation(
+        professionalUser,
+        'reservation-id',
+        { parcelCode: parcelCode('parcel-secret', 'reservation-id', 'RETOUR') },
+      );
+
+      expect(result.statut).toBe('TERMINEE');
+      expect(reservationsRepository.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          notes: expect.stringMatching(/^Colis retourne/),
+        }),
+      );
+    });
+  });
+
+  it('bills a parcel by distance, not at the per-kilometre rate', async () => {
+    const { service, professionalsRepository, reservationsRepository } =
+      buildService();
+    professionalsRepository.getServiceById.mockResolvedValue({
+      id: 'service-id',
+      profilProfessionnelId: 'professional-id',
+      nom: 'Livraison de colis',
+      prix: 1500,
+      estDisponible: true,
+      modeDeplacement: 'TRANSPORT_COLIS',
+    });
+    const command = {
+      professionnelId: 'professional-id',
+      serviceId: 'service-id',
+      dateHeure: new Date(Date.now() + 3_600_000).toISOString(),
+      adresseClient: 'Dakar Plateau',
+      dureeMinutes: 30,
+    };
+
+    await expect(
+      service.createReservation(clientUser, command),
+    ).rejects.toMatchObject({
+      response: { errorCode: 'RESERVATIONS_PARCEL_ADDRESSES_REQUIRED' },
+    });
+
+    await service.createReservation(clientUser, {
+      ...command,
+      notes:
+        'Depart colis: Dakar Plateau. Arrivee destinataire: Yoff. Distance estimee: 4 km.',
+    });
+    expect(reservationsRepository.save).toHaveBeenCalledWith(
+      expect.objectContaining({ prixConvenu: 6000 }),
+    );
   });
 });

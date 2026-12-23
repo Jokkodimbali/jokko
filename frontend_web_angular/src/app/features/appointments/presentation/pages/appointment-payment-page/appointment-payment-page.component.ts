@@ -106,10 +106,16 @@ export class AppointmentPaymentPageComponent implements OnInit {
   protected readonly isTeleconsultation = computed(
     () => this.appointment()?.consultationType === 'TELECONSULTATION',
   );
+  protected readonly isParcel = computed(
+    () => this.appointment()?.travelMode === 'TRANSPORT_COLIS',
+  );
   protected readonly journeySteps = computed(() =>
     this.isMedicinePaymentFlow()
       ? medicineAppointmentJourneySteps(this.journeyCurrentStep())
-      : appointmentJourneySteps(this.journeyCurrentStep()),
+      : appointmentJourneySteps(
+          this.journeyCurrentStep(),
+          this.isParcel() ? 'Suivi du colis' : undefined,
+        ),
   );
   protected readonly journeyProgress = computed(() =>
     appointmentJourneyProgress(this.journeyCurrentStep()),

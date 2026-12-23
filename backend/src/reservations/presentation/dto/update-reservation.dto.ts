@@ -8,6 +8,8 @@ import {
   MaxLength,
   Min,
   ValidateNested,
+  IsUUID,
+  MinLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -100,7 +102,36 @@ export class CompleteReservationPrescriptionDto {
   treatments?: string[];
 }
 
-export class CompleteReservationDto {
+export class ParcelQuoteDto {
+  @ApiProperty()
+  @IsUUID()
+  serviceId!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(5)
+  @MaxLength(180)
+  pickupAddress!: string;
+
+  @ApiProperty()
+  @IsString()
+  @MinLength(5)
+  @MaxLength(180)
+  dropoffAddress!: string;
+}
+
+export class ParcelCheckpointDto {
+  @ApiPropertyOptional({
+    description: 'Code présenté au livreur (livraisons de colis uniquement).',
+    example: '482913',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  parcelCode?: string;
+}
+
+export class CompleteReservationDto extends ParcelCheckpointDto {
   @ApiPropertyOptional({
     description: 'Ordonnance médicale à synchroniser avec le client.',
     type: CompleteReservationPrescriptionDto,

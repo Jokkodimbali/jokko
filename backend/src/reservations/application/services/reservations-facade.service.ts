@@ -216,8 +216,28 @@ export class ReservationsFacade {
     );
   }
 
-  async startReservation(requestUser: AuthUser, reservationId: string) {
+  async startReservation(
+    requestUser: AuthUser,
+    reservationId: string,
+    parcelCode?: string,
+  ) {
     return this.reservationCommandService.startReservation(
+      requestUser,
+      reservationId,
+      parcelCode,
+    );
+  }
+
+  async quoteParcelDelivery(input: {
+    serviceId: string;
+    pickupAddress: string;
+    dropoffAddress: string;
+  }) {
+    return this.reservationCommandService.quoteParcelDelivery(input);
+  }
+
+  async getParcelCodes(requestUser: AuthUser, reservationId: string) {
+    return this.reservationCommandService.getParcelCodes(
       requestUser,
       reservationId,
     );

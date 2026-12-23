@@ -62,62 +62,35 @@
   padding: 2px 7px;
 }
 
-.service-proposal__parcel-table {
+.service-proposal__parcel-list {
   display: grid;
-  gap: 0;
-  overflow-x: auto;
+  gap: 10px;
 }
 
-.service-proposal__parcel-head,
 .service-proposal__parcel-row {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 120px 72px minmax(220px, 1fr) 42px;
-  min-width: 560px;
-  padding: 10px 0;
-}
-
-.service-proposal__parcel-head {
-  color: #98a2b3;
-  font-size: delivery-type.$caption;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding-top: 0;
-  text-transform: uppercase;
-}
-
-.service-proposal__parcel-empty {
-  border: 1px dashed #d9dee7;
+  border: 1px solid #edf0f4;
   border-radius: 12px;
-  color: #9299a4;
-  font-size: delivery-type.$caption;
-  font-weight: 700;
-  margin: 10px 0 0;
-  padding: 16px;
-  text-align: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 10px;
 }
 
-.service-proposal__parcel-row strong {
-  background: #edf0f4;
-  border-radius: 8px;
+.service-proposal__parcel-row label {
   color: #111827;
-  display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 700;
-  justify-self: start;
-  padding: 5px 8px;
 }
 
-.service-proposal__parcel-preview {
-  align-items: center;
-  color: #111827;
-  display: inline-grid;
-  font-size: delivery-type.$caption;
+.service-proposal__parcel-row label strong {
+  color: #667085;
   font-weight: 700;
-  justify-items: center;
-  line-height: 1;
+  margin-left: 6px;
+}
+
+.service-proposal__parcel-row input {
+  grid-column: 1 / -1;
 }
 
 .service-proposal__parcel-row input {
@@ -128,7 +101,7 @@
   font: inherit;
   font-size: delivery-type.$caption;
   font-weight: 700;
-  min-height: 36px;
+  min-height: 44px;
   outline: 0;
   padding: 0 13px;
   width: 100%;
@@ -191,12 +164,6 @@
 
 .service-proposal__field--input .service-proposal__field-copy {
   gap: 8px;
-}
-
-.service-proposal__parcel-errors {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .service-proposal__summary-row--pickup > span {
@@ -319,44 +286,12 @@
     padding: 12px;
   }
 
-  .service-proposal__parcel-table {
-    gap: 10px;
-    overflow-x: visible;
-  }
-
-  .service-proposal__parcel-head {
-    display: none;
-  }
-
-  .service-proposal__parcel-row {
-    align-items: stretch;
-    border: 1px solid #edf0f4;
-    border-radius: 12px;
-    gap: 10px;
-    grid-template-columns: 1fr auto;
-    min-width: 0;
-    padding: 10px;
-  }
-
-  .service-proposal__parcel-row strong,
-  .service-proposal__parcel-preview,
-  .service-proposal__parcel-row input {
-    grid-column: 1 / -1;
-  }
-
-  .service-proposal__parcel-row button {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-
   .service-proposal__parcel-add {
     justify-self: stretch;
     width: 100%;
   }
 
-  .service-proposal__fields--parcel,
-  .service-proposal__parcel-errors {
+  .service-proposal__fields--parcel {
     grid-template-columns: 1fr;
   }
 }
@@ -374,4 +309,32 @@
     grid-template-columns: 28px minmax(0, 1fr);
     padding-inline: 8px;
   }
+}
+
+// Two columns cut the field values short below a desktop width.
+@media (max-width: 1100px) {
+  .service-proposal__fields--parcel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 920px) {
+  .service-proposal__summary--repeats-form .service-proposal__summary-row {
+    display: none;
+  }
+}
+
+.service-proposal__parcel-field {
+  align-content: start;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+// Field values wrap rather than being cut: a date or a service name must be read whole.
+.service-proposal__field-copy strong,
+.service-proposal__service-field strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
 }

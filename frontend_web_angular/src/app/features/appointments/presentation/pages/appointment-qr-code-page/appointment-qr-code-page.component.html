@@ -3,27 +3,25 @@
     <button type="button" aria-label="Retour" (click)="goBack()">
       <lucide-icon name="arrow-left" size="18" [strokeWidth]="2.4"></lucide-icon>
     </button>
-    <nav *ngIf="scanMode(); else singleQrHeader" aria-label="Choisir le point de scan colis">
+    <nav aria-label="Choisir l'étape de la livraison">
       <button
         type="button"
         [class.is-active]="mode() === 'expediteur'"
         (click)="switchMode('expediteur')"
       >
-        Retrait de Colis
+        Retrait
       </button>
       <button
         type="button"
         [class.is-active]="mode() === 'destinataire'"
         (click)="switchMode('destinataire')"
       >
-        Dépôt de Colis
+        Remise
+      </button>
+      <button type="button" [class.is-active]="mode() === 'retour'" (click)="switchMode('retour')">
+        Retour
       </button>
     </nav>
-    <ng-template #singleQrHeader>
-      <nav aria-label="QR code colis unique">
-        <button type="button" class="is-active">QR colis unique</button>
-      </nav>
-    </ng-template>
     <h1>
       <lucide-icon name="archive" size="17" [strokeWidth]="2.5"></lucide-icon>
       {{ title() }}
@@ -66,10 +64,14 @@
             ></lucide-icon>
           </div>
           <p>
-            Placez le QR code de
-            {{ mode() === 'expediteur' ? "l'expéditeur" : 'destinataire' }}
-            dans le cadre pour valider
-            {{ mode() === 'expediteur' ? 'la réception' : 'le dépôt' }}.
+            Placez le QR code dans le cadre pour valider
+            {{
+              mode() === 'expediteur'
+                ? 'le retrait'
+                : mode() === 'retour'
+                  ? 'le retour'
+                  : 'la remise'
+            }}.
           </p>
           <p *ngIf="cameraError()" class="parcel-qr__camera-error">{{ cameraError() }}</p>
           <button
@@ -87,11 +89,17 @@
                   : 'Activer la caméra'
             }}
           </button>
-          <textarea
+          <input
+            class="parcel-qr__code-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            aria-label="Code à 6 chiffres"
             [value]="manualScanValue()"
             (input)="updateScannedPayload($any($event.target).value)"
-            placeholder="Saisir manuellement la référence si la caméra ne fonctionne pas"
-          ></textarea>
+            (keyup.enter)="validateScannedQr()"
+            placeholder="Code à 6 chiffres"
+          />
           <div class="parcel-qr__scan-actions">
             <button type="button" class="parcel-qr__scan" (click)="validateScannedQr()">
               <lucide-icon name="maximize-2" size="17" [strokeWidth]="2.4"></lucide-icon>
@@ -108,24 +116,34 @@
       </ng-container>
 
       <ng-template #qrDownloadView>
-        <div class="parcel-qr__code" aria-label="QR code de validation colis">
-          <img
-            *ngIf="qrImageUrl()"
-            class="parcel-qr__image"
-            [src]="qrImageUrl()"
-            alt="QR code de validation colis"
-          />
+        <div class="parcel-qr__code" aria-label="QR code de validation colis" *ngIf="qrImageUrl()">
+          <img class="parcel-qr__image" [src]="qrImageUrl()" alt="QR code de validation colis" />
         </div>
+        <p class="parcel-qr__short-code" *ngIf="parcelCode() as code; else noCode">
+          <small>Code à dicter si le scan ne marche pas</small>
+          <strong>{{ code }}</strong>
+        </p>
+        <ng-template #noCode>
+          <p class="parcel-qr__short-code">
+            <small>
+              {{
+                isCheckpointValidated()
+                  ? 'Cette étape est déjà validée.'
+                  : 'Ce code est présenté par une autre personne de la livraison.'
+              }}
+            </small>
+          </p>
+        </ng-template>
       </ng-template>
 
       <dl class="parcel-qr__details" *ngIf="canRevealParcelDetails()">
         <div>
           <dt>Numéro de colis</dt>
-          <dd>{{ canRevealParcelCodes() ? parcelNumber() : 'Masque' }}</dd>
+          <dd>{{ parcelNumber() }}</dd>
         </div>
         <div>
-          <dt>{{ targetRoleDisplay() }}</dt>
-          <dd>{{ targetName() }}</dd>
+          <dt>{{ mode() === 'retour' ? 'EXPEDITEUR' : targetRoleDisplay() }}</dt>
+          <dd>{{ mode() === 'retour' ? manifest().pickupName : targetName() }}</dd>
         </div>
         <div>
           <dt>Nombre de colis</dt>
@@ -139,7 +157,7 @@
       </div>
 
       <button
-        *ngIf="!scanMode()"
+        *ngIf="!scanMode() && qrImageUrl()"
         type="button"
         class="parcel-qr__download"
         (click)="downloadQrPdf()"
@@ -154,7 +172,7 @@
       >
         <h2>Colis concernés</h2>
         <p *ngFor="let parcel of manifest().parcels; trackBy: trackByIndex">
-          <strong *ngIf="canRevealParcelCodes()">{{ parcelDisplayNumber(parcel) }}</strong>
+          <strong>{{ parcel.number }}</strong>
           <span>{{ parcel.description }}</span>
         </p>
       </section>
@@ -170,29 +188,6 @@
         Ce QR code est valable uniquement pour ces colis. Ne le partagez pas avec des tiers.
       </p>
 
-      <section *ngIf="isDeliveryPersonView() && !scanMode()" class="parcel-qr__scanner">
-        <h2>Validation livreur</h2>
-        <p>
-          Scannez le QR code présenté par
-          {{ mode() === 'expediteur' ? "l'expéditeur" : 'le destinataire' }}, puis validez
-          uniquement si les colis correspondent.
-        </p>
-        <textarea
-          [value]="manualScanValue()"
-          (input)="updateScannedPayload($any($event.target).value)"
-          placeholder="Saisissez manuellement la référence si la caméra ne fonctionne pas…"
-        ></textarea>
-        <button type="button" class="parcel-qr__scan" (click)="validateScannedQr()">
-          <lucide-icon name="maximize-2" size="17" [strokeWidth]="2.4"></lucide-icon>
-          Valider le {{ mode() === 'expediteur' ? 'retrait' : 'dépôt' }}
-        </button>
-        <strong *ngIf="validationMessage()" class="parcel-qr__scanner-success">
-          {{ validationMessage() }}
-        </strong>
-        <strong *ngIf="validationError()" class="parcel-qr__scanner-error">
-          {{ validationError() }}
-        </strong>
-      </section>
     </aside>
   </section>
 </main>

@@ -23,6 +23,7 @@ import type { AuthUser } from '../../../auth/security/auth-user.type';
 import { JwtAuthGuard } from '../../../auth/security/jwt-auth.guard';
 import { appMessage } from '../../../core/http/app-http.exception';
 import { API_DOCS } from '../../../core/messages/api-docs.messages';
+import { StrictRateLimit } from '../../../core/http/strict-rate-limit';
 import {
   createApiResponse,
   createPaginatedResponse,
@@ -40,6 +41,8 @@ import { OpenDisputeDto } from '../dto/open-dispute.dto';
 import {
   CancelReservationDto,
   CompleteReservationDto,
+  ParcelCheckpointDto,
+  ParcelQuoteDto,
   ProposeReservationPriceAdjustmentDto,
   RescheduleReservationDto,
   SubmitReservationReviewDto,
@@ -512,7 +515,34 @@ export class ReservationsController {
     );
   }
 
+  @Post('parcel-quote')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Prix d’une livraison de colis selon la distance.' })
+  // Every quote calls the paid routing provider.
+  @StrictRateLimit(30)
+  async quoteParcel(@Body() body: ParcelQuoteDto) {
+    const result = await this.reservationsFacade.quoteParcelDelivery(body);
+    return createApiResponse(result, 'Prix de la livraison.');
+  }
+
+  @Get(':reservationId/parcel-codes')
+  @ApiOperation({
+    summary: 'Codes de retrait et de remise d’une livraison de colis.',
+  })
+  async getParcelCodes(
+    @CurrentUser() user: AuthUser,
+    @Param('reservationId') reservationId: string,
+  ) {
+    const result = await this.reservationsFacade.getParcelCodes(
+      user,
+      reservationId,
+    );
+    return createApiResponse(result, 'Codes de la livraison.');
+  }
+
   @Patch(':reservationId/complete')
+  // Slows down anyone guessing a parcel code.
+  @StrictRateLimit(15)
   @ApiOperation({ summary: API_DOCS.reservations.completeSummary })
   @ApiParam({
     name: 'reservationId',
@@ -730,6 +760,7 @@ export class ReservationsController {
   }
 
   @Patch(':reservationId/start')
+  @StrictRateLimit(15)
   @ApiOperation({ summary: API_DOCS.reservations.startSummary })
   @ApiParam({
     name: 'reservationId',
@@ -762,10 +793,12 @@ export class ReservationsController {
   async startReservation(
     @CurrentUser() user: AuthUser,
     @Param('reservationId') reservationId: string,
+    @Body() body: ParcelCheckpointDto,
   ) {
     const result = await this.reservationsFacade.startReservation(
       user,
       reservationId,
+      body?.parcelCode,
     );
     return createApiResponse(result, API_DOCS.reservations.startSuccess);
   }

@@ -34,8 +34,14 @@ function journeySteps(
   }));
 }
 
-export function appointmentJourneySteps(currentStep: 1 | 2 | 3 | 4): AppointmentTrackingStep[] {
-  return journeySteps(APPOINTMENT_JOURNEY_LABELS, currentStep);
+export function appointmentJourneySteps(
+  currentStep: 1 | 2 | 3 | 4,
+  followUpLabel?: string,
+): AppointmentTrackingStep[] {
+  const labels = followUpLabel
+    ? [...APPOINTMENT_JOURNEY_LABELS.slice(0, 3), followUpLabel]
+    : APPOINTMENT_JOURNEY_LABELS;
+  return journeySteps(labels, currentStep);
 }
 
 export function medicineAppointmentJourneySteps(

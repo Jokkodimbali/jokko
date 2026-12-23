@@ -69,8 +69,10 @@ export class App {
   protected readonly isOpeningSupport = signal(false);
   protected readonly showSupportButton = computed(() => {
     const role = this.authSession.currentUser()?.role;
-    const isMessagesPage = this.normalizedPath(this.currentUrl()) === '/messages';
-    return !isMessagesPage && (role === 'CLIENT' || role === 'PRESTATAIRE' || role === 'MEDECIN');
+    const path = this.normalizedPath(this.currentUrl());
+    // It would cover the buttons of a booking or of a trip in progress.
+    const isBookingFlow = /^\/(appointments\/[^/]+|services\/[^/]+\/proposition)/.test(path);
+    return path !== '/messages' && !isBookingFlow && (role === 'CLIENT' || role === 'PRESTATAIRE' || role === 'MEDECIN');
   });
 
   private readonly currentUrl = toSignal(

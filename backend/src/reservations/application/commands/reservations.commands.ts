@@ -39,6 +39,7 @@ export type SubmitReservationReviewCommand = {
 };
 
 export type CompleteReservationCommand = {
+  parcelCode?: string;
   prescription?: {
     acts?: string[];
     vaccines?: string[];

@@ -405,6 +405,34 @@ export class ReservationClientNotificationService {
     await this.notifyGenericEvent(input, 'RESERVATION_FINALISEE', 'finalisee');
   }
 
+  async notifyParcelReturned(input: {
+    reservationId: string;
+    clientId: string;
+    professionalUserId: string;
+  }): Promise<void> {
+    for (const [userId, body] of [
+      [
+        input.clientId,
+        'Le destinataire était absent : le colis vous a été rapporté.',
+      ],
+      [
+        input.professionalUserId,
+        'Colis rapporté à l’expéditeur. La course est terminée.',
+      ],
+    ]) {
+      await this.notificationsService.createInAppNotification({
+        userId,
+        type: NOTIFICATION_TYPES.RESERVATION_FINALISEE,
+        title: 'Colis retourné à l’expéditeur',
+        body,
+        data: {
+          reservationId: input.reservationId,
+          route: `/appointments/${input.reservationId}`,
+        },
+      });
+    }
+  }
+
   async notifyTripStatus(
     input: ReservationTripStatusNotificationInput,
   ): Promise<void> {

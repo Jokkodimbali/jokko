@@ -213,6 +213,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
 
   private readonly tenderNavItem: AppNavItem = {
     label: 'Appels d’offres',
+    shortLabel: 'Offres',
     icon: 'send',
     route: '/appels-offres',
   };

@@ -86,6 +86,8 @@ import {
   TrackingRouteSelection,
 } from '../../../../tracking/data-access/tracking-realtime.service';
 import { LatestPendingValue } from '../../../../tracking/data-access/latest-pending-value';
+import { ScreenWakeLockService } from '../../../../tracking/data-access/screen-wake-lock.service';
+import { findNavigationGuidance } from '../../../../tracking/presentation/navigation-guidance';
 import { TrackingGoogleMapRendererService } from '../../../../tracking/presentation/tracking-google-map-renderer.service';
 import { TrackingGeoapifyMapRendererService } from '../../../../tracking/presentation/tracking-geoapify-map-renderer.service';
 import { TrackingMapRendererService } from '../../../../tracking/presentation/tracking-map-renderer.service';
@@ -107,7 +109,6 @@ const START_WINDOW_MINUTES = 15;
 type MapCoordinate = { lat: number; lng: number };
 type TrackingStepView = AppointmentTrackingStep;
 type MedicalRecordKind = 'act' | 'vaccine' | 'treatment';
-type ParcelCheckpoint = 'RETRAIT' | 'DEPOT';
 type RouteMatchMode = 'MATCHED' | 'SUSPECTED_OFF_ROUTE' | 'REROUTING' | 'JOINING_ROUTE';
 type RouteRequestInput = {
   origin: { latitude: number; longitude: number };
@@ -136,6 +137,8 @@ const ROUTE_RECALCULATION_STALE_AFTER_MS = 6_000;
 const ROUTE_REQUEST_TIMEOUT_MS = 11_000;
 const ROUTE_RESPONSE_MAX_ORIGIN_AGE_MS = 13_000;
 const ROUTE_RESPONSE_MAX_ORIGIN_DRIFT_METERS = 80;
+// Going back this far along the line means the traveller turned around.
+const ROUTE_WRONG_WAY_METERS = 20;
 const ROUTE_JOIN_CONFIRMATIONS_REQUIRED = 2;
 const ROUTE_JOIN_TIMEOUT_MS = 8_000;
 const ROUTE_JOIN_MIN_HEADING_SPEED_KMH = 5;
@@ -178,6 +181,7 @@ const LIVE_TRACKING_STATUSES: ReadonlySet<AppointmentStatus> = new Set([
 
 // Beyond this silence the marker on the map can no longer be trusted as live.
 const STALE_POSITION_SECONDS = 30;
+const LOST_SIGNAL_SECONDS = 8;
 
 @Component({
   selector: 'app-appointment-detail-page',
@@ -239,6 +243,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   private readonly trackingRealtime = inject(TrackingRealtimeService);
   private readonly providerLocation = inject(ProviderLocationService);
   private readonly trackingStore = inject(TrackingStore);
+  private readonly screenWakeLock = inject(ScreenWakeLockService);
   private readonly arrivalState = inject(TrackingArrivalStateService);
   private readonly trackingScenario = inject(TrackingScenarioStateService);
   private readonly mapRenderer = inject(TrackingMapRendererService);
@@ -297,6 +302,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   private routeSessionStartedAtMs = 0;
   private parcelDropoffTrackingPrepared = false;
   private parcelDropoffRouteObserved = false;
+  private driverViewOffered = false;
+  private routeProgressReference: [number, number][] | null = null;
+  private routeMaxProgressMeters = 0;
   private parcelDropoffRouteSessionKey = '';
   private trackingMapElement?: HTMLElement;
   private lastResolvedDestinationAddress = '';
@@ -408,11 +416,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
     this.teleconsultationCallEnded.set(true);
   });
+  /** Coming back from the scanner: the other screen may have moved the delivery on. */
   private readonly refreshParcelCheckpoints = (): void => {
-    this.parcelCheckpointVersion.update((version) => version + 1);
     const appointment = this.appointment();
     if (appointment && this.isParcelTransportAppointment(appointment)) {
-      this.prepareParcelDropoffNavigationAfterPickup(appointment);
+      this.refreshAppointmentState(appointment.id);
     }
   };
 
@@ -458,7 +466,6 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly selectedRouteId = signal('route-0');
   protected readonly routeAlternatives = signal<AppointmentRouteAlternativeView[]>([]);
   protected readonly routeActorArrivalConfirmed = signal(false);
-  protected readonly parcelCheckpointVersion = signal(0);
   protected readonly medicalActs = signal<string[]>([]);
   protected readonly medicalVaccines = signal<string[]>([]);
   protected readonly medicalTreatments = signal<string[]>([]);
@@ -745,9 +752,12 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const reportedAt = Date.parse(tracking?.lastPositionAt ?? '') || 0;
     const seenAt = Math.max(this.lastSignalReceivedAt(), reportedAt);
     const seconds = Math.floor((this.nowMs() - seenAt) / 1000);
-    if (!seenAt || seconds < STALE_POSITION_SECONDS) return '';
+    // A moving vehicle reports every second: a short silence already means a
+    // lost signal. A parked phone may stay quiet much longer.
+    const moving = (tracking?.lastSpeedKmh ?? 0) >= 10;
+    if (!seenAt || seconds < (moving ? LOST_SIGNAL_SECONDS : STALE_POSITION_SECONDS)) return '';
     return seconds < 120
-      ? `Position il y a ${seconds} s`
+      ? `${moving ? 'Signal GPS faible · position' : 'Position'} il y a ${seconds} s`
       : `Position il y a ${Math.floor(seconds / 60)} min`;
   });
   protected readonly activeTrackingScenario = computed(() =>
@@ -784,23 +794,29 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       /Type de livraison\s*:\s*Materiel(?: de prestation)?/i.test(notes ?? '')
     );
   });
+  // The reservation status is what every phone agrees on.
   protected readonly isParcelPickupValidated = computed(() => {
-    this.parcelCheckpointVersion();
-    const appointment = this.appointment();
-    return (
-      !!appointment &&
-      (this.isParcelCheckpointValidated(appointment, 'RETRAIT') ||
-        appointment.status === 'EN_COURS' ||
-        appointment.status === 'TERMINEE')
-    );
+    const status = this.appointment()?.status;
+    return status === 'EN_COURS' || status === 'TERMINEE';
   });
-  protected readonly isParcelDropoffValidated = computed(() => {
-    this.parcelCheckpointVersion();
-    const appointment = this.appointment();
-    return (
-      !!appointment &&
-      (this.isParcelCheckpointValidated(appointment, 'DEPOT') || appointment.status === 'TERMINEE')
-    );
+  protected readonly isParcelDropoffValidated = computed(
+    () => this.appointment()?.status === 'TERMINEE',
+  );
+  /** Closed because the recipient was away and the sender took it back. */
+  protected readonly isParcelReturned = computed(
+    () => this.appointment()?.notes?.startsWith('Colis retourne') ?? false,
+  );
+  /** Who hands the parcel over and who receives it, for the courier's card. */
+  protected readonly parcelStops = computed(() => {
+    const notes = this.appointment()?.notes ?? null;
+    return [
+      { label: 'Retrait', key: 'Expediteur' as const, address: this.parcelPickupAddress() },
+      { label: 'Remise', key: 'Destinataire' as const, address: this.parcelDropoffAddress() },
+    ].map(({ label, key, address }) => ({
+      label,
+      address,
+      ...this.parseParcelContact(notes, key),
+    }));
   });
   protected readonly parcelPickupAddress = computed(() => {
     const appointment = this.appointment();
@@ -1195,7 +1211,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return 'La téléconsultation est terminée. Le dossier médical et les documents du patient restent accessibles.';
     }
     if (this.isAppointmentCompleted()) {
-      return `${this.finalPriceLabel()} a été déclenché. Le client recevra sa facture PDF immédiatement.`;
+      return `Paiement de ${this.finalPriceLabel()} libéré, commission Jokko déduite. Le client recevra sa facture PDF immédiatement.`;
     }
     if (this.isTeleconsultation()) {
       return this.isProviderWorking()
@@ -1208,14 +1224,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           ? 'Vous êtes à la pharmacie. Scannez le QR de retrait pour confirmer la prise en charge des médicaments.'
           : this.isMaterialDelivery()
             ? 'Vous êtes à la quincaillerie. Scannez le QR de retrait pour confirmer la prise en charge du matériel.'
-          : "Vous êtes chez l'expéditeur. La caméra va scanner le QR retrait pour confirmer la prise en charge.";
+          : "Vous êtes chez l'expéditeur. La caméra va scanner le QR de retrait pour confirmer la prise en charge.";
       }
       if (this.isParcelAwaitingDropoffScan()) {
         return this.isMedicineDelivery()
-          ? 'Vous êtes chez le client. Scannez le QR de dépôt pour confirmer la remise des médicaments.'
+          ? 'Vous êtes chez le client. Scannez le QR de remise pour confirmer la remise des médicaments.'
           : this.isMaterialDelivery()
-            ? 'Vous êtes chez le client. Scannez le QR de dépôt pour confirmer la remise du matériel.'
-          : 'Vous êtes chez le destinataire. La caméra va scanner le QR dépôt pour confirmer la livraison.';
+            ? 'Vous êtes chez le client. Scannez le QR de remise pour confirmer la remise du matériel.'
+          : 'Vous êtes chez le destinataire. La caméra va scanner le QR de remise pour confirmer la livraison.';
       }
       if (this.isParcelDropoffNavigationActive()) {
         return this.isMedicineDelivery()
@@ -1272,7 +1288,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         : 'Ouvrir la téléconsultation';
     }
     if (this.isParcelDeliveryFlow()) {
-      if (this.isParcelAwaitingPickupScan()) return 'Scanner le QR retrait';
+      if (this.isParcelAwaitingPickupScan()) return 'Scanner le QR de retrait';
       if (this.isParcelPickupValidated() && !this.isProviderWorking()) {
         return this.isMedicineDelivery()
           ? 'Livrer les médicaments au client'
@@ -1280,7 +1296,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
             ? 'Livrer le matériel au client'
           : 'Partir livrer le colis';
       }
-      if (this.isParcelAwaitingDropoffScan()) return 'Scanner le QR dépôt';
+      if (this.isParcelAwaitingDropoffScan()) return 'Scanner le QR de remise';
       if (this.isParcelDropoffValidated()) return 'Livraison terminée';
       if (this.isParcelDropoffNavigationActive()) return 'Sur place';
       if (this.isProviderOnTheWay()) return 'Sur place';
@@ -1432,6 +1448,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   });
   protected readonly routeRemainingBadgeLabel = computed(() => {
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
+    // Read first: the route itself is not a signal, its status is.
+    this.routeStatus();
     if (this.isParcelDropoffNavigationActive() && this.routeCoordinates.length < 2) {
       return 'Itinéraire en préparation';
     }
@@ -1458,6 +1476,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   });
   protected readonly routeMapStatusLabel = computed(() => {
     if (this.hasTravelerArrivedAtDestination()) return 'Sur place';
+    this.routeStatus();
     if (this.isParcelDropoffNavigationActive() && this.routeCoordinates.length < 2) {
       return 'Préparation du trajet vers le destinataire…';
     }
@@ -1482,6 +1501,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly navigationInstruction = computed(() => {
     if (this.isParcelDeliveryFlow() && this.hasTravelerArrivedAtDestination()) {
       return {
+        id: 'arrive',
         instruction: this.parcelArrivedVehicleStatusLabel(),
         maneuver: 'ARRIVE',
         distanceMeters: 0,
@@ -1489,34 +1509,47 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
     if (this.isProviderWorking() && !this.isParcelDropoffNavigationActive()) {
       return {
+        id: 'arrive',
         instruction: `Vous êtes arrivé à destination de ${this.arrivalDestinationLabelFromCurrentAppointment()}.`,
         maneuver: 'ARRIVE',
         distanceMeters: 0,
       };
     }
 
-    const route = this.routeOptions.find((option) => option.id === this.selectedRouteId());
-    const step = this.navigationService.findUpcomingStep(
-      route?.navigationSteps ?? [],
-      (destination) => this.distanceMetersBetweenCurrentPosition(destination),
-    );
-    return step
+    const guidance = this.currentNavigationGuidance();
+    return guidance
       ? {
-          instruction: this.navigationService.normalizeInstruction(step),
-          maneuver: step.maneuver,
-          distanceMeters: step.end
-            ? this.distanceMetersBetweenCurrentPosition(step.end)
-            : step.distanceMeters,
+          id: guidance.step.id,
+          // The provider words the last step as if already there.
+          instruction:
+            guidance.step.maneuver?.startsWith('DestinationReached') && guidance.distanceMeters > 40
+              ? 'Continuez jusqu’à votre destination.'
+              : this.navigationService.normalizeInstruction(guidance.step),
+          maneuver: guidance.step.maneuver,
+          distanceMeters: guidance.distanceMeters,
         }
       : {
+          id: '',
           instruction:
             this.routeStatus() === 'calculating'
               ? 'Calcul des indications de conduite…'
-              : "Continuez sur l'itinéraire affiche.",
+              : "Continuez sur l'itinéraire affiché.",
           maneuver: null,
           distanceMeters: null,
         };
   });
+
+  private currentNavigationGuidance() {
+    const route = this.routeOptions.find((option) => option.id === this.selectedRouteId());
+    const latitude = this.trackingLatitude();
+    const longitude = this.trackingLongitude();
+    if (!route || latitude === null || longitude === null) return null;
+    return findNavigationGuidance(route.coordinates, route.navigationSteps, {
+      lat: latitude,
+      lng: longitude,
+    });
+  }
+
   protected readonly navigationDistanceLabel = computed(() => {
     const distance = this.navigationInstruction().distanceMeters;
     if (typeof distance !== 'number' || distance <= 0) return '';
@@ -1525,37 +1558,26 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly navigationManeuverIcon = computed(() => {
     return this.navigationManeuverIconFor(this.navigationInstruction().maneuver);
   });
-  protected readonly upcomingNavigationManeuvers = computed(() => {
-    const route = this.routeOptions.find((option) => option.id === this.selectedRouteId());
-    if (!route) return [];
-
-    return route.navigationSteps
-      .map((step) => {
-        const distance = step.end
-          ? this.distanceMetersBetweenCurrentPosition(step.end)
-          : step.distanceMeters;
-        return { step, distance };
-      })
-      .filter(
-        (item): item is { step: (typeof route.navigationSteps)[number]; distance: number } =>
-          typeof item.distance === 'number' && Number.isFinite(item.distance) && item.distance > 25,
-      )
-      .sort((left, right) => left.distance - right.distance)
-      .slice(0, 3)
-      .map(({ step, distance }) => ({
-        id: step.id,
-        icon: this.navigationManeuverIconFor(step.maneuver),
-        label: this.navigationService.normalizeInstruction(step),
-        distanceLabel: this.navigationDistanceText(distance),
-      }));
+  /** The manoeuvre that follows the announced one. */
+  protected readonly followingNavigationManeuver = computed(() => {
+    this.navigationInstruction();
+    const guidance = this.currentNavigationGuidance();
+    const step = guidance?.nextStep;
+    if (!step) return null;
+    return {
+      icon: this.navigationManeuverIconFor(step.maneuver),
+      label: this.navigationService.normalizeInstruction(step),
+      distanceLabel: this.navigationDistanceText(guidance.step.distanceMeters ?? 0),
+    };
   });
 
   protected navigationManeuverIconFor(maneuverValue: string | null | undefined): string {
     const maneuver = maneuverValue?.toUpperCase() ?? '';
-    if (maneuver.includes('LEFT')) return 'corner-up-left';
-    if (maneuver.includes('RIGHT')) return 'corner-up-right';
+    if (maneuver.includes('DESTINATION') || maneuver === 'ARRIVE') return 'map-pin';
     if (maneuver.includes('UTURN')) return 'rotate-ccw';
     if (maneuver.includes('ROUNDABOUT')) return 'refresh-cw';
+    if (maneuver.includes('LEFT')) return 'corner-up-left';
+    if (maneuver.includes('RIGHT')) return 'corner-up-right';
     if (maneuver.includes('MERGE')) return 'git-merge';
     if (maneuver.includes('FORK')) return 'split';
     return 'move-up';
@@ -1625,7 +1647,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly shouldRenderTrackingMap = computed(() => {
     if (this.isTeleconsultation()) return false;
     // Conserver la meme carte montee pendant toute la transition qui suit
-    // le QR retrait. Les coordonnees et l'itineraire peuvent arriver juste
+    // le QR de retrait. Les coordonnees et l'itineraire peuvent arriver juste
     // apres le changement de statut, sans remplacer le contenu de la page.
     if (this.isParcelDropoffNavigationActive()) return true;
 
@@ -1747,7 +1769,6 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       this.nowMs.set(Date.now());
     }, 1000);
     window.addEventListener('focus', this.refreshParcelCheckpoints);
-    window.addEventListener('storage', this.refreshParcelCheckpoints);
     const appointmentId = this.route.snapshot.paramMap.get('id');
     if (!appointmentId) {
       this.router.navigate(['/appointments']);
@@ -1796,7 +1817,6 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.closePrescriptionPreview();
     this.clearRouteJoiningTimer();
     window.removeEventListener('focus', this.refreshParcelCheckpoints);
-    window.removeEventListener('storage', this.refreshParcelCheckpoints);
     this.stopLiveNavigation(this.appointment()?.id);
     this.exitMapFullscreen();
     if (this.elapsedClockInterval) {
@@ -2454,7 +2474,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
   protected openQrCodePage(
     appointment: AppointmentView,
-    type: 'expediteur' | 'destinataire',
+    type: 'expediteur' | 'destinataire' | 'retour',
     scanMode = false,
   ): void {
     if (!this.isParcelTransportAppointment(appointment)) return;
@@ -2582,24 +2602,6 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.mapRenderer.resetRoute();
     this.resolveDestinationCoordinates(this.currentRouteDestinationAddress(appointment));
     this.updateGoogleMaps();
-  }
-
-  private isParcelCheckpointValidated(
-    appointment: AppointmentView,
-    checkpoint: ParcelCheckpoint,
-  ): boolean {
-    if (typeof globalThis.localStorage === 'undefined') return false;
-    return (
-      globalThis.localStorage.getItem(this.parcelCheckpointStorageKey(appointment, checkpoint)) ===
-      'validated'
-    );
-  }
-
-  private parcelCheckpointStorageKey(
-    appointment: AppointmentView,
-    checkpoint: ParcelCheckpoint,
-  ): string {
-    return `jokko:parcel:${appointment.id}:${checkpoint}`;
   }
 
   private extractAppointmentNoteValue(notes: string | null, key: string): string | null {
@@ -2829,6 +2831,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   }
 
   protected async markOnTheWay(appointment: AppointmentView): Promise<void> {
+    // Starting the trip opens the driver view, as a navigation app does.
+    this.driverViewOffered = true;
+    this.isMapTopView.set(false);
     await this.transitionOnTheWay(appointment, false);
   }
 
@@ -4041,6 +4046,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       showManeuverMarkers: this.isRouteActorViewer(),
       arrived: true,
       travelerMarker: this.travelerMapMarker(),
+      driverView: this.isRouteActorViewer(),
     });
   }
 
@@ -4417,6 +4423,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   private setTrackingSafely(tracking: NonNullable<ReturnType<typeof this.tracking>>): void {
     this.registerActiveRouteSession(tracking);
     const previousTracking = this.tracking();
+    // Reopening the page during a trip goes straight back to the driver view.
+    if (!this.driverViewOffered && tracking.trackingStatus === 'EN_ROUTE' && this.isRouteActorViewer()) {
+      this.driverViewOffered = true;
+      this.isMapTopView.set(false);
+    }
     const normalizedTracking = this.normalizeArrivedTravelerTracking(tracking);
     if (!this.trackingStore.setTracking(normalizedTracking)) return;
     const acceptedTracking = this.tracking();
@@ -4590,6 +4601,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     this.clearLocationRecovery();
+    this.screenWakeLock.keepAwake();
     const tracking = this.tracking();
     const initialGps = tracking?.trackingStatus === 'EN_ROUTE' &&
       typeof tracking.lastLatitude === 'number' && typeof tracking.lastLongitude === 'number'
@@ -4604,7 +4616,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         }
       : null;
     this.providerLocationSubscription = this.providerLocation
-      .watch(LIVE_LOCATION_UPDATE_INTERVAL_MS, initialGps)
+      .watch(LIVE_LOCATION_UPDATE_INTERVAL_MS, initialGps, (heading) =>
+        this.mapRenderer.setCompassHeading(heading),
+      )
       .subscribe({
         next: (position) => {
           this.locationSharingState.set('active');
@@ -4650,6 +4664,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   }
 
   private stopProviderLocationSharing(): void {
+    this.screenWakeLock.release();
     this.providerLocationSubscription?.unsubscribe();
     this.providerLocationSubscription = undefined;
     this.locationUpdateInFlight = false;
@@ -4948,6 +4963,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       routeMatchMode: this.routeMatchMode,
       arrived: this.hasTravelerArrivedAtDestination(),
       travelerMarker: this.travelerMapMarker(),
+      driverView: this.isRouteActorViewer(),
     });
   }
 
@@ -5257,7 +5273,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const accuracyMeters =
       tracking?.lastAccuracyMeters ?? tracking?.presence.lastAccuracyMeters ?? 35;
     const dynamicDeviationThreshold = Math.max(12, Math.min(45, accuracyMeters * 0.9));
-    if (deviationMeters <= dynamicDeviationThreshold) {
+    // A U-turn keeps the traveller on the line: only the lost progress shows it.
+    const turnedBack =
+      deviationMeters <= dynamicDeviationThreshold &&
+      this.isGoingBackAlongRoute(currentPosition, accuracyMeters);
+    if (deviationMeters <= dynamicDeviationThreshold && !turnedBack) {
       this.routeDeviationConfirmations = 0;
       if (this.routeMatchMode === 'SUSPECTED_OFF_ROUTE') this.routeMatchMode = 'MATCHED';
       return false;
@@ -5266,7 +5286,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const severeDeviation = deviationMeters >= Math.max(35, dynamicDeviationThreshold * 2);
     const reliableDeviation = accuracyMeters <= 20;
     const confirmationsRequired =
-      severeDeviation || reliableDeviation ? 1 : accuracyMeters > 35 ? 3 : 2;
+      turnedBack || severeDeviation || reliableDeviation ? 1 : accuracyMeters > 35 ? 3 : 2;
     this.routeDeviationConfirmations += 1;
     this.routeMatchMode = 'SUSPECTED_OFF_ROUTE';
     if (this.routeDeviationConfirmations < confirmationsRequired) return false;
@@ -5280,6 +5300,21 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     // mais le renderer suit desormais le GPS reel jusqu'a la nouvelle route.
     this.loadRouteCoordinates(trackedProvider, [destination.lat, destination.lng], true, true);
     return true;
+  }
+
+  private isGoingBackAlongRoute(position: MapCoordinate, accuracyMeters: number): boolean {
+    const projection = this.projectPointOnCurrentRoute(position);
+    if (!projection) return false;
+    if (this.routeProgressReference !== this.routeCoordinates) {
+      this.routeProgressReference = this.routeCoordinates;
+      this.routeMaxProgressMeters = projection.progressMeters;
+      return false;
+    }
+    this.routeMaxProgressMeters = Math.max(this.routeMaxProgressMeters, projection.progressMeters);
+    return (
+      this.routeMaxProgressMeters - projection.progressMeters >=
+      Math.max(ROUTE_WRONG_WAY_METERS, accuracyMeters * 1.5)
+    );
   }
 
   private confirmJoiningRoute(
@@ -5343,9 +5378,22 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     } else {
       this.routeJoinConfirmations = 0;
       this.routeJoinLastProgressMeters = null;
+      // Clearly somewhere else already: waiting for the timer would be too slow.
+      if (
+        projection &&
+        projection.distanceMeters > Math.max(60, corridorMeters * 2) &&
+        Date.now() >= this.routeDeviationRecalculationBlockedUntilMs
+      ) {
+        this.clearRouteJoiningTimer();
+        this.resetRouteJoiningConfirmation();
+        this.routeMatchMode = 'REROUTING';
+        this.routeDeviationRecalculationBlockedUntilMs =
+          Date.now() + ROUTE_DEVIATION_RECALCULATION_COOLDOWN_MS;
+        this.loadRouteCoordinates(trackedProvider, [destination.lat, destination.lng], true, true);
+        return true;
+      }
     }
 
-    void destination;
     return false;
   }
 
@@ -5746,9 +5794,28 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           lng: context.provider[1],
         })
       : 0;
+    // A fast vehicle is far from the origin by the time the answer arrives: the
+    // route is still good as long as it is driving on it.
+    const drivingOnResult =
+      originDriftMeters > ROUTE_RESPONSE_MAX_ORIGIN_DRIFT_METERS &&
+      !('error' in outcome) &&
+      !!currentPosition &&
+      this.routeService
+        .mapGoogleRoutes(outcome.result)[0]
+        ?.coordinates.some(([lat, lng], index, path) => {
+          if (index === 0) return false;
+          const [previousLat, previousLng] = path[index - 1];
+          return (
+            this.distanceToRouteSegmentMeters(
+              currentPosition,
+              { lat: previousLat, lng: previousLng },
+              { lat, lng },
+            ) <= ROUTE_WRONG_WAY_METERS
+          );
+        });
     if (
       responseAgeMs > ROUTE_RESPONSE_MAX_ORIGIN_AGE_MS ||
-      originDriftMeters > ROUTE_RESPONSE_MAX_ORIGIN_DRIFT_METERS
+      (originDriftMeters > ROUTE_RESPONSE_MAX_ORIGIN_DRIFT_METERS && !drivingOnResult)
     ) {
       this.finishFailedRouteRequest(context, 300);
       return;

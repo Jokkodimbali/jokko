@@ -3333,3 +3333,19 @@
   line-height: 1.4;
   -webkit-line-clamp: unset;
 }
+
+/* Past the smallest readable size, the text ends with an ellipsis before the bell. */
+@media (max-width: 767px) {
+  .app-navbar__notification.app-navbar__notification--featured .app-navbar__notification-copy {
+    flex: 1 1 0;
+    overflow: hidden;
+    width: auto;
+  }
+
+  .app-navbar__notification--featured .app-navbar__notification-heading > span,
+  .app-navbar__notification--featured .app-navbar__notification-copy small {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

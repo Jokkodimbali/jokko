@@ -48,6 +48,7 @@ export class ProviderLocationService {
   watch(
     intervalMilliseconds = 1000,
     initialPosition: ProviderGpsPosition | null = null,
+    onCompass?: (headingDegrees: number) => void,
   ): Observable<ProviderGpsPosition> {
     return new Observable((subscriber) => {
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
@@ -85,6 +86,8 @@ export class ProviderLocationService {
           if (difference < 2) return;
           compassHeading = this.smoothHeading(compassHeading, normalized, 0.22);
         }
+        // The screen follows the phone at once, without waiting for a GPS fix.
+        onCompass?.(compassHeading!);
 
         if (!filteredPosition) return;
         const now = Date.now();

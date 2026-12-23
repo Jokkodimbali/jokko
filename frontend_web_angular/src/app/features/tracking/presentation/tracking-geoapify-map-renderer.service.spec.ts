@@ -74,6 +74,116 @@ describe('TrackingGeoapifyMapRendererService', () => {
     }
   });
 
+  it('anticipe la position d un vehicule rapide et revient au point reel a l arret', async () => {
+    TestBed.configureTestingModule({ providers: [
+      TrackingGeoapifyMapRendererService,
+      { provide: MapProviderService, useValue: { config: async () => ({ provider: 'geoapify', geoapifyBrowserApiKey: 'test-key' }) } },
+    ] });
+    const renderer = TestBed.inject(TrackingGeoapifyMapRendererService);
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    let frame: FrameRequestCallback | undefined;
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frame = callback; return 1; });
+    try {
+      await renderer.initializeRouteMap(element, false, () => undefined);
+      const state: TrackingMapRenderState = {
+        provider: { lat: 14.7, lng: -17.45 }, destination: null, routes: [],
+        travelerMarker: { kind: 'vehicle', imageUrl: null, initials: 'AB', name: 'A', roleLabel: '' },
+        destinationMarker: { title: 'x', subtitle: '', etaLabel: '', accent: 'blue' },
+        remainingLabel: '', statusLabel: '', headingDegrees: 0, speedKmh: 90, positionTimestampMs: 1_000, arrived: false,
+      };
+      const finishGlide = () => frame!(performance.now() + 10_000);
+      renderer.render(state);
+      renderer.render({ ...state, provider: { lat: 14.7002, lng: -17.45 }, positionTimestampMs: 2_000 });
+      finishGlide();
+      // 25 m/s during a one second interval.
+      expect((renderer['traveler']!.getLatLng().lat - 14.7002) * 111_320).toBeCloseTo(25, 0);
+
+      renderer.render({ ...state, provider: { lat: 14.7002, lng: -17.45 }, speedKmh: 0, positionTimestampMs: 3_000 });
+      finishGlide();
+      expect(renderer['traveler']!.getLatLng().lat).toBeCloseTo(14.7002, 6);
+    } finally {
+      request.mockRestore();
+      renderer.destroy();
+      element.remove();
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('continue sur la route quand un vehicule perd le signal, puis reprend la vraie position', async () => {
+    TestBed.configureTestingModule({ providers: [
+      TrackingGeoapifyMapRendererService,
+      { provide: MapProviderService, useValue: { config: async () => ({ provider: 'geoapify', geoapifyBrowserApiKey: 'test-key' }) } },
+    ] });
+    const renderer = TestBed.inject(TrackingGeoapifyMapRendererService);
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    let frame: FrameRequestCallback | undefined;
+    const request = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => { frame = callback; return 1; });
+    try {
+      await renderer.initializeRouteMap(element, false, () => undefined);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const state: TrackingMapRenderState = {
+        provider: { lat: 14.7, lng: -17.45 }, destination: null,
+        routes: [{ id: 'r', selected: true, coordinates: [{ lat: 14.7, lng: -17.45 }, { lat: 14.72, lng: -17.45 }] }],
+        travelerMarker: { kind: 'navigation', imageUrl: null, initials: 'AB', name: 'A', roleLabel: '' },
+        destinationMarker: { title: 'x', subtitle: '', etaLabel: '', accent: 'blue' },
+        remainingLabel: '', statusLabel: '', headingDegrees: 0, speedKmh: 90, positionTimestampMs: 1_000, arrived: false,
+      };
+      const latitude = () => renderer['traveler']!.getLatLng().lat;
+      renderer.render(state);
+      renderer.render({ ...state, provider: { lat: 14.7002, lng: -17.45 }, positionTimestampMs: 2_000 });
+      frame!(performance.now() + 10_000);
+      const lastKnown = latitude();
+
+      vi.advanceTimersByTime(1_500);
+      const start = performance.now();
+      frame!(start + 1_000);
+      frame!(start + 2_000);
+      expect((latitude() - lastKnown) * 111_320).toBeGreaterThan(25);
+
+      renderer.render({ ...state, provider: { lat: 14.701, lng: -17.45 }, speedKmh: 0, positionTimestampMs: 9_000 });
+      expect(latitude()).toBeCloseTo(14.701, 6);
+    } finally {
+      vi.useRealTimers();
+      request.mockRestore();
+      renderer.destroy();
+      element.remove();
+      TestBed.resetTestingModule();
+    }
+  });
+
+  it('suit la boussole a l arret et la route en mouvement', async () => {
+    TestBed.configureTestingModule({ providers: [
+      TrackingGeoapifyMapRendererService,
+      { provide: MapProviderService, useValue: { config: async () => ({ provider: 'geoapify', geoapifyBrowserApiKey: 'test-key' }) } },
+    ] });
+    const renderer = TestBed.inject(TrackingGeoapifyMapRendererService);
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    try {
+      await renderer.initializeRouteMap(element, false, () => undefined);
+      const state: TrackingMapRenderState = {
+        provider: { lat: 14.7, lng: -17.45 }, destination: null, routes: [],
+        travelerMarker: { kind: 'avatar', imageUrl: null, initials: 'AB', name: 'A', roleLabel: '' },
+        destinationMarker: { title: 'x', subtitle: '', etaLabel: '', accent: 'blue' },
+        remainingLabel: '', statusLabel: '', headingDegrees: null, speedKmh: 0, arrived: false,
+      };
+      const pointer = () => element.querySelector<HTMLElement>('.jokko-tracking-heading')!;
+      renderer.render(state);
+      renderer.setCompassHeading(180);
+      expect(pointer().style.transform).toBe('rotate(180deg)');
+
+      renderer.render({ ...state, provider: { lat: 14.7, lng: -17.449 }, speedKmh: 30 });
+      renderer.setCompassHeading(270);
+      expect(pointer().style.transform).toBe('rotate(90deg)');
+    } finally {
+      renderer.destroy();
+      element.remove();
+      TestBed.resetTestingModule();
+    }
+  });
+
   it('garde le cadrage global stable et respecte la vue libre avant le recentrage', async () => {
     TestBed.configureTestingModule({ providers: [
       TrackingGeoapifyMapRendererService,

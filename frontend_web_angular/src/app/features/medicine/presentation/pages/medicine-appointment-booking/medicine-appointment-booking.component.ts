@@ -214,7 +214,10 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   );
   protected readonly patientTravelsToDoctor = computed(() => !this.doctorTravelsToPatient());
   protected readonly services = computed(() =>
-    (this.detail()?.services ?? []).filter((service) => service.estDisponible),
+    (this.detail()?.services ?? []).filter(
+      // Unpriced motifs are refused at booking time: do not offer them.
+      (service) => service.estDisponible && Number(service.prix) > 0,
+    ),
   );
   protected readonly doctorInterventionAddress = computed(() => {
     const profile = this.detail()?.profile;

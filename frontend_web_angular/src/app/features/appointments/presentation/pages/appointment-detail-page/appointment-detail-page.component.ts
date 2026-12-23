@@ -176,6 +176,9 @@ const LIVE_TRACKING_STATUSES: ReadonlySet<AppointmentStatus> = new Set([
   'EN_COURS',
 ]);
 
+// Beyond this silence the marker on the map can no longer be trusted as live.
+const STALE_POSITION_SECONDS = 30;
+
 @Component({
   selector: 'app-appointment-detail-page',
   standalone: true,
@@ -735,6 +738,18 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.trackingIndicatesArrival(this.tracking()) ||
         this.isArrivalPinned()),
   );
+  private readonly lastSignalReceivedAt = signal(0);
+  protected readonly stalePositionLabel = computed(() => {
+    if (!this.hasActiveTrackingNavigation() || this.hasTravelerArrivalConfirmation()) return '';
+    const tracking = this.tracking();
+    const reportedAt = Date.parse(tracking?.lastPositionAt ?? '') || 0;
+    const seenAt = Math.max(this.lastSignalReceivedAt(), reportedAt);
+    const seconds = Math.floor((this.nowMs() - seenAt) / 1000);
+    if (!seenAt || seconds < STALE_POSITION_SECONDS) return '';
+    return seconds < 120
+      ? `Position il y a ${seconds} s`
+      : `Position il y a ${Math.floor(seconds / 60)} min`;
+  });
   protected readonly activeTrackingScenario = computed(() =>
     this.trackingScenario.scenarioFor(this.appointment(), this.isMedicalAppointment()),
   );
@@ -4348,6 +4363,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       this.refreshTracking(event.reservationId);
       return;
     }
+    this.lastSignalReceivedAt.set(Date.now());
     this.setTrackingSafely({
       ...current,
       lastLatitude: event.latitude,

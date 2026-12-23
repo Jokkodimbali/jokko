@@ -788,6 +788,11 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const slot = this.availabilitySlots().find((item) => item.dateHeure === selectedIso);
     return slot?.label || 'Heure à choisir';
   });
+  protected readonly scheduleLabel = computed(() =>
+    this.appointmentDate()
+      ? `${this.formattedDate()} à ${this.selectedSlotLabel()}`
+      : 'Choisir une date et une heure',
+  );
   protected readonly availabilityLabel = computed(() => {
     if (this.isLoadingAvailabilitySlots()) {
       return 'Chargement des heures du prestataire…';
@@ -797,8 +802,20 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       return 'Vérification du créneau sélectionné…';
     }
 
+    if (!this.appointmentDay()) {
+      return 'Choisissez d’abord une date.';
+    }
+
     if (this.availabilitySlots().length === 0) {
       return 'Aucun créneau disponible pour cette date.';
+    }
+
+    if (this.appointmentDay() < this.minAppointmentDay()) {
+      return 'Cette date est passée. Choisissez un autre jour.';
+    }
+
+    if (this.availabilitySlots().every((slot) => !slot.available)) {
+      return 'Aucun créneau libre à cette date. Choisissez un autre jour.';
     }
 
     const status = this.availabilityStatus();
@@ -849,6 +866,12 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   protected selectPayment(method: PaymentMethod): void {
     this.selectedPayment.set(method);
   }
+
+  protected readonly offerRangeError = computed(() => {
+    const amount = this.offerAmount();
+    if (amount <= 0 || (amount >= 500 && amount <= 10_000_000)) return '';
+    return 'Le montant doit être entre 500 et 10 000 000 FCFA.';
+  });
 
   protected updateOfferAmount(value: number | string): void {
     const amount = Number(String(value).replace(/[^\d]/g, ''));
@@ -1868,6 +1891,9 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   }
 
   protected submitProposal(): void {
+    // A second tap while the first request is running would create a duplicate.
+    if (this.isSubmitting()) return;
+
     const service = this.customServiceName()
       ? this.customNegotiationService()
       : this.currentService();

@@ -82,7 +82,8 @@ export class ServiceProposalUiService {
     const profile = detail?.profile;
     if (!profile) return 'Nouveau';
     const rating = Number(profile.noteGlobale || 0).toFixed(1);
-    return `${rating}  ${profile.nombreAvis || 0} mission`;
+    const count = profile.nombreAvis || 0;
+    return `${rating}  ${count} mission${count > 1 ? 's' : ''}`;
   }
 
   formattedDate(value: string): string {

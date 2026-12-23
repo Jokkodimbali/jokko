@@ -31,53 +31,15 @@
       }}</b>
     </a>
     </div>
-    <div
-      class="app-navbar__info-menu"
-      [style.--nav-motion-index]="navItems().length"
-      (mouseenter)="openInfoMenu()"
-      (mouseleave)="scheduleCloseInfoMenu()"
-    >
-      <button
-        type="button"
-        class="app-navbar__nav-item app-navbar__nav-item--button"
-        [class.app-navbar__nav-item--active]="isInfoActive() || isInfoMenuOpen()"
-        [attr.aria-expanded]="isInfoMenuOpen()"
-        aria-haspopup="menu"
-        aria-label="Informations"
-        (click)="toggleInfoMenu()"
-      >
-        <lucide-icon name="building-2" [size]="isProfessional() ? 20 : 24" [strokeWidth]="2.5"></lucide-icon>
-        <span>Infos</span>
-        <lucide-icon name="chevron-down" [size]="isProfessional() ? 16 : 17" [strokeWidth]="2.8"></lucide-icon>
-      </button>
-
-      <section *ngIf="isInfoMenuOpen()" class="app-navbar__info-dropdown" role="menu">
-        <a
-          *ngFor="let item of infoNavItems()"
-          class="app-navbar__info-dropdown-item"
-          [class.app-navbar__info-dropdown-item--active]="isActive(item.route)"
-          [routerLink]="item.route"
-          [fragment]="item.fragment"
-          role="menuitem"
-          (click)="closeInfoMenu()"
-        >
-          <span>
-            <lucide-icon [name]="item.icon" size="19" [strokeWidth]="2.4"></lucide-icon>
-          </span>
-          <strong>{{ item.label }}</strong>
-          <small>{{ item.description }}</small>
-        </a>
-      </section>
-    </div>
   </nav>
 
   <!-- Desktop Profile Dropdown Backdrop -->
   <button
-    *ngIf="isMenuOpen() || isNotificationsOpen() || isInfoMenuOpen()"
+    *ngIf="isMenuOpen() || isNotificationsOpen()"
     type="button"
     class="app-navbar__blur-backdrop"
     aria-label="Fermer les menus"
-    (click)="closeProfileMenu(); closeNotificationsMenu(); closeInfoMenu()"
+    (click)="closeProfileMenu(); closeNotificationsMenu()"
   ></button>
 
   <!-- Desktop Actions -->
@@ -552,19 +514,6 @@
             <span><strong>Litiges</strong><small>Suivre mes r&eacute;clamations</small></span>
             <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.4"></lucide-icon>
           </a>
-          <a
-            *ngFor="let item of infoNavItems()"
-            [routerLink]="item.route"
-            [fragment]="item.fragment"
-            (click)="closeMobileNav()"
-          >
-            <i><lucide-icon [name]="item.icon" size="21" [strokeWidth]="2.4"></lucide-icon></i>
-            <span
-              ><strong>{{ item.label }}</strong
-              ><small>{{ item.description }}</small></span
-            >
-            <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.4"></lucide-icon>
-          </a>
         </nav>
 
         <a
@@ -599,10 +548,6 @@
         </a>
         <nav class="app-navbar__mobile-professional-links" aria-label="Toutes les pages">
           <a *ngFor="let item of navItems()" [routerLink]="item.route" (click)="closeMobileNav()">
-            <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
-            <span>{{ item.label }}</span>
-          </a>
-          <a *ngFor="let item of infoNavItems()" [routerLink]="item.route" (click)="closeMobileNav()">
             <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
             <span>{{ item.label }}</span>
           </a>

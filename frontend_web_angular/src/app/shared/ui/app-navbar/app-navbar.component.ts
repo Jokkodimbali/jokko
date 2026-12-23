@@ -63,14 +63,6 @@ interface AppNavItem {
   view?: 'availability' | 'services';
 }
 
-interface AppInfoNavItem {
-  label: string;
-  description: string;
-  icon: 'building-2' | 'phone';
-  route: string;
-  fragment?: string;
-}
-
 @Component({
   selector: 'app-navbar',
   standalone: true,
@@ -105,7 +97,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   private readonly presence = inject(SessionPresenceService);
   private unreadMessagesIntervalId: ReturnType<typeof setInterval> | null = null;
   private notificationsIntervalId: ReturnType<typeof setInterval> | null = null;
-  private infoMenuCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private notificationsCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private notificationPreviewRequest: Subscription | null = null;
   private readonly subscriptions = new Subscription();
@@ -152,7 +143,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
       }),
     );
   });
-  protected readonly isInfoMenuOpen = signal(false);
   protected readonly isNotificationsLoading = signal(false);
   protected readonly isLoggingOut = signal(false);
   protected readonly unreadNotificationsCount = signal(0);
@@ -296,21 +286,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     if (!professional.length) return this.clientNavItems;
     return [...professional, { label: 'Messages', icon: 'message-circle', route: '/messages' }];
   });
-  protected readonly infoNavItems = signal<AppInfoNavItem[]>([
-    {
-      label: 'À propos',
-      description: 'Notre mission et notre vision',
-      icon: 'building-2',
-      route: '/a-propos',
-    },
-    {
-      label: 'Contact',
-      description: 'Formulaire, téléphone et assistance',
-      icon: 'phone',
-      route: '/contact',
-    },
-  ]);
-
   @HostListener('document:click', ['$event'])
   protected closeMenusOnOutsideClick(event: MouseEvent): void {
     const target = event.target;
@@ -320,7 +295,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
 
     this.closeProfileMenu();
     this.closeNotificationsMenu();
-    this.closeInfoMenu();
   }
 
   protected isActive(route: string): boolean {
@@ -349,42 +323,8 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     return this.isActive(item.route);
   }
 
-  protected isInfoActive(): boolean {
-    return this.infoNavItems().some((item) => this.isActive(item.route));
-  }
-
-  protected toggleInfoMenu(): void {
-    this.closeProfileMenu();
-    this.closeNotificationsMenu();
-    this.isInfoMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  protected openInfoMenu(): void {
-    this.clearInfoMenuCloseTimer();
-    this.closeProfileMenu();
-    this.closeNotificationsMenu();
-    this.isInfoMenuOpen.set(true);
-  }
-
-  protected scheduleCloseInfoMenu(): void {
-    this.clearInfoMenuCloseTimer();
-    this.infoMenuCloseTimer = setTimeout(() => this.closeInfoMenu(), 140);
-  }
-
-  protected closeInfoMenu(): void {
-    this.clearInfoMenuCloseTimer();
-    this.isInfoMenuOpen.set(false);
-  }
-
-  private clearInfoMenuCloseTimer(): void {
-    if (!this.infoMenuCloseTimer) return;
-    clearTimeout(this.infoMenuCloseTimer);
-    this.infoMenuCloseTimer = null;
-  }
-
   protected toggleProfileMenu(): void {
     if (!this.isAuthenticated()) return;
-    this.closeInfoMenu();
     this.closeNotificationsMenu();
     this.isMenuOpen.update((isOpen) => !isOpen);
   }
@@ -401,7 +341,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected toggleNotificationsMenu(): void {
     if (!this.isAuthenticated()) return;
     this.clearNotificationsCloseTimer();
-    this.closeInfoMenu();
     this.closeProfileMenu();
     this.isNotificationsOpen.update((isOpen) => !isOpen);
     if (this.isNotificationsOpen() && this.notificationPreview().length === 0) {
@@ -412,7 +351,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected openNotificationsMenu(): void {
     if (!this.isAuthenticated()) return;
     this.clearNotificationsCloseTimer();
-    this.closeInfoMenu();
     this.closeProfileMenu();
     this.isNotificationsOpen.set(true);
     if (this.notificationPreview().length === 0) {
@@ -439,7 +377,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   protected toggleMobileNav(): void {
     this.isMobileNavOpen.update((v) => !v);
     if (this.isMobileNavOpen()) {
-      this.closeInfoMenu();
       this.closeProfileMenu();
       this.closeNotificationsMenu();
     }
@@ -447,7 +384,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
 
   protected closeMobileNav(): void {
     this.isMobileNavOpen.set(false);
-    this.closeInfoMenu();
   }
 
   protected logout(): void {
@@ -655,7 +591,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.notificationPreviewRequest?.unsubscribe();
-    this.clearInfoMenuCloseTimer();
     this.clearNotificationsCloseTimer();
     this.notificationDisplay.destroy();
     if (this.unreadMessagesIntervalId) {

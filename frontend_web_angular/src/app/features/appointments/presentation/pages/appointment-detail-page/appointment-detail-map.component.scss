@@ -1074,3 +1074,29 @@
   transform: translateX(-50%);
   z-index: 3;
 }
+
+// The "available from" note sits on its own readable line under the button
+// instead of squeezing it over the map tiles.
+.appointment-detail__map-primary-actions {
+  flex-wrap: wrap;
+  width: max-content;
+}
+
+.appointment-detail__map-primary-actions .appointment-detail__start-hint {
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(37, 29, 22, 0.14);
+  flex-basis: 100%;
+  margin: 0;
+  padding: 6px 12px;
+}
+
+// A silent phone must not look live.
+em.appointment-signal-stale.appointment-signal-stale {
+  color: #a3520a;
+}
+
+.appointment-detail__route-bottom em.appointment-signal-stale i {
+  background: #e67e22;
+  box-shadow: 0 0 0 4px rgb(230 126 34 / 20%);
+}

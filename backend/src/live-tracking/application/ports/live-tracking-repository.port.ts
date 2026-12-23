@@ -18,6 +18,8 @@ export type ReservationTrackingContext = {
   serviceName: string;
   dateHeure: Date;
   adresseClient: string;
+  /** Point the client picked on the map when booking, when there is one. */
+  coordonneesClient?: { latitude: number; longitude: number } | null;
   adresseDestinationPrestataire: string;
   reservationNotes: string | null;
   reservationStatus: string;

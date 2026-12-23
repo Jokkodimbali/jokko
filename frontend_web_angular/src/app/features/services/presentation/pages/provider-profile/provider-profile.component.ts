@@ -228,7 +228,7 @@ export class ProviderProfileComponent implements OnInit {
   protected readonly priceLabel = computed(() => {
     const price = this.primaryService()?.prix;
     if (typeof price !== 'number' || price <= 0) {
-      return this.isFixedPriceService() ? 'Tarif a renseigner' : 'Prix sur devis';
+      return this.isFixedPriceService() ? 'Tarif à renseigner' : 'Prix sur devis';
     }
 
     return `${this.formatNumber(price)} FCFA`;

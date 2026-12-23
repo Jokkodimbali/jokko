@@ -330,6 +330,13 @@
                         />
                         <strong>FCFA</strong>
                       </label>
+                      <p
+                        class="service-proposal__amount-error"
+                        role="alert"
+                        *ngIf="offerRangeError()"
+                      >
+                        {{ offerRangeError() }}
+                      </p>
                     </div>
 
                     <div class="service-proposal__amount-actions">
@@ -477,7 +484,11 @@
                 </span>
                 <p>
                   <small>{{ providerSummaryPriceLabel() }}</small>
-                  <strong>{{ providerSummaryAmountLabel() }} FCFA</strong>
+                  <strong>{{
+                      providerSummaryAmountLabel() === '0'
+                        ? 'À définir'
+                        : providerSummaryAmountLabel() + ' FCFA'
+                    }}</strong>
                 </p>
               </div>
             </section>
@@ -688,7 +699,7 @@
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
-                                {{ formattedDate() }} à {{ selectedSlotLabel() }}
+                                {{ scheduleLabel() }}
                               </strong>
                             </span>
                             <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -868,7 +879,7 @@
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
-                                {{ formattedDate() }} à {{ selectedSlotLabel() }}
+                                {{ scheduleLabel() }}
                               </strong>
                             </span>
                             <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -981,6 +992,13 @@
                         />
                         <strong>FCFA</strong>
                       </label>
+                      <p
+                        class="service-proposal__amount-error"
+                        role="alert"
+                        *ngIf="offerRangeError()"
+                      >
+                        {{ offerRangeError() }}
+                      </p>
                     </div>
 
                     <div class="service-proposal__amount-actions">
@@ -1180,6 +1198,13 @@
                             />
                             <strong>FCFA</strong>
                           </label>
+                          <p
+                            class="service-proposal__amount-error"
+                            role="alert"
+                            *ngIf="offerRangeError()"
+                          >
+                            {{ offerRangeError() }}
+                          </p>
                         </div>
 
                         <div class="service-proposal__amount-actions">
@@ -1370,7 +1395,11 @@
                     <small>{{
                       isParcelDeliveryService() ? 'Montant de la livraison' : 'Prix équitable du service'
                     }}</small
-                    ><strong>{{ providerSummaryAmountLabel() }} FCFA</strong>
+                    ><strong>{{
+                      providerSummaryAmountLabel() === '0'
+                        ? 'À définir'
+                        : providerSummaryAmountLabel() + ' FCFA'
+                    }}</strong>
                     <em *ngIf="isParcelDeliveryService()">
                       Distance estimée : {{ parcelDistanceLabel() || '--' }}
                     </em>
@@ -1386,7 +1415,7 @@
               </button>
 
               <section
-                *ngIf="!isFixedPriceService()"
+                *ngIf="!isFixedPriceService() && clientBookingStep() === 'PRICE'"
                 class="service-proposal__help-card"
                 aria-label="Fonctionnement"
               >
@@ -1447,7 +1476,7 @@
           (click)="openDetailsModal('schedule')"
         >
           <span>Date et heure</span>
-          <strong>{{ formattedDate() }} à {{ selectedSlotLabel() }}</strong>
+          <strong>{{ scheduleLabel() }}</strong>
         </button>
         <button
           type="button"
@@ -1660,13 +1689,19 @@
       </span>
 
       <header class="service-proposal__confirmed-heading">
-        <h1>Rendez-vous confirmé !</h1>
-        <p>Votre réservation a été enregistrée. Le prestataire se prépare pour votre service.</p>
+        <h1>Offre acceptée !</h1>
+        <p *ngIf="!isProviderProposalMode">
+          Votre rendez-vous est enregistré. Ouvrez-le pour vérifier le paiement et suivre la
+          prestation.
+        </p>
+        <p *ngIf="isProviderProposalMode">
+          Le rendez-vous est enregistré. Il est confirmé une fois le paiement du client effectué.
+        </p>
       </header>
 
       <section
         class="service-proposal__confirmed-summary"
-        aria-label="Résumé du rendez-vous confirmé"
+        aria-label="Résumé du rendez-vous"
       >
         <header>
           <span>
@@ -1677,7 +1712,7 @@
             <strong>{{ confirmedReservationServiceLabel() }}</strong>
           </div>
           <div>
-            <small>Total payé</small>
+            <small>Montant convenu</small>
             <strong>{{ confirmedReservationAmountLabel() }} FCFA</strong>
           </div>
         </header>

@@ -1165,7 +1165,8 @@
 
 .appointment-detail__route-bottom {
   align-items: center;
-  bottom: 14px;
+  /* Keeps the map credits readable underneath (licence requirement). */
+  bottom: 34px;
   display: flex;
   gap: 10px;
   left: 12px;

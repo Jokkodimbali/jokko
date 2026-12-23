@@ -352,6 +352,11 @@
   display: grid;
   gap: 8px;
 }
+.details-modal__date > span {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
 .details-modal__date > span,
 .details-modal__map-panel > label {
   color: #737c89;

@@ -1545,6 +1545,8 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         continue;
       }
 
+      if (!this.authSession.hasAuthenticatedSession()) continue;
+
       this.mapsApi
         .reverseGeocode({
           latitude: provider.latitude as number,
@@ -1627,6 +1629,9 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     longitude: number,
     requestId: number,
   ): void {
+    // Address lookup is reserved to signed-in accounts; visitors keep the default label.
+    if (!this.authSession.hasAuthenticatedSession()) return;
+
     this.mapsApi.reverseGeocode({ latitude, longitude }).subscribe({
       next: (result) => {
         if (requestId !== this.locationRequestVersion) return;

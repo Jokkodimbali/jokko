@@ -1202,6 +1202,14 @@
   padding-bottom: 2px;
 }
 
+.service-proposal__amount-error {
+  color: #c62828;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 6px 0 0;
+  text-align: center;
+}
+
 .service-proposal__amount-actions {
   display: grid;
   gap: 16px;

@@ -12,6 +12,10 @@ import {
 import { API_DOCS } from '../../../core/messages/api-docs.messages';
 import { VALIDATION_MESSAGE_CATALOG } from '../../../core/messages/validation-message.catalog';
 
+/** `Number(null)` is 0: an unmeasured heading must not read as "north". */
+const toOptionalNumber = ({ value }: { value: unknown }) =>
+  value === null || value === undefined ? undefined : Number(value);
+
 export class TrackingLocationDto {
   @ApiPropertyOptional({
     description: 'Horodatage ISO de la mesure GPS sur le téléphone.',
@@ -26,7 +30,7 @@ export class TrackingLocationDto {
     example: 14.716677,
   })
   @IsOptional()
-  @Transform(({ value }) => Number(value))
+  @Transform(toOptionalNumber)
   @IsNumber({}, { message: VALIDATION_MESSAGE_CATALOG.SEARCH_LATITUDE_INVALID })
   @Min(-90, { message: VALIDATION_MESSAGE_CATALOG.SEARCH_LATITUDE_INVALID })
   @Max(90, { message: VALIDATION_MESSAGE_CATALOG.SEARCH_LATITUDE_INVALID })
@@ -37,7 +41,7 @@ export class TrackingLocationDto {
     example: -17.467686,
   })
   @IsOptional()
-  @Transform(({ value }) => Number(value))
+  @Transform(toOptionalNumber)
   @IsNumber(
     {},
     { message: VALIDATION_MESSAGE_CATALOG.SEARCH_LONGITUDE_INVALID },
@@ -55,7 +59,7 @@ export class TrackingLocationDto {
     example: 12.5,
   })
   @IsOptional()
-  @Transform(({ value }) => Number(value))
+  @Transform(toOptionalNumber)
   @IsNumber(
     {},
     { message: VALIDATION_MESSAGE_CATALOG.LIVE_TRACKING_ACCURACY_INVALID },
@@ -73,7 +77,7 @@ export class TrackingLocationDto {
     example: 180,
   })
   @IsOptional()
-  @Transform(({ value }) => Number(value))
+  @Transform(toOptionalNumber)
   @IsNumber(
     {},
     { message: VALIDATION_MESSAGE_CATALOG.LIVE_TRACKING_HEADING_INVALID },
@@ -91,7 +95,7 @@ export class TrackingLocationDto {
     example: 28.4,
   })
   @IsOptional()
-  @Transform(({ value }) => Number(value))
+  @Transform(toOptionalNumber)
   @IsNumber(
     {},
     { message: VALIDATION_MESSAGE_CATALOG.LIVE_TRACKING_SPEED_INVALID },

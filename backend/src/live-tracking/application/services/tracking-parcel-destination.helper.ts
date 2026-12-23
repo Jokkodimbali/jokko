@@ -38,6 +38,18 @@ export function resolveTrackingDestinationAddress(
     : pickupAddress || context.adresseClient;
 }
 
+/**
+ * The saved point is exact; the address text is only geocoded without one.
+ * Parcels and clients who travel go elsewhere than the client's point.
+ */
+export function resolveTrackingDestinationPoint(
+  context: ReservationTrackingContext,
+): { latitude: number; longitude: number } | null {
+  return context.travelMode === 'PRESTATAIRE_SE_DEPLACE'
+    ? (context.coordonneesClient ?? null)
+    : null;
+}
+
 export function extractAppointmentNoteValue(
   notes: string | null,
   key: string,

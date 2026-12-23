@@ -38,6 +38,42 @@ describe('TrackingGeoapifyMapRendererService', () => {
     }
   });
 
+  it('oriente le marqueur selon le deplacement et tourne par le plus court chemin', async () => {
+    TestBed.configureTestingModule({ providers: [
+      TrackingGeoapifyMapRendererService,
+      { provide: MapProviderService, useValue: { config: async () => ({ provider: 'geoapify', geoapifyBrowserApiKey: 'test-key' }) } },
+    ] });
+    const renderer = TestBed.inject(TrackingGeoapifyMapRendererService);
+    const element = document.createElement('div');
+    element.style.cssText = 'width:400px;height:400px;';
+    document.body.appendChild(element);
+    try {
+      await renderer.initializeRouteMap(element, false, () => undefined);
+      const state: TrackingMapRenderState = {
+        provider: { lat: 14.7, lng: -17.45 }, destination: null, routes: [],
+        travelerMarker: { kind: 'avatar', imageUrl: null, initials: 'AB', name: 'A', roleLabel: 'En route' },
+        destinationMarker: { title: 'x', subtitle: '', etaLabel: '', accent: 'blue' },
+        remainingLabel: '', statusLabel: '', headingDegrees: null, arrived: false,
+      };
+      const pointer = () => element.querySelector<HTMLElement>('.jokko-tracking-heading')!;
+      renderer.render(state);
+      expect(pointer().style.display).toBe('none');
+
+      renderer.render({ ...state, provider: { lat: 14.7, lng: -17.449 } });
+      expect(pointer().style.transform).toBe('rotate(90deg)');
+
+      renderer.setHeading(350);
+      renderer.setHeading(10);
+      expect(pointer().style.transform).toBe('rotate(10deg)');
+      renderer.setHeading(350);
+      expect(pointer().style.transform).toBe('rotate(-10deg)');
+    } finally {
+      renderer.destroy();
+      element.remove();
+      TestBed.resetTestingModule();
+    }
+  });
+
   it('garde le cadrage global stable et respecte la vue libre avant le recentrage', async () => {
     TestBed.configureTestingModule({ providers: [
       TrackingGeoapifyMapRendererService,
@@ -232,10 +268,10 @@ describe('TrackingGeoapifyMapRendererService', () => {
       renderer.render({ ...state, provider: end, positionTimestampMs: 2_000 });
       expect(renderer['traveler']?.getLatLng().lat).toBeCloseTo(start.lat);
       const firstFrame = renderer['travelerFrame']!;
-      callbacks.get(firstFrame)!(startedAt + 325);
+      callbacks.get(firstFrame)!(startedAt + 500);
       expect(renderer['traveler']?.getLatLng().lng).toBeCloseTo(corner.lng, 4);
       const lastFrame = renderer['travelerFrame']!;
-      callbacks.get(lastFrame)!(startedAt + 650);
+      callbacks.get(lastFrame)!(startedAt + 1_000);
       expect(renderer['traveler']?.getLatLng().lat).toBeCloseTo(end.lat);
       renderer.render({ ...state, provider: end, positionTimestampMs: 3_000, arrived: true, routes: [] });
       expect(renderer['travelerFrame']).toBeNull();

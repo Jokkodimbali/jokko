@@ -1626,8 +1626,12 @@
           <em *ngIf="hasActiveTrackingNavigation() && routeRemainingBadgeLabel() !== 'GPS'">
             {{ routeRemainingBadgeLabel() }}
           </em>
-          <em>
-            <i></i> {{ hasActiveTrackingNavigation() ? 'GPS actif' : 'GPS en attente' }}
+          <em [class.appointment-signal-stale]="stalePositionLabel()">
+            <i></i>
+            {{
+              stalePositionLabel() ||
+                (hasActiveTrackingNavigation() ? 'GPS actif' : 'GPS en attente')
+            }}
           </em>
         </div>
       </article>

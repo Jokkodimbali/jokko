@@ -254,12 +254,12 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   );
   protected readonly patientSummaryPhone = computed(() => {
     if (this.appointmentFor() === 'ME') {
-      return normalizeSenegalPhoneNumber(this.appointmentPhoneValue()) || 'Téléphone a renseigner';
+      return normalizeSenegalPhoneNumber(this.appointmentPhoneValue()) || 'Téléphone à renseigner';
     }
 
     return (
       normalizeSenegalPhoneNumber(this.relativePatient().phoneNumber || this.userPhoneNumber()) ||
-      'Téléphone a renseigner'
+      'Téléphone à renseigner'
     );
   });
   protected readonly locationSummary = computed(() => {
@@ -773,7 +773,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected patientSummaryName(): string {
     if (this.appointmentFor() === 'ME') return this.userName();
-    return this.normalizeText(this.relativePatient().fullName) || 'Patient a renseigner';
+    return this.normalizeText(this.relativePatient().fullName) || 'Patient à renseigner';
   }
 
   protected patientSummaryAddress(): string {
@@ -786,7 +786,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         this.appointmentAddressOverride() || this.userAddress() || 'Adresse à ajouter au profil'
       );
     }
-    return this.normalizeText(this.relativePatient().address) || 'Adresse du proche a renseigner';
+    return this.normalizeText(this.relativePatient().address) || 'Adresse du proche à renseigner';
   }
 
   protected selectedServiceSummary(): string {

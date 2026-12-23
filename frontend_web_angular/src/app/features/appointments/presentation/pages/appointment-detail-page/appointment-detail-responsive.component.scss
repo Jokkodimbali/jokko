@@ -134,7 +134,8 @@
 @media (max-width: 620px) {
   .appointment-detail__route-layout--client .appointment-detail__live-map,
   .appointment-detail__route-layout--provider .appointment-detail__live-map {
-    margin-top: 152px;
+    // Leaves room for the step labels under the circles.
+    margin-top: 180px;
   }
 
   .appointment-detail__cancelled-card {
@@ -307,7 +308,7 @@
   }
 
   .appointment-detail__route-bottom {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(38px + env(safe-area-inset-bottom, 0px));
     flex-wrap: nowrap;
     left: 10px;
     max-width: calc(100% - 124px);
@@ -527,7 +528,7 @@
 
   .appointment-detail__route-bottom {
     align-items: flex-end;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(38px + env(safe-area-inset-bottom, 0px));
     flex-wrap: wrap;
     gap: 6px;
     max-width: calc(100% - 124px);

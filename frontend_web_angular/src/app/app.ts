@@ -14,7 +14,6 @@ import { AppNavbarComponent } from './shared/ui/app-navbar/app-navbar.component'
 import { AppFooterComponent } from './shared/ui/app-footer/app-footer.component';
 import { AppNavbarPresentationService } from './shared/ui/app-navbar/app-navbar-presentation.service';
 import { AuthSessionService } from './core/auth/auth-session.service';
-import { professionalHomeRoute } from './core/auth/professional-space-role.utils';
 import { MessagesRealtimeService } from './features/messages/data-access/messages-realtime.service';
 import { MessagesService } from './features/messages/data-access/messages.service';
 import { getHttpErrorMessage } from './core/http/api-response.utils';
@@ -85,14 +84,7 @@ export class App {
 
   protected readonly feedbackMessage = this.feedback.message;
   protected readonly showNavbar = computed(() => this.isNavbarRoute(this.currentUrl()));
-  protected readonly showProfessionalFooter = computed(() => {
-    if (!professionalHomeRoute(this.authSession.currentUser()?.role)) return false;
-    const path = this.normalizedPath(this.currentUrl());
-    return path === '/prestataire/espace' || path.startsWith('/medecine/espace') ||
-      path === '/pharmacy-orders' || path === '/material-orders' ||
-      /^\/(pharmacy-orders|material-orders)\/[^/]+$/.test(path) &&
-        !path.endsWith('/select');
-  });
+  protected readonly showFooter = computed(() => this.showNavbar());
   protected readonly navbarMobileLocationStatic = computed(
     () => this.normalizedPath(this.currentUrl()) === '/services',
   );

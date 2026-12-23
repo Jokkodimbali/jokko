@@ -31,6 +31,10 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
   private lastState: TrackingMapRenderState | null = null;
   private onRouteSelected: ((id: string) => void) | null = null;
   private headingDegrees = 0;
+  /** Cumulative CSS angle, so a turn from 350° to 10° moves 20°, not 340°. */
+  private rotationDegrees: number | null = null;
+  private lastTravelerPoint: MapPoint | null = null;
+  private movementHeading: number | null = null;
   private cameraUpdateInProgress = false;
   private lastOverviewKey = '';
   private lastMapSize = '';
@@ -109,16 +113,21 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       }
     }
     if (state.provider) {
+      this.trackMovement(state.provider);
       const position: Leaflet.LatLngExpression = [state.provider.lat, state.provider.lng];
       const marker = state.travelerMarker;
       const markerKey = `${marker.kind}|${marker.imageUrl}|${marker.initials}|${marker.name}|${marker.roleLabel}|${marker.badgeAccent}|${state.routeCalculating === true}`;
       if (this.traveler) {
         this.moveTraveler(state);
-        if (markerKey !== this.travelerRenderKey) this.traveler.setIcon(this.travelerIcon(leaflet, state));
+        if (markerKey !== this.travelerRenderKey) {
+          this.traveler.setIcon(this.travelerIcon(leaflet, state));
+          this.rotationDegrees = null;
+        }
       } else this.traveler = leaflet.marker(position, { icon: this.travelerIcon(leaflet, state), zIndexOffset: 1000 }).addTo(map);
       if (Number.isFinite(state.positionTimestampMs)) this.lastTravelerSourceAt = state.positionTimestampMs!;
       this.travelerRenderKey = markerKey;
-      if (marker.kind === 'navigation') this.setHeading(this.navigationHeading(state));
+      const heading = this.travelerHeading(state);
+      if (heading !== null) this.setHeading(heading);
     } else this.resetTravelerMarker();
     if (state.destination) {
       const position: Leaflet.LatLngExpression = [state.destination.lat, state.destination.lng];
@@ -153,41 +162,83 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
   setHeading(degrees: number): void {
     if (!Number.isFinite(degrees)) return;
     this.headingDegrees = ((degrees % 360) + 360) % 360;
-    const arrow = this.traveler?.getElement()?.querySelector<HTMLElement>('.jokko-tracking-navigation-arrow');
-    if (arrow) arrow.style.transform = `rotate(${this.headingDegrees}deg)`;
+    const previous = this.rotationDegrees;
+    this.rotationDegrees = previous === null
+      ? this.headingDegrees
+      : previous + ((this.headingDegrees - previous) % 360 + 540) % 360 - 180;
+    const root = this.traveler?.getElement();
+    const arrow = root?.querySelector<HTMLElement>('.jokko-tracking-navigation-arrow');
+    if (arrow) arrow.style.transform = `rotate(${this.rotationDegrees}deg)`;
+    const pointer = root?.querySelector<HTMLElement>('.jokko-tracking-heading');
+    if (pointer) {
+      pointer.style.display = 'block';
+      pointer.style.transform = `rotate(${this.rotationDegrees}deg)`;
+    }
+  }
+
+  private trackMovement(position: MapPoint): void {
+    const from = this.lastTravelerPoint;
+    if (!from) {
+      this.lastTravelerPoint = position;
+      return;
+    }
+    const east = (position.lng - from.lng) * Math.cos(position.lat * Math.PI / 180) * 111_320;
+    const north = (position.lat - from.lat) * 111_320;
+    // Below a few metres the direction is only GPS noise.
+    if (Math.hypot(east, north) < 5) return;
+    this.movementHeading = (Math.atan2(east, north) * 180 / Math.PI + 360) % 360;
+    this.lastTravelerPoint = position;
   }
 
   private navigationHeading(state: TrackingMapRenderState): number {
+    return this.travelerHeading(state) ?? this.headingDegrees;
+  }
+
+  /**
+   * The road's direction when the traveller follows it, otherwise the way they
+   * actually move. Null while neither is known.
+   */
+  private travelerHeading(state: TrackingMapRenderState): number | null {
+    const moved = state.headingDegrees ?? this.movementHeading;
+    const road = this.roadHeading(state);
+    if (road === null) return moved;
+    if (moved === null) return road;
+    const gap = Math.abs(((road - moved) % 360 + 540) % 360 - 180);
+    // The road stays the reference for a phone held sideways; only a clearly
+    // different direction (U-turn, leaving the road) overrides it.
+    return gap <= 100 ? road : moved;
+  }
+
+  private roadHeading(state: TrackingMapRenderState): number | null {
     const route = state.routes.find((candidate) => candidate.selected);
     const position = state.provider;
-    if (route && position && route.coordinates.length > 1) {
-      let closestDistance = Number.POSITIVE_INFINITY;
-      let heading: number | null = null;
-      const longitudeScale = Math.cos(position.lat * Math.PI / 180);
-      for (let index = 1; index < route.coordinates.length; index += 1) {
-        const start = route.coordinates[index - 1];
-        const end = route.coordinates[index];
-        const east = (end.lng - start.lng) * longitudeScale;
-        const north = end.lat - start.lat;
-        const segmentLengthSquared = east * east + north * north;
-        if (segmentLengthSquared === 0) continue;
-        const toPositionEast = (position.lng - start.lng) * longitudeScale;
-        const toPositionNorth = position.lat - start.lat;
-        const progress = Math.max(0, Math.min(1,
-          (toPositionEast * east + toPositionNorth * north) / segmentLengthSquared,
-        ));
-        const distance = Math.hypot(
-          toPositionEast - progress * east,
-          toPositionNorth - progress * north,
-        );
-        if (distance < closestDistance) {
-          closestDistance = distance;
-          heading = Math.atan2(east, north) * 180 / Math.PI;
-        }
+    if (!route || !position || route.coordinates.length < 2) return null;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    let heading: number | null = null;
+    const longitudeScale = Math.cos(position.lat * Math.PI / 180);
+    for (let index = 1; index < route.coordinates.length; index += 1) {
+      const start = route.coordinates[index - 1];
+      const end = route.coordinates[index];
+      const east = (end.lng - start.lng) * longitudeScale;
+      const north = end.lat - start.lat;
+      const segmentLengthSquared = east * east + north * north;
+      if (segmentLengthSquared === 0) continue;
+      const toPositionEast = (position.lng - start.lng) * longitudeScale;
+      const toPositionNorth = position.lat - start.lat;
+      const progress = Math.max(0, Math.min(1,
+        (toPositionEast * east + toPositionNorth * north) / segmentLengthSquared,
+      ));
+      const distance = Math.hypot(
+        toPositionEast - progress * east,
+        toPositionNorth - progress * north,
+      );
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        heading = (Math.atan2(east, north) * 180 / Math.PI + 360) % 360;
       }
-      if (heading !== null && closestDistance < 0.001) return heading;
     }
-    return state.headingDegrees ?? this.headingDegrees;
+    // About 35 m: farther than that, the traveller is not on this road.
+    return closestDistance < 0.00032 ? heading : null;
   }
   recenterNavigationCamera(): void {
     const state = this.lastState;
@@ -201,6 +252,9 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     this.traveler = null;
     this.travelerRenderKey = '';
     this.lastTravelerSourceAt = null;
+    this.rotationDegrees = null;
+    this.lastTravelerPoint = null;
+    this.movementHeading = null;
   }
   resetRoute(): void {
     for (const route of this.routes) route.remove();
@@ -270,7 +324,9 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
     this.travelerTarget = target;
     const generation = this.travelerMotionGeneration;
     const startedAt = performance.now();
-    const durationMs = Math.min(650, Math.max(250, sourceInterval * 0.65));
+    // Glide for the whole gap between two samples: stopping early makes the
+    // marker stutter.
+    const durationMs = Math.min(4_000, Math.max(250, sourceInterval));
     const selectedRoute = state.routeMatchMode === 'REROUTING' ||
       state.routeMatchMode === 'JOINING_ROUTE'
       ? null
@@ -433,7 +489,17 @@ export class TrackingGeoapifyMapRendererService implements TrackingMapRendererPo
       image.onerror = () => { image.replaceWith(this.initials(marker.initials)); };
       circle.appendChild(image);
     } else circle.appendChild(this.initials(marker.initials));
-    root.appendChild(circle);
+    const anchor = document.createElement('span');
+    anchor.style.cssText = 'position:relative;display:flex;';
+    // A wedge orbiting the marker shows where the traveller is heading.
+    const pointer = document.createElement('span');
+    pointer.className = 'jokko-tracking-heading';
+    pointer.style.cssText = 'display:none;position:absolute;inset:-13px;transition:transform 500ms ease;';
+    const wedge = document.createElement('span');
+    wedge.style.cssText = 'position:absolute;top:0;left:50%;margin-left:-7px;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid #2f80ff;filter:drop-shadow(0 1px 2px #0f172a66);';
+    pointer.appendChild(wedge);
+    anchor.append(pointer, circle);
+    root.appendChild(anchor);
     if (marker.kind === 'avatar' && marker.roleLabel) {
       const badge = document.createElement('span');
       badge.textContent = marker.roleLabel;

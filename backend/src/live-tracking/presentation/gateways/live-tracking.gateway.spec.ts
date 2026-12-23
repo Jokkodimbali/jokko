@@ -87,7 +87,9 @@ describe('LiveTrackingGateway route synchronization', () => {
 
   it('broadcasts the resumed delivery session before its route is calculated', () => {
     const emit = jest.fn();
-    const to = jest.fn().mockReturnValue({ emit });
+    const room: { emit: jest.Mock; to?: jest.Mock } = { emit };
+    const to = jest.fn().mockReturnValue(room);
+    room.to = to;
     const gateway = new LiveTrackingGateway(
       {} as never,
       {} as never,
@@ -100,6 +102,7 @@ describe('LiveTrackingGateway route synchronization', () => {
       reservationId: 'reservation-1',
       clientUserId: 'client-1',
       professionalId: 'courier-1',
+      professionalUserId: 'pro-user-1',
       trackingStatus: 'EN_ROUTE',
       startedAt: new Date('2026-09-28T10:00:00.000Z'),
       route: null,
@@ -107,14 +110,20 @@ describe('LiveTrackingGateway route synchronization', () => {
 
     gateway.handleTrackingSessionResumed(tracking);
 
-    expect(to).toHaveBeenCalledTimes(3);
-    expect(emit).toHaveBeenCalledTimes(3);
+    expect(to.mock.calls.map(([name]) => String(name))).toEqual([
+      'tracking:reservation:reservation-1',
+      'user:client-1',
+      'user:pro-user-1',
+    ]);
+    expect(emit).toHaveBeenCalledTimes(1);
     expect(emit).toHaveBeenCalledWith('tracking.snapshot', tracking);
   });
 
-  it('sends the recalculated route to the reservation, client and courier', () => {
+  it('sends the recalculated route to the reservation participants only', () => {
     const emit = jest.fn();
-    const to = jest.fn().mockReturnValue({ emit });
+    const room: { emit: jest.Mock; to?: jest.Mock } = { emit };
+    const to = jest.fn().mockReturnValue(room);
+    room.to = to;
     const gateway = new LiveTrackingGateway(
       {} as never,
       {} as never,
@@ -140,20 +149,19 @@ describe('LiveTrackingGateway route synchronization', () => {
 
     gateway.handleTrackingRouteMetadataUpdate(payload);
 
-    expect(to).toHaveBeenNthCalledWith(1, 'tracking:reservation:reservation-1');
-    expect(to).toHaveBeenNthCalledWith(2, 'user:client-1');
-    expect(to).toHaveBeenNthCalledWith(3, 'tracking:professional:courier-1');
-    expect(emit).toHaveBeenCalledTimes(3);
-    expect(emit).toHaveBeenNthCalledWith(
-      3,
+    expect(to).toHaveBeenCalledTimes(1);
+    expect(to).toHaveBeenCalledWith('tracking:reservation:reservation-1');
+    expect(emit).toHaveBeenCalledWith(
       'tracking.route-metadata.updated',
       payload,
     );
   });
 
-  it('sends the same GPS position to the client and professional rooms', () => {
+  it('sends a GPS position to the reservation participants only', () => {
     const emit = jest.fn();
-    const to = jest.fn().mockReturnValue({ emit });
+    const room: { emit: jest.Mock; to?: jest.Mock } = { emit };
+    const to = jest.fn().mockReturnValue(room);
+    room.to = to;
     const gateway = new LiveTrackingGateway(
       {} as never,
       {} as never,
@@ -173,23 +181,21 @@ describe('LiveTrackingGateway route synchronization', () => {
 
     gateway.handleTrackingRealtimeUpdate(position);
 
-    expect(to).toHaveBeenNthCalledWith(1, 'tracking:reservation:reservation-1');
-    expect(to).toHaveBeenNthCalledWith(2, 'user:client-1');
-    expect(to).toHaveBeenNthCalledWith(
-      3,
-      'tracking:professional:professional-1',
-    );
-    expect(emit).toHaveBeenCalledTimes(3);
+    expect(to).toHaveBeenCalledTimes(1);
+    expect(to).toHaveBeenCalledWith('tracking:reservation:reservation-1');
     expect(emit).toHaveBeenCalledWith('tracking.location.updated', position);
   });
 
-  it('sends an arrival snapshot to the reservation, client and professional', async () => {
+  it('sends an arrival snapshot to the reservation participants only', async () => {
     const emit = jest.fn();
-    const to = jest.fn().mockReturnValue({ emit });
+    const room: { emit: jest.Mock; to?: jest.Mock } = { emit };
+    const to = jest.fn().mockReturnValue(room);
+    room.to = to;
     const tracking = {
       reservationId: 'reservation-1',
       clientUserId: 'client-1',
       professionalId: 'professional-1',
+      professionalUserId: 'pro-user-1',
       trackingStatus: 'TERMINEE',
     };
     const gateway = new LiveTrackingGateway(
@@ -213,15 +219,13 @@ describe('LiveTrackingGateway route synchronization', () => {
       dateOccurrence: new Date('2026-09-17T10:00:00.000Z'),
     });
 
-    expect(to).toHaveBeenNthCalledWith(1, 'tracking:reservation:reservation-1');
-    expect(to).toHaveBeenNthCalledWith(2, 'user:client-1');
-    expect(to).toHaveBeenNthCalledWith(
-      3,
-      'tracking:professional:professional-1',
-    );
-    expect(emit).toHaveBeenCalledTimes(3);
-    expect(emit).toHaveBeenNthCalledWith(
-      3,
+    expect(to.mock.calls.map(([name]) => String(name))).toEqual([
+      'tracking:reservation:reservation-1',
+      'user:client-1',
+      'user:pro-user-1',
+    ]);
+    expect(emit).toHaveBeenCalledTimes(1);
+    expect(emit).toHaveBeenCalledWith(
       'tracking.mission.updated',
       expect.objectContaining({
         type: 'tracking.provider.arrived',
@@ -299,5 +303,53 @@ describe('LiveTrackingGateway account status', () => {
     gateway.handleAccountStatusChanged({ userId: 'user-1', active: true });
 
     expect(inRoom).not.toHaveBeenCalled();
+  });
+
+  it('waits for the token check before serving an immediate subscription', async () => {
+    const gateway = new LiveTrackingGateway(
+      {
+        verifyAsync: jest
+          .fn()
+          .mockImplementation(
+            () =>
+              new Promise((resolve) =>
+                setTimeout(
+                  () => resolve({ sub: 'client-1', role: 'CLIENT' }),
+                  20,
+                ),
+              ),
+          ),
+      } as never,
+      { get: jest.fn() } as never,
+      {
+        getProfessionalPresence: jest.fn().mockResolvedValue({
+          professionalId: 'professional-1',
+          lastLatitude: 14.7,
+          lastLongitude: -17.4,
+        }),
+        syncProfessionalConnection: jest.fn(),
+      } as never,
+      { emit: jest.fn() } as never,
+      { isActive: jest.fn().mockResolvedValue(true) } as never,
+    );
+    const client = {
+      id: 'socket-1',
+      handshake: { auth: { token: 'token' }, headers: {} },
+      join: jest.fn(),
+      disconnect: jest.fn(),
+    } as never as Parameters<LiveTrackingGateway['handleConnection']>[0];
+
+    const connecting = gateway.handleConnection(client);
+    const reply = await gateway.handlePresenceSubscribe(client, {
+      professionalId: 'professional-1',
+    });
+    await connecting;
+
+    expect(client.disconnect).not.toHaveBeenCalled();
+    // A professional's position is never readable through the public room.
+    expect(reply?.data).toMatchObject({
+      lastLatitude: null,
+      lastLongitude: null,
+    });
   });
 });

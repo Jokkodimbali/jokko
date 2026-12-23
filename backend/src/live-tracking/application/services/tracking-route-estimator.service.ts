@@ -27,6 +27,7 @@ export class TrackingRouteEstimatorService {
   async enrich(
     tracking: ReservationTrackingView,
     destinationAddress: string,
+    destinationPoint: { latitude: number; longitude: number } | null = null,
   ): Promise<ReservationTrackingView> {
     if (
       typeof tracking.lastLatitude !== 'number' ||
@@ -61,6 +62,7 @@ export class TrackingRouteEstimatorService {
       tracking.lastLongitude,
       tracking.lastPositionAt,
       destinationAddress,
+      destinationPoint,
     );
     this.recentRouteByJourney.set(journeyKey, {
       at: Date.now(),
@@ -121,9 +123,12 @@ export class TrackingRouteEstimatorService {
     longitude: number,
     positionAt: Date | null,
     destinationAddress: string,
+    destinationPoint: { latitude: number; longitude: number } | null,
   ): Promise<ReservationTrackingView['route']> {
     try {
-      const destination = await this.geocodeAddress.execute(destinationAddress);
+      const destination =
+        destinationPoint ??
+        (await this.geocodeAddress.execute(destinationAddress));
       if (!destination) return null;
 
       const routes = await this.withTimeout(

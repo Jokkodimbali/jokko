@@ -22,6 +22,7 @@ import {
 import { DoctorProfile } from '../../../domain/models/medicine.models';
 
 import { MEDICINE_UI_MESSAGES } from '../../../domain/medicine-ui.messages';
+import { parseMedicalProfileBio } from '../../../../../shared/utils/medical-profile-bio';
 
 interface DoctorScheduleRow {
   dayLabel: string;
@@ -257,7 +258,12 @@ export class MedicineDoctorProfileComponent implements OnInit {
     const primaryService =
       detail.services.find((service) => service.estDisponible) ?? detail.services[0];
     const profile = detail.profile;
-    const medicalSpecialty = this.extractMedicalSpecialty(profile.biographie);
+    const bio = parseMedicalProfileBio(profile.biographie);
+    // Same source as the cards of the list: the registered specialties first.
+    const specialty = profile.subCategoryNames?.[0] || bio.specialty || 'Médecin';
+    const expertises = [
+      ...new Set([...bio.expertises, ...(profile.subCategoryNames ?? [])]),
+    ].filter((item) => item !== specialty);
     const nextAvailability = this.buildNextAvailabilityLabels(detail.availabilities);
     const interventionAddress =
       profile.utilisateur.adresse || profile.ville || 'Localisation non renseignée';
@@ -276,7 +282,8 @@ export class MedicineDoctorProfileComponent implements OnInit {
     return {
       id: profile.id,
       name: profile.nomEntreprise || profile.utilisateur.nom,
-      specialty: primaryService?.nom || medicalSpecialty || 'Médecin', // Use service name as priority
+      specialty,
+      expertises,
       rating: profile.noteGlobale || 0,
       reviewCount: profile.nombreAvis || 0,
       location: interventionAddress.toUpperCase(),
@@ -322,12 +329,6 @@ export class MedicineDoctorProfileComponent implements OnInit {
     }
 
     return labels;
-  }
-
-  private extractMedicalSpecialty(bio: string | null): string | null {
-    if (!bio) return null;
-    const match = bio.match(/Specialite\s*:\s*([^\n]+)/i);
-    return match?.[1]?.trim() || null;
   }
 
   private buildSchedule(availabilities: BackendProfessionalAvailability[]): DoctorScheduleRow[] {

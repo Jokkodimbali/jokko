@@ -318,6 +318,21 @@ describe('ReservationCommandService', () => {
     ).rejects.toThrow();
   });
 
+  it('refuses to start a teleconsultation days before its time slot', async () => {
+    const { service, reservationsRepository } = buildService({
+      reservation: buildReservation({
+        typeConsultation: 'TELECONSULTATION',
+        dateHeure: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+      professionalId: 'professional-id',
+    });
+
+    await expect(
+      service.startReservation(doctorUser, 'reservation-id'),
+    ).rejects.toMatchObject({ code: 'RESERVATION_TOO_EARLY_TO_START' });
+    expect(reservationsRepository.update).not.toHaveBeenCalled();
+  });
+
   it('starts a teleconsultation without requiring GPS tracking or arrival', async () => {
     const {
       service,
@@ -547,6 +562,107 @@ describe('ReservationCommandService', () => {
         typeConsultation: 'TELECONSULTATION',
       }),
     ).rejects.toThrow("Ce motif n'est pas disponible en téléconsultation");
+  });
+
+  describe('address where the client is received', () => {
+    const clientTravels = {
+      id: 'service-id',
+      profilProfessionnelId: 'professional-id',
+      nom: 'Consultation générale',
+      prix: 10000,
+      estDisponible: true,
+      typePrix: 'FIXE',
+      modeDeplacement: 'CLIENT_SE_DEPLACE',
+    };
+    const professionalWith = (
+      adresse: string | null,
+      ville: string | null,
+    ) => ({
+      id: 'professional-id',
+      ville,
+      utilisateur: { id: 'professional-user-id', nom: 'Dr Sow', adresse },
+    });
+    const command = {
+      professionnelId: 'professional-id',
+      serviceId: 'service-id',
+      dateHeure: '2030-06-20T10:00:00.000Z',
+      adresseClient: 'Dakar Plateau',
+      dureeMinutes: 30,
+    };
+
+    it.each([
+      ['the signup placeholder', 'Adresse non renseignée', null],
+      [
+        'the signup placeholder in both fields',
+        'Adresse non renseignée',
+        'Adresse non renseignée',
+      ],
+      ['an empty address', '  ', ''],
+      ['no address at all', null, null],
+    ])(
+      'refuses a visit to a professional with %s',
+      async (_label, adresse, ville) => {
+        const { service, professionalsRepository } = buildService();
+        professionalsRepository.getServiceById.mockResolvedValueOnce(
+          clientTravels,
+        );
+        professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+          professionalWith(adresse, ville),
+        );
+
+        await expect(
+          service.createReservation(clientUser, command),
+        ).rejects.toThrow('pas encore renseigné l’adresse');
+      },
+    );
+
+    it('accepts a visit when the professional has an address or at least a city', async () => {
+      for (const [adresse, ville] of [
+        ['Avenue Pompidou, Dakar', null],
+        ['Adresse non renseignée', 'Dakar'],
+      ] as const) {
+        const { service, professionalsRepository } = buildService();
+        professionalsRepository.getServiceById.mockResolvedValueOnce(
+          clientTravels,
+        );
+        professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+          professionalWith(adresse, ville),
+        );
+
+        await expect(
+          service.createReservation(clientUser, command),
+        ).resolves.toBeDefined();
+      }
+    });
+
+    it('does not need an address when the professional travels or for a teleconsultation', async () => {
+      const travelling = buildService();
+      travelling.professionalsRepository.getServiceById.mockResolvedValueOnce({
+        ...clientTravels,
+        modeDeplacement: 'PRESTATAIRE_SE_DEPLACE',
+      });
+      travelling.professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+        professionalWith(null, null),
+      );
+      await expect(
+        travelling.service.createReservation(clientUser, command),
+      ).resolves.toBeDefined();
+
+      const tele = buildService();
+      tele.professionalsRepository.getServiceById.mockResolvedValueOnce({
+        ...clientTravels,
+        teleconsultationActive: true,
+      });
+      tele.professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+        professionalWith(null, null),
+      );
+      await expect(
+        tele.service.createReservation(clientUser, {
+          ...command,
+          typeConsultation: 'TELECONSULTATION',
+        }),
+      ).resolves.toBeDefined();
+    });
   });
 
   it('rejects a physical consultation for a teleconsultation-only motif', async () => {

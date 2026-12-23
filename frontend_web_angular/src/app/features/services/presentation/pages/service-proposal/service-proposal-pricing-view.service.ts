@@ -124,8 +124,8 @@ export class ServiceProposalPricingViewService {
   }
 
   counterActionLabel(proposal: NegotiationView | null, offerAmount: number): string {
-    if (!proposal) return "valider l'offre";
-    return offerAmount === proposal.montantCourant ? "valider l'offre" : 'Envoyer ma contre-offre';
+    if (!proposal) return "Valider l'offre";
+    return offerAmount === proposal.montantCourant ? "Valider l'offre" : 'Envoyer ma contre-offre';
   }
 
   acceptedComparisonLabel(servicePrice: number | null, acceptedAmount: number | null): string {

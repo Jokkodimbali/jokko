@@ -508,6 +508,11 @@ describe('LiveTrackingModule (e2e)', () => {
   });
 
   it('PATCH /api/v1/reservations/:id/start finalizes route tracking and moves presence to EN_PRESTATION', async () => {
+    // A reservation can only be started shortly before its time slot.
+    await prisma.reservation.update({
+      where: { id: reservationId },
+      data: { dateHeure: new Date(Date.now() + 5 * 60 * 1000) },
+    });
     await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservationId}/start`)
       .set('Authorization', `Bearer ${professionalToken}`)

@@ -65,6 +65,9 @@ export type Reservation = {
   misAJourLe: Date;
 };
 
+/** How long before the planned time a reservation may be started. */
+export const RESERVATION_START_WINDOW_MINUTES = 15;
+
 export class ReservationEntity {
   private constructor(
     private readonly _id: string,
@@ -412,7 +415,7 @@ export class ReservationEntity {
     this.touch();
   }
 
-  startReservation(): void {
+  startReservation(now: Date = new Date()): void {
     if (this._statut === 'CONFIRMEE') {
       throw ReservationDomainError.paymentRequired();
     }
@@ -421,8 +424,16 @@ export class ReservationEntity {
       throw ReservationDomainError.cannotStart();
     }
 
+    // A paid reservation cannot be started days before its time slot.
+    if (
+      this._dateHeure.getTime() - now.getTime() >
+      RESERVATION_START_WINDOW_MINUTES * 60 * 1000
+    ) {
+      throw ReservationDomainError.tooEarlyToStart();
+    }
+
     this._statut = 'EN_COURS';
-    this._prestationDemarreeLe = new Date();
+    this._prestationDemarreeLe = now;
     this.touch();
   }
 

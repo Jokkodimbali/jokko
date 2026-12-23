@@ -434,6 +434,12 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
       message: 'Le motif de rejet ne peut pas être vide.',
     },
+    PROFESSIONALS_AVAILABILITY_OVERLAP: {
+      code: 'PROFESSIONALS_AVAILABILITY_OVERLAP',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Cette plage horaire chevauche une disponibilité existante ce jour-là.',
+    },
     PROFESSIONALS_AVAILABILITY_NOT_FOUND: {
       code: 'PROFESSIONALS_AVAILABILITY_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
@@ -968,6 +974,12 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_PROFESSIONAL_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
       message: 'Professionnel introuvable.',
+    },
+    RESERVATIONS_PROFESSIONAL_ADDRESS_MISSING: {
+      code: 'RESERVATIONS_PROFESSIONAL_ADDRESS_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Ce professionnel n’a pas encore renseigné l’adresse où vous recevoir. Contactez-le ou choisissez un autre professionnel.',
     },
     RESERVATIONS_SERVICE_NOT_AVAILABLE: {
       code: 'RESERVATIONS_SERVICE_NOT_AVAILABLE',

@@ -22,6 +22,7 @@ import { DomainError } from '../../../shared/domain/errors/domain-error';
 import { trimString } from '../../../shared/utils/string.utils';
 import {
   PROFESSIONALS_REPOSITORY_PORT,
+  type ProfessionalProfileView,
   type ProfessionalsRepositoryPort,
 } from '../../../professionals/application/ports/professionals-repository.port';
 import { NegotiationsFacade } from '../../../negotiations/application/services/negotiations-facade.service';
@@ -98,8 +99,15 @@ export class ReservationCommandService extends ReservationAppService {
       }
     }
 
-    await this.getVerifiedProfessionalOrThrow(command.professionnelId);
+    const professional = await this.getVerifiedProfessionalOrThrow(
+      command.professionnelId,
+    );
     const service = await this.getServiceOrThrow(command.serviceId);
+    this.assertReceivingAddressKnown(
+      professional,
+      service,
+      command.typeConsultation,
+    );
 
     if (!service.estDisponible) {
       throw appHttpException('RESERVATIONS_SERVICE_NOT_AVAILABLE');
@@ -1105,6 +1113,40 @@ export class ReservationCommandService extends ReservationAppService {
     }
   }
 
+  /**
+   * When the client travels to the professional, the client needs an address to
+   * go to: refuse the booking while the professional has not filled one in.
+   */
+  private assertReceivingAddressKnown(
+    professional: ProfessionalProfileView,
+    service: { modeDeplacement?: string | null },
+    typeConsultation?: string,
+  ): void {
+    if (
+      service.modeDeplacement !== 'CLIENT_SE_DEPLACE' ||
+      typeConsultation === 'TELECONSULTATION'
+    ) {
+      return;
+    }
+
+    // "Adresse non renseignée" is what a signup without address stores: it is
+    // not an address, neither in the account nor in the profile city.
+    const isRealAddress = (value: string | null | undefined) => {
+      const normalized = (value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+      return normalized !== '' && normalized !== 'adresse non renseignee';
+    };
+    if (
+      !isRealAddress(professional.utilisateur?.adresse) &&
+      !isRealAddress(professional.ville)
+    ) {
+      throw appHttpException('RESERVATIONS_PROFESSIONAL_ADDRESS_MISSING');
+    }
+  }
+
   private handleDomainError(error: unknown): never | void {
     if (!(error instanceof DomainError)) {
       return;
@@ -1151,8 +1193,11 @@ export class ReservationCommandService extends ReservationAppService {
         requestUser,
         command.negotiationId,
       );
-    await this.getVerifiedProfessionalOrThrow(negotiation.professionnelId);
+    const professional = await this.getVerifiedProfessionalOrThrow(
+      negotiation.professionnelId,
+    );
     const service = await this.getServiceOrThrow(negotiation.serviceId);
+    this.assertReceivingAddressKnown(professional, service);
     const details = this.resolveAcceptedNegotiationReservationDetails(
       negotiation,
       command,

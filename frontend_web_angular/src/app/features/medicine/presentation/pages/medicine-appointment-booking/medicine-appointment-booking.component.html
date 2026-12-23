@@ -249,7 +249,18 @@
             <p *ngIf="consultationType() !== 'TELECONSULTATION' && appointmentLocation()" class="medicine-booking__hint">
               Position exacte ajoutée : {{ locationSummary() }}
             </p>
-            <p *ngIf="consultationType() !== 'TELECONSULTATION' && patientTravelsToDoctor()" class="medicine-booking__hint">
+            <p
+              *ngIf="doctorAddressMissing()"
+              class="medicine-booking__error-text"
+              role="alert"
+            >
+              Ce médecin n'a pas encore renseigné l'adresse de son cabinet. Écrivez-lui ou choisissez
+              un autre médecin.
+            </p>
+            <p
+              *ngIf="consultationType() !== 'TELECONSULTATION' && patientTravelsToDoctor() && !doctorAddressMissing()"
+              class="medicine-booking__hint"
+            >
               Cette adresse est celle renseignée par le médecin dans ses paramètres.
             </p>
 
@@ -257,6 +268,7 @@
               <button
                 type="button"
                 class="medicine-booking__primary medicine-booking__primary--dark"
+                [disabled]="doctorAddressMissing()"
                 (click)="goToReservationStep()"
               >
                 Finaliser le rendez-vous

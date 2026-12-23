@@ -14,6 +14,7 @@ import {
 import { DoctorProfile } from '../domain/models/medicine.models';
 
 import { MEDICINE_UI_MESSAGES } from '../domain/medicine-ui.messages';
+import { parseMedicalProfileBio } from '../../../shared/utils/medical-profile-bio';
 
 @Injectable({
   providedIn: 'root',
@@ -93,7 +94,7 @@ export class MedicineService {
     presence: BackendProfessionalPresence | null = null,
   ): DoctorProfile {
     const primaryService = professional.services[0];
-    const medicalSpecialty = this.extractMedicalSpecialty(professional.bio);
+    const bio = parseMedicalProfileBio(professional.bio);
     const nextAvailability = this.buildNextAvailabilityLabels(availabilities);
     const modes = Array.from(
       new Set(
@@ -111,11 +112,11 @@ export class MedicineService {
       id: professional.id,
       name: professional.companyName || professional.name,
       specialty:
-        primaryService?.name || // Use service name (sub-category) as specialty
-        medicalSpecialty ||
         professional.specialties?.[0]?.name ||
+        bio.specialty ||
         primaryService?.categoryName ||
         'Médecin',
+      expertises: bio.expertises,
       rating: professional.rating || 0,
       reviewCount: professional.totalReviews || 0,
       location: (professional.city || 'Localisation non renseignée').toUpperCase(),
@@ -166,15 +167,6 @@ export class MedicineService {
     }
 
     return labels;
-  }
-
-  private extractMedicalSpecialty(bio: string | null): string | null {
-    if (!bio) {
-      return null;
-    }
-
-    const match = bio.match(/Specialite\s*:\s*([^\n]+)/i);
-    return match?.[1]?.trim() || null;
   }
 
   private absoluteAssetUrl(url: string | null | undefined): string | null {

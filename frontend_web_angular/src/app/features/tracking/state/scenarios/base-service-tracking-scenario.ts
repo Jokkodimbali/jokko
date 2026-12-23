@@ -142,7 +142,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   }
 
   protected workingClientDescription(context: TrackingScenarioViewContext): string {
-    return `L'intervention est en cours. Le ${context.providerRole} intervient actuellement.`;
+    return `L'intervention est en cours. ${this.providerNameLabel(context)} intervient actuellement.`;
   }
 
   protected onTheWayClientDescription(context: TrackingScenarioViewContext): string {

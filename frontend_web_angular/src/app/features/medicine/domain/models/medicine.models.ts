@@ -7,6 +7,8 @@ export interface DoctorProfile {
   id: string;
   name: string;
   specialty: string;
+  /** Other expertises declared by the doctor (shown as tags on the profile). */
+  expertises?: string[];
   rating: number;
   reviewCount: number;
   location: string;

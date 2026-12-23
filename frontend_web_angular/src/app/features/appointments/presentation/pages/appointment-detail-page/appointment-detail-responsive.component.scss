@@ -526,7 +526,9 @@
   }
 
   .appointment-detail__route-bottom {
+    align-items: flex-end;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    flex-wrap: wrap;
     gap: 6px;
     max-width: calc(100% - 124px);
     top: auto;
@@ -534,10 +536,12 @@
 
   .appointment-detail__route-bottom strong,
   .appointment-detail__route-bottom em {
+    flex: none;
     font-size: 12px;
     height: 32px;
     min-height: 32px;
     padding-inline: 8px;
+    white-space: nowrap;
   }
 
   .appointment-detail__route-view-toggle {

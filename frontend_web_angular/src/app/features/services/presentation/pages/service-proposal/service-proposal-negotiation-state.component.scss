@@ -147,7 +147,8 @@
   border-radius: 15px;
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(70px, 82px) minmax(130px, 1fr) minmax(70px, 82px);
+  /* The first column grows with the amount ("120 000 FCFA") instead of cutting it. */
+  grid-template-columns: minmax(70px, max-content) minmax(130px, 1fr) minmax(70px, 82px);
   max-width: 420px;
   min-height: 102px;
   padding: 14px 24px;
@@ -164,8 +165,6 @@
 .service-proposal__waiting-party small {
   display: block;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .service-proposal__waiting-party strong {

@@ -102,6 +102,8 @@ import { CallFacade } from '../../../../calls/application/call-facade.service';
 import { CallsApiService } from '../../../../calls/data-access/calls-api.service';
 import { CallMediaTrackDirective } from '../../../../calls/presentation/call-media-track.directive';
 
+const START_WINDOW_MINUTES = 15;
+
 type MapCoordinate = { lat: number; lng: number };
 type TrackingStepView = AppointmentTrackingStep;
 type MedicalRecordKind = 'act' | 'vaccine' | 'treatment';
@@ -904,12 +906,39 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (!this.hasConfirmedRouteStart() && !this.isProviderWorking()) return false;
     return false;
   });
+  // The backend only lets a paid reservation start from 15 minutes before its time slot.
+  protected readonly startWindowOpensAtMs = computed(() => {
+    const scheduledAtMs = new Date(this.appointment()?.scheduledAt ?? '').getTime();
+    return Number.isFinite(scheduledAtMs) ? scheduledAtMs - START_WINDOW_MINUTES * 60_000 : null;
+  });
+  protected readonly isStartWindowOpen = computed(() => {
+    const opensAtMs = this.startWindowOpensAtMs();
+    return opensAtMs === null || this.nowMs() >= opensAtMs;
+  });
+  protected readonly startWindowHint = computed(() => {
+    const opensAtMs = this.startWindowOpensAtMs();
+    if (
+      opensAtMs === null ||
+      this.isStartWindowOpen() ||
+      this.appointment()?.status !== 'PAYEE_SEQUESTRE'
+    ) {
+      return null;
+    }
+    const opensAt = new Date(opensAtMs);
+    const time = opensAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const sameDay = opensAt.toDateString() === new Date(this.nowMs()).toDateString();
+    const day = opensAt.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+    return sameDay
+      ? `Disponible à partir de ${time}.`
+      : `Disponible à partir du ${day} à ${time}.`;
+  });
   protected readonly canProviderStartWork = computed(() => {
     const appointment = this.appointment();
     if (
       !appointment ||
       !this.canManageProviderStatus() ||
-      appointment.status !== 'PAYEE_SEQUESTRE'
+      appointment.status !== 'PAYEE_SEQUESTRE' ||
+      !this.isStartWindowOpen()
     ) {
       return false;
     }

@@ -1116,15 +1116,15 @@
 .service-proposal__price-card-title {
   align-items: center;
   display: inline-flex;
-  flex-wrap: nowrap;
-  gap: 5px;
+  flex-wrap: wrap;
+  gap: 2px 5px;
   font-size: 12px;
   font-weight: 950;
   justify-content: center;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* A long sentence wraps instead of being cut at its start. */
+  text-align: center;
+  white-space: normal;
 }
 
 .service-proposal__price-card-title lucide-icon {
@@ -1140,8 +1140,7 @@
   font-weight: 950;
   margin: 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: uppercase;
 }
 
@@ -1442,10 +1441,11 @@
 
 .service-proposal__counter-offer-values {
   align-items: center;
-  display: grid;
-  gap: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  /* One or two offers (and the arrow between them) stay centered. */
   justify-content: center;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
 
 .service-proposal__counter-offer-values span {

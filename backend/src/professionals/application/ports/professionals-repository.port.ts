@@ -284,7 +284,8 @@ export type UpdateAvailabilityInput = CreateAvailabilityInput & {
 
 export type CreateAvailabilityResult =
   | { status: 'created'; availability: ProfessionalAvailabilityView }
-  | { status: 'profile_not_found' };
+  | { status: 'profile_not_found' }
+  | { status: 'overlap' };
 
 export type DisableAvailabilityResult =
   | { status: 'disabled'; availability: ProfessionalAvailabilityView }
@@ -294,7 +295,8 @@ export type DisableAvailabilityResult =
 export type UpdateAvailabilityResult =
   | { status: 'updated'; availability: ProfessionalAvailabilityView }
   | { status: 'profile_not_found' }
-  | { status: 'availability_not_found' };
+  | { status: 'availability_not_found' }
+  | { status: 'overlap' };
 
 export interface ProfessionalAvailabilityRepositoryPort {
   listAvailabilities(

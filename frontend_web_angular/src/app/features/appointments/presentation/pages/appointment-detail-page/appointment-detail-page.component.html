@@ -668,13 +668,15 @@
                 [disabled]="
                   isUpdatingStatus() ||
                   isPreparingTeleconsultationCall() ||
-                  appointment.status !== 'PAYEE_SEQUESTRE'
+                  appointment.status !== 'PAYEE_SEQUESTRE' ||
+                  !isStartWindowOpen()
                 "
                 (click)="enterTeleconsultationWaitingRoom(appointment)"
               >
                 <lucide-icon name="phone" size="18" />
                 Entrer en consultation maintenant
               </button>
+              <p class="appointment-detail__start-hint" *ngIf="startWindowHint() as hint">{{ hint }}</p>
             </div>
           </article>
         </section>
@@ -1537,6 +1539,12 @@
               <lucide-icon name="circle-check" size="16" [strokeWidth]="2.8"></lucide-icon>
               {{ isMedicalAppointment() ? 'Commencer la consultation' : 'Commencer la prestation' }}
             </button>
+            <p
+              class="appointment-detail__start-hint"
+              *ngIf="canShowProviderStartAction() && startWindowHint() as hint"
+            >
+              {{ hint }}
+            </p>
           </ng-container>
         </div>
         <div
@@ -1615,7 +1623,7 @@
             <lucide-icon name="clock-3" size="16" [strokeWidth]="2.4"></lucide-icon>
             {{ hasActiveTrackingNavigation() ? routeEtaLabel() : 'Prêt' }}
           </strong>
-          <em *ngIf="hasActiveTrackingNavigation()">
+          <em *ngIf="hasActiveTrackingNavigation() && routeRemainingBadgeLabel() !== 'GPS'">
             {{ routeRemainingBadgeLabel() }}
           </em>
           <em>

@@ -143,8 +143,7 @@
         </div>
         <div class="doctor-profile__tags">
           <span>{{ doctor().specialty }}</span>
-          <span>Consultation</span>
-          <span>Suivi médical</span>
+          <span *ngFor="let expertise of doctor().expertises">{{ expertise }}</span>
         </div>
       </article>
 

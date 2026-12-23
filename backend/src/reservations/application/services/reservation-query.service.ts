@@ -167,11 +167,16 @@ export class ReservationQueryService extends ReservationAppService {
         availability.estActive &&
         availability.jourSemaine === dayStart.getUTCDay(),
     );
+    // Overlapping ranges saved before they were refused would repeat the same slots.
     const slotStarts = this.buildSlotStartsForDay(
       dayStart,
       durationMinutes,
       pauseMinutes,
       dayAvailabilities,
+    ).filter(
+      (slotStart, index, all) =>
+        all.findIndex((other) => other.getTime() === slotStart.getTime()) ===
+        index,
     );
 
     const slots = await Promise.all(

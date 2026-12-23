@@ -200,7 +200,7 @@
 
   .service-proposal__waiting-track {
     gap: 10px;
-    grid-template-columns: minmax(58px, 72px) minmax(64px, 1fr) minmax(58px, 72px);
+    grid-template-columns: minmax(58px, max-content) minmax(40px, 1fr) minmax(58px, 72px);
     padding-inline: 14px;
   }
 

@@ -271,7 +271,7 @@
           class="services-pagination"
           aria-label="Pagination des prestataires"
         >
-          <span>{{ pagination.total }} professionnel{{ pagination.total === 1 ? '' : 's' }}</span>
+          <span>{{ pagination.total }} professionnel{{ pagination.total > 1 ? 's' : '' }}</span>
           <nav aria-label="Pages des prestataires">
             <button
               type="button"

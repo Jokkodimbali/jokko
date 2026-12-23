@@ -6,7 +6,7 @@
 
 .service-proposal__provider-panel {
   background: #fff;
-  border: 1px solid #dedfe3;
+  border: 1px solid #dedede;
   border-radius: 14px;
   box-shadow: 0 18px 44px rgba(30, 35, 45, 0.1);
   max-width: 920px;
@@ -25,17 +25,17 @@
 }
 
 .service-proposal__provider-panel > header span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
   text-transform: uppercase;
 }
 .service-proposal__provider-panel > header h1 {
-  font-size: 25px;
+  font-size: var(--title-page);
   margin: 5px 0 0;
 }
 .service-proposal__provider-status {
   align-items: center;
-  background: #111;
+  background: #000000;
   border-radius: 999px;
   display: inline-flex;
   gap: 7px;
@@ -45,7 +45,7 @@
 
 .service-proposal__provider-client {
   align-items: center;
-  border-bottom: 1px solid #e7e8eb;
+  border-bottom: 1px solid #edf0f4;
   display: grid;
   gap: 16px;
   grid-template-columns: auto minmax(180px, 1fr) minmax(250px, 1.3fr);
@@ -74,8 +74,8 @@
   gap: 4px;
 }
 .service-proposal__provider-client small {
-  color: #9298a3;
-  font-size: 10px;
+  color: #9299a4;
+  font-size: 12px;
   font-weight: 850;
   text-transform: uppercase;
 }
@@ -83,7 +83,7 @@
   font-size: 18px;
 }
 .service-proposal__provider-client span {
-  color: #6f7785;
+  color: #73798a;
   font-size: 12px;
 }
 .service-proposal__provider-client-meta span {
@@ -100,16 +100,16 @@
   padding: 30px 28px;
 }
 .service-proposal__provider-prices article {
-  background: #f6f7f9;
-  border: 1px solid #e5e7eb;
+  background: #edf0f4;
+  border: 1px solid #edf0f4;
   border-radius: 10px;
   display: grid;
   gap: 10px;
   padding: 18px;
 }
 .service-proposal__provider-prices small {
-  color: #8b93a1;
-  font-size: 10px;
+  color: #9299a4;
+  font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
 }
@@ -130,7 +130,7 @@
 .service-proposal__provider-counter-input input {
   background: transparent;
   border: 0;
-  color: #398f31;
+  color: var(--color-action);
   font: inherit;
   font-size: 30px;
   font-weight: 950;
@@ -139,7 +139,7 @@
   width: 100%;
 }
 .service-proposal__provider-counter-input label span {
-  color: #398f31;
+  color: var(--color-action);
   font-size: 13px;
   font-weight: 850;
 }
@@ -161,13 +161,13 @@
 }
 .service-proposal__provider-reject {
   background: #fff;
-  border: 1px solid #dc4b4b;
+  border: 1px solid #dc3f3f;
   color: #c73838;
 }
 .service-proposal__provider-accept {
   background: #fff;
-  border: 1px solid #2eaa67;
-  color: #218d54;
+  border: 1px solid #00a85d;
+  color: #178b4b;
 }
 .service-proposal__provider-counter {
   align-items: center;
@@ -183,8 +183,8 @@
   opacity: 0.62;
 }
 .service-proposal__provider-waiting {
-  background: #f6f7f9;
-  color: #697181;
+  background: #edf0f4;
+  color: #6b7280;
   font-size: 13px;
   font-weight: 750;
   margin: 0;

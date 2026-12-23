@@ -18,6 +18,7 @@ export function isAllowedCookieMutation(
 
   const host = request.headers.host;
   const allowedOrigins = new Set(parseCorsOrigins(configuredOrigins));
+  if (allowedOrigins.has('*')) return true;
   if (host) allowedOrigins.add(`${request.protocol}://${host}`);
 
   const origin = request.headers.origin;

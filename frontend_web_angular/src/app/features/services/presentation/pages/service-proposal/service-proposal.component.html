@@ -540,7 +540,11 @@
               </header>
 
               <div class="service-proposal__panel-body service-proposal__panel-body--booking">
-                <div class="service-proposal__progress" aria-hidden="true">
+                <div
+                  *ngIf="!isFixedPriceService()"
+                  class="service-proposal__progress"
+                  aria-hidden="true"
+                >
                   <span
                     class="service-proposal__progress-segment service-proposal__progress-segment--active"
                   ></span>
@@ -926,13 +930,22 @@
                   <button
                     type="button"
                     class="service-proposal__submit service-proposal__submit--dark"
-                    (click)="goToClientPriceStep()"
+                    [disabled]="
+                      isFixedPriceService() &&
+                      (isSubmitting() || isCheckingAvailability() || isLoadingAvailabilitySlots())
+                    "
+                    (click)="continueClientBooking()"
                   >
-                    {{
-                      isParcelDeliveryService()
-                        ? 'Continuer vers le prix de la livraison'
-                        : 'Continuer vers le prix de la prestation'
-                    }}
+                    <ng-container *ngIf="isFixedPriceService(); else negotiableContinueLabel">
+                      Réserver pour {{ formattedOffer() }} FCFA
+                    </ng-container>
+                    <ng-template #negotiableContinueLabel>
+                      {{
+                        isParcelDeliveryService()
+                          ? 'Continuer vers le prix de la livraison'
+                          : 'Continuer vers le prix de la prestation'
+                      }}
+                    </ng-template>
                     <lucide-icon name="chevron-right" size="17" [strokeWidth]="2.4"></lucide-icon>
                   </button>
                 </ng-container>
@@ -1372,7 +1385,11 @@
                 Message au prestataire
               </button>
 
-              <section class="service-proposal__help-card" aria-label="Fonctionnement">
+              <section
+                *ngIf="!isFixedPriceService()"
+                class="service-proposal__help-card"
+                aria-label="Fonctionnement"
+              >
                 <h2>
                   <lucide-icon name="info" size="14" [strokeWidth]="2.2"></lucide-icon>
                   Fonctionnement :

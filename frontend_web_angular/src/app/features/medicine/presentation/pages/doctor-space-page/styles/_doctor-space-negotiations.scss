@@ -1,6 +1,6 @@
 .doctor-space__negotiations {
-  --negotiation-brown: #9a652e;
-  --negotiation-border: #ded9d2;
+  --negotiation-brown: #9b6429;
+  --negotiation-border: #e9e6df;
   display: grid;
   gap: 34px;
   font-family: var(--font-app);
@@ -29,7 +29,7 @@
   background: #fff;
   border: 1px solid var(--negotiation-border);
   border-radius: 50%;
-  color: #19243a;
+  color: #11223d;
   cursor: pointer;
   display: inline-flex;
   height: 30px;
@@ -46,7 +46,7 @@
   appearance: none;
   background: transparent;
   border: 0;
-  color: #17213a;
+  color: #11223d;
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -64,8 +64,8 @@
 }
 
 .doctor-space__negotiation-weekdays {
-  color: #8b8a86;
-  font-size: 10px;
+  color: #8b8b8b;
+  font-size: 12px;
   font-weight: 600;
   margin-bottom: 6px;
   text-align: center;
@@ -76,7 +76,7 @@
   background: #fff;
   border: 1px solid transparent;
   border-radius: 14px;
-  color: #222;
+  color: #1f1f1f;
   cursor: pointer;
   display: inline-flex;
   font-size: 12px;
@@ -88,8 +88,8 @@
 }
 
 .doctor-space__negotiation-day--active {
-  background: #f7eee4 !important;
-  border-color: #e1cdb8 !important;
+  background: #fff3e5 !important;
+  border-color: #d7c6b4 !important;
   color: var(--negotiation-brown) !important;
   font-weight: 600 !important;
 }
@@ -131,7 +131,7 @@
   background: #fff;
   border: 1px solid var(--negotiation-border);
   border-radius: 16px;
-  color: #77716b;
+  color: #77736d;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -152,9 +152,9 @@
 
 .doctor-space__negotiation-filters strong {
   align-items: center;
-  background: #f3f0ed;
+  background: #fffaf4;
   border-radius: 999px;
-  color: #2b292b;
+  color: #2c2c2c;
   display: inline-flex;
   font-size: 13px;
   font-weight: 600;
@@ -174,7 +174,7 @@
   background: #fff;
   border: 1px solid var(--negotiation-border);
   border-radius: 14px;
-  color: #8b8178;
+  color: #8a8279;
   display: flex;
   gap: 10px;
   min-height: 46px;
@@ -191,7 +191,7 @@
 .doctor-space__patient-search input {
   background: transparent;
   border: 0;
-  color: #21150d;
+  color: #24170d;
   flex: 1;
   font: inherit;
   min-width: 0;
@@ -199,15 +199,15 @@
 }
 
 .doctor-space__patient-search input::placeholder {
-  color: #958a80;
+  color: #9a8d7f;
 }
 
 .doctor-space__patient-search button {
   align-items: center;
-  background: #f5f1ed;
+  background: #f4ece6;
   border: 0;
   border-radius: 50%;
-  color: #65594e;
+  color: #5f574f;
   cursor: pointer;
   display: inline-flex;
   height: 30px;
@@ -223,7 +223,7 @@
 
 .doctor-space__negotiation-group > header {
   align-items: center;
-  color: #85847f;
+  color: #85857c;
   display: grid;
   gap: 14px;
   grid-template-columns: auto 1fr auto;
@@ -241,12 +241,12 @@
 }
 
 .doctor-space__negotiation-group > header small {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .doctor-space__negotiation-card {
   --tone: #2b72f6;
-  --tone-soft: #eaf2ff;
+  --tone-soft: #eef2ff;
   background: #fff;
   border: 1px solid var(--negotiation-border);
   border-radius: 22px;
@@ -257,24 +257,24 @@
 
 .doctor-space__negotiation-card[data-tone='accepted'],
 .doctor-space__negotiation-card[data-tone='confirmed'] {
-  --tone: #0ca66d;
-  --tone-soft: #e7fff3;
+  --tone: #18a874;
+  --tone-soft: #ecfdf3;
 }
 
 .doctor-space__negotiation-card[data-tone='rejected'],
 .doctor-space__negotiation-card[data-tone='cancelled'] {
-  --tone: #e42424;
-  --tone-soft: #fff0f0;
+  --tone: #d9362e;
+  --tone-soft: #fff0ee;
 }
 
 .doctor-space__negotiation-card[data-tone='counter'] {
   --tone: var(--negotiation-brown);
-  --tone-soft: #f7eee4;
+  --tone-soft: #fff3e5;
 }
 
 .doctor-space__negotiation-card[data-tone='done'] {
-  --tone: #8b9199;
-  --tone-soft: #f2f3f4;
+  --tone: #858d9a;
+  --tone-soft: #edf0f4;
 }
 
 .doctor-space__negotiation-card > header {
@@ -329,7 +329,7 @@
 
 .doctor-space__negotiation-avatar {
   align-items: center;
-  background: #f0edf7;
+  background: #eee8f4;
   border-radius: 50%;
   color: var(--negotiation-brown);
   display: inline-flex;
@@ -362,7 +362,7 @@
 }
 
 .doctor-space__negotiation-titleline strong {
-  color: #2b292b;
+  color: #2c2c2c;
   font-size: 20px;
   font-weight: 600;
   overflow: hidden;
@@ -371,7 +371,7 @@
 }
 
 .doctor-space__negotiation-titleline span {
-  color: #7c7773;
+  color: #77736d;
   font-size: 18px;
 }
 
@@ -385,7 +385,7 @@
 
 .doctor-space__negotiation-meta {
   align-items: center;
-  color: #77716b;
+  color: #77736d;
   display: flex;
   flex-wrap: wrap;
   font-size: 15px;
@@ -436,9 +436,9 @@
 }
 
 .doctor-space__negotiation-action {
-  background: #fffdfb;
+  background: #ffffff;
   border: 1px solid var(--negotiation-border);
-  color: #272523;
+  color: #282522;
 }
 
 .doctor-space__negotiation-action--disabled {
@@ -492,7 +492,7 @@
 
   .doctor-space__negotiation-card > header span {
     box-shadow: 0 6px 16px color-mix(in srgb, var(--tone) 13%, transparent);
-    font-size: 11px;
+    font-size: 12px;
     min-height: 28px;
     position: static;
     justify-self: start;
@@ -501,7 +501,7 @@
   }
 
   .doctor-space__negotiation-card {
-    border: 1px solid color-mix(in srgb, var(--tone) 18%, #e8e3dd);
+    border: 1px solid color-mix(in srgb, var(--tone) 18%, #e9e6df);
     border-radius: 20px;
     box-shadow: 0 14px 34px rgba(42, 31, 22, 0.09);
     min-height: 0;
@@ -560,7 +560,7 @@
   }
 
   .doctor-space__negotiation-meta span {
-    background: #f8f6f3;
+    background: #fffaf4;
     border-radius: 10px;
     min-width: 0;
     padding: 7px 8px;

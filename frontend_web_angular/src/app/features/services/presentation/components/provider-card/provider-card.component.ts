@@ -221,6 +221,12 @@ export class ProviderCardComponent {
     this.openProfile();
   }
 
+  // Stable identity: the card view is rebuilt on every change detection, and
+  // recreating the <img> elements would re-request a broken image each time.
+  protected trackByServiceId(_index: number, service: ProviderCardServiceVisual): string {
+    return service.id;
+  }
+
   protected onImageError(url: string): void {
     this.imageError.emit(url);
   }

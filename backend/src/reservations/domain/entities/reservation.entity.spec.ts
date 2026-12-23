@@ -33,8 +33,18 @@ describe('ReservationEntity', () => {
     ).toThrow(/adresse du client/i);
   });
 
-  it('does not allow cancelling a no-show reservation', () => {
+  it('refuses a no-show before the appointment time', () => {
     const reservation = buildEntity();
+    reservation.markAsPaid();
+
+    expect(() => reservation.markAsNoShow()).toThrow(/après l’heure/i);
+  });
+
+  it('does not allow cancelling a no-show reservation', () => {
+    const reservation = ReservationEntity.reconstitute({
+      ...buildEntity().toView(),
+      dateHeure: new Date(Date.now() - 60 * 60 * 1000),
+    });
     reservation.markAsPaid();
     reservation.markAsNoShow();
 
@@ -102,11 +112,43 @@ describe('ReservationEntity', () => {
       ...buildEntity().toView(),
       statut: 'EN_COURS',
       prestationDemarreeLe: null,
+      dateHeure: new Date(Date.now() + 5 * 60 * 1000),
     });
 
     reservation.startReservation();
     expect(reservation.toView().prestationDemarreeLe).toBeInstanceOf(Date);
     expect(() => reservation.cancel('Remboursement')).toThrow();
+  });
+
+  describe('start window', () => {
+    const paidAt = (minutesFromNow: number) =>
+      ReservationEntity.reconstitute({
+        ...buildEntity().toView(),
+        statut: 'PAYEE_SEQUESTRE',
+        prestationDemarreeLe: null,
+        dateHeure: new Date(Date.now() + minutesFromNow * 60 * 1000),
+      });
+
+    it('refuses to start a paid reservation days before its time slot', () => {
+      const reservation = paidAt(3 * 24 * 60);
+
+      expect(() => reservation.startReservation()).toThrow(
+        expect.objectContaining({ code: 'RESERVATION_TOO_EARLY_TO_START' }),
+      );
+      expect(reservation.toView().statut).toBe('PAYEE_SEQUESTRE');
+      expect(reservation.toView().prestationDemarreeLe).toBeNull();
+    });
+
+    it('refuses to start more than 15 minutes before the time slot', () => {
+      expect(() => paidAt(16).startReservation()).toThrow(
+        expect.objectContaining({ code: 'RESERVATION_TOO_EARLY_TO_START' }),
+      );
+    });
+
+    it('allows the start from 15 minutes before and after the time slot', () => {
+      expect(() => paidAt(14).startReservation()).not.toThrow();
+      expect(() => paidAt(-90).startReservation()).not.toThrow();
+    });
   });
 
   it('allows the owning professional to reschedule a future reservation within 24 hours', () => {

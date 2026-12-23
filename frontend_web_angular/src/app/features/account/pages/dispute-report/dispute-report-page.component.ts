@@ -217,8 +217,15 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
       });
   }
 
+  // Same rule as the backend (Reservation.canOpenDispute) and the appointment detail.
   protected canOpenDispute(appointment: AppointmentView): boolean {
-    return appointment.status === 'TERMINEE' || appointment.status === 'NO_SHOW';
+    if (appointment.status === 'TERMINEE' || appointment.status === 'NO_SHOW') return true;
+    if (appointment.status === 'EN_COURS') return !!appointment.workStartedAt;
+    if (appointment.status !== 'PAYEE_SEQUESTRE') return false;
+    const start = new Date(appointment.scheduledAt).getTime();
+    if (Number.isNaN(start)) return false;
+    const durationMinutes = Math.max(0, appointment.durationMinutes || 0);
+    return start + durationMinutes * 60 * 1000 <= Date.now();
   }
 
   protected amountLabel(appointment: AppointmentView): string {

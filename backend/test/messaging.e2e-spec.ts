@@ -11,6 +11,10 @@ import { AppModule } from '../src/app.module';
 import { ApiExceptionFilter } from '../src/core/http/api-exception.filter';
 import { buildValidationException } from '../src/core/http/validation-exception.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
+import {
+  futureBookingIso,
+  seedFullWeekAvailability,
+} from './support/availability';
 
 describe('MessagingModule (e2e)', () => {
   jest.setTimeout(60000);
@@ -133,7 +137,7 @@ describe('MessagingModule (e2e)', () => {
   }
 
   function buildFutureIso(hoursAhead: number): string {
-    return new Date(Date.now() + hoursAhead * 60 * 60 * 1000).toISOString();
+    return futureBookingIso(hoursAhead);
   }
 
   async function createReservation(hoursAhead: number) {
@@ -296,6 +300,7 @@ describe('MessagingModule (e2e)', () => {
         statutKyc: StatutKyc.VERIFIE,
       },
     });
+    await seedFullWeekAvailability(prisma, professionalProfileId);
 
     await prisma.categorie.create({
       data: {

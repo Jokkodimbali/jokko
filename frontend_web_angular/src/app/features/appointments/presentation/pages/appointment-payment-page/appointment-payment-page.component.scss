@@ -4,7 +4,7 @@
 
 .appointment-payment {
   background: #ffffff;
-  color: #17181d;
+  color: #111318;
   font-family: var(--font-app);
   min-height: 100vh;
   overflow-x: hidden;
@@ -31,7 +31,7 @@
 .appointment-payment__topbar {
   align-items: center;
   background: #ffffff;
-  border-bottom: 1px solid #e6e9ec;
+  border-bottom: 1px solid #edf0f4;
   display: flex;
   justify-content: space-between;
   min-height: 42px;
@@ -43,7 +43,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #7a8490;
+  color: #7b8490;
   display: inline-flex;
   font: inherit;
   font-size: 12px;
@@ -60,16 +60,16 @@
 }
 
 .appointment-payment__back:hover {
-  color: #4f883a;
+  color: var(--color-action);
   transform: translateX(-2px);
 }
 
 .appointment-payment__secure {
-  color: #4f883a;
+  color: var(--color-action);
 }
 
 .appointment-payment__state {
-  color: #43535d;
+  color: #4b575f;
   font-size: 18px;
   font-weight: 850;
   padding: 48px 16px;
@@ -124,7 +124,7 @@
 
 .appointment-payment__confirmed-icon {
   align-items: center;
-  background: #4f883a;
+  background: var(--color-action);
   border: 0;
   border-radius: 50%;
   box-shadow: none;
@@ -142,8 +142,8 @@
 }
 
 .appointment-payment__confirmed-heading h1 {
-  color: #050505;
-  font-size: clamp(26px, 3vw, 34px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
   line-height: 1.02;
@@ -152,7 +152,7 @@
 }
 
 .appointment-payment__confirmed-heading p {
-  color: #8b93a1;
+  color: #9299a4;
   font-size: 16px;
   font-weight: 650;
   line-height: 1.5;
@@ -161,11 +161,11 @@
 }
 
 .appointment-payment__confirmed-summary {
-  background: #f9fafb;
-  border: 1px solid #edf0f3;
+  background: #ffffff;
+  border: 1px solid #edf0f4;
   border-radius: 18px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  color: #1f2430;
+  color: #1d2233;
   overflow: hidden;
   width: 100%;
 }
@@ -181,9 +181,9 @@
 
 .appointment-payment__confirmed-summary > header > span {
   align-items: center;
-  background: #f5eee6;
+  background: #fffaf4;
   border-radius: 16px;
-  color: #955d24;
+  color: var(--color-brand);
   display: inline-flex;
   height: 44px;
   justify-content: center;
@@ -197,7 +197,7 @@
 .appointment-payment__confirmed-summary small {
   color: #a8b0bd;
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 950;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -205,7 +205,7 @@
 }
 
 .appointment-payment__confirmed-summary strong {
-  color: #121722;
+  color: #111923;
   display: block;
   font-size: 16px;
   font-weight: 950;
@@ -215,19 +215,19 @@
 }
 
 .appointment-payment__confirmed-summary > header div:last-child strong {
-  color: #955d24;
+  color: var(--color-brand);
   font-size: 19px;
 }
 
 .appointment-payment__confirmed-summary dl {
-  border-top: 1px solid #eef1f4;
+  border-top: 1px solid #edf0f4;
   display: grid;
   grid-template-columns: 1fr 1fr;
   margin: 0;
 }
 
 .appointment-payment__confirmed-summary dl div {
-  border-bottom: 1px solid #eef1f4;
+  border-bottom: 1px solid #edf0f4;
   display: grid;
   gap: 7px;
   min-height: 50px;
@@ -235,7 +235,7 @@
 }
 
 .appointment-payment__confirmed-summary dl div:first-child {
-  border-right: 1px solid #eef1f4;
+  border-right: 1px solid #edf0f4;
 }
 
 .appointment-payment__confirmed-summary dl div:last-child {
@@ -252,7 +252,7 @@
 }
 
 .appointment-payment__confirmed-summary dd {
-  color: #535e70;
+  color: #4f6175;
   font-size: 13px;
   font-weight: 850;
   line-height: 1.25;
@@ -289,7 +289,7 @@
 
 .appointment-payment__confirmed-avatar em {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   color: #ffffff;
   display: inline-flex;
   font-style: normal;
@@ -298,7 +298,7 @@
 }
 
 .appointment-payment__confirmed-summary footer p {
-  color: #a3abb8;
+  color: #a8b0bd;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.25;
@@ -307,10 +307,10 @@
 
 .appointment-payment__confirmed-status {
   align-items: center;
-  background: #f1f7ef;
-  border: 1px solid #d7e8d0;
+  background: #edf3e9;
+  border: 1px solid #d8edd6;
   border-radius: 999px;
-  color: #4f883a;
+  color: var(--color-action);
   display: inline-flex;
   font-size: 12px;
   font-weight: 750;
@@ -322,7 +322,7 @@
 }
 
 .appointment-payment__confirmed-status i {
-  background: #4f883a;
+  background: var(--color-action);
   border-radius: 50%;
   height: 7px;
   width: 7px;
@@ -330,7 +330,7 @@
 
 .appointment-payment__confirmed-primary {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   border: 0;
   border-radius: 14px;
   box-shadow: none;
@@ -351,7 +351,7 @@
 }
 
 .appointment-payment__confirmed-primary:hover {
-  background: #834f1d;
+  background: var(--color-brand-hover);
   box-shadow: none;
   transform: translateY(-1px);
 }
@@ -361,7 +361,7 @@
 }
 
 .appointment-payment__confirmed-note {
-  color: #aeb6c2;
+  color: #a8b0bd;
   font-size: 13px;
   font-weight: 650;
   margin: 9px 0 0;
@@ -405,31 +405,31 @@
 }
 
 .appointment-payment__message {
-  background: #4f883a;
+  background: var(--color-action);
   box-shadow: 0 8px 15px rgba(61, 108, 43, 0.24);
   gap: 10px;
   margin-top: 2px;
 }
 
 .appointment-payment--medicine .appointment-payment__message {
-  background: #4f883a;
+  background: var(--color-action);
   box-shadow: 0 8px 18px rgba(79, 136, 58, 0.22);
   font-weight: 760;
 }
 
 .appointment-payment__cancel {
-  background: #171717;
+  background: #151515;
   margin-top: 6px;
 }
 
 .appointment-payment__message:not(:disabled):hover {
-  background: #477b34;
+  background: var(--color-action);
   box-shadow: 0 14px 28px rgba(61, 108, 43, 0.28);
   transform: translateY(-2px) scale(1.01);
 }
 
 .appointment-payment__cancel:not(:disabled):hover {
-  background: #050505;
+  background: #000000;
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
   transform: translateY(-2px) scale(1.01);
 }
@@ -492,10 +492,10 @@
 
 .appointment-payment__offer-card {
   background: #fff;
-  border: 1px solid #d9d9d9;
+  border: 1px solid #dedede;
   border-radius: 14px;
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.11);
-  color: #172033;
+  color: #1d2233;
   font-family: var(--font-app);
   overflow: hidden;
   text-align: left;
@@ -508,7 +508,7 @@
 
 .appointment-payment__offer-banner {
   align-items: center;
-  background: #d9f0df;
+  background: #cfe7d9;
   color: #159447;
   display: flex;
   gap: 10px;
@@ -532,8 +532,8 @@
 }
 
 .appointment-payment__offer-banner small {
-  color: #319559;
-  font-size: 10px;
+  color: #1d9b63;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -569,7 +569,7 @@
 
 .appointment-payment__offer-avatar em {
   align-items: center;
-  background: #8b572a;
+  background: var(--color-brand);
   color: #fff;
   display: flex;
   font-size: 12px;
@@ -584,14 +584,14 @@
 }
 
 .appointment-payment__offer-provider strong {
-  color: #172033;
+  color: #1d2233;
   font-size: 14px;
   font-weight: 850;
 }
 
 .appointment-payment__offer-provider small {
   color: #8c96a8;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .appointment-payment__offer-breakdown {
@@ -600,7 +600,7 @@
 
 .appointment-payment__offer-breakdown > div {
   align-items: center;
-  border-top: 1px solid #e1e4e8;
+  border-top: 1px solid #dedede;
   display: grid;
   gap: 18px;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -614,7 +614,7 @@
 
 .appointment-payment__offer-breakdown dt,
 .appointment-payment__offer-breakdown dd {
-  color: #354052;
+  color: #344054;
   font-size: 12px;
 }
 
@@ -628,7 +628,7 @@
 }
 
 .appointment-payment__offer-total dt {
-  color: #172033;
+  color: #1d2233;
   font-size: 13px;
   font-weight: 850;
 }
@@ -647,16 +647,16 @@
 
 .appointment-payment__offer-total small {
   color: #6f3c16;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 850;
 }
 
 .appointment-payment__service-icon {
   align-items: center;
-  background: #f5eee6;
-  border: 1px solid #eadccc;
+  background: #fffaf4;
+  border: 1px solid #efe2d1;
   border-radius: 18px;
-  color: #955d24;
+  color: var(--color-brand);
   display: inline-flex;
   height: 76px;
   justify-content: center;
@@ -676,8 +676,8 @@
 }
 
 .appointment-payment__summary-panel h1 {
-  color: #050505;
-  font-size: clamp(32px, 3vw, 44px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
   line-height: 1.08;
@@ -694,10 +694,10 @@
 
 .appointment-payment__summary-list div {
   align-items: center;
-  background: #f8f9fb;
-  border: 1px solid #f1f3f6;
+  background: #ffffff;
+  border: 1px solid #edf0f4;
   border-radius: 16px;
-  color: #687385;
+  color: #667085;
   display: grid;
   gap: 12px;
   grid-template-columns: 22px minmax(0, 1fr);
@@ -712,12 +712,12 @@
 }
 
 .appointment-payment__summary-list dt {
-  color: #9d642b;
+  color: #9b6429;
   display: inline-flex;
 }
 
 .appointment-payment__summary-list dd {
-  color: #687385;
+  color: #667085;
   font-size: 15px;
   font-weight: 850;
   min-width: 0;
@@ -742,13 +742,13 @@
 }
 
 .appointment-payment__accepted-note strong {
-  color: #5f9652;
+  color: var(--color-action);
   font-size: 13px;
   font-weight: 950;
 }
 
 .appointment-payment__accepted-note span {
-  color: #6fa965;
+  color: #6ba15a;
   font-size: 13px;
   font-weight: 700;
 }
@@ -765,7 +765,7 @@
 }
 
 .appointment-payment__payment-panel h2 {
-  color: #050505;
+  color: #000000;
   font-size: 38px;
   font-weight: 950;
   line-height: 1;
@@ -773,7 +773,7 @@
 }
 
 .appointment-payment__payment-panel header p {
-  color: #7a8492;
+  color: #7b8490;
   font-size: 16px;
   font-weight: 650;
   line-height: 1.45;
@@ -782,8 +782,8 @@
 }
 
 .appointment-payment__simulation-note {
-  color: #775018;
-  background: #fff4db;
+  color: var(--color-brand);
+  background: #fff5dc;
   border: 1px solid #e9d19b;
   border-radius: 12px;
   font-size: 13px;
@@ -810,8 +810,8 @@
 }
 
 .appointment-payment__delivery-address > small {
-  color: #9aa5b5;
-  font-size: 10px;
+  color: #98a2b3;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -819,10 +819,10 @@
 
 .appointment-payment__delivery-address p {
   align-items: center;
-  background: #f7f8fa;
-  border: 1px solid #e6e9ee;
+  background: #ffffff;
+  border: 1px solid #edf0f4;
   border-radius: 14px;
-  color: #596579;
+  color: #5d6675;
   display: grid;
   font-size: 12px;
   gap: 10px;
@@ -841,7 +841,7 @@
 .appointment-payment__method {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e6e9ee;
+  border: 1px solid #edf0f4;
   border-radius: 15px;
   box-shadow: 0 8px 18px rgba(15, 23, 42, 0.03);
   color: #111318;
@@ -863,7 +863,7 @@
 }
 
 .appointment-payment__method:hover {
-  border-color: #c9a783;
+  border-color: #cda987;
   box-shadow: 0 14px 28px rgba(149, 93, 36, 0.12);
   transform: translateY(-1px);
 }
@@ -921,7 +921,7 @@
 }
 
 .appointment-payment__method small {
-  color: #adb5c2;
+  color: #a8b0bd;
   display: block;
   font-size: 12px;
   font-weight: 700;
@@ -930,7 +930,7 @@
 }
 
 .appointment-payment__method i {
-  border: 2px solid #d9dee5;
+  border: 2px solid #d9dee7;
   border-radius: 50%;
   height: 19px;
   justify-self: end;
@@ -954,7 +954,7 @@
 }
 
 .appointment-payment__total-card {
-  background: #f8f9fb;
+  background: #ffffff;
   border-radius: 14px;
   display: grid;
   margin: 0 0 22px;
@@ -970,7 +970,7 @@
 }
 
 .appointment-payment__total-card div:last-child {
-  border-top: 1px solid #e9edf2;
+  border-top: 1px solid #edf0f4;
   margin-top: 8px;
   min-height: 46px;
   padding-top: 10px;
@@ -982,13 +982,13 @@
 }
 
 .appointment-payment__total-card dt {
-  color: #8a93a1;
+  color: #8c96a8;
   font-size: 13px;
   font-weight: 750;
 }
 
 .appointment-payment__total-card dd {
-  color: #9d642b;
+  color: #9b6429;
   font-size: 14px;
   font-weight: 950;
   text-align: right;
@@ -996,27 +996,27 @@
 
 .appointment-payment__total-card div:last-child dt,
 .appointment-payment__total-card div:last-child dd {
-  color: #17181d;
+  color: #111318;
   font-size: 16px;
   font-weight: 950;
 }
 
 .appointment-payment__total-card div:last-child dd {
-  color: #9d642b;
+  color: #9b6429;
 }
 
 .appointment-payment__total-muted {
-  color: #a7afbb !important;
+  color: #a8b0bd !important;
   text-decoration: line-through;
 }
 
 .appointment-payment__total-saving {
-  color: #4f883a !important;
+  color: var(--color-action) !important;
 }
 
 .appointment-payment__provider-line {
   align-items: center;
-  border-top: 1px solid #f0f2f5;
+  border-top: 1px solid #edf0f4;
   display: grid;
   gap: 13px;
   grid-template-columns: 52px minmax(0, 1fr) auto;
@@ -1044,7 +1044,7 @@
 
 .appointment-payment__provider-avatar em {
   align-items: center;
-  background: #955d24;
+  background: var(--color-brand);
   color: #ffffff;
   display: inline-flex;
   font-style: normal;
@@ -1053,7 +1053,7 @@
 }
 
 .appointment-payment__provider-line strong {
-  color: #242630;
+  color: #2a2d35;
   display: block;
   font-size: 17px;
   font-weight: 950;
@@ -1061,7 +1061,7 @@
 }
 
 .appointment-payment__provider-line small {
-  color: #9aa3af;
+  color: #98a2b3;
   display: block;
   font-size: 13px;
   font-weight: 700;
@@ -1073,7 +1073,7 @@
 }
 
 .appointment-payment__provider-line b {
-  color: #f4b400;
+  color: #f5b400;
   margin-right: 4px;
 }
 
@@ -1095,9 +1095,9 @@
 .appointment-payment__contact {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #efe3d7;
+  border: 1px solid #eadfd6;
   border-radius: 13px;
-  color: #9d642b;
+  color: #9b6429;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -1126,7 +1126,7 @@
 
 .appointment-payment__pay {
   align-items: center;
-  background: #4f883a;
+  background: var(--color-action);
   border: 0;
   box-shadow: 0 12px 22px rgba(79, 136, 58, 0.22);
   color: #ffffff;
@@ -1139,12 +1139,12 @@
 }
 
 .appointment-payment__pay:not(:disabled):hover {
-  background: #477b34;
+  background: var(--color-action);
   transform: translateY(-1px);
 }
 
 .appointment-payment__cancel {
-  background: #050505;
+  background: #000000;
   margin-top: 14px;
 }
 
@@ -1170,7 +1170,7 @@
   }
 
   .appointment-payment__secure {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .appointment-payment__content {
@@ -1199,7 +1199,7 @@
   }
 
   .appointment-payment__summary-panel h1 {
-    font-size: 30px;
+    font-size: var(--title-page);
     margin: 14px 0 22px;
   }
 
@@ -1214,7 +1214,7 @@
 
   .appointment-payment__payment-panel {
     border-left: 0;
-    border-top: 1px solid #edf0f3;
+    border-top: 1px solid #edf0f4;
     padding: 30px 18px 22px;
   }
 
@@ -1296,7 +1296,7 @@
 
   .appointment-payment__back,
   .appointment-payment__secure {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .appointment-payment__method {
@@ -1313,7 +1313,7 @@
   }
 
   .appointment-payment__confirmed-heading h1 {
-    font-size: clamp(25px, 7.1vw, 30px);
+    font-size: var(--title-page);
   }
 
   .appointment-payment__confirmed-card {

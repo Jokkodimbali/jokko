@@ -3,12 +3,12 @@
 }
 
 .appointments-page {
-  --appointment-brand: var(--color-brand, #865221);
+  --appointment-brand: var(--color-brand);
   --appointment-brand-soft: var(--color-brand-soft, #fff3e5);
   --appointment-ink: #172433;
-  --appointment-muted: #65717c;
-  --appointment-border: #e1e5e8;
-  --appointment-page: #f5f7f8;
+  --appointment-muted: #697680;
+  --appointment-border: #edf0f4;
+  --appointment-page: #ffffff;
   --appointment-surface: #fff;
   background: var(--appointment-page);
   color: var(--appointment-ink);
@@ -47,7 +47,7 @@
 .mini-calendar__eyebrow {
   color: var(--appointment-brand);
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   margin-bottom: 7px;
@@ -55,8 +55,8 @@
 }
 
 .appointments-heading h1 {
-  color: var(--appointment-ink);
-  font-size: clamp(25px, 2.6vw, 34px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.15;
@@ -180,7 +180,7 @@
 }
 
 .mini-calendar__eyebrow {
-  font-size: 9px;
+  font-size: 12px;
   margin-bottom: 5px;
 }
 
@@ -206,8 +206,8 @@
 }
 
 .mini-calendar__weekdays {
-  color: #7b8791;
-  font-size: 10px;
+  color: #78838a;
+  font-size: 12px;
   font-weight: 600;
   margin-bottom: 8px;
 }
@@ -272,11 +272,11 @@
   border-radius: 999px;
   color: #fff;
   display: inline-flex;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
-  height: 15px;
+  height: 18px;
   justify-content: center;
-  min-width: 15px;
+  min-width: 18px;
   padding: 0 3px;
   position: absolute;
   right: -3px;
@@ -284,7 +284,7 @@
 }
 
 .mini-calendar__selection {
-  background: #f7f8f8;
+  background: #ffffff;
   border-radius: 12px;
   display: grid;
   gap: 10px;
@@ -298,7 +298,7 @@
 
 .mini-calendar__selection p {
   color: var(--appointment-muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   margin: 0;
 }
@@ -310,7 +310,7 @@
   color: var(--appointment-brand);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   justify-self: start;
   padding: 0;
@@ -356,10 +356,10 @@
 
 .appointments-search {
   align-items: center;
-  background: #fbfcfc;
+  background: #ffffff;
   border: 1px solid var(--appointment-border);
   border-radius: 12px;
-  color: #77838d;
+  color: #78838a;
   display: flex;
   flex: 0 1 370px;
   gap: 10px;
@@ -384,15 +384,15 @@
 }
 
 .appointments-search input::placeholder {
-  color: #84909a;
+  color: #8294a3;
 }
 
 .appointments-search button {
   align-items: center;
-  background: #eef1f2;
+  background: #edf0f4;
   border: 0;
   border-radius: 50%;
-  color: #64717a;
+  color: #697680;
   cursor: pointer;
   display: inline-flex;
   font-size: 19px;
@@ -410,8 +410,8 @@
 }
 
 .appointments-tabs {
-  background: #f2f4f5;
-  border: 1px solid #e8ebed;
+  background: #edf0f4;
+  border: 1px solid #edf0f4;
   border-radius: 12px;
   display: inline-flex;
   max-width: 100%;
@@ -423,7 +423,7 @@
   background: transparent;
   border: 0;
   border-radius: 9px;
-  color: #65717c;
+  color: #697680;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -444,11 +444,11 @@
 
 .appointments-tabs__button span {
   align-items: center;
-  background: #e8ecee;
+  background: #edf0f4;
   border-radius: 999px;
-  color: #64717a;
+  color: #697680;
   display: inline-flex;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   height: 21px;
   justify-content: center;
@@ -475,7 +475,7 @@
   color: #5f6b76;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   min-height: 33px;
   padding: 0 12px;
@@ -486,7 +486,7 @@
 }
 
 .appointments-periods button:hover {
-  border-color: #c8b19b;
+  border-color: #bda895;
   color: var(--appointment-brand);
 }
 
@@ -500,7 +500,7 @@
   align-items: center;
   background: var(--appointment-brand-soft);
   border-radius: 11px;
-  color: #694927;
+  color: #5f421f;
   display: flex;
   flex-wrap: wrap;
   font-size: 12px;
@@ -536,16 +536,16 @@
 }
 
 .appointments-feedback--success {
-  background: #edf8f1;
-  border: 1px solid #cce8d5;
+  background: #ecfdf3;
+  border: 1px solid #d8edd6;
   color: #226a47;
 }
 
 .appointments-feedback--error,
 .appointments-state--error {
-  background: #fff3f1;
-  border: 1px solid #f0d1ca;
-  color: #a63c31;
+  background: #fff0ee;
+  border: 1px solid #f1cbc6;
+  color: #a8322a;
 }
 
 .appointments-list {
@@ -557,7 +557,7 @@
 .appointments-state {
   align-items: center;
   background: var(--appointment-surface);
-  border: 1px dashed #d6dde1;
+  border: 1px dashed #cfd3d8;
   color: var(--appointment-muted);
   display: flex;
   flex-direction: column;
@@ -582,7 +582,7 @@
 }
 
 .appointments-state--error strong {
-  color: #a63c31;
+  color: #a8322a;
   margin-top: 0;
 }
 
@@ -603,7 +603,7 @@
 
 .appointments-state__spinner {
   animation: appointments-spin 850ms linear infinite;
-  border: 3px solid #e5e9eb;
+  border: 3px solid #edf0f4;
   border-radius: 50%;
   border-top-color: var(--appointment-brand);
   height: 28px;
@@ -631,7 +631,7 @@
 }
 
 .appointment-group__head h3 {
-  color: #4b5862;
+  color: #4b575f;
   font-size: 13px;
   font-weight: 700;
   margin: 0;
@@ -639,8 +639,8 @@
 }
 
 .appointment-group__head span {
-  color: #7b8790;
-  font-size: 11px;
+  color: #78838a;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -664,7 +664,7 @@
 }
 
 .appointment-row:hover {
-  border-color: #cfd8dc;
+  border-color: #cbd9df;
   box-shadow: 0 7px 20px rgb(23 36 51 / 6%);
 }
 
@@ -675,17 +675,17 @@
 
 .appointment-row--green {
   --appointment-status: #16845c;
-  --appointment-status-soft: #eaf6f0;
+  --appointment-status-soft: #edf3e9;
 }
 
 .appointment-row--red {
-  --appointment-status: #b13b31;
-  --appointment-status-soft: #fff1ef;
+  --appointment-status: #b33f34;
+  --appointment-status-soft: #fff0ee;
 }
 
 .appointment-row--neutral {
-  --appointment-status: #69747d;
-  --appointment-status-soft: #f0f2f3;
+  --appointment-status: #697680;
+  --appointment-status-soft: #edf0f4;
 }
 
 .appointment-row__avatar {
@@ -764,10 +764,10 @@
 }
 
 .appointment-row__titleline small {
-  background: #f1f3f4;
+  background: #edf0f4;
   border-radius: 999px;
-  color: #5e6a73;
-  font-size: 9px;
+  color: #5f6b76;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   padding: 4px 7px;
@@ -790,7 +790,7 @@
   color: var(--appointment-status);
   display: inline-flex;
   flex: 0 0 auto;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   gap: 5px;
   min-height: 27px;
@@ -815,7 +815,7 @@
   color: #697680;
   display: flex;
   flex-wrap: wrap;
-  font-size: 11px;
+  font-size: 12px;
   gap: 7px 17px;
 }
 
@@ -832,7 +832,7 @@
 
 .appointment-row__footer {
   align-items: center;
-  border-top: 1px solid #eef0f1;
+  border-top: 1px solid #edf0f4;
   display: flex;
   flex-wrap: wrap;
   gap: 13px 18px;
@@ -868,7 +868,7 @@
   border-radius: 10px;
   display: inline-flex;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   gap: 6px;
   justify-content: center;
@@ -892,12 +892,12 @@
 .appointment-row__ghost {
   background: #fff;
   border: 1px solid var(--appointment-border);
-  color: #45525c;
+  color: #4b575f;
 }
 
 .appointment-row__ghost:hover {
-  background: #f6f8f8;
-  border-color: #cbd3d8;
+  background: #f2f6f4;
+  border-color: #cfd3d8;
 }
 
 .appointment-row__cancel,
@@ -908,8 +908,8 @@
 
 .appointment-row__cancel {
   background: #fff;
-  border: 1px solid #ead2ce;
-  color: #a53e34;
+  border: 1px solid #ecd5ce;
+  color: #a8322a;
 }
 
 .appointment-row__cancel:disabled {
@@ -918,9 +918,9 @@
 }
 
 .appointment-row__refund {
-  background: #f3f5f6;
-  border: 1px solid #dbe0e3;
-  color: #344451;
+  background: #edf0f4;
+  border: 1px solid #dedede;
+  color: #34414d;
 }
 
 .appointment-row__refund[data-payment-method='WAVE'] {
@@ -936,8 +936,8 @@
 }
 
 .appointment-row__refund[data-payment-method='CARTE'] {
-  background: #25364c;
-  border-color: #25364c;
+  background: #263142;
+  border-color: #263142;
   color: #fff;
 }
 
@@ -962,16 +962,16 @@
 }
 
 .appointment-row__dispute {
-  background: #fff8f2;
+  background: #fffaf4;
   border: 1px solid #ead7c4;
-  color: #805020;
+  color: var(--color-brand);
 }
 
 .appointment-row__refunded {
-  background: #edf8f1;
-  border: 1px solid #cce8d5;
+  background: #ecfdf3;
+  border: 1px solid #d8edd6;
   color: #226a47;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .appointments-page button:focus-visible,
@@ -1091,7 +1091,7 @@
   }
 
   .appointments-summary__card div span {
-    font-size: 9px;
+    font-size: 12px;
     line-height: 1.25;
   }
 
@@ -1142,7 +1142,7 @@
   }
 
   .appointments-tabs__button {
-    font-size: 11px;
+    font-size: 12px;
     gap: 5px;
     min-width: 0;
     padding-inline: 6px;
@@ -1155,7 +1155,7 @@
   }
 
   .appointments-periods button {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.2;
     min-height: 36px;
     padding: 4px 6px;
@@ -1226,11 +1226,11 @@
   }
 
   .appointment-row__titleline span {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .appointment-row__titleline small {
-    font-size: 8px;
+    font-size: 12px;
     padding: 3px 6px;
   }
 
@@ -1239,14 +1239,14 @@
   }
 
   .appointment-row__badge {
-    font-size: 9px;
+    font-size: 12px;
     min-height: 23px;
   }
 
   .appointment-row__meta {
     align-items: flex-start;
     flex-direction: column;
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
 
@@ -1275,7 +1275,7 @@
   .appointment-row__refund,
   .appointment-row__dispute,
   .appointment-row__refunded {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 37px;
     padding: 4px 6px;
     text-align: center;
@@ -1310,5 +1310,25 @@
   .appointments-state__spinner {
     animation: none;
     transition: none;
+  }
+}
+
+// On phones the top bar already shows this title and subtitle: keep the h1 for screen readers only.
+@media (max-width: 1023px) {
+  .appointments-heading__eyebrow,
+  .appointments-heading p {
+    display: none;
+  }
+
+  .appointments-heading h1 {
+    border: 0;
+    clip: rect(0 0 0 0);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
   }
 }

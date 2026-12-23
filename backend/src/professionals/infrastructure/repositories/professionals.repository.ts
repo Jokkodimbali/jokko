@@ -136,6 +136,7 @@ type RawProfessionalProfile = {
     adresse: string | null;
     urlAvatar: string | null;
     estActif: boolean;
+    role?: string;
   };
 };
 
@@ -738,6 +739,17 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
       return { status: 'profile_not_found' };
     }
 
+    if (
+      await this.hasOverlappingAvailability(
+        profileId,
+        input.dayOfWeek,
+        input.startTime,
+        input.endTime,
+      )
+    ) {
+      return { status: 'overlap' };
+    }
+
     const availability = await this.prisma.disponibilite.create({
       data: {
         profilProfessionnelId: profileId,
@@ -750,12 +762,46 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
     return { status: 'created', availability };
   }
 
+  /** Two active ranges of the same day must not overlap (they would double the slots). */
+  private async hasOverlappingAvailability(
+    profileId: string,
+    dayOfWeek: number,
+    startTime: Date,
+    endTime: Date,
+    ignoreAvailabilityId?: string,
+  ): Promise<boolean> {
+    const overlapping = await this.prisma.disponibilite.findFirst({
+      where: {
+        profilProfessionnelId: profileId,
+        jourSemaine: dayOfWeek,
+        estActive: true,
+        heureDebut: { lt: endTime },
+        heureFin: { gt: startTime },
+        ...(ignoreAvailabilityId ? { id: { not: ignoreAvailabilityId } } : {}),
+      },
+      select: { id: true },
+    });
+    return overlapping !== null;
+  }
+
   async updateAvailability(
     input: UpdateAvailabilityInput,
   ): Promise<UpdateAvailabilityResult> {
     const profileId = await this.getProfileIdByUserId(input.utilisateurId);
     if (!profileId) {
       return { status: 'profile_not_found' };
+    }
+
+    if (
+      await this.hasOverlappingAvailability(
+        profileId,
+        input.dayOfWeek,
+        input.startTime,
+        input.endTime,
+        input.availabilityId,
+      )
+    ) {
+      return { status: 'overlap' };
     }
 
     const updated = await this.prisma.disponibilite.updateMany({
@@ -901,6 +947,8 @@ export class ProfessionalsRepository implements ProfessionalsRepositoryPort {
             adresse: profile.utilisateur.adresse,
             urlAvatar: profile.utilisateur.urlAvatar,
             estActif: profile.utilisateur.estActif,
+            // Lets the front send a doctor to the medical booking flow.
+            role: profile.utilisateur.role,
           }
         : {
             id: '',

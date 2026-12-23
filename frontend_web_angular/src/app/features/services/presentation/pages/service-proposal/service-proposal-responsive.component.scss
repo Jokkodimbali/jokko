@@ -12,7 +12,7 @@
 
 .service-proposal__state {
   align-items: center;
-  color: #33415b;
+  color: #344054;
   display: flex;
   font-size: 18px;
   font-weight: 850;
@@ -21,7 +21,7 @@
 }
 
 .service-proposal__state--error {
-  color: #a53a2b;
+  color: #a8322a;
 }
 
 @media (max-width: 900px) {
@@ -127,7 +127,7 @@
   }
 
   .service-proposal__closed-hero h1 {
-    font-size: 22px;
+    font-size: var(--title-flow);
   }
 
   .service-proposal__closed-party {
@@ -200,12 +200,12 @@
 
   .service-proposal__waiting-track {
     gap: 10px;
-    grid-template-columns: minmax(58px, 72px) minmax(64px, 1fr) minmax(58px, 72px);
+    grid-template-columns: minmax(58px, max-content) minmax(40px, 1fr) minmax(58px, 72px);
     padding-inline: 14px;
   }
 
   .service-proposal__waiting-party small {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .service-proposal__waiting-avatar,

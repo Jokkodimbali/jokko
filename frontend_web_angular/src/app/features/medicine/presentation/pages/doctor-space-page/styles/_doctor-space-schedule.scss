@@ -1,6 +1,6 @@
 .doctor-space__schedule {
-  background: #fffdf9;
-  border: 1px solid #ead8c6;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 22px;
   box-shadow: 0 14px 34px rgba(106, 65, 28, 0.08);
   display: grid;
@@ -20,7 +20,7 @@
 }
 
 .doctor-space__schedule > header h2 {
-  color: #1d130a;
+  color: #24170d;
   font-size: 22px;
   font-weight: 950;
   letter-spacing: 0;
@@ -29,7 +29,7 @@
 }
 
 .doctor-space__schedule > header p {
-  color: #925a30;
+  color: var(--color-brand);
   font-size: 14px;
   line-height: 1.45;
   margin: 0;
@@ -37,9 +37,9 @@
 
 .doctor-space__schedule-badge {
   align-items: center;
-  background: #fff1df;
+  background: #fff3e5;
   border-radius: 999px;
-  color: #9a5419;
+  color: var(--color-brand);
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 12px;
@@ -50,8 +50,8 @@
 }
 
 .doctor-space__day {
-  background: #fffbf6;
-  border: 1px solid #ead8c6;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 18px;
   display: grid;
   gap: 16px;
@@ -74,7 +74,7 @@
 }
 
 .doctor-space__day h3 {
-  color: #1d130a;
+  color: #24170d;
   font-size: 16px;
   font-weight: 950;
   letter-spacing: 0;
@@ -84,7 +84,7 @@
 
 .doctor-space__switch {
   align-items: center;
-  background: #f3e4d2;
+  background: #efe2d1;
   border: 0;
   border-radius: 999px;
   box-shadow: 0 2px 5px rgba(106, 65, 28, 0.14);
@@ -106,7 +106,7 @@
 }
 
 .doctor-space__switch--active {
-  background: #9a5419;
+  background: var(--color-brand);
 }
 
 .doctor-space__switch--active span {
@@ -115,10 +115,10 @@
 
 .doctor-space__add {
   align-items: center;
-  background: #fff0df;
+  background: #fff3e5;
   border: 0;
   border-radius: 999px;
-  color: #9a5419;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   font-size: 13px;
@@ -158,19 +158,19 @@
   background: #ffdfb7;
   border: 1px solid transparent;
   border-radius: 14px;
-  color: #8c4b17;
+  color: var(--color-brand);
   gap: 6px;
   min-height: 40px;
   padding: 0 10px 0 13px;
 }
 
 .doctor-space__slot label span:focus-within {
-  border-color: #9a5419;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(154, 84, 25, 0.12);
 }
 
 .doctor-space__slot label lucide-icon {
-  color: #9a5419;
+  color: var(--color-brand);
   flex: 0 0 auto;
 }
 
@@ -178,7 +178,7 @@
   appearance: none;
   background: transparent;
   border: 0;
-  color: #8c4b17;
+  color: var(--color-brand);
   font: inherit;
   font-size: 14px;
   font-weight: 900;
@@ -188,13 +188,13 @@
 
 .doctor-space__slot select option {
   background: #ffdfb7;
-  color: #8c4b17;
+  color: var(--color-brand);
   font-weight: 800;
 }
 
 .doctor-space__arrow,
 .doctor-space__remove {
-  color: #925a30;
+  color: var(--color-brand);
   font-size: 15px;
   font-weight: 900;
   line-height: 1;
@@ -214,7 +214,7 @@
 }
 
 .doctor-space__empty-slot {
-  color: #925a30;
+  color: var(--color-brand);
   font-size: 13px;
   font-style: italic;
   font-weight: 650;
@@ -222,18 +222,18 @@
 }
 
 .doctor-space__day--disabled {
-  background: #fffbf6;
+  background: #fffaf4;
   min-height: 58px;
   opacity: 0.72;
 }
 
 .doctor-space__day--disabled .doctor-space__day-main h3 {
-  color: #925a30;
+  color: var(--color-brand);
 }
 
 .doctor-space__available-slots {
-  background: #fffdf9;
-  border: 1px solid #ead8c6;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 22px;
   box-shadow: 0 12px 28px rgba(106, 65, 28, 0.08);
   display: grid;
@@ -249,14 +249,14 @@
 }
 
 .doctor-space__available-slots h3 {
-  color: #1d130a;
+  color: #24170d;
   font-size: 20px;
   font-weight: 950;
   margin: 0 0 4px;
 }
 
 .doctor-space__available-slots p {
-  color: #925a30;
+  color: var(--color-brand);
   font-size: 14px;
   font-weight: 650;
   margin: 0;
@@ -274,7 +274,7 @@
   background: #ffdfb7;
   border: 1px solid transparent;
   border-radius: 11px;
-  color: #8c4b17;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   font-size: 12px;
@@ -286,8 +286,8 @@
 .doctor-space__available-list button:hover,
 .doctor-space__available-list button:focus-visible,
 .doctor-space__available-choice--selected {
-  background: #9a5419 !important;
-  border-color: #9a5419 !important;
+  background: var(--color-brand) !important;
+  border-color: var(--color-brand) !important;
   color: #fff !important;
   outline: none;
 }

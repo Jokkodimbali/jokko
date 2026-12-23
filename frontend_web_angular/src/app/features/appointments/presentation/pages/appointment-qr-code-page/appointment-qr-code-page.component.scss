@@ -2,7 +2,7 @@
   display: block;
   min-height: 100vh;
   background: #fff;
-  color: #050505;
+  color: #000000;
   font-family: var(--font-app);
 }
 
@@ -64,7 +64,7 @@
 
 .parcel-qr__topbar nav button.is-active {
   background: #ffffff;
-  color: #050505;
+  color: #000000;
 }
 
 .parcel-qr__topbar h1 {
@@ -89,7 +89,7 @@
 
 .parcel-qr__card {
   background: #fff;
-  border: 1px solid #e6e6e6;
+  border: 1px solid #dedede;
   border-radius: 18px;
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
   padding: 26px;
@@ -98,9 +98,9 @@
 .parcel-qr__notice,
 .parcel-qr__side-notice {
   align-items: flex-start;
-  background: #dbe8ff;
+  background: #dbeaff;
   border-radius: 9px;
-  color: #267dff;
+  color: #2f80ed;
   display: flex;
   gap: 12px;
   line-height: 1.55;
@@ -127,7 +127,7 @@
 
 .parcel-qr__image {
   background: #fff;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #dedede;
   border-radius: 18px;
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
   display: block;
@@ -138,7 +138,7 @@
 }
 
 .parcel-qr__details {
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid #dedede;
   display: grid;
   gap: 14px;
   margin: 0;
@@ -153,14 +153,14 @@
 
 .parcel-qr__details dt {
   color: #a4a4a4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .parcel-qr__details dd {
-  color: #050505;
+  color: #000000;
   font-size: 13px;
   font-weight: 850;
   margin: 0;
@@ -169,7 +169,7 @@
 
 .parcel-qr__status {
   align-items: center;
-  background: #e8e8e8;
+  background: #dedede;
   border-radius: 8px;
   display: flex;
   font-size: 13px;
@@ -190,9 +190,9 @@
 .parcel-qr__download {
   align-items: center;
   background: #fff;
-  border: 1.5px solid #267dff;
+  border: 1.5px solid #2f80ed;
   border-radius: 8px;
-  color: #267dff;
+  color: #2f80ed;
   cursor: pointer;
   display: flex;
   font-size: 13px;
@@ -209,13 +209,13 @@
 }
 
 .parcel-qr__download:hover {
-  background: #eef5ff;
+  background: #e4edf6;
   box-shadow: 0 10px 22px rgba(38, 125, 255, 0.16);
   transform: translateY(-1px) scale(1.01);
 }
 
 .parcel-qr__manifest {
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid #dedede;
   display: grid;
   gap: 9px;
   margin-top: 18px;
@@ -224,7 +224,7 @@
 
 .parcel-qr__manifest h2,
 .parcel-qr__scanner h2 {
-  color: #050505;
+  color: #000000;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.1em;
@@ -241,17 +241,17 @@
 }
 
 .parcel-qr__manifest strong {
-  background: #f3f6fa;
+  background: #edf0f4;
   border-radius: 8px;
-  color: #050505;
-  font-size: 11px;
+  color: #000000;
+  font-size: 12px;
   font-weight: 900;
   justify-self: start;
   padding: 6px 9px;
 }
 
 .parcel-qr__manifest span {
-  color: #5f6673;
+  color: #5d6675;
   font-size: 12px;
   font-weight: 650;
   line-height: 1.4;
@@ -283,7 +283,7 @@
 .parcel-qr__step > span {
   align-items: center;
   background: #fff;
-  border: 1px solid #e3e3e3;
+  border: 1px solid #dedede;
   border-radius: 9px;
   display: inline-flex;
   height: 28px;
@@ -292,16 +292,16 @@
 }
 
 .parcel-qr__step small {
-  color: #a3a3a3;
+  color: #a4a4a4;
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.12em;
   margin-bottom: 4px;
 }
 
 .parcel-qr__step p {
-  color: #080808;
+  color: #000000;
   font-size: 13px;
   font-weight: 650;
   line-height: 1.55;
@@ -309,9 +309,9 @@
 }
 
 .parcel-qr__warning {
-  border-top: 1px solid #e5e5e5;
+  border-top: 1px solid #dedede;
   color: #a4a4a4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.6;
   margin: 27px 0 0;
@@ -319,7 +319,7 @@
 }
 
 .parcel-qr__scanner {
-  border: 1px solid #e5e5e5;
+  border: 1px solid #dedede;
   border-radius: 18px;
   display: grid;
   gap: 12px;
@@ -336,7 +336,7 @@
 }
 
 .parcel-qr__scanner textarea {
-  border: 1px solid #d8dde6;
+  border: 1px solid #d9dee7;
   border-radius: 12px;
   color: #111827;
   font: inherit;
@@ -348,7 +348,7 @@
 }
 
 .parcel-qr__scanner textarea:focus {
-  border-color: #568d42;
+  border-color: var(--color-action);
   box-shadow: 0 0 0 3px rgba(86, 141, 66, 0.12);
 }
 
@@ -368,7 +368,7 @@
 
 .parcel-qr__camera {
   align-items: center;
-  background: #111;
+  background: #000000;
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.32);
   display: flex;
@@ -399,7 +399,7 @@
 }
 
 .parcel-qr__corner {
-  border-color: #2f80ff;
+  border-color: #2f80ed;
   border-style: solid;
   height: 54px;
   position: absolute;
@@ -408,8 +408,8 @@
 }
 
 .parcel-qr__camera-error {
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
+  background: #fffaf4;
+  border: 1px solid #ffdfb7;
   border-radius: 10px;
   color: #9a3412 !important;
   padding: 10px 12px;
@@ -417,7 +417,7 @@
 
 .parcel-qr__camera-toggle {
   align-items: center;
-  background: #111111;
+  background: #000000;
   border: 0;
   border-radius: 11px;
   color: #ffffff;
@@ -462,7 +462,7 @@
 }
 
 .parcel-qr__scan-panel textarea {
-  border: 1px solid #e5e7eb;
+  border: 1px solid #edf0f4;
   border-radius: 10px;
   color: #111827;
   font: inherit;
@@ -481,7 +481,7 @@
 
 .parcel-qr__scan {
   align-items: center;
-  background: #568d42;
+  background: var(--color-action);
   border: 0;
   border-radius: 11px;
   color: #ffffff;
@@ -497,8 +497,8 @@
 }
 
 .parcel-qr__scan--ghost {
-  background: #f5f7f3;
-  color: #568d42;
+  background: #f2f6f4;
+  color: var(--color-action);
 }
 
 .parcel-qr__scanner-success,
@@ -511,12 +511,12 @@
 }
 
 .parcel-qr__scanner-success {
-  background: #edf8e9;
+  background: #eef9e9;
   color: #256f21;
 }
 
 .parcel-qr__scanner-error {
-  background: #fff1f2;
+  background: #fff0ee;
   color: #be123c;
 }
 
@@ -529,7 +529,7 @@
 }
 
 .parcel-qr__state--error {
-  color: #b91c1c;
+  color: #b42318;
 }
 
 @media (max-width: 900px) {

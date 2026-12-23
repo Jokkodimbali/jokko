@@ -83,6 +83,8 @@ export interface BackendProfessionalProfile {
     adresse: string | null;
     urlAvatar: string | null;
     estActif: boolean;
+    /** 'MEDECIN' sends the visitor to the medical booking flow. */
+    role?: string;
   };
 }
 

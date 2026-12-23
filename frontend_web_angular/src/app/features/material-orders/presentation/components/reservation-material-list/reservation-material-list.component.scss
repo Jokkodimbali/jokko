@@ -6,7 +6,7 @@
   margin: 20px auto;
   padding: 24px;
   max-width: 1200px;
-  border: 1px solid #e6ded4;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   background: #fff;
   color: #26362e;
@@ -45,7 +45,7 @@ p {
 }
 .notice {
   padding: 12px;
-  background: #f5f8f3;
+  background: #f2f6f4;
   border-radius: 10px;
 }
 button {
@@ -69,7 +69,7 @@ input:focus-visible {
   outline-offset: 3px;
 }
 .secondary {
-  background: #f0f3ef;
+  background: #f2f6f4;
   color: #356644;
 }
 ul {
@@ -81,7 +81,7 @@ li {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0;
-  border-bottom: 1px solid #edf0eb;
+  border-bottom: 1px solid #f2f6f4;
 }
 li span {
   overflow-wrap: anywhere;
@@ -121,8 +121,8 @@ input {
   font: inherit;
 }
 .remove {
-  background: #fff0ed;
-  color: #a63e30;
+  background: #fff0ee;
+  color: #a8322a;
   font-size: 18px;
 }
 footer {
@@ -136,7 +136,7 @@ footer {
   color: #356644;
 }
 .error {
-  color: #a63e30;
+  color: #a8322a;
 }
 @media (max-width: 520px) {
   .materials {

@@ -903,6 +903,19 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     this.clientBookingStep.set('DETAILS');
   }
 
+  // A fixed price has nothing to negotiate: the details form books directly.
+  protected continueClientBooking(): void {
+    if (!this.isFixedPriceService()) {
+      this.goToClientPriceStep();
+      return;
+    }
+    if (!this.validateClientDetailsStep()) {
+      this.feedback.info('Complétez tous les champs avant de réserver.');
+      return;
+    }
+    this.submitProposal();
+  }
+
   protected goToClientPriceStep(): void {
     if (!this.validateClientDetailsStep()) {
       this.feedback.info('Complétez tous les champs de la partie 1 avant de continuer.');
@@ -1974,8 +1987,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
         clientLongitude: this.appointmentAddressCoordinate()?.longitude ?? null,
         dureeMinutes: draft.dureeMinutes,
         notes: this.reservationBuilder.joinLimitedNotes([
-          `Montant affiche: ${this.formatAmount(draft.amount)} FCFA.`,
-          `Paiement choisi: ${draft.paymentMethod}.`,
+          `Montant affiché: ${this.formatAmount(draft.amount)} FCFA.`,
           ...this.reservationLocationNotes(),
         ]),
       })
@@ -2310,20 +2322,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       this.address.set(proposal.adresseClientProposee.trim());
     }
 
-    if (this.restoreAcceptedReservationFromProposal(proposal)) {
-      this.stopProposalRefresh();
-      return;
-    }
-
-    if (
-      !this.isProviderProposalMode &&
-      proposal.statut === 'ACCEPTEE' &&
-      previous?.statut !== 'ACCEPTEE' &&
-      !proposal.reservationId &&
-      !this.isRespondingToCounterOffer()
-    ) {
-      this.isRespondingToCounterOffer.set(true);
-      this.createReservationFromAcceptedNegotiation(proposal);
+    if (this.continueAcceptedProposal(proposal, previous?.statut !== 'ACCEPTEE')) {
       return;
     }
 
@@ -2489,6 +2488,19 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
         : of(null),
     }).subscribe({
       next: ({ detail, proposal, user }) => {
+        // New client booking with a doctor: the medical flow asks for the type
+        // (consultation / teleconsultation) and patient details, which this page cannot.
+        if (
+          detail.profile.utilisateur?.role === 'MEDECIN' &&
+          !this.isProviderProposalMode &&
+          !proposal
+        ) {
+          void this.router.navigate(['/medecine', this.profileId, 'rendez-vous'], {
+            queryParams: { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') },
+            replaceUrl: true,
+          });
+          return;
+        }
         this.detail.set(detail);
         this.startAvailabilityRealtime(detail.profile.id);
         if (proposal) {
@@ -2779,6 +2791,30 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     }
 
     this.loadMaterialQuotes(proposal.id);
+    // Opened on an offer that is already accepted (from a notification, for
+    // example): go on to the reservation and its payment instead of waiting.
+    this.continueAcceptedProposal(proposal, true);
+  }
+
+  // An accepted price moves the client on: back to its reservation, or a new
+  // reservation then the payment page. Returns true when it took over.
+  private continueAcceptedProposal(proposal: NegotiationView, canCreate: boolean): boolean {
+    if (this.restoreAcceptedReservationFromProposal(proposal)) {
+      this.stopProposalRefresh();
+      return true;
+    }
+    if (
+      canCreate &&
+      !this.isProviderProposalMode &&
+      proposal.statut === 'ACCEPTEE' &&
+      !proposal.reservationId &&
+      !this.isRespondingToCounterOffer()
+    ) {
+      this.isRespondingToCounterOffer.set(true);
+      this.createReservationFromAcceptedNegotiation(proposal);
+      return true;
+    }
+    return false;
   }
 
   private syncNegotiationUrl(proposal: NegotiationView): void {

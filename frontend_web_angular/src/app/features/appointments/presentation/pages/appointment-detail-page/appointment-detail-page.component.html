@@ -1,4 +1,5 @@
 ﻿<main class="appointment-detail">
+  <h1 class="visually-hidden" *ngIf="detailUiState() !== 'closed'">Détail du rendez-vous</h1>
   <section
     class="appointment-detail__state appointment-detail__state--error"
     *ngIf="!isLoading() && errorMessage()"
@@ -667,13 +668,15 @@
                 [disabled]="
                   isUpdatingStatus() ||
                   isPreparingTeleconsultationCall() ||
-                  appointment.status !== 'PAYEE_SEQUESTRE'
+                  appointment.status !== 'PAYEE_SEQUESTRE' ||
+                  !isStartWindowOpen()
                 "
                 (click)="enterTeleconsultationWaitingRoom(appointment)"
               >
                 <lucide-icon name="phone" size="18" />
                 Entrer en consultation maintenant
               </button>
+              <p class="appointment-detail__start-hint" *ngIf="startWindowHint() as hint">{{ hint }}</p>
             </div>
           </article>
         </section>
@@ -1534,8 +1537,14 @@
               [disabled]="isUpdatingStatus() || !canProviderStartWork()"
             >
               <lucide-icon name="circle-check" size="16" [strokeWidth]="2.8"></lucide-icon>
-              Commencer la prestation
+              {{ isMedicalAppointment() ? 'Commencer la consultation' : 'Commencer la prestation' }}
             </button>
+            <p
+              class="appointment-detail__start-hint"
+              *ngIf="canShowProviderStartAction() && startWindowHint() as hint"
+            >
+              {{ hint }}
+            </p>
           </ng-container>
         </div>
         <div
@@ -1614,7 +1623,7 @@
             <lucide-icon name="clock-3" size="16" [strokeWidth]="2.4"></lucide-icon>
             {{ hasActiveTrackingNavigation() ? routeEtaLabel() : 'Prêt' }}
           </strong>
-          <em *ngIf="hasActiveTrackingNavigation()">
+          <em *ngIf="hasActiveTrackingNavigation() && routeRemainingBadgeLabel() !== 'GPS'">
             {{ routeRemainingBadgeLabel() }}
           </em>
           <em>
@@ -1694,6 +1703,7 @@
         </button>
 
         <app-reservation-material-list
+          *ngIf="!isMedicalAppointment()"
           [reservationId]="appointment.id"
           [status]="appointment.status"
           [isProvider]="false"
@@ -1803,6 +1813,7 @@
           </div>
 
           <app-reservation-material-list
+            *ngIf="!isMedicalAppointment()"
             class="appointment-detail__summary-materials"
             [reservationId]="appointment.id"
             [status]="appointment.status"

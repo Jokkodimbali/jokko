@@ -255,8 +255,9 @@ export class InvoicesService {
     }
   }
 
+  // Readable number derived from the id: stable across downloads, 10 characters.
   private reference(prefix: string, id: string): string {
-    return `JD-${prefix}-${id.toUpperCase()}`;
+    return `JD-${prefix}-${id.replaceAll('-', '').slice(0, 10).toUpperCase()}`;
   }
 
   private party(person: Person) {

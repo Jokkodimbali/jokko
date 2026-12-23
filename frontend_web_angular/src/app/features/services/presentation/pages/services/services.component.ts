@@ -271,7 +271,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
     },
     {
       value: 'TRANSPORT_COLIS',
-      label: 'Trajet personnalise',
+      label: 'Trajet personnalisé',
       imageUrl: '/mode travel/livraisonde_colis-removebg-preview.png',
       tone: 'route' as const,
     },
@@ -1401,7 +1401,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       case 'CLIENT_SE_DEPLACE':
         return 'Vous vous déplacez chez lui';
       case 'TRANSPORT_COLIS':
-        return 'Trajet personnalise';
+        return 'Trajet personnalisé';
       case 'PRESTATAIRE_SE_DEPLACE':
       default:
         return 'Il se déplace chez vous';
@@ -1409,7 +1409,9 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   providerProfileCommands(provider: Professional): unknown[] {
-    return ['/services', provider.id];
+    return provider.profileType === 'MEDECIN'
+      ? ['/medecine', provider.id]
+      : ['/services', provider.id];
   }
 
   providerActionLabel(provider: Professional): string {
@@ -1502,7 +1504,9 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       .map((service) => ({
         id: service.id,
         name: service.name,
-        imageUrl: service.urlImage?.trim() || null,
+        // A thumbnail that already failed to load falls back to the initials:
+        // retrying it would loop (error -> redraw -> new request -> error).
+        imageUrl: this.visibleImageUrl(service.urlImage),
       }));
   }
 

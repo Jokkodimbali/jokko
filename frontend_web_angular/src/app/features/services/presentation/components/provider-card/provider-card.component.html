@@ -121,7 +121,7 @@
 
         <div class="provider-card__service-thumbs" aria-label="Services proposés">
           <button
-            *ngFor="let service of serviceVisuals"
+            *ngFor="let service of serviceVisuals; trackBy: trackByServiceId"
             type="button"
             [class.provider-card__service-thumb--active]="selected.id === service.id"
             (click)="selectService($event, service)"

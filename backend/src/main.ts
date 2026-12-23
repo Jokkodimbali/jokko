@@ -11,7 +11,11 @@ import { AppModule } from './app.module';
 import { ApiExceptionFilter } from './core/http/api-exception.filter';
 import { buildValidationException } from './core/http/validation-exception.factory';
 import { API_DOCS } from './core/messages/api-docs.messages';
-import { buildCorsOptions, parseCorsOrigins } from './core/config/cors.config';
+import {
+  buildCorsOptions,
+  effectiveCorsOrigins,
+  parseCorsOrigins,
+} from './core/config/cors.config';
 import { isAllowedCookieMutation } from './core/http/cookie-csrf';
 
 function applyCorsHeaders(
@@ -56,7 +60,11 @@ async function bootstrap() {
     rawBody: true,
   });
   const configService = app.get(ConfigService);
-  const configuredCorsOrigins = configService.get<string>('CORS_ORIGINS', '');
+  // Same trusted list as enableCors below (local front included outside production).
+  const configuredCorsOrigins = effectiveCorsOrigins({
+    nodeEnv: configService.get<string>('NODE_ENV', 'development'),
+    corsOrigins: configService.get<string>('CORS_ORIGINS', ''),
+  }).join(',');
 
   app.set('trust proxy', configService.get<boolean>('TRUST_PROXY', true));
   app.use((request: Request, response: Response, next: NextFunction) => {

@@ -51,6 +51,7 @@ describe('ReservationCommandService', () => {
   const buildService = (overrides?: {
     reservation?: Reservation;
     professionalId?: string;
+    env?: Record<string, string>;
   }) => {
     const reservationsRepository = {
       findById: jest
@@ -187,7 +188,9 @@ describe('ReservationCommandService', () => {
         } as never,
         realtimeEvents as never,
         reservationQueryService as never,
-        { get: jest.fn().mockReturnValue('mock') } as never,
+        {
+          get: jest.fn((key: string) => overrides?.env?.[key] ?? 'mock'),
+        } as never,
       ),
       reservationsRepository,
       professionalsRepository,
@@ -316,6 +319,21 @@ describe('ReservationCommandService', () => {
         newDateTime: new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString(),
       }),
     ).rejects.toThrow();
+  });
+
+  it('refuses to start a teleconsultation days before its time slot', async () => {
+    const { service, reservationsRepository } = buildService({
+      reservation: buildReservation({
+        typeConsultation: 'TELECONSULTATION',
+        dateHeure: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+      professionalId: 'professional-id',
+    });
+
+    await expect(
+      service.startReservation(doctorUser, 'reservation-id'),
+    ).rejects.toMatchObject({ code: 'RESERVATION_TOO_EARLY_TO_START' });
+    expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 
   it('starts a teleconsultation without requiring GPS tracking or arrival', async () => {
@@ -468,6 +486,21 @@ describe('ReservationCommandService', () => {
     expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 
+  it('requires a captured payment to mark as paid in production, even with simulated payments', async () => {
+    const { service, reservationsRepository, prisma } = buildService({
+      reservation: buildReservation({ statut: 'CONFIRMEE' }),
+      env: { NODE_ENV: 'production', PAYMENT_GATEWAY_MODE: 'mock' },
+    });
+    Object.assign(prisma.paiement, {
+      findUnique: jest.fn().mockResolvedValue(null),
+    });
+
+    await expect(
+      service.markAsPaid(clientUser, 'reservation-id'),
+    ).rejects.toThrow('RESERVATIONS_PAYMENT_NOT_CAPTURED');
+    expect(reservationsRepository.update).not.toHaveBeenCalled();
+  });
+
   it('marks the pending payment as successful when the client confirms the simulated payment', async () => {
     const { service, reservationsRepository, prisma } = buildService({
       reservation: buildReservation({
@@ -549,6 +582,148 @@ describe('ReservationCommandService', () => {
     ).rejects.toThrow("Ce motif n'est pas disponible en téléconsultation");
   });
 
+  describe('hours published by the professional', () => {
+    const command = {
+      professionnelId: 'professional-id',
+      serviceId: 'service-id',
+      dateHeure: '2030-06-20T03:00:00.000Z',
+      adresseClient: 'Dakar Plateau',
+      dureeMinutes: 60,
+    };
+
+    it('refuses a direct booking outside the published hours', async () => {
+      const { service, reservationQueryService, reservationsRepository } =
+        buildService();
+      reservationQueryService.checkAvailability.mockResolvedValueOnce({
+        available: false,
+        withinAvailability: false,
+        hasConflict: false,
+      });
+
+      await expect(
+        service.createReservation(clientUser, command),
+      ).rejects.toThrow('ne fait pas partie des disponibilités');
+      expect(reservationsRepository.save).not.toHaveBeenCalled();
+      expect(reservationQueryService.checkAvailability).toHaveBeenCalledWith({
+        professionalId: 'professional-id',
+        dateHeure: '2030-06-20T03:00:00.000Z',
+        dureeMinutes: 60,
+      });
+    });
+
+    it('books when the slot is inside the published hours', async () => {
+      const { service, reservationsRepository } = buildService();
+
+      await service.createReservation(clientUser, {
+        ...command,
+        dateHeure: '2030-06-20T10:00:00.000Z',
+      });
+
+      expect(reservationsRepository.save).toHaveBeenCalled();
+    });
+  });
+
+  describe('address where the client is received', () => {
+    const clientTravels = {
+      id: 'service-id',
+      profilProfessionnelId: 'professional-id',
+      nom: 'Consultation générale',
+      prix: 10000,
+      estDisponible: true,
+      typePrix: 'FIXE',
+      modeDeplacement: 'CLIENT_SE_DEPLACE',
+    };
+    const professionalWith = (
+      adresse: string | null,
+      ville: string | null,
+    ) => ({
+      id: 'professional-id',
+      ville,
+      utilisateur: { id: 'professional-user-id', nom: 'Dr Sow', adresse },
+    });
+    const command = {
+      professionnelId: 'professional-id',
+      serviceId: 'service-id',
+      dateHeure: '2030-06-20T10:00:00.000Z',
+      adresseClient: 'Dakar Plateau',
+      dureeMinutes: 30,
+    };
+
+    it.each([
+      ['the signup placeholder', 'Adresse non renseignée', null],
+      [
+        'the signup placeholder in both fields',
+        'Adresse non renseignée',
+        'Adresse non renseignée',
+      ],
+      ['an empty address', '  ', ''],
+      ['no address at all', null, null],
+    ])(
+      'refuses a visit to a professional with %s',
+      async (_label, adresse, ville) => {
+        const { service, professionalsRepository } = buildService();
+        professionalsRepository.getServiceById.mockResolvedValueOnce(
+          clientTravels,
+        );
+        professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+          professionalWith(adresse, ville),
+        );
+
+        await expect(
+          service.createReservation(clientUser, command),
+        ).rejects.toThrow('pas encore renseigné l’adresse');
+      },
+    );
+
+    it('accepts a visit when the professional has an address or at least a city', async () => {
+      for (const [adresse, ville] of [
+        ['Avenue Pompidou, Dakar', null],
+        ['Adresse non renseignée', 'Dakar'],
+      ] as const) {
+        const { service, professionalsRepository } = buildService();
+        professionalsRepository.getServiceById.mockResolvedValueOnce(
+          clientTravels,
+        );
+        professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+          professionalWith(adresse, ville),
+        );
+
+        await expect(
+          service.createReservation(clientUser, command),
+        ).resolves.toBeDefined();
+      }
+    });
+
+    it('does not need an address when the professional travels or for a teleconsultation', async () => {
+      const travelling = buildService();
+      travelling.professionalsRepository.getServiceById.mockResolvedValueOnce({
+        ...clientTravels,
+        modeDeplacement: 'PRESTATAIRE_SE_DEPLACE',
+      });
+      travelling.professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+        professionalWith(null, null),
+      );
+      await expect(
+        travelling.service.createReservation(clientUser, command),
+      ).resolves.toBeDefined();
+
+      const tele = buildService();
+      tele.professionalsRepository.getServiceById.mockResolvedValueOnce({
+        ...clientTravels,
+        teleconsultationActive: true,
+      });
+      tele.professionalsRepository.findVerifiedById.mockResolvedValueOnce(
+        professionalWith(null, null),
+      );
+      await expect(
+        tele.service.createReservation(clientUser, {
+          ...command,
+          typeConsultation: 'TELECONSULTATION',
+        }),
+      ).resolves.toBeDefined();
+    });
+  });
+
   it('rejects a physical consultation for a teleconsultation-only motif', async () => {
     const { service, professionalsRepository } = buildService();
     professionalsRepository.getServiceById.mockResolvedValueOnce({
@@ -594,6 +769,22 @@ describe('ReservationCommandService', () => {
       }),
     );
   });
+
+  it.each(['CONFIRMEE', 'ANNULEE', 'NO_SHOW'] as const)(
+    'refuses a prescription on a %s consultation',
+    async (statut) => {
+      const { service, reservationsRepository } = buildService({
+        reservation: buildReservation({ statut }),
+      });
+
+      await expect(
+        service.saveMedicalPrescription(doctorUser, 'reservation-id', {
+          prescription: { treatments: ['Traitement test'] },
+        }),
+      ).rejects.toThrow('consultation payée');
+      expect(reservationsRepository.update).not.toHaveBeenCalled();
+    },
+  );
 
   it('prevents a provider from creating a medical prescription', async () => {
     const { service, reservationsRepository } = buildService({

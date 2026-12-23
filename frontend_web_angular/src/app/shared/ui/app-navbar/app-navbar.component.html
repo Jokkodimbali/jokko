@@ -157,7 +157,12 @@
           <header>
             <div>
               <strong>Notifications</strong>
-              <small>{{ unreadNotificationsCount() }} notification{{ unreadNotificationsCount() === 1 ? '' : 's' }} non lue{{ unreadNotificationsCount() === 1 ? '' : 's' }}</small>
+              <small
+                >{{ unreadNotificationsCount() }} notification{{
+                  unreadNotificationsCount() > 1 ? 's' : ''
+                }}
+                non lue{{ unreadNotificationsCount() > 1 ? 's' : '' }}</small
+              >
             </div>
             <a routerLink="/notifications" (click)="closeNotificationsMenu()">Tout voir</a>
           </header>
@@ -200,6 +205,7 @@
               <time *ngIf="notificationDate(notification)">{{
                 notificationDate(notification) | date: 'd MMM, HH:mm'
               }}</time>
+              <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay">Payer</em>
             </span>
           </button>
         </section>
@@ -408,7 +414,12 @@
     <header>
       <div>
         <strong>Notifications</strong>
-        <small>{{ unreadNotificationsCount() }} notification{{ unreadNotificationsCount() === 1 ? '' : 's' }} non lue{{ unreadNotificationsCount() === 1 ? '' : 's' }}</small>
+        <small
+          >{{ unreadNotificationsCount() }} notification{{
+            unreadNotificationsCount() > 1 ? 's' : ''
+          }}
+          non lue{{ unreadNotificationsCount() > 1 ? 's' : '' }}</small
+        >
       </div>
       <a routerLink="/notifications" (click)="closeNotificationsMenu()">Tout voir</a>
     </header>
@@ -449,6 +460,7 @@
         <time *ngIf="notificationDate(notification)">{{
           notificationDate(notification) | date: 'd MMM, HH:mm'
         }}</time>
+              <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay">Payer</em>
       </span>
     </button>
   </section>
@@ -608,7 +620,7 @@
       [title]="item.label"
     >
       <i><lucide-icon [name]="item.icon" size="22" [strokeWidth]="2.3"></lucide-icon></i>
-      <span>{{ item.label }}</span>
+      <span>{{ item.shortLabel ?? item.label }}</span>
     </a>
     <a routerLink="/messages" [class.app-navbar__bottom-nav-item--active]="isActive('/messages')">
       <i>

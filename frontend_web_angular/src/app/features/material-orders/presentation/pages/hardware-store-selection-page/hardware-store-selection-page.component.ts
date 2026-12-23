@@ -1,3 +1,4 @@
+import { AuthSessionService } from '../../../../../core/auth/auth-session.service';
 import {
   MERCHANT_MAP_IMAGES,
   applyMerchantAvatarStyle,
@@ -21,6 +22,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { finalize } from 'rxjs';
 import { BackNavigationService } from '../../../../../core/navigation/back-navigation.service';
 import { SenegalGeolocationService } from '../../../../../core/location/senegal-geolocation.service';
+import { MapsApiService } from '../../../../../shared/maps/maps-api.service';
 import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   AppointmentTrackingStep,
@@ -58,6 +60,11 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
   private readonly router = inject(Router);
   private readonly backNavigation = inject(BackNavigationService);
   private readonly geolocation = inject(SenegalGeolocationService);
+  private readonly mapsApi = inject(MapsApiService);
+  private readonly authSession = inject(AuthSessionService);
+  protected readonly needsManualLocation = signal(false);
+  protected readonly manualAddress = signal('');
+  protected readonly locatingAddress = signal(false);
 
   protected readonly steps: AppointmentTrackingStep[] = [
     { label: 'Quincaillerie', icon: 'circle', state: 'active' },
@@ -125,8 +132,44 @@ export class HardwareStoreSelectionPageComponent implements AfterViewInit, OnDes
         this.load();
       })
       .catch(() => {
+        // Without GPS the client can still search around a neighbourhood or a city.
         this.loading.set(false);
-        this.error.set('Impossible de récupérer une position GPS située au Sénégal.');
+        this.needsManualLocation.set(true);
+        this.error.set('Position non disponible. Indiquez votre quartier ou votre ville.');
+        // Fall back on the address saved in the profile, so the list shows without typing.
+        const savedAddress = this.authSession.currentUser()?.address?.trim();
+        if (savedAddress && savedAddress !== 'Adresse non renseignée') {
+          this.manualAddress.set(savedAddress);
+          this.searchByAddress();
+        }
+      });
+  }
+
+  protected searchByAddress(): void {
+    const address = this.manualAddress().trim();
+    if (!address || this.locatingAddress()) return;
+    this.locatingAddress.set(true);
+    this.error.set(null);
+    this.mapsApi
+      .geocodeAddress(`${address}, Sénégal`)
+      .pipe(finalize(() => this.locatingAddress.set(false)))
+      .subscribe({
+        next: (place) => {
+          if (!place) {
+            this.error.set(
+              'Adresse introuvable. Essayez avec le nom de votre quartier ou de votre ville.',
+            );
+            return;
+          }
+          this.position = { latitude: place.latitude, longitude: place.longitude };
+          this.needsManualLocation.set(false);
+          this.loading.set(true);
+          this.load();
+        },
+        error: () =>
+          this.error.set(
+            'Recherche impossible pour le moment. Vérifiez votre connexion et réessayez.',
+          ),
       });
   }
 

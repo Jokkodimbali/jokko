@@ -22,6 +22,7 @@ import { DomainError } from '../../../shared/domain/errors/domain-error';
 import { trimString } from '../../../shared/utils/string.utils';
 import {
   PROFESSIONALS_REPOSITORY_PORT,
+  type ProfessionalProfileView,
   type ProfessionalsRepositoryPort,
 } from '../../../professionals/application/ports/professionals-repository.port';
 import { NegotiationsFacade } from '../../../negotiations/application/services/negotiations-facade.service';
@@ -98,8 +99,15 @@ export class ReservationCommandService extends ReservationAppService {
       }
     }
 
-    await this.getVerifiedProfessionalOrThrow(command.professionnelId);
+    const professional = await this.getVerifiedProfessionalOrThrow(
+      command.professionnelId,
+    );
     const service = await this.getServiceOrThrow(command.serviceId);
+    this.assertReceivingAddressKnown(
+      professional,
+      service,
+      command.typeConsultation,
+    );
 
     if (!service.estDisponible) {
       throw appHttpException('RESERVATIONS_SERVICE_NOT_AVAILABLE');
@@ -127,6 +135,20 @@ export class ReservationCommandService extends ReservationAppService {
     }
 
     const scheduledAt = this.parseDateOrThrow(command.dateHeure);
+    // A direct booking is not validated by the professional: it must fit the
+    // hours the professional published (negotiated ones are accepted by them).
+    if (scheduledAt.getTime() > Date.now()) {
+      const availability = await this.reservationQueryService.checkAvailability(
+        {
+          professionalId: professional.id,
+          dateHeure: scheduledAt.toISOString(),
+          dureeMinutes: command.dureeMinutes,
+        },
+      );
+      if (!availability.withinAvailability) {
+        throw appHttpException('RESERVATIONS_OUTSIDE_AVAILABILITY');
+      }
+    }
 
     try {
       const reservation = ReservationEntity.create({
@@ -652,6 +674,13 @@ export class ReservationCommandService extends ReservationAppService {
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
     this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    // An unpaid, cancelled or missed appointment gives no right to a
+    // prescription: nobody was examined.
+    if (
+      !['PAYEE_SEQUESTRE', 'EN_COURS', 'TERMINEE'].includes(reservation.statut)
+    ) {
+      throw appHttpException('RESERVATIONS_PRESCRIPTION_NOT_ALLOWED');
+    }
 
     const notes = this.mergeMedicalPrescriptionIntoNotes(
       reservation.notes,
@@ -874,12 +903,13 @@ export class ReservationCommandService extends ReservationAppService {
   private async assertPaymentAllowsMarkAsPaid(
     reservationId: string,
   ): Promise<void> {
+    const isProduction = this.config.get<string>('NODE_ENV') === 'production';
     const mode =
       this.config.get<string>('PAYMENT_GATEWAY_MODE') ??
-      (this.config.get<string>('NODE_ENV') === 'production'
-        ? 'external'
-        : 'mock');
-    if (mode === 'mock') {
+      (isProduction ? 'external' : 'mock');
+    // The shortcut without a payment only exists on a developer machine: even a
+    // production running simulated payments requires a captured one.
+    if (mode === 'mock' && !isProduction) {
       return;
     }
 
@@ -1105,6 +1135,40 @@ export class ReservationCommandService extends ReservationAppService {
     }
   }
 
+  /**
+   * When the client travels to the professional, the client needs an address to
+   * go to: refuse the booking while the professional has not filled one in.
+   */
+  private assertReceivingAddressKnown(
+    professional: ProfessionalProfileView,
+    service: { modeDeplacement?: string | null },
+    typeConsultation?: string,
+  ): void {
+    if (
+      service.modeDeplacement !== 'CLIENT_SE_DEPLACE' ||
+      typeConsultation === 'TELECONSULTATION'
+    ) {
+      return;
+    }
+
+    // "Adresse non renseignée" is what a signup without address stores: it is
+    // not an address, neither in the account nor in the profile city.
+    const isRealAddress = (value: string | null | undefined) => {
+      const normalized = (value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+      return normalized !== '' && normalized !== 'adresse non renseignee';
+    };
+    if (
+      !isRealAddress(professional.utilisateur?.adresse) &&
+      !isRealAddress(professional.ville)
+    ) {
+      throw appHttpException('RESERVATIONS_PROFESSIONAL_ADDRESS_MISSING');
+    }
+  }
+
   private handleDomainError(error: unknown): never | void {
     if (!(error instanceof DomainError)) {
       return;
@@ -1151,8 +1215,11 @@ export class ReservationCommandService extends ReservationAppService {
         requestUser,
         command.negotiationId,
       );
-    await this.getVerifiedProfessionalOrThrow(negotiation.professionnelId);
+    const professional = await this.getVerifiedProfessionalOrThrow(
+      negotiation.professionnelId,
+    );
     const service = await this.getServiceOrThrow(negotiation.serviceId);
+    this.assertReceivingAddressKnown(professional, service);
     const details = this.resolveAcceptedNegotiationReservationDetails(
       negotiation,
       command,

@@ -17,7 +17,7 @@
 
 .message-composer__amount {
   align-items: center;
-  background: #548b3f;
+  background: var(--color-action);
   border: 0;
   border-radius: 999px;
   color: #fff;
@@ -38,13 +38,13 @@
 
 .message-composer__amount--medical:hover,
 .message-composer__amount--medical:focus-visible {
-  background: #196fd8;
+  background: #2f6edb;
 }
 
 .message-composer__field,
 .message-composer__voice-panel {
   background: #ffffff;
-  border: 1px solid #e5e1dc;
+  border: 1px solid #e9e6df;
   border-radius: 999px;
   box-shadow: 0 1px 2px rgba(18, 28, 35, 0.08);
   min-width: 0;
@@ -90,7 +90,7 @@
 
 .message-composer__tool:hover,
 .message-composer__tool:focus-within {
-  background: #eef3f0;
+  background: #f2f6f4;
   color: #128c7e;
   transform: translateY(-1px);
 }
@@ -116,13 +116,13 @@
 }
 
 .message-composer__input-row input::placeholder {
-  color: #9aa0a6;
+  color: #a0a5ad;
   opacity: 1;
 }
 
 .message-composer__send,
 .message-composer__voice {
-  background: #278a24;
+  background: var(--color-action);
   color: #ffffff;
   display: grid;
   height: 40px;
@@ -155,7 +155,7 @@
 }
 
 .message-composer__send-icon::after {
-  background: #278a24;
+  background: var(--color-action);
   clip-path: polygon(0 0, 100% 50%, 0 100%);
   content: '';
   height: 8px;
@@ -180,10 +180,10 @@
 
 .message-composer__pending-media {
   align-items: center;
-  background: #f7faf8;
+  background: #f2f6f4;
   border: 1px solid #dfe8e3;
   border-radius: 999px;
-  color: #4b4038;
+  color: #4b3c32;
   display: inline-flex;
   font-size: 12px;
   font-weight: 750;
@@ -210,8 +210,8 @@
 }
 
 .message-composer__pending-media button {
-  background: #edf2ef;
-  color: #5f6963;
+  background: #f2f6f4;
+  color: #627069;
   height: 21px;
   width: 21px;
 }
@@ -227,14 +227,14 @@
 }
 
 .message-composer__voice-cancel {
-  background: #f3f5f4;
-  color: #7a7671;
+  background: #f2f6f4;
+  color: #77736d;
   height: 30px;
   width: 30px;
 }
 
 .message-composer__voice-timer {
-  color: #252525;
+  color: #1f1f1f;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: 850;
@@ -261,8 +261,8 @@
 }
 
 .message-composer__voice-hint {
-  color: #7a7671;
-  font-size: 11px;
+  color: #77736d;
+  font-size: 12px;
   font-weight: 700;
   min-width: 0;
   overflow: hidden;

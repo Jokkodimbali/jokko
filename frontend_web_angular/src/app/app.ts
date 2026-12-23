@@ -1,3 +1,4 @@
+import { TabSessionStorageService } from './core/storage/tab-session-storage.service';
 import { DeliveryOfferCardComponent } from './features/delivery-offers/delivery-offer-card.component';
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
@@ -47,18 +48,23 @@ export class App {
   private readonly router = inject(Router);
   private readonly catalogRealtime = inject(CatalogRealtimeService);
   private readonly activeLocation = inject(AppActiveLocationService);
-  protected readonly locationNotice = computed(() => {
+  private readonly tabStorage = inject(TabSessionStorageService);
+  // When the position is refused or unavailable, say it once per tab in a short toast
+  // that hides itself, instead of a card covering the page.
+  private readonly locationToast = effect(() => {
     const status = this.activeLocation.status();
-    if (status === 'available' || status === 'requesting') return null;
-    const professional = ['PRESTATAIRE', 'MEDECIN'].includes(
-      this.authSession.currentUser()?.role ?? '',
-    );
-    return {
-      title: status === 'denied' ? 'Position non partagée' : 'Position indisponible',
-      description: professional
-        ? 'Autorisez la position dans votre navigateur pour recevoir les nouveaux appels d’offres proches de vous.'
-        : 'Vous pouvez rechercher une adresse manuellement pour trouver les prestataires proches.',
+    if (status === 'available' || status === 'requesting') return;
+    const role = this.authSession.currentUser()?.role ?? '';
+    if (role === 'ADMIN' || this.tabStorage.get('locationNoticeShown') === '1') return;
+    this.tabStorage.set('locationNoticeShown', '1');
+    const messages: Record<string, string> = {
+      PRESTATAIRE: 'Position non partagée : activez-la pour recevoir les appels d’offres proches.',
+      MEDECIN: 'Position non partagée : activez-la pour être visible des patients proches.',
     };
+    this.feedback.info(
+      messages[role] ??
+        'Position non partagée : vous pouvez saisir votre quartier pour trouver les services proches.',
+    );
   });
   protected readonly navbarPresentation = inject(AppNavbarPresentationService);
   protected readonly isOpeningSupport = signal(false);
@@ -135,9 +141,6 @@ export class App {
     });
   }
 
-  protected retryLocation(): void {
-    this.activeLocation.retry();
-  }
 
   private isNavbarRoute(url: string): boolean {
     const path = this.normalizedPath(url);

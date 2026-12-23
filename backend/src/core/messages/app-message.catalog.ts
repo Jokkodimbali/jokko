@@ -434,6 +434,12 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
       message: 'Le motif de rejet ne peut pas être vide.',
     },
+    PROFESSIONALS_AVAILABILITY_OVERLAP: {
+      code: 'PROFESSIONALS_AVAILABILITY_OVERLAP',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Cette plage horaire chevauche une disponibilité existante ce jour-là.',
+    },
     PROFESSIONALS_AVAILABILITY_NOT_FOUND: {
       code: 'PROFESSIONALS_AVAILABILITY_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
@@ -590,6 +596,11 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'NEGOTIATIONS_SERVICE_NOT_NEGOTIABLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message: 'Ce service ne permet pas la négociation de prix.',
+    },
+    NEGOTIATIONS_DATE_IN_PAST: {
+      code: 'NEGOTIATIONS_DATE_IN_PAST',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'La date proposée est déjà passée. Choisissez un autre créneau.',
     },
     NEGOTIATIONS_ALREADY_ACTIVE: {
       code: 'NEGOTIATIONS_ALREADY_ACTIVE',
@@ -776,6 +787,24 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
       message: 'Litige introuvable.',
     },
+    PAYMENTS_RESERVATION_NOT_PAYABLE: {
+      code: 'PAYMENTS_RESERVATION_NOT_PAYABLE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Cette réservation ne peut plus être payée (annulée, terminée ou en litige).',
+    },
+    RESERVATIONS_PRESCRIPTION_NOT_ALLOWED: {
+      code: 'RESERVATIONS_PRESCRIPTION_NOT_ALLOWED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'L’ordonnance n’est possible que pour une consultation payée, en cours ou terminée.',
+    },
+    PAYMENTS_PRICE_ADJUSTMENT_PENDING: {
+      code: 'PAYMENTS_PRICE_ADJUSTMENT_PENDING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Acceptez ou refusez d’abord le nouveau prix proposé avant de payer.',
+    },
     PAYMENTS_REFUND_PAYMENT_MISSING: {
       code: 'PAYMENTS_REFUND_PAYMENT_MISSING',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
@@ -918,7 +947,8 @@ export const APP_MESSAGES_BY_MODULE = {
     MAPS_API_KEY_MISSING: {
       code: 'MAPS_API_KEY_MISSING',
       httpStatus: HTTP_STATUS_CODES.SERVER_ERROR.INTERNAL_SERVER_ERROR,
-      message: "La clé du fournisseur de cartes n'est pas configurée.",
+      message:
+        "La carte n'est pas disponible pour le moment. Réessayez plus tard.",
     },
     MAPS_ADDRESS_INVALID: {
       code: 'MAPS_ADDRESS_INVALID',
@@ -967,6 +997,12 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'RESERVATIONS_PROFESSIONAL_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
       message: 'Professionnel introuvable.',
+    },
+    RESERVATIONS_PROFESSIONAL_ADDRESS_MISSING: {
+      code: 'RESERVATIONS_PROFESSIONAL_ADDRESS_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Ce professionnel n’a pas encore renseigné l’adresse où vous recevoir. Contactez-le ou choisissez un autre professionnel.',
     },
     RESERVATIONS_SERVICE_NOT_AVAILABLE: {
       code: 'RESERVATIONS_SERVICE_NOT_AVAILABLE',

@@ -108,7 +108,7 @@
                   class="admin-provider-pill"
                   [class.admin-provider-pill--success]="provider.kycStatus === 'VERIFIE'"
                 >
-                  {{ kycLabel(provider.kycStatus) }}
+                  {{ kycStatusLabel(provider.kycStatus) }}
                 </span>
               </td>
               <td>
@@ -150,7 +150,7 @@
       </div>
 
       <footer class="admin-provider-pagination" *ngIf="pagination">
-        <span>{{ pagination.total }} professionnel{{ pagination.total === 1 ? '' : 's' }}</span>
+        <span>{{ pagination.total }} professionnel{{ pagination.total > 1 ? 's' : '' }}</span>
         <button
           type="button"
           aria-label="Page précédente"
@@ -212,7 +212,7 @@
           <h2>{{ displayName(provider) }}</h2>
           <p>{{ provider.name }} . {{ provider.city || 'Localisation non renseignée' }}</p>
           <div>
-            <b>{{ kycLabel(provider.kycStatus) }}</b>
+            <b>{{ kycStatusLabel(provider.kycStatus) }}</b>
             <b [class.admin-provider-status--inactive]="!provider.active">{{
               provider.active ? 'Compte actif' : 'Compte désactivé'
             }}</b>
@@ -303,8 +303,8 @@
             <li *ngFor="let reservation of provider.recentReservations">
               <span>{{ reservation.serviceName }}</span>
               <small
-                >{{ reservation.clientName }} . {{ formatDate(reservation.scheduledAt) }} .
-                {{ reservation.status }}</small
+                >{{ reservation.clientName }} · {{ formatDate(reservation.scheduledAt) }} ·
+                {{ reservationStatusLabel(reservation.status) }}</small
               >
             </li>
           </ul>

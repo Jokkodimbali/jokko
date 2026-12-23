@@ -3,13 +3,13 @@
 :host {
   display: block;
   min-height: 100%;
-  color: #252c28;
+  color: #292f2a;
 }
 
 .material-page {
   min-height: 100vh;
   padding: 30px 24px 72px;
-  background: #f8f5ef;
+  background: #fffaf4;
 }
 
 .material-page__shell {
@@ -26,9 +26,9 @@
   min-height: 190px;
   overflow: hidden;
   padding: 34px 38px;
-  border: 1px solid #e9dfd1;
+  border: 1px solid #efe2d1;
   border-radius: 22px;
-  background: #fffdf9;
+  background: #fffaf4;
   box-shadow: 0 10px 28px rgba(65, 48, 30, 0.045);
 }
 
@@ -42,7 +42,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #825020;
+  color: var(--color-brand);
   font-size: 0.78rem;
   font-weight: 750;
   letter-spacing: 0.075em;
@@ -51,8 +51,8 @@
 
 .material-hero h1 {
   margin: 12px 0 8px;
-  color: #252c28;
-  font-size: clamp(1.8rem, 3vw, 2.55rem);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 750;
   letter-spacing: -0.04em;
   line-height: 1.12;
@@ -61,7 +61,7 @@
 .material-hero p {
   max-width: 600px;
   margin: 0;
-  color: #72776f;
+  color: #74766e;
   font-size: 0.98rem;
   line-height: 1.6;
 }
@@ -76,10 +76,10 @@
   gap: 9px;
   min-height: 44px;
   padding: 0 16px;
-  border: 1px solid #ded4c6;
+  border: 1px solid #ddcfc4;
   border-radius: 12px;
   background: #fff;
-  color: #513719;
+  color: #593b21;
   font: inherit;
   font-size: 0.88rem;
   font-weight: 700;
@@ -90,7 +90,7 @@
 .material-hero__refresh:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: #aa7742;
-  background: #fffaf2;
+  background: #fffaf4;
 }
 
 .material-hero__refresh:disabled {
@@ -106,10 +106,10 @@
   width: 150px;
   height: 150px;
   place-items: center;
-  border: 1px solid #eee6da;
+  border: 1px solid #efe2d1;
   border-radius: 50%;
-  background: #faf4e9;
-  color: #a56c32;
+  background: #fffaf4;
+  color: #a66a2c;
   opacity: 0.72;
 }
 
@@ -128,9 +128,9 @@
   gap: 4px 12px;
   min-height: 118px;
   padding: 19px 20px;
-  border: 1px solid #e8e1d7;
+  border: 1px solid #eadfd6;
   border-radius: 17px;
-  background: #fffdf9;
+  background: #fffaf4;
   box-shadow: 0 5px 18px rgba(65, 48, 30, 0.035);
 }
 
@@ -141,8 +141,8 @@
   height: 44px;
   place-items: center;
   border-radius: 14px;
-  background: #f7eddf;
-  color: #86521f;
+  background: #fff3e5;
+  color: var(--color-brand);
 }
 
 .material-metric--progress .material-metric__icon {
@@ -151,13 +151,13 @@
 }
 
 .material-metric--complete .material-metric__icon {
-  background: #eaf2e9;
-  color: #416d48;
+  background: #edf3e9;
+  color: #436b45;
 }
 
 .material-metric--total .material-metric__icon {
-  background: #f0ece5;
-  color: #6a6257;
+  background: #e9e6df;
+  color: #70665c;
 }
 
 .material-metric__value {
@@ -168,13 +168,13 @@
 }
 
 .material-metric__value small {
-  color: #77786f;
+  color: #74766e;
   font-size: 0.8rem;
   font-weight: 650;
 }
 
 .material-metric__value strong {
-  color: #282e29;
+  color: #292f2a;
   font-size: 1.55rem;
   font-weight: 760;
   line-height: 1;
@@ -183,14 +183,14 @@
 .material-metric__note {
   grid-column: 2;
   color: #929188;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .material-content {
   padding: 26px;
-  border: 1px solid #e8e1d7;
+  border: 1px solid #eadfd6;
   border-radius: 20px;
-  background: #fffdf9;
+  background: #fffaf4;
   box-shadow: 0 8px 24px rgba(65, 48, 30, 0.04);
 }
 
@@ -204,7 +204,7 @@
 
 .material-content__heading h2 {
   margin: 0 0 5px;
-  color: #282e29;
+  color: #292f2a;
   font-size: 1.24rem;
   font-weight: 740;
   letter-spacing: -0.02em;
@@ -219,10 +219,10 @@
 .material-content__count {
   flex: 0 0 auto;
   padding: 7px 11px;
-  border: 1px solid #e8e1d7;
+  border: 1px solid #eadfd6;
   border-radius: 999px;
-  background: #faf7f1;
-  color: #71695e;
+  background: #fffaf4;
+  color: #70665c;
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -240,7 +240,7 @@
   align-items: center;
   gap: 10px;
   min-height: 48px;
-  border: 1px solid #e2dbd0;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   background: #fff;
   color: #8a6b45;
@@ -255,7 +255,7 @@
 
 .material-search:focus-within,
 .material-status-select:focus-within {
-  border-color: #a46c32;
+  border-color: #a66a2c;
   box-shadow: 0 0 0 3px rgba(164, 108, 50, 0.12);
 }
 
@@ -266,13 +266,13 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #2c312c;
+  color: #292f2a;
   font: inherit;
   font-size: 0.9rem;
 }
 
 .material-search input::placeholder {
-  color: #9a9a91;
+  color: #929188;
 }
 
 .material-search button {
@@ -282,7 +282,7 @@
   place-items: center;
   border: 0;
   border-radius: 8px;
-  background: #f4f0e9;
+  background: #e9e6df;
   color: #66645d;
   cursor: pointer;
 }
@@ -310,7 +310,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #85521f;
+  color: var(--color-brand);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
@@ -318,7 +318,7 @@
 }
 
 .material-clear:hover {
-  background: #f7f0e5;
+  background: #fff3e5;
 }
 
 .material-tabs {
@@ -327,7 +327,7 @@
   overflow-x: auto;
   margin: 17px 0 18px;
   padding-bottom: 1px;
-  border-bottom: 1px solid #eee8df;
+  border-bottom: 1px solid #eadfd6;
   scrollbar-width: thin;
 }
 
@@ -341,7 +341,7 @@
   padding: 0 13px;
   border: 0;
   background: transparent;
-  color: #777970;
+  color: #74766e;
   font: inherit;
   font-size: 0.84rem;
   font-weight: 680;
@@ -360,11 +360,11 @@
 }
 
 .material-tabs button.is-active {
-  color: #74461c;
+  color: var(--color-brand);
 }
 
 .material-tabs button.is-active::after {
-  background: #9b622c;
+  background: #9b6429;
 }
 
 .material-tabs button span {
@@ -374,15 +374,15 @@
   padding: 0 5px;
   place-items: center;
   border-radius: 999px;
-  background: #f1ede6;
+  background: #e9e6df;
   color: #726c62;
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   font-weight: 750;
 }
 
 .material-tabs button.is-active span {
-  background: #f2e7d7;
-  color: #74461c;
+  background: #efe2d1;
+  color: var(--color-brand);
 }
 
 .material-list {
@@ -397,7 +397,7 @@
   gap: 16px;
   min-width: 0;
   padding: 17px 18px;
-  border: 1px solid #e9e4dc;
+  border: 1px solid #e9e6df;
   border-radius: 15px;
   background: #fff;
   color: inherit;
@@ -425,10 +425,10 @@
   width: 48px;
   height: 48px;
   place-items: center;
-  border: 1px solid #eee5d8;
+  border: 1px solid #efe2d1;
   border-radius: 14px;
-  background: #faf4e9;
-  color: #86521f;
+  background: #fffaf4;
+  color: var(--color-brand);
 }
 
 .material-card__main {
@@ -456,7 +456,7 @@
   padding: 5px 9px;
   border: 1px solid transparent;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 740;
   line-height: 1.2;
 }
@@ -470,33 +470,33 @@
 }
 
 .material-status--pending {
-  border-color: #f0dfc8;
-  background: #fbf2e6;
-  color: #8b541d;
+  border-color: #efe2d1;
+  background: #fff3e5;
+  color: var(--color-brand);
 }
 
 .material-status--success {
   border-color: #dce9d9;
-  background: #edf5eb;
-  color: #416f48;
+  background: #edf3e9;
+  color: #436b45;
 }
 
 .material-status--warning {
   border-color: #eee5c9;
-  background: #f8f3df;
-  color: #786b2c;
+  background: #f4f0df;
+  color: #77702f;
 }
 
 .material-status--danger {
-  border-color: #efd9d5;
-  background: #fbefed;
+  border-color: #ecd5ce;
+  background: #fff0ee;
   color: #9a4e42;
 }
 
 .material-status--neutral {
-  border-color: #e5e2dc;
-  background: #f4f3ef;
-  color: #656961;
+  border-color: #e9e6df;
+  background: #f2f6f4;
+  color: #686a62;
 }
 
 .material-card h3 {
@@ -516,7 +516,7 @@
   gap: 6px;
   overflow: hidden;
   margin: 0 0 7px;
-  color: #797a72;
+  color: #74766e;
   font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -525,7 +525,7 @@
 .material-card__service lucide-icon,
 .material-card__address lucide-icon {
   flex: 0 0 auto;
-  color: #9a6a36;
+  color: #9b6429;
 }
 
 .material-card__items {
@@ -538,11 +538,11 @@
   max-width: 220px;
   overflow: hidden;
   padding: 4px 8px;
-  border: 1px solid #eee9e1;
+  border: 1px solid #e9e6df;
   border-radius: 7px;
-  background: #faf8f4;
-  color: #65665e;
-  font-size: 0.72rem;
+  background: #fffaf4;
+  color: #686a62;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -550,7 +550,7 @@
 .material-card__items > .material-card__more {
   border-color: transparent;
   background: transparent;
-  color: #8a5726;
+  color: var(--color-brand);
   font-weight: 730;
 }
 
@@ -564,7 +564,7 @@
 .material-card__reference,
 .material-card__quantity {
   color: #929188;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .material-card__side strong {
@@ -575,8 +575,8 @@
 }
 
 .material-card__side strong small {
-  color: #777970;
-  font-size: 0.7rem;
+  color: #74766e;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 
@@ -587,7 +587,7 @@
 
 .material-card:hover .material-card__arrow {
   transform: translate(2px, -2px);
-  color: #87531f;
+  color: var(--color-brand);
 }
 
 .material-state {
@@ -596,9 +596,9 @@
   min-height: 230px;
   align-content: center;
   padding: 30px 18px;
-  border: 1px dashed #e2dbd0;
+  border: 1px dashed #eadfd6;
   border-radius: 15px;
-  background: #fdfbf7;
+  background: #fffaf4;
   text-align: center;
 }
 
@@ -606,8 +606,8 @@
   width: 28px;
   height: 28px;
   margin-bottom: 13px;
-  border: 3px solid #eadfce;
-  border-top-color: #8f5a27;
+  border: 3px solid #efe2d1;
+  border-top-color: var(--color-brand);
   border-radius: 50%;
   animation: material-spin 800ms linear infinite;
 }
@@ -619,14 +619,14 @@
   margin-bottom: 12px;
   place-items: center;
   border-radius: 16px;
-  background: #f4eee4;
-  color: #8b592b;
+  background: #e9e6df;
+  color: var(--color-brand);
 }
 
 .material-state h3,
 .material-state strong {
   margin: 0;
-  color: #353a34;
+  color: #333a33;
   font-size: 0.98rem;
   font-weight: 740;
 }
@@ -645,7 +645,7 @@
   padding: 0 15px;
   border: 0;
   border-radius: 10px;
-  background: #85521f;
+  background: var(--color-brand);
   color: #fff;
   font: inherit;
   font-size: 0.84rem;
@@ -654,7 +654,7 @@
 }
 
 .material-state--error .material-state__icon {
-  background: #faeeeb;
+  background: #fff0ee;
   color: #9a4e42;
 }
 
@@ -744,7 +744,7 @@
   }
 
   .material-metric__note {
-    font-size: 0.67rem;
+    font-size: 0.75rem;
   }
 
   .material-content {
@@ -762,7 +762,7 @@
   }
 
   .material-content__count {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
   }
 
   .material-search,

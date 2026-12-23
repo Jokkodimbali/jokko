@@ -43,6 +43,9 @@ export class AvailabilityService extends ProfessionalAppService {
     if (result.status === 'profile_not_found') {
       throw appHttpException('PROFESSIONALS_PROFILE_NOT_FOUND');
     }
+    if (result.status === 'overlap') {
+      throw appHttpException('PROFESSIONALS_AVAILABILITY_OVERLAP');
+    }
     this.emitAvailabilityChanged(profile.id, 'availability');
     return result.availability;
   }
@@ -89,6 +92,9 @@ export class AvailabilityService extends ProfessionalAppService {
     }
     if (result.status === 'availability_not_found') {
       throw appHttpException('PROFESSIONALS_AVAILABILITY_NOT_FOUND');
+    }
+    if (result.status === 'overlap') {
+      throw appHttpException('PROFESSIONALS_AVAILABILITY_OVERLAP');
     }
     this.emitAvailabilityChanged(profile.id, 'availability');
     return result.availability;

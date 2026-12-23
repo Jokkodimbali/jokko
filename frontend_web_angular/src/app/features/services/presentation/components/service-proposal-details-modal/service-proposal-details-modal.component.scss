@@ -38,7 +38,7 @@
 
 .details-modal__card > header {
   align-items: center;
-  border-bottom: 1px solid #eceef0;
+  border-bottom: 1px solid #edf0f4;
   display: flex;
   justify-content: space-between;
   min-height: 80px;
@@ -47,9 +47,9 @@
 
 .details-modal__card > header small,
 .details-modal__custom-header small {
-  color: #a1a4a8;
+  color: #a0a5ad;
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   margin-bottom: 5px;
@@ -57,7 +57,7 @@
 }
 
 .details-modal__card h2 {
-  color: #080b10;
+  color: #111318;
   font-size: 17px;
   font-weight: 800;
   margin: 0;
@@ -80,7 +80,7 @@
 }
 
 .details-modal__card > header > button:hover {
-  background: #f3f4f5;
+  background: #edf0f4;
   transform: scale(1.06);
 }
 
@@ -98,7 +98,7 @@
   width: 6px;
 }
 .details-modal__body--service::-webkit-scrollbar-thumb {
-  background: #8d8d8d;
+  background: #8b8b8b;
   border-radius: 999px;
 }
 
@@ -106,7 +106,7 @@
 .details-modal__service {
   align-items: center;
   border: 0;
-  color: #242424;
+  color: #1f1f1f;
   cursor: pointer;
   display: grid;
   font: inherit;
@@ -129,7 +129,7 @@
 }
 
 .details-modal__custom-service:hover {
-  border-color: #10b981;
+  border-color: #1eb980;
   box-shadow: 0 10px 22px rgb(16 185 129 / 10%);
   transform: translateY(-2px);
 }
@@ -145,8 +145,8 @@
 }
 
 .details-modal__custom-service > span {
-  background: #e6fbf2;
-  color: #08a66c;
+  background: #ecfdf3;
+  color: #18a874;
 }
 .details-modal__custom-service div,
 .details-modal__service div {
@@ -162,45 +162,45 @@
   text-transform: uppercase;
 }
 .details-modal__custom-service small {
-  color: #9b9b9b;
-  font-size: 9px;
+  color: #9a9a9a;
+  font-size: 12px;
   font-weight: 700;
 }
 .details-modal__service-price {
-  color: #06955f;
-  font-size: 10px;
+  color: #1d9b63;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0;
   text-transform: none;
 }
 .details-modal__service.active .details-modal__service-price {
-  color: #bff7da;
+  color: #bbf7d0;
 }
 .details-modal__custom-service em {
-  background: #e6fbf2;
+  background: #ecfdf3;
   border-radius: 999px;
-  color: #08a66c;
-  font-size: 9px;
+  color: #18a874;
+  font-size: 12px;
   font-style: normal;
   font-weight: 900;
   padding: 5px 10px;
 }
 .details-modal__service-separator {
-  background: #111;
+  background: #000000;
   height: 1px;
   margin: 4px 0;
   width: 100%;
 }
 
 .details-modal__service {
-  background: #f2f2f2;
+  background: #edf0f4;
   border-radius: 12px;
   min-height: 60px;
   padding: 10px 14px;
 }
 
 .details-modal__service:hover {
-  background: #e8e8e8;
+  background: #dedede;
   box-shadow: 0 8px 18px rgb(0 0 0 / 7%);
   transform: translateY(-1px) scale(1.005);
 }
@@ -210,15 +210,15 @@
 }
 .details-modal__service > span {
   background: #fff;
-  color: #12161b;
+  color: #111318;
 }
 .details-modal__service.active > span {
-  background: #262626;
+  background: #2c2c2c;
   color: #fff;
 }
 .details-modal__service em {
-  color: #aaa;
-  font-size: 9px;
+  color: #b0b0b0;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
 }
@@ -226,7 +226,7 @@
   align-items: center;
   background: #fff;
   border-radius: 50%;
-  color: #111;
+  color: #000000;
   display: inline-flex;
   height: 20px;
   justify-content: center;
@@ -238,7 +238,7 @@
 }
 .details-modal__custom-header {
   align-items: flex-start;
-  border-bottom: 1px solid #ececec;
+  border-bottom: 1px solid #edf0f4;
   display: flex;
   justify-content: space-between;
   min-height: 80px;
@@ -247,13 +247,13 @@
 .details-modal__custom-header > button {
   align-items: center;
   background: #fff;
-  border: 1px solid #d9dce1;
+  border: 1px solid #d9dee7;
   border-radius: 7px;
   color: #4b4f55;
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   gap: 5px;
   min-height: 28px;
@@ -270,7 +270,7 @@
   text-align: right;
 }
 .details-modal__custom-header h2 {
-  color: #090b0f;
+  color: #111318;
   font-size: 15px;
   font-weight: 800;
   margin: 0;
@@ -281,16 +281,16 @@
   padding: 18px 22px 20px;
 }
 .details-modal__custom-creation label {
-  color: #9a9da2;
-  font-size: 10px;
+  color: #a0a5ad;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .details-modal__custom-creation input {
-  border: 1px solid #d9dce1;
+  border: 1px solid #d9dee7;
   border-radius: 11px;
-  color: #14171b;
+  color: #111318;
   font: inherit;
   font-size: 12px;
   font-weight: 650;
@@ -304,16 +304,16 @@
   width: 100%;
 }
 .details-modal__custom-creation input::placeholder {
-  color: #aaaeb4;
+  color: #a0a5ad;
 }
 .details-modal__custom-creation input:focus {
-  border-color: #5b913f;
+  border-color: var(--color-action);
   box-shadow: 0 0 0 3px rgb(91 145 63 / 13%);
   transform: translateY(-1px);
 }
 .details-modal__custom-creation form > button {
   align-items: center;
-  background: #5b913f;
+  background: var(--color-action);
   border: 0;
   border-radius: 11px;
   box-shadow: 0 8px 16px rgb(91 145 63 / 22%);
@@ -334,7 +334,7 @@
     box-shadow 160ms ease;
 }
 .details-modal__custom-creation form > button:hover:not(:disabled) {
-  background: #4c7d34;
+  background: var(--color-action-hover);
   box-shadow: 0 12px 20px rgb(91 145 63 / 30%);
   transform: translateY(-2px) scale(1.015);
 }
@@ -354,14 +354,14 @@
 }
 .details-modal__date > span,
 .details-modal__map-panel > label {
-  color: #737982;
-  font-size: 10px;
+  color: #737c89;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 .details-modal__date input {
-  border: 1px solid #dfe2e6;
+  border: 1px solid #dedede;
   border-radius: 10px;
   font: inherit;
   min-height: 44px;
@@ -369,16 +369,16 @@
   padding: 0 12px;
 }
 .details-modal__date input:focus {
-  border-color: #5b913f;
+  border-color: var(--color-action);
   box-shadow: 0 0 0 3px rgb(91 145 63 / 12%);
 }
 .details-modal__availability {
   align-items: center;
-  background: #eef8e9;
+  background: #edf3e9;
   border-radius: 10px;
-  color: #4e7f36;
+  color: var(--color-action);
   display: flex;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   gap: 8px;
   margin: 0;
@@ -394,12 +394,12 @@
   grid-template-columns: repeat(3, 1fr);
 }
 .details-modal__slots button {
-  background: #f4f5f6;
+  background: #edf0f4;
   border: 1px solid transparent;
   border-radius: 9px;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   min-height: 38px;
   transition:
@@ -407,11 +407,11 @@
     background 150ms ease;
 }
 .details-modal__slots button:hover:not(:disabled) {
-  background: #eaf5e5;
+  background: #eef9e9;
   transform: translateY(-1px);
 }
 .details-modal__slots button.active {
-  background: #5b913f;
+  background: var(--color-action);
   color: #fff;
 }
 .details-modal__slots button.unavailable {
@@ -429,13 +429,13 @@
   gap: 10px;
 }
 .details-modal__address-copy p {
-  color: #6d737b;
+  color: #6b7280;
   font-size: 12px;
   line-height: 1.55;
   margin: 0;
 }
 .details-modal__parcel-contact {
-  border-top: 1px solid #eceef0;
+  border-top: 1px solid #edf0f4;
   display: grid;
   gap: 12px;
   padding-top: 2px;
@@ -445,15 +445,15 @@
   gap: 7px;
 }
 .details-modal__parcel-contact span {
-  color: #a1a4a8;
-  font-size: 10px;
+  color: #a0a5ad;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .details-modal__parcel-contact input {
   background: #fff;
-  border: 1px solid #dfe2e6;
+  border: 1px solid #dedede;
   border-radius: 11px;
   color: #111827;
   font: inherit;
@@ -465,10 +465,10 @@
   width: 100%;
 }
 .details-modal__parcel-contact input::placeholder {
-  color: #a3a8b0;
+  color: #a0a5ad;
 }
 .details-modal__parcel-contact input:focus {
-  border-color: #5b913f;
+  border-color: var(--color-action);
   box-shadow: 0 0 0 3px rgb(91 145 63 / 12%);
 }
 .details-modal__gps,
@@ -479,7 +479,7 @@
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   gap: 7px;
   justify-content: center;
@@ -489,8 +489,8 @@
     box-shadow 160ms ease;
 }
 .details-modal__gps {
-  background: #eef4eb;
-  color: #4e7f36;
+  background: #edf3e9;
+  color: var(--color-action);
   justify-self: start;
   padding: 0 14px;
 }
@@ -507,7 +507,7 @@
   min-height: 300px;
 }
 .details-modal__address-save {
-  background: #5b913f;
+  background: var(--color-action);
   box-shadow: 0 8px 16px rgb(91 145 63 / 20%);
   color: #fff;
   width: 100%;
@@ -518,11 +518,11 @@
 }
 
 .details-modal__card footer {
-  border-top: 1px solid #eceef0;
+  border-top: 1px solid #edf0f4;
   padding: 14px 20px 18px;
 }
 .details-modal__card footer button {
-  background: #5b913f;
+  background: var(--color-action);
   border: 0;
   border-radius: 10px;
   color: #fff;

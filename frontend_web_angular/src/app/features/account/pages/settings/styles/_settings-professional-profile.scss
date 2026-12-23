@@ -13,7 +13,7 @@
 }
 
 .settings-page__professional-badge {
-  background: #f5ebe5;
+  background: #f4ece6;
   border-radius: 999px;
   color: #8d3d10;
   font-size: 16px;
@@ -46,8 +46,8 @@
 
 .settings-page__specialty > div {
   align-items: center;
-  background: #f8fafc;
-  border: 1px solid #dfe6ee;
+  background: #ffffff;
+  border: 1px solid #e4edf6;
   border-radius: 18px;
   display: grid;
   gap: 2px 12px;
@@ -59,7 +59,7 @@
 .settings-page__specialty img,
 .settings-page__specialty b {
   align-items: center;
-  background: #8d5527;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #ffffff;
   display: flex;
@@ -77,7 +77,7 @@
 }
 
 .settings-page__specialty small {
-  color: #7b8492;
+  color: #7b8490;
   font-size: 12px;
   font-weight: 750;
   grid-column: 2;
@@ -85,9 +85,9 @@
 
 .settings-page__specialty span {
   align-items: center;
-  background: #eaf0f7;
+  background: #e4edf6;
   border-radius: 999px;
-  color: #596579;
+  color: #5d6675;
   display: inline-flex;
   font-size: 12px;
   font-weight: 900;
@@ -112,15 +112,15 @@
 }
 
 .settings-page__documents > header span {
-  color: #64748b;
+  color: #667085;
   font-size: 12px;
   font-weight: 850;
 }
 
 .settings-page__documents article {
   align-items: center;
-  background: #f8fafc;
-  border: 1px solid #dfe6ee;
+  background: #ffffff;
+  border: 1px solid #e4edf6;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -133,9 +133,9 @@
   align-items: center;
   border: 1px solid #ffb7b7;
   border-radius: 8px;
-  color: #ef4444;
+  color: #ef4b3e;
   display: inline-flex;
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 950;
   height: 38px;
@@ -151,7 +151,7 @@
 }
 
 .settings-page__documents article small {
-  color: #64748b;
+  color: #667085;
   margin-top: 3px;
 }
 
@@ -160,9 +160,9 @@
 .settings-page__expertise-table article button {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #dfe6ee;
+  border: 1px solid #e4edf6;
   border-radius: 50%;
-  color: #475569;
+  color: #475467;
   cursor: pointer;
   display: inline-flex;
   height: 34px;
@@ -178,13 +178,13 @@
 
 .settings-page__documents article button:last-child,
 .settings-page__expertise-table article button {
-  color: #ff375f;
+  color: #f44f66;
 }
 
 .settings-page__upload-zone {
   align-items: center;
-  background: #fbfcfd;
-  border: 2px dashed #dbe4ee;
+  background: #ffffff;
+  border: 2px dashed #e4edf6;
   border-radius: 20px;
   color: #8d3d10;
   cursor: pointer;
@@ -202,7 +202,7 @@
 }
 
 .settings-page__upload-zone span {
-  color: #64748b;
+  color: #667085;
   font-size: 12px;
   font-weight: 750;
   margin-top: 3px;
@@ -219,10 +219,10 @@
 }
 
 .settings-page__expertise-head {
-  background: #f4f5f7;
-  border: 1px solid #dfe6ee;
+  background: #edf0f4;
+  border: 1px solid #e4edf6;
   border-radius: 18px 18px 0 0;
-  color: #64748b;
+  color: #667085;
   font-size: 12px;
   font-weight: 950;
   min-height: 42px;
@@ -236,7 +236,7 @@
 }
 
 .settings-page__expertise-table article {
-  border-bottom: 1px solid #e7e9ec;
+  border-bottom: 1px solid #edf0f4;
   font-size: 14px;
   font-weight: 850;
   min-height: 56px;
@@ -245,10 +245,10 @@
 
 .settings-page__professional-source {
   align-items: flex-start;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
+  background: #fffaf4;
+  border: 1px solid #ffdfb7;
   border-radius: 16px;
-  color: #8d5527;
+  color: var(--color-brand);
   display: flex;
   gap: 10px;
   margin-top: 18px;
@@ -256,7 +256,7 @@
 }
 
 .settings-page__professional-source span {
-  color: #6b4c2b;
+  color: #72512f;
   font-size: 14px;
   font-weight: 800;
   line-height: 1.35;
@@ -264,7 +264,7 @@
 
 .settings-page__professional-open {
   align-items: center;
-  background: #8d5527;
+  background: var(--color-brand);
   border-radius: 16px;
   color: #ffffff;
   display: inline-flex;
@@ -284,7 +284,7 @@
 
 .settings-page__expertise-form input {
   background: #ffffff;
-  border: 1px solid #dfe6ee;
+  border: 1px solid #e4edf6;
   border-radius: 14px;
   color: #111827;
   font-size: 14px;
@@ -295,7 +295,7 @@
 }
 
 .settings-page__expertise-form input:focus {
-  border-color: #9b5a22;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(155, 90, 34, 0.12);
 }
 

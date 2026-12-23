@@ -4,7 +4,7 @@
 
 .info-page {
   background: #fffaf4;
-  color: #17212b;
+  color: #172433;
   font-family: var(--font-app, system-ui, sans-serif);
   min-height: 100vh;
   overflow-x: hidden;
@@ -47,9 +47,9 @@
 
 .info-kicker {
   align-items: center;
-  color: #7b4f24;
+  color: var(--color-brand);
   display: inline-flex;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 950;
   gap: 10px;
   letter-spacing: 0.08em;
@@ -58,7 +58,7 @@
 }
 
 .info-kicker::before {
-  background: #7b4f24;
+  background: var(--color-brand);
   border-radius: 999px;
   content: '';
   height: 2px;
@@ -68,8 +68,8 @@
 .info-hero h1,
 .about-hero h1,
 .faq-hero h1 {
-  color: #111923;
-  font-size: clamp(34px, 4.2vw, 56px);
+  color: var(--color-title);
+  font-size: var(--title-hero);
   font-weight: 900;
   line-height: 1.04;
   margin: 0;
@@ -92,7 +92,7 @@
 .about-journey p,
 .contact-panel p,
 .faq-support p {
-  color: #5a6875;
+  color: #5f6b76;
   font-size: clamp(15px, 1.22vw, 17px);
   font-weight: 600;
   line-height: 1.74;
@@ -135,30 +135,30 @@
 }
 
 .info-button--primary {
-  background: #116dff;
-  border: 1px solid #116dff;
+  background: #2b72f6;
+  border: 1px solid #2b72f6;
   box-shadow: 0 16px 34px rgba(17, 109, 255, 0.22);
   color: #fff;
 }
 
 .info-button--primary:hover,
 .info-button--primary:focus-visible {
-  background: #0d5fdc;
+  background: #2563eb;
   box-shadow: 0 20px 44px rgba(17, 109, 255, 0.28);
 }
 
 .info-button--ghost {
   background: rgba(255, 255, 255, 0.78);
-  border: 1px solid #d9e2e9;
-  color: #17212b;
+  border: 1px solid #d9dee7;
+  color: #172433;
 }
 
 .info-button--ghost:hover,
 .info-button--ghost:focus-visible {
   background: #fff;
-  border-color: #a77748;
+  border-color: #aa7742;
   box-shadow: 0 16px 34px rgba(37, 27, 18, 0.1);
-  color: #7b4f24;
+  color: var(--color-brand-hover);
 }
 
 .info-section--cards {
@@ -194,14 +194,14 @@
 }
 
 .info-card:hover {
-  border-color: #b99068;
+  border-color: #b98f67;
   box-shadow: 0 30px 80px rgba(31, 42, 51, 0.13);
   transform: translateY(-5px);
 }
 
 .info-card__icon {
   align-items: center;
-  background: #eef8f7;
+  background: #f2f6f4;
   border-radius: 14px;
   color: #14737a;
   display: inline-flex;
@@ -220,7 +220,7 @@
 }
 
 .info-card strong {
-  color: #7b4f24;
+  color: var(--color-brand);
   display: block;
   font-size: 15px;
   font-weight: 900;
@@ -228,7 +228,7 @@
 }
 
 .info-card p {
-  color: #61707c;
+  color: #697680;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.62;
@@ -281,7 +281,7 @@
   min-height: 368px;
   padding: 22px;
   position: relative;
-  background: #15191d;
+  background: #111318;
 }
 
 .contact-console__top {
@@ -296,11 +296,11 @@
 }
 
 .contact-console__top span:nth-child(1) {
-  background: #ff725e;
+  background: #f27766;
 }
 
 .contact-console__top span:nth-child(2) {
-  background: #f3c75c;
+  background: #f2c66d;
 }
 
 .contact-console__top span:nth-child(3) {
@@ -397,8 +397,8 @@
 .contact-flow__steps li,
 .about-journey__rail article {
   align-items: center;
-  background: #f7fbfc;
-  border: 1px solid #dde8ed;
+  background: #f2f6f4;
+  border: 1px solid #e4edf6;
   border-radius: 16px;
   display: grid;
   gap: 14px;
@@ -414,14 +414,14 @@
 .contact-flow__steps li:hover,
 .about-journey__rail article:hover {
   background: #fff;
-  border-color: #cbdde5;
+  border-color: #cbd9df;
   transform: translateX(5px);
 }
 
 .contact-flow__steps span,
 .about-journey__rail span {
   align-items: center;
-  background: #865221;
+  background: var(--color-brand);
   border-radius: 14px;
   color: #fff;
   display: inline-flex;
@@ -434,7 +434,7 @@
 
 .contact-flow__steps strong,
 .about-journey__rail strong {
-  color: #17212b;
+  color: #172433;
   font-size: 15px;
   font-weight: 900;
   line-height: 1.35;
@@ -470,7 +470,7 @@
 }
 
 .about-map__node--center {
-  background: #865221;
+  background: var(--color-brand);
   color: #fff;
   left: 50%;
   top: 48%;
@@ -478,28 +478,28 @@
 }
 
 .about-map__node--client {
-  background: #eaf5ff;
+  background: #e4edf6;
   color: #0f6090;
   left: 10%;
   top: 16%;
 }
 
 .about-map__node--provider {
-  background: #fff4e8;
-  color: #865221;
+  background: #fff3e5;
+  color: var(--color-brand);
   right: 8%;
   top: 22%;
 }
 
 .about-map__node--doctor {
-  background: #eaf8ef;
-  color: #167649;
+  background: #ecfdf3;
+  color: #287644;
   bottom: 16%;
   right: 17%;
 }
 
 .about-map__line {
-  background: #cbdde5;
+  background: #cbd9df;
   border-radius: 999px;
   height: 5px;
   position: absolute;
@@ -524,7 +524,7 @@
 }
 
 .faq-hero__search {
-  background: #17212b;
+  background: #172433;
   border-radius: 24px;
   color: #fff;
   display: grid;
@@ -569,7 +569,7 @@
 
 .faq-topic header span {
   align-items: center;
-  background: #eef8f7;
+  background: #f2f6f4;
   border-radius: 14px;
   color: #14737a;
   display: inline-flex;
@@ -586,13 +586,13 @@
 }
 
 .faq-topic details {
-  border-top: 1px solid #edf2f5;
+  border-top: 1px solid #edf0f4;
   padding: 15px 0;
 }
 
 .faq-topic summary {
   align-items: center;
-  color: #17212b;
+  color: #172433;
   cursor: pointer;
   display: flex;
   font-size: 14px;
@@ -607,7 +607,7 @@
 }
 
 .faq-topic summary lucide-icon {
-  color: #865221;
+  color: var(--color-brand);
   transition: transform 0.2s ease;
 }
 
@@ -616,7 +616,7 @@
 }
 
 .faq-topic details p {
-  color: #61707c;
+  color: #697680;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.62;
@@ -671,7 +671,7 @@
   .info-hero h1,
   .about-hero h1,
   .faq-hero h1 {
-    font-size: clamp(30px, 9vw, 42px);
+    font-size: var(--title-hero);
   }
 
   .about-statement h2 {

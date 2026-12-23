@@ -3,7 +3,7 @@
 }
 
 .admin-regions-page {
-  color: #2f261f;
+  color: #342720;
   display: grid;
   gap: 22px;
 }
@@ -22,7 +22,7 @@
 
 .admin-regions-hero {
   align-items: stretch;
-  background: #f6eee7;
+  background: #fffaf4;
   display: grid;
   gap: 24px;
   grid-template-columns: minmax(0, 1fr) minmax(260px, 0.34fr);
@@ -36,7 +36,7 @@
 
 .admin-regions-hero span {
   align-items: center;
-  color: #915a22;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 12px;
   font-weight: 950;
@@ -45,8 +45,8 @@
 }
 
 .admin-regions-hero h1 {
-  color: #2d231c;
-  font-size: clamp(36px, 4.6vw, 58px);
+  color: var(--color-title);
+  font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
   line-height: 0.98;
@@ -54,7 +54,7 @@
 }
 
 .admin-regions-hero p {
-  color: #76685e;
+  color: #7a6b63;
   font-size: 15px;
   line-height: 1.65;
   margin: 0;
@@ -63,7 +63,7 @@
 
 .admin-regions-hero aside {
   align-content: center;
-  background: #915a22;
+  background: var(--color-brand);
   border-radius: 20px;
   color: #fff;
   display: grid;
@@ -76,7 +76,7 @@
 .admin-regions-kpis span,
 .admin-regions-quality span,
 .admin-regions-row small {
-  color: #87786f;
+  color: #81746d;
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
@@ -112,14 +112,14 @@
 }
 
 .admin-regions-kpis strong {
-  color: #2d231c;
+  color: #342720;
   font-size: 30px;
   font-weight: 950;
   letter-spacing: 0;
 }
 
 .admin-regions-kpis small {
-  color: #7d6f66;
+  color: #7a6b63;
   font-size: 13px;
   font-weight: 700;
 }
@@ -157,7 +157,7 @@
 
 .admin-regions-map-card p,
 .admin-regions-table-card p {
-  color: #82746b;
+  color: #81746d;
   font-size: 13px;
   line-height: 1.5;
   margin: 5px 0 0;
@@ -165,9 +165,9 @@
 
 .admin-regions-map-card header span,
 .admin-regions-table-card header span {
-  background: #f4ebe5;
+  background: #eadfd6;
   border-radius: 999px;
-  color: #915a22;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 900;
   padding: 8px 12px;
@@ -182,7 +182,7 @@
 }
 
 .admin-senegal-map-canvas {
-  background: #fbf7f2;
+  background: #fffaf4;
   border: 1px solid #eadfd6;
   border-radius: 24px;
   display: grid;
@@ -206,9 +206,9 @@
 
 .admin-senegal-map-legend span {
   align-items: center;
-  color: #706259;
+  color: #6f625c;
   display: inline-flex;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 850;
   gap: 6px;
 }
@@ -221,25 +221,25 @@
 }
 
 .admin-senegal-map-legend__dot--empty {
-  background: #eee6df;
+  background: #eadfd6;
 }
 
 .admin-senegal-map-legend__dot--low {
-  background: #dec5ad;
+  background: #e3c8af;
 }
 
 .admin-senegal-map-legend__dot--medium {
-  background: #bd8249;
+  background: #bd8a58;
 }
 
 .admin-senegal-map-legend__dot--strong {
-  background: #915a22;
+  background: var(--color-brand);
 }
 
 .admin-senegal-map__region {
   cursor: pointer;
   outline: none;
-  stroke: #fffaf6;
+  stroke: #fffaf4;
   stroke-linejoin: round;
   stroke-width: 5;
   transition:
@@ -253,29 +253,29 @@
 .admin-senegal-map__region:focus-visible,
 .admin-senegal-map__region--selected {
   filter: drop-shadow(0 14px 15px rgba(92, 56, 28, 0.22));
-  stroke: #2d231c;
+  stroke: #342720;
   stroke-width: 7;
 }
 
 .admin-senegal-map__region--empty {
-  fill: #eee6df;
+  fill: #eadfd6;
 }
 
 .admin-senegal-map__region--low {
-  fill: #dec5ad;
+  fill: #e3c8af;
 }
 
 .admin-senegal-map__region--medium {
-  fill: #bd8249;
+  fill: #bd8a58;
 }
 
 .admin-senegal-map__region--strong {
-  fill: #915a22;
+  fill: var(--color-brand);
 }
 
 .admin-senegal-map__label,
 .admin-senegal-map__value {
-  fill: #2e251f;
+  fill: #342720;
   font-size: 14px;
   font-weight: 950;
   pointer-events: none;
@@ -283,14 +283,14 @@
 }
 
 .admin-senegal-map__value {
-  fill: #6f5f55;
+  fill: #6a5a50;
   font-size: 12px;
   font-weight: 900;
 }
 
 .admin-regions-focus {
   align-content: start;
-  background: #2d231c;
+  background: #342720;
   border-radius: 22px;
   color: #fff;
   display: grid;
@@ -344,7 +344,7 @@
 
 .admin-regions-quality div {
   align-items: center;
-  border: 1px solid #f0e6df;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   display: flex;
   justify-content: space-between;
@@ -352,20 +352,20 @@
 }
 
 .admin-regions-quality strong {
-  color: #2d231c;
+  color: #342720;
   font-size: 24px;
   font-weight: 950;
 }
 
 .admin-regions-table {
-  border: 1px solid #f0e6df;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   overflow: hidden;
 }
 
 .admin-regions-row {
   align-items: center;
-  border-top: 1px solid #f3e9e1;
+  border-top: 1px solid #f4ece6;
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(170px, 1.2fr) repeat(5, minmax(120px, 1fr));
@@ -377,22 +377,22 @@
 }
 
 .admin-regions-row--head {
-  background: #f8f1eb;
-  color: #8a5b34;
+  background: #fffaf4;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 950;
   text-transform: uppercase;
 }
 
 .admin-regions-row strong {
-  color: #241c17;
+  color: #251d18;
   display: block;
   font-size: 15px;
   font-weight: 950;
 }
 
 .admin-regions-row i {
-  background: #efe4dc;
+  background: #eadfd6;
   border-radius: 999px;
   display: block;
   height: 8px;
@@ -401,7 +401,7 @@
 }
 
 .admin-regions-row i b {
-  background: #915a22;
+  background: var(--color-brand);
   border-radius: inherit;
   display: block;
   height: 100%;
@@ -410,7 +410,7 @@
 .admin-regions-state,
 .admin-regions-empty {
   align-items: center;
-  color: #7b6d65;
+  color: #81746d;
   display: grid;
   gap: 12px;
   justify-items: center;
@@ -420,8 +420,8 @@
 }
 
 .admin-regions-state h1 {
-  color: #2d231c;
-  font-size: 28px;
+  color: var(--color-title);
+  font-size: var(--title-flow);
   font-weight: 950;
   margin: 0;
 }
@@ -431,7 +431,7 @@
 }
 
 .admin-regions-empty {
-  border: 1px dashed #e4d4c8;
+  border: 1px dashed #ddcfc4;
   border-radius: 18px;
   min-height: 180px;
 }
@@ -484,6 +484,6 @@
   }
 
   .admin-regions-hero h1 {
-    font-size: 34px;
+    font-size: var(--title-page);
   }
 }

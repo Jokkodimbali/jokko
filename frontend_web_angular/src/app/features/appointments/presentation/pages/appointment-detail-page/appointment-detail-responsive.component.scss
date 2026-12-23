@@ -153,7 +153,7 @@
   }
 
   .appointment-detail__cancelled-hero h1 {
-    font-size: 22px;
+    font-size: var(--title-flow);
   }
 
   .appointment-detail__cancelled-provider {
@@ -283,7 +283,7 @@
   }
 
   .appointment-detail__map-primary-actions button {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 40px;
     min-width: 0;
     padding: 0 15px;
@@ -406,7 +406,7 @@
   }
 
   .appointment-detail__cancelled-hero h1 {
-    font-size: 24px;
+    font-size: var(--title-flow);
   }
 
   .appointment-detail__cancelled-provider {
@@ -488,7 +488,7 @@
   }
 
   .appointment-detail__navigation-guidance small {
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .appointment-detail__navigation-up-next {
@@ -504,7 +504,7 @@
 
   .appointment-detail__map-primary-actions button {
     border-radius: 10px;
-    font-size: 9px;
+    font-size: 12px;
     min-height: 36px;
     padding: 0 12px;
     white-space: nowrap;
@@ -526,7 +526,9 @@
   }
 
   .appointment-detail__route-bottom {
+    align-items: flex-end;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    flex-wrap: wrap;
     gap: 6px;
     max-width: calc(100% - 124px);
     top: auto;
@@ -534,10 +536,12 @@
 
   .appointment-detail__route-bottom strong,
   .appointment-detail__route-bottom em {
-    font-size: 10px;
+    flex: none;
+    font-size: 12px;
     height: 32px;
     min-height: 32px;
     padding-inline: 8px;
+    white-space: nowrap;
   }
 
   .appointment-detail__route-view-toggle {

@@ -394,6 +394,16 @@ describe('ProfessionalsModule (e2e)', () => {
     >;
     availabilityId = getStringId(availabilityCreateData.id);
 
+    // The same day cannot hold two overlapping ranges: they would double the slots.
+    const overlapResponse = await request(app.getHttpServer())
+      .post('/api/v1/professionals/me/availabilities')
+      .set('Authorization', `Bearer ${proAccessToken}`)
+      .send({ dayOfWeek: 1, startTime: '10:00', endTime: '12:00' })
+      .expect(409);
+    expect((overlapResponse.body as { errorCode?: string }).errorCode).toBe(
+      'PROFESSIONALS_AVAILABILITY_OVERLAP',
+    );
+
     await prisma.reservation.create({
       data: {
         clientId: clientUserId,

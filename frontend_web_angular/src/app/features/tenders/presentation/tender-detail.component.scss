@@ -27,8 +27,8 @@
   height: 40px;
   flex-basis: 40px;
   border-radius: 12px;
-  background: #f5eee6;
-  color: #865221;
+  background: #fffaf4;
+  color: var(--color-brand);
 }
 .tender-summary__info {
   display: grid;
@@ -39,12 +39,12 @@
   align-content: start;
 }
 .tender-summary__info strong {
-  color: #162638;
+  color: #172433;
   font-size: 15px;
 }
 .tender-summary__info p {
   margin: 0;
-  color: #64758a;
+  color: #627386;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -53,14 +53,14 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #394f67;
+  color: #344b62;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .tender-summary__info lucide-icon {
   flex: 0 0 auto;
-  color: #955b2b;
+  color: var(--color-brand);
 }
 .tender-summary__cancel {
   display: inline-flex;
@@ -73,13 +73,13 @@
   border: 1px solid #eadbd6;
   border-radius: 9px;
   background: #fff;
-  color: #9a4b3c;
-  font-size: 0.7rem;
+  color: #9a4e42;
+  font-size: 0.75rem;
   font-weight: 650;
 }
 .tender-summary__cancel:hover:not(:disabled) {
   border-color: #d9b7ad;
-  background: #fff8f6;
+  background: #fff7f7;
   color: #873c30;
 }
 .tender-price-card {
@@ -110,7 +110,7 @@
   align-items: center;
   gap: 7px;
   color: #62685c;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .tender-republish {
   width: 100%;
@@ -118,19 +118,19 @@
   color: #fff;
   min-height: 47px;
   border-radius: 10px;
-  background: #865221;
+  background: var(--color-brand);
   font-size: 0.8rem;
   font-weight: 700;
 }
 .tender-republish:disabled {
   color: #fff;
   opacity: 1;
-  background: #b5a593;
+  background: #bda895;
 }
 .tender-republish__note {
   margin: -7px 2px 0;
-  color: #777970;
-  font-size: 0.7rem;
+  color: #74766e;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 .tender-audience {
@@ -138,7 +138,7 @@
   align-items: center;
   gap: 14px;
   border-radius: 20px;
-  background: #8d5527;
+  background: var(--color-brand);
   min-height: 74px;
   padding: 14px;
   color: #292a24;
@@ -155,14 +155,14 @@
   width: 32px;
   height: 32px;
   margin-left: -8px;
-  border: 2px solid #8d5527;
+  border: 2px solid var(--color-brand);
   border-radius: 50%;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   object-fit: cover;
   border-color: #fff;
-  background: #f2ede6;
-  color: #684725;
+  background: #f4ece6;
+  color: #5f421f;
 }
 .tender-audience > div:nth-child(2) {
   min-width: 0;
@@ -178,7 +178,7 @@
 .tender-audience small {
   margin-top: 3px;
   color: #74766e;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   opacity: 1;
 }
 .tender-audience__live {
@@ -186,10 +186,10 @@
   border-radius: 99px;
   padding: 6px 10px;
   font-weight: 800;
-  border: 1px solid #e2e9dc;
-  background: #f4f7f0;
+  border: 1px solid #edf3e9;
+  background: #edf3e9;
   color: #547447;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
 }
 .tender-audience__live i {
   display: inline-block;
@@ -197,7 +197,7 @@
   height: 7px;
   margin-right: 5px;
   border-radius: 50%;
-  background: #648a51;
+  background: var(--color-action);
 }
 .tender-offers__heading {
   display: flex;
@@ -205,7 +205,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 4px 1px 8px;
-  border-bottom: 1px solid #efede8;
+  border-bottom: 1px solid #e9e6df;
 }
 .tender-offers__heading h2,
 .tender-offers__heading p {
@@ -218,7 +218,7 @@
 }
 .tender-offers__heading h2::before {
   margin-right: 8px;
-  color: #8d5527;
+  color: var(--color-brand);
   font-size: 12px;
   content: none;
 }
@@ -230,23 +230,23 @@
   font-size: 12px;
   min-width: 23px;
   height: 23px;
-  background: #f5eee6;
-  color: #865221;
+  background: #fffaf4;
+  color: var(--color-brand);
 }
 .tender-offers__heading p {
   text-align: right;
   color: #74766e;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .tender-offers__empty {
   padding: 26px;
-  border: 1px dashed #dedbd2;
+  border: 1px dashed #d8d4cb;
   border-radius: 15px;
-  background: #fbfaf7;
+  background: #ffffff;
   box-shadow: none;
 }
 .tender-offer {
-  border: 1px solid #dce8ee;
+  border: 1px solid #e4edf6;
   border-radius: 19px;
   background: #fff;
   overflow: hidden;
@@ -264,13 +264,13 @@
   font-weight: 800;
   min-height: 39px;
   padding: 7px 13px;
-  background: #f7f2eb;
-  color: #76532f;
-  font-size: 0.72rem;
+  background: #fffaf4;
+  color: var(--color-brand);
+  font-size: 0.75rem;
 }
 .tender-offer--base .tender-offer__status {
-  background: #f1f5ed;
-  color: #557448;
+  background: #edf3e9;
+  color: #547447;
 }
 .tender-offer__status span {
   display: inline-flex;
@@ -284,17 +284,17 @@
   color: #fff;
   width: 21px;
   height: 21px;
-  background: #8c6b48;
+  background: #8a6b45;
 }
 .tender-offer--base .tender-offer__status lucide-icon {
-  background: #668852;
+  background: var(--color-action);
 }
 .tender-offer__status strong {
   padding: 5px 9px;
   border-radius: 99px;
   background: #fff;
   color: inherit;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
 }
 .tender-offer--base .tender-offer__status strong {
   background: none;
@@ -335,18 +335,18 @@
   margin-left: 8px;
   padding: 4px 8px;
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   margin: 4px 0 0;
-  background: #f7f2eb;
-  color: #76532f;
+  background: #fffaf4;
+  color: var(--color-brand);
 }
 .tender-offer__person p,
 .tender-offer__person small {
   display: block;
   margin: 3px 0 0;
-  color: #777970;
-  font-size: 0.68rem;
+  color: #74766e;
+  font-size: 0.75rem;
 }
 .tender-offer__person p {
   color: #62685c;
@@ -359,27 +359,27 @@
   text-align: right;
 }
 .tender-offer__price strong {
-  color: #8d5527;
+  color: var(--color-brand);
   font-size: 24px;
   white-space: nowrap;
 }
 .tender-offer--base .tender-offer__price strong {
-  color: #238642;
+  color: #008638;
 }
 .tender-offer__price strong small {
   font-size: 12px;
 }
 .tender-offer__price > span {
-  font-size: 11px;
-  color: #777970;
+  font-size: 12px;
+  color: #74766e;
 }
 .tender-offer__message {
   grid-column: 1 / -1;
   margin: 0;
   padding: 10px 12px;
   border-radius: 9px;
-  background: #faf9f6;
-  color: #5e6058;
+  background: #ffffff;
+  color: #59594f;
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -394,18 +394,18 @@
   padding: 9px 12px;
   min-height: 40px;
   border-radius: 9px;
-  font-size: 0.73rem;
+  font-size: 0.75rem;
 }
 .tender-offer__actions .secondary {
-  border-color: #e7e3dc;
-  color: #62635b;
+  border-color: #e9e6df;
+  color: #686a62;
 }
 .tender-offer__actions .primary {
-  background: #8d5527;
-  border-color: #8d5527;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
 }
 .tender-offer__actions .primary:hover:not(:disabled) {
-  background: #70411f;
+  background: #6f3c16;
 }
 .tender-detail--accepted .tender-price-card {
   filter: blur(4px);
@@ -430,7 +430,7 @@
   height: 55px;
   margin-bottom: 13px;
   background: #edf3e9;
-  color: #527447;
+  color: #547447;
 }
 .tender-accepted h2 {
   margin: 0;
@@ -452,9 +452,9 @@
   width: 100%;
   text-align: left;
   padding: 13px;
-  border: 1px solid #eeece6;
+  border: 1px solid #e9e6df;
   border-radius: 12px;
-  background: #faf9f6;
+  background: #ffffff;
 }
 .tender-accepted__person > img,
 .tender-accepted__person > .avatar {
@@ -477,8 +477,8 @@
 }
 .tender-accepted__price small {
   display: block;
-  font-size: 11px;
-  color: #777970;
+  font-size: 12px;
+  color: #74766e;
 }
 .tender-accepted__price strong {
   white-space: nowrap;
@@ -486,7 +486,7 @@
   font-size: 1.25rem;
 }
 .tender-accepted__price strong span {
-  font-size: 11px;
+  font-size: 12px;
 }
 .tender-accepted__actions {
   display: grid;
@@ -507,12 +507,12 @@
   font-size: 0.75rem;
 }
 .tender-accepted__actions .secondary {
-  border-color: #e7e3dc;
-  color: #62635b;
+  border-color: #e9e6df;
+  color: #686a62;
 }
 .tender-accepted__actions .primary {
-  border-color: #865221;
-  background: #865221;
+  border-color: var(--color-brand);
+  background: var(--color-brand);
 }
 .tender-accepted .tender-completion__date {
   width: 100%;
@@ -584,11 +584,11 @@
   white-space: normal;
 }
 .tender-summary__info > span {
-  color: #595b53;
-  font-size: 0.73rem;
+  color: #59594f;
+  font-size: 0.75rem;
 }
 .tender-summary__info > span lucide-icon {
-  color: #865221;
+  color: var(--color-brand);
 }
 .tender-summary__info > .tender-status-pill {
   display: inline-flex;
@@ -597,47 +597,47 @@
   gap: 6px;
   margin-top: 1px;
   padding: 5px 8px;
-  border: 1px solid #e9e4dc;
+  border: 1px solid #e9e6df;
   border-radius: 99px;
-  background: #faf8f4;
+  background: #fffaf4;
   color: #72512f;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .tender-status-pill i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #b37a3b;
+  background: #aa7742;
 }
 .tender-status-pill--selected {
-  border-color: #e0e9da !important;
-  background: #f3f7ef !important;
-  color: #507345 !important;
+  border-color: #dce9d9 !important;
+  background: #edf3e9 !important;
+  color: #547447 !important;
 }
 .tender-status-pill--selected i {
-  background: #648a51;
+  background: var(--color-action);
 }
 .tender-status-pill--cancelled {
-  border-color: #eee0dc !important;
-  background: #fbf4f2 !important;
-  color: #9b5145 !important;
+  border-color: #eadbd6 !important;
+  background: #fff7f7 !important;
+  color: #9a4e42 !important;
 }
 .tender-status-pill--cancelled i {
   background: #b76556;
 }
 .tender-price-card__heading > .negotiable {
   padding: 5px 8px;
-  border-color: #e8e5de;
-  background: #faf9f6;
-  color: #63655c;
-  font-size: 0.62rem;
+  border-color: #e9e6df;
+  background: #ffffff;
+  color: #686a62;
+  font-size: 0.75rem;
 }
 .tender-price-card__heading > .negotiable::before {
   color: #678756;
 }
 .tender-republish:hover:not(:disabled) {
-  background: #70431d;
+  background: #704319;
 }
 .tender-offers__empty > lucide-icon {
   color: #8d806f;
@@ -661,8 +661,8 @@
 }
 .tender-offer__actions .primary,
 .tender-offer__actions .primary:hover:not(:disabled) {
-  border-color: #865221;
-  background: #865221;
+  border-color: var(--color-brand-hover);
+  background: var(--color-brand-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {

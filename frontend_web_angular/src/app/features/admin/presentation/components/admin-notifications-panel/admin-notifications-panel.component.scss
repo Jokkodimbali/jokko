@@ -1,5 +1,5 @@
 .admin-notifications {
-  color: #31241d;
+  color: #342720;
   display: grid;
   gap: 22px;
 }
@@ -10,16 +10,16 @@
 }
 .admin-notifications header span {
   align-items: center;
-  background: #efe0d0;
+  background: #efe2d1;
   border-radius: 18px;
-  color: #925b24;
+  color: var(--color-brand);
   display: inline-flex;
   height: 62px;
   justify-content: center;
   width: 62px;
 }
 .admin-notifications h1 {
-  font-size: clamp(28px, 3vw, 40px);
+  font-size: var(--title-page);
   margin: 0 0 6px;
 }
 .admin-notifications p {
@@ -34,7 +34,7 @@
 .admin-notifications form,
 .admin-notifications aside article {
   background: #fff;
-  border: 1px solid #eadbcf;
+  border: 1px solid #eadfd6;
   border-radius: 24px;
   box-shadow: 0 18px 44px rgba(56, 33, 17, 0.08);
 }
@@ -52,9 +52,9 @@
 .admin-notifications input,
 .admin-notifications select,
 .admin-notifications textarea {
-  border: 1px solid #decfc3;
+  border: 1px solid #ddcfc4;
   border-radius: 15px;
-  color: #31241d;
+  color: #342720;
   font: inherit;
   min-height: 48px;
   padding: 0 14px;
@@ -65,7 +65,7 @@
   resize: vertical;
 }
 .admin-notifications form button {
-  background: #925b24;
+  background: var(--color-brand);
   border: 0;
   border-radius: 14px;
   color: #fff;
@@ -90,9 +90,9 @@
   margin: 0;
 }
 .admin-notifications aside b {
-  background: #f3e6d8;
+  background: #efe2d1;
   border-radius: 999px;
-  color: #754116;
+  color: var(--color-brand);
   justify-self: start;
   padding: 8px 12px;
 }
@@ -100,9 +100,9 @@
   font-size: 44px;
 }
 .admin-notifications__error {
-  background: #fde6e3;
+  background: #ffe1dd;
   border-radius: 15px;
-  color: #9a2926 !important;
+  color: #9c2926 !important;
   padding: 14px;
 }
 .admin-notifications__modal {
@@ -140,7 +140,7 @@
   padding: 0 16px;
 }
 .admin-notifications footer button:last-child {
-  background: #925b24;
+  background: var(--color-brand);
   color: #fff;
 }
 @media (max-width: 950px) {

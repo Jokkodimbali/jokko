@@ -1,8 +1,9 @@
 <main class="doctor-profile">
   <div class="doctor-profile__shell">
     <section class="doctor-profile__hero" [style.backgroundImage]="'url(' + coverUrl() + ')'">
-      <button type="button" class="doctor-profile__back" aria-label="Retour" (click)="goBack()">
+      <button type="button" class="doctor-profile__back app-back-button" (click)="goBack()">
         <lucide-icon name="arrow-left" size="23" [strokeWidth]="2.5"></lucide-icon>
+        <span>Retour</span>
       </button>
 
       <app-presence-status
@@ -54,45 +55,39 @@
         </button>
       </div>
 
-      <section class="doctor-profile__stats" aria-label="Statistiques du médecin">
-        <div>
-          <span><lucide-icon name="users" size="18" [strokeWidth]="2.4"></lucide-icon></span>
+      <div class="doctor-profile__summary" aria-label="Statistiques du médecin">
+        <div class="doctor-profile__summary-card">
+          <span class="doctor-profile__summary-icon" aria-hidden="true">
+            <lucide-icon name="stethoscope" size="19" [strokeWidth]="1.8" />
+          </span>
           <p>
-            <strong>{{ servicesCountLabel() }}</strong
-            ><small>Services</small>
+            <strong>{{ servicesCountLabel() }}</strong>
+            <small>{{ +servicesCountLabel() > 1 ? 'Motifs de consultation' : 'Motif de consultation' }}</small>
           </p>
         </div>
-        <div>
-          <span
-            ><lucide-icon
-              name="star"
-              size="18"
-              [strokeWidth]="2.4"
-              fill="currentColor"
-            ></lucide-icon
-          ></span>
+        <div class="doctor-profile__summary-card doctor-profile__summary-card--rating">
+          <span class="doctor-profile__summary-icon" aria-hidden="true">
+            <lucide-icon name="star" size="20" [strokeWidth]="1.8" />
+          </span>
           <p>
-            <strong>{{ doctor().reviewCount }}</strong
-            ><small>Avis</small>
+            <strong>{{ doctor().reviewCount > 0 ? doctor().rating : '–' }}/5</strong>
+            <small>{{ doctor().reviewCount }} avis</small>
           </p>
         </div>
-        <div class="doctor-profile__movement-stat">
-          <span
-            class="doctor-profile__movement-badge"
-            [ngClass]="travelModeBadgeClass()"
-            [attr.aria-label]="travelModeLabel()"
-          >
-            <strong>{{ travelModeLabel() }}</strong>
-            <img
-              *ngIf="travelModeImageUrl() as imageUrl"
-              [src]="imageUrl"
-              alt=""
-              aria-hidden="true"
+        <div class="doctor-profile__summary-card doctor-profile__summary-card--travel">
+          <span class="doctor-profile__summary-icon" aria-hidden="true">
+            <lucide-icon
+              [name]="primaryTravelMode() === 'CLIENT_SE_DEPLACE' ? 'map-pin' : 'truck'"
+              size="19"
+              [strokeWidth]="1.8"
             />
           </span>
-          <p><small>Déplacement</small></p>
+          <p>
+            <strong>{{ travelModeLabel() }}</strong>
+            <small>{{ travelModeDescription() }}</small>
+          </p>
         </div>
-      </section>
+      </div>
     </section>
 
     <section class="doctor-profile__grid">
@@ -148,8 +143,7 @@
         </div>
         <div class="doctor-profile__tags">
           <span>{{ doctor().specialty }}</span>
-          <span>Consultation</span>
-          <span>Suivi médical</span>
+          <span *ngFor="let expertise of doctor().expertises">{{ expertise }}</span>
         </div>
       </article>
 

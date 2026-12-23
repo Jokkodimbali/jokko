@@ -1,7 +1,7 @@
 <main class="settings-page">
   <ng-container *ngIf="currentUser(); else loginRequired">
     <section class="settings-page__hero" [style.backgroundImage]="'url(' + coverUrl() + ')'">
-      <button type="button" class="settings-page__back" (click)="goBack()">
+      <button type="button" class="settings-page__back app-back-button" (click)="goBack()">
         <lucide-icon name="arrow-left" size="18" [strokeWidth]="2.5"></lucide-icon>
         Retour
       </button>
@@ -150,7 +150,11 @@
         <section *ngIf="isDoctorSettings()" class="settings-page__documents">
           <header>
             <h3>Documents et justificatifs</h3>
-            <span>{{ validatedDocumentsCount() }} document{{ validatedDocumentsCount() === 1 ? '' : 's' }}</span>
+            <span
+              >{{ validatedDocumentsCount() }} document{{
+                validatedDocumentsCount() > 1 ? 's' : ''
+              }}</span
+            >
           </header>
           <article *ngFor="let document of professionalDocuments(); let index = index">
             <i>{{ document.label.split('.').pop()?.toUpperCase() || 'DOC' }}</i>
@@ -365,7 +369,7 @@
             <i><lucide-icon name="calendar-days" size="15" [strokeWidth]="2.4"></lucide-icon></i>
             <div>
               <strong>{{ act.service.nom }}</strong>
-              <span>{{ act.statut }}</span>
+              <span>{{ reservationStatusLabel(act.statut) }}</span>
             </div>
             <time>{{ act.dateHeure | date: 'd MMM yyyy' }}</time>
           </div>

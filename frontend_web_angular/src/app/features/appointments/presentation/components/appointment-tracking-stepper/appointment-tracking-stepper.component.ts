@@ -10,7 +10,7 @@ export type AppointmentTrackingStep = {
 };
 
 const APPOINTMENT_JOURNEY_LABELS = [
-  'Négociation prix',
+  'Prix et détails',
   'Paiement',
   'Confirmé',
   'Suivi du rendez-vous',

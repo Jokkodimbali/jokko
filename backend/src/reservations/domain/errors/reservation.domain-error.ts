@@ -135,6 +135,20 @@ export class ReservationDomainError extends ValidationError {
     );
   }
 
+  static tooEarlyToStart(): ReservationDomainError {
+    return new ReservationDomainError(
+      'RESERVATION_TOO_EARLY_TO_START',
+      domainMessage('RESERVATION_TOO_EARLY_TO_START'),
+    );
+  }
+
+  static tooEarlyForNoShow(): ReservationDomainError {
+    return new ReservationDomainError(
+      'RESERVATION_TOO_EARLY_FOR_NO_SHOW',
+      domainMessage('RESERVATION_TOO_EARLY_FOR_NO_SHOW'),
+    );
+  }
+
   static paymentRequired(): ReservationDomainError {
     return new ReservationDomainError(
       'RESERVATION_PAYMENT_REQUIRED',

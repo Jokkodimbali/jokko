@@ -22,6 +22,7 @@ import {
 import { DoctorProfile } from '../../../domain/models/medicine.models';
 
 import { MEDICINE_UI_MESSAGES } from '../../../domain/medicine-ui.messages';
+import { parseMedicalProfileBio } from '../../../../../shared/utils/medical-profile-bio';
 
 interface DoctorScheduleRow {
   dayLabel: string;
@@ -45,12 +46,6 @@ const PROFESSIONAL_VEHICLE_BADGES: Record<
     imageUrl:
       'https://res.cloudinary.com/dobuolool/image/upload/jokko/vehicle-assets/camionnette.png',
   },
-};
-
-const TRAVEL_MODE_IMAGES: Record<ServiceTravelMode, string> = {
-  CLIENT_SE_DEPLACE: '/mode travel/le_client_se_deplace-removebg-preview.png',
-  PRESTATAIRE_SE_DEPLACE: '/mode travel/le_prestataire_se_deplace-removebg-preview.png',
-  TRANSPORT_COLIS: '/mode travel/livraisonde_colis-removebg-preview.png',
 };
 
 @Component({
@@ -151,20 +146,19 @@ export class MedicineDoctorProfileComponent implements OnInit {
     if (modes.has('PRESTATAIRE_SE_DEPLACE') && modes.has('CLIENT_SE_DEPLACE')) {
       return 'Déplacement flexible';
     }
-    if (modes.has('CLIENT_SE_DEPLACE')) return 'Le client se déplace';
+    if (modes.has('CLIENT_SE_DEPLACE')) return 'Le patient se déplace';
     if (modes.has('PRESTATAIRE_SE_DEPLACE')) return 'Le médecin se déplace';
     return 'Mode à définir';
   });
-  protected readonly travelModeImageUrl = computed(() => {
-    const mode = this.primaryTravelMode();
-    return mode ? TRAVEL_MODE_IMAGES[mode] : null;
-  });
-  protected readonly travelModeBadgeClass = computed(() => {
-    const mode = this.primaryTravelMode();
-    if (mode === 'PRESTATAIRE_SE_DEPLACE') return 'doctor-profile__movement-badge--provider';
-    if (mode === 'TRANSPORT_COLIS') return 'doctor-profile__movement-badge--parcel';
-    if (mode === 'CLIENT_SE_DEPLACE') return 'doctor-profile__movement-badge--client';
-    return 'doctor-profile__movement-badge--flexible';
+  protected readonly travelModeDescription = computed(() => {
+    switch (this.primaryTravelMode()) {
+      case 'CLIENT_SE_DEPLACE':
+        return 'Consultation au cabinet';
+      case 'PRESTATAIRE_SE_DEPLACE':
+        return 'Consultation à domicile';
+      default:
+        return 'Selon le motif choisi';
+    }
   });
 
   ngOnInit(): void {
@@ -264,7 +258,12 @@ export class MedicineDoctorProfileComponent implements OnInit {
     const primaryService =
       detail.services.find((service) => service.estDisponible) ?? detail.services[0];
     const profile = detail.profile;
-    const medicalSpecialty = this.extractMedicalSpecialty(profile.biographie);
+    const bio = parseMedicalProfileBio(profile.biographie);
+    // Same source as the cards of the list: the registered specialties first.
+    const specialty = profile.subCategoryNames?.[0] || bio.specialty || 'Médecin';
+    const expertises = [
+      ...new Set([...bio.expertises, ...(profile.subCategoryNames ?? [])]),
+    ].filter((item) => item !== specialty);
     const nextAvailability = this.buildNextAvailabilityLabels(detail.availabilities);
     const interventionAddress =
       profile.utilisateur.adresse || profile.ville || 'Localisation non renseignée';
@@ -283,7 +282,8 @@ export class MedicineDoctorProfileComponent implements OnInit {
     return {
       id: profile.id,
       name: profile.nomEntreprise || profile.utilisateur.nom,
-      specialty: primaryService?.nom || medicalSpecialty || 'Médecin', // Use service name as priority
+      specialty,
+      expertises,
       rating: profile.noteGlobale || 0,
       reviewCount: profile.nombreAvis || 0,
       location: interventionAddress.toUpperCase(),
@@ -329,12 +329,6 @@ export class MedicineDoctorProfileComponent implements OnInit {
     }
 
     return labels;
-  }
-
-  private extractMedicalSpecialty(bio: string | null): string | null {
-    if (!bio) return null;
-    const match = bio.match(/Specialite\s*:\s*([^\n]+)/i);
-    return match?.[1]?.trim() || null;
   }
 
   private buildSchedule(availabilities: BackendProfessionalAvailability[]): DoctorScheduleRow[] {

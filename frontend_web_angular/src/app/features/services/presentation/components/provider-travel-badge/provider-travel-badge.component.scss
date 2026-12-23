@@ -4,7 +4,7 @@
 
 .provider-travel-badge {
   box-sizing: border-box;
-  color: #7a4318;
+  color: var(--color-brand);
   font-family: var(--font-app);
 }
 
@@ -12,7 +12,7 @@
   align-items: center;
   background: #f5c0bd;
   border-radius: 10px;
-  color: #d7141f;
+  color: #d7192c;
   display: flex;
   flex: 1 1 auto;
   justify-content: center;
@@ -77,13 +77,13 @@
 
 .provider-travel-badge--parcel {
   background: #efe2d1;
-  color: #94612d;
+  color: var(--color-brand);
 }
 
 .provider-travel-badge--vehicle {
   align-items: center;
   background: rgba(255, 248, 241, 0.94);
-  border: 1px solid #e2c5aa;
+  border: 1px solid #e3c8af;
   border-radius: 18px;
   box-shadow: 0 8px 18px rgba(31, 23, 15, 0.12);
   display: inline-flex;
@@ -174,6 +174,6 @@
   }
 
   .provider-travel-badge--overlay > span {
-    font-size: 11px;
+    font-size: 12px;
   }
 }

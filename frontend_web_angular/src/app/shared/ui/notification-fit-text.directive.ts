@@ -1,7 +1,7 @@
 import { afterEveryRender, Directive, ElementRef, inject, OnDestroy } from '@angular/core';
 
-/** Smallest size the rows are shrunk to; longer text is cut with an ellipsis. */
-const MIN_FONT_SIZE = 10;
+/** Smallest size the rows are shrunk to (readability floor); longer text is cut with an ellipsis. */
+const MIN_FONT_SIZE = 12;
 
 /** Keeps notification rows on one line, shrinking them on narrow screens. */
 @Directive({ selector: '[appNotificationFitText]', standalone: true })

@@ -98,3 +98,22 @@ describe('cookie CSRF boundary', () => {
     ).toBe(true);
   });
 });
+
+describe('isAllowedCookieMutation with every origin trusted', () => {
+  it('accepts a cookie write from any origin when the list is *', () => {
+    expect(
+      isAllowedCookieMutation(
+        {
+          method: 'POST',
+          protocol: 'http',
+          headers: {
+            host: 'localhost:3000',
+            origin: 'http://localhost:4200',
+            cookie: 'jokko_access_token=abc',
+          },
+        },
+        '*',
+      ),
+    ).toBe(true);
+  });
+});

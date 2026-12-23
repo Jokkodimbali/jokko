@@ -88,7 +88,9 @@
         *ngIf="!isLoading() && totalReservations() > 0"
       >
         <span>
-          {{ pageStart() }}-{{ pageEnd() }} sur {{ totalReservations() }} réservation{{ totalReservations() === 1 ? '' : 's' }}
+          {{ pageStart() }}-{{ pageEnd() }} sur {{ totalReservations() }} réservation{{
+            totalReservations() > 1 ? 's' : ''
+          }}
         </span>
         <nav aria-label="Pagination des réservations">
           <button type="button" [disabled]="page() <= 1" (click)="previousPage()">Précédent</button>

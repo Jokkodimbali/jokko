@@ -45,6 +45,7 @@ import {
   appointmentJourneyProgress,
   medicineAppointmentJourneySteps,
 } from '../../../../appointments/presentation/components/appointment-tracking-stepper/appointment-tracking-stepper.component';
+import { meaningfulAddress } from '../../../../../shared/utils/meaningful-address';
 
 type AppointmentFor = 'ME' | 'RELATIVE';
 type MedicalConsultationType = 'CONSULTATION' | 'TELECONSULTATION';
@@ -218,12 +219,21 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   protected readonly doctorInterventionAddress = computed(() => {
     const profile = this.detail()?.profile;
     return (
-      this.presence.professionalProfile(profile?.utilisateurId, profile?.id)?.address?.trim() ||
-      profile?.ville?.trim() ||
-      profile?.utilisateur.adresse?.trim() ||
-      ''
+      meaningfulAddress(
+        this.presence.professionalProfile(profile?.utilisateurId, profile?.id)?.address,
+      ) ||
+      meaningfulAddress(profile?.ville) ||
+      meaningfulAddress(profile?.utilisateur.adresse)
     );
   });
+  // The patient has to go to the cabinet: without its address the booking cannot proceed.
+  protected readonly doctorAddressMissing = computed(
+    () =>
+      this.consultationType() !== 'TELECONSULTATION' &&
+      this.patientTravelsToDoctor() &&
+      !!this.detail() &&
+      !this.doctorInterventionAddress(),
+  );
   protected readonly doctorInterventionAddressLabel = computed(
     () => this.doctorInterventionAddress() || 'Adresse du cabinet non renseignée',
   );
@@ -998,7 +1008,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
           [
             'Rendez-vous médical pris depuis l’espace médecine.',
             `Patient: ${this.userName()}.`,
-            phoneNumber ? `Telephone: ${phoneNumber}.` : '',
+            phoneNumber ? `Téléphone: ${phoneNumber}.` : '',
             this.patientTravelsToDoctor() ? 'Lieu: cabinet du médecin.' : this.formatLocationNote(),
           ]
             .filter(Boolean)
@@ -1033,7 +1043,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
           'Rendez-vous médical pris pour un proche depuis l’espace médecine.',
           `Patient: ${patient.fullName}.`,
           `Lien: ${patient.relationship}.`,
-          patient.phoneNumber ? `Telephone: ${patient.phoneNumber}.` : '',
+          patient.phoneNumber ? `Téléphone: ${patient.phoneNumber}.` : '',
           this.patientTravelsToDoctor() ? 'Lieu: cabinet du médecin.' : this.formatLocationNote(),
           patient.notes ? `Notes patient: ${patient.notes}.` : '',
         ]

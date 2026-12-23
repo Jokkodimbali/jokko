@@ -149,8 +149,16 @@ export class ApiExceptionFilter implements ExceptionFilter {
     }
 
     // Normalize message to always return as string for consistency
+    // Each validation message is already a full sentence: drop repeats and keep one full stop.
     const normalizedMessage = Array.isArray(message)
-      ? message.join('. ')
+      ? [
+          ...new Set(
+            message.map((item) => String(item).trim().replace(/\.+$/, '')),
+          ),
+        ]
+          .filter(Boolean)
+          .map((item) => `${item}.`)
+          .join(' ')
       : message;
     const errorDetails = (response.locals as Record<string, unknown>)[
       'errorDetails'

@@ -32,6 +32,15 @@ import { DisputesFacade } from '../../../disputes/application/services/disputes-
 import { WalletQueryService } from './wallet-query.service';
 import { PharmacyOrderPaymentService } from './pharmacy-order-payment.service';
 import { MaterialOrderPaymentService } from './material-order-payment.service';
+import { appHttpException } from '../../../core/http/app-http.exception';
+
+const UNPAYABLE_RESERVATION_STATUSES = new Set<string>([
+  'ANNULEE',
+  'TERMINEE',
+  'EN_COURS',
+  'NO_SHOW',
+  'LITIGE',
+]);
 
 export interface PaymentFilters {
   status?: string;
@@ -82,6 +91,16 @@ export class PaymentsFacade {
     );
     if (reservation.clientId !== requestUser.sub) {
       throw PaymentDomainError.unauthorizedAccess();
+    }
+    // A cancelled or finished reservation must never open a new payment. An
+    // already paid one is answered by the idempotency / duplicate checks below.
+    if (UNPAYABLE_RESERVATION_STATUSES.has(reservation.statut)) {
+      throw appHttpException('PAYMENTS_RESERVATION_NOT_PAYABLE');
+    }
+    // Paying now would settle the old price while the client still has to
+    // answer the professional's new one.
+    if (reservation.statutAjustementPrix === 'EN_ATTENTE_CLIENT') {
+      throw appHttpException('PAYMENTS_PRICE_ADJUSTMENT_PENDING');
     }
 
     const service = await this.professionalsRepository.getServiceById(

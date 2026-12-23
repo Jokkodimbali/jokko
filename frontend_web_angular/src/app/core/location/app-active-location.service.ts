@@ -120,8 +120,30 @@ export class AppActiveLocationService {
       this.retryAction = () => void locate(true);
       void locate();
       const interval = isProfessional ? window.setInterval(() => void locate(), REFRESH_INTERVAL_MS) : null;
+      // Recover the position on its own: as soon as the user allows it in the browser,
+      // and when they come back to the tab after a temporary failure.
+      let permission: PermissionStatus | null = null;
+      const onPermissionChange = (): void => {
+        if (permission?.state === 'granted') void locate(true);
+      };
+      navigator.permissions
+        ?.query({ name: 'geolocation' })
+        .then((status) => {
+          if (stopped) return;
+          permission = status;
+          status.addEventListener('change', onPermissionChange);
+        })
+        .catch(() => undefined);
+      const onVisible = (): void => {
+        if (document.visibilityState === 'visible' && this.statusSignal() === 'unavailable') {
+          void locate();
+        }
+      };
+      document.addEventListener('visibilitychange', onVisible);
       onCleanup(() => {
         stopped = true;
+        permission?.removeEventListener('change', onPermissionChange);
+        document.removeEventListener('visibilitychange', onVisible);
         if (interval !== null) window.clearInterval(interval);
         request?.unsubscribe();
         this.retryAction = null;

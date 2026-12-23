@@ -26,8 +26,8 @@
 }
 
 .pharmacy-delivery__map {
-  background: #f4f0e9;
-  border: 1px solid #e1e3e5;
+  background: #e9e6df;
+  border: 1px solid #dedede;
   border-radius: 14px;
   box-shadow: 0 12px 28px rgba(27, 36, 49, 0.1);
   min-height: 430px;
@@ -41,7 +41,7 @@
 }
 
 .pharmacy-delivery__route i {
-  border-top: 3px dashed #b8895d;
+  border-top: 3px dashed #bd8a58;
   flex: 1;
 }
 
@@ -57,12 +57,12 @@
 
 .pharmacy-delivery__point {
   background: #fff;
-  border: 2px solid #975b22;
-  color: #975b22;
+  border: 2px solid var(--color-brand);
+  color: var(--color-brand);
 }
 
 .pharmacy-delivery__courier {
-  background: #975b22;
+  background: var(--color-brand);
   box-shadow: 0 8px 18px rgba(151, 91, 34, 0.3);
   color: #fff;
 }
@@ -85,21 +85,21 @@
 
 .pharmacy-delivery__addresses small,
 .pharmacy-delivery__eyebrow {
-  color: #975b22;
+  color: var(--color-brand);
   font-size: delivery-type.$caption;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
 
 .pharmacy-delivery__addresses strong {
-  color: #202b3b;
+  color: #263142;
   font-size: delivery-type.$body;
   margin-top: 5px;
 }
 
 .pharmacy-delivery__panel h1 {
-  color: #172131;
-  font-size: delivery-type.$title;
+  color: var(--color-title);
+  font-size: var(--title-page);
   letter-spacing: -0.035em;
   line-height: 1.08;
   margin: 10px 0 13px;
@@ -107,7 +107,7 @@
 }
 
 .pharmacy-delivery__panel > p {
-  color: #777f8e;
+  color: #737c89;
   font-size: delivery-type.$body;
   line-height: 1.6;
   margin: 0 0 22px;
@@ -115,8 +115,8 @@
 
 .pharmacy-delivery__waiting {
   align-items: center;
-  background: #fffaf5;
-  border: 1px solid #ead7c5;
+  background: #fffaf4;
+  border: 1px solid #ead7c4;
   border-radius: 10px;
   display: flex;
   gap: 14px;
@@ -129,12 +129,12 @@
 }
 
 .pharmacy-delivery__waiting strong {
-  color: #293444;
+  color: #263142;
   font-size: delivery-type.$body;
 }
 
 .pharmacy-delivery__waiting small {
-  color: #818996;
+  color: #858d9a;
   font-size: delivery-type.$caption;
   line-height: 1.45;
   margin-top: 4px;
@@ -142,7 +142,7 @@
 
 .pharmacy-delivery__amount {
   align-items: center;
-  border-top: 1px solid #e6e8ea;
+  border-top: 1px solid #edf0f4;
   display: flex;
   justify-content: space-between;
   margin-top: 20px;
@@ -150,18 +150,18 @@
 }
 
 .pharmacy-delivery__amount span {
-  color: #727b88;
+  color: #737c89;
   font-size: delivery-type.$caption;
 }
 
 .pharmacy-delivery__amount strong {
-  color: #975b22;
+  color: var(--color-brand);
   font-size: 19px;
 }
 
 .pharmacy-delivery__state {
   align-items: center;
-  color: #7c8490;
+  color: #7b8490;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -170,9 +170,9 @@
 
 .pharmacy-delivery__spinner {
   animation: delivery-spin 800ms linear infinite;
-  border: 3px solid #eadfd5;
+  border: 3px solid #eadfd6;
   border-radius: 50%;
-  border-top-color: #955b22;
+  border-top-color: var(--color-brand);
   flex: 0 0 30px;
   height: 30px;
   width: 30px;
@@ -219,7 +219,7 @@
   }
 
   .pharmacy-delivery__panel h1 {
-    font-size: delivery-type.$title;
+    font-size: var(--title-page);
   }
 }
 

@@ -3,7 +3,7 @@
 }
 
 .favorites-page {
-  color: #23180f;
+  color: #24170d;
   display: grid;
   gap: 24px;
   width: 100%;
@@ -11,7 +11,7 @@
 
 .favorites-page__hero {
   align-items: center;
-  background: #935b22;
+  background: var(--color-brand);
   border-radius: 22px;
   color: #ffffff;
   display: grid;
@@ -26,7 +26,7 @@
   align-items: center;
   background: #ffffff;
   border-radius: 50%;
-  color: #935b22;
+  color: var(--color-brand);
   display: inline-flex;
   height: 58px;
   justify-content: center;
@@ -42,7 +42,7 @@
 }
 
 .favorites-page__hero-title h1 {
-  font-size: clamp(25px, 3vw, 31px);
+  font-size: var(--title-page);
   font-weight: 900;
   line-height: 1.05;
 }
@@ -112,7 +112,7 @@
 }
 
 .favorites-page__breadcrumb span {
-  color: #2b1a10;
+  color: #2c190c;
   font-weight: 850;
 }
 
@@ -132,7 +132,7 @@
 
 .favorites-page__categories button {
   background: #fffaf4;
-  border: 1px solid #dfcfc0;
+  border: 1px solid #ddcfc4;
   border-radius: 11px;
   color: #7c6352;
   cursor: pointer;
@@ -143,8 +143,8 @@
 }
 
 .favorites-page__categories button.favorites-page__chip--active {
-  background: #935b22;
-  border-color: #935b22;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #ffffff;
 }
 
@@ -157,7 +157,7 @@
 .favorites-page__tools label,
 .favorites-page__filter {
   background: #fffaf4;
-  border: 1px solid #dfcfc0;
+  border: 1px solid #ddcfc4;
   border-radius: 11px;
   color: #9a8170;
   gap: 8px;
@@ -187,8 +187,8 @@
 }
 
 .favorites-page__filter--active {
-  background: #935b22;
-  border-color: #935b22;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #ffffff;
 }
 
@@ -201,10 +201,10 @@
 
 .favorites-page__empty {
   align-items: center;
-  background: #fffdfb;
-  border: 1px solid #e5d4c5;
+  background: #ffffff;
+  border: 1px solid #ead7c4;
   border-radius: 22px;
-  color: #935b22;
+  color: var(--color-brand);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -218,20 +218,20 @@
 }
 
 .favorites-page__empty h2 {
-  color: #23180f;
+  color: #24170d;
   font-size: clamp(26px, 4vw, 38px);
   font-weight: 900;
 }
 
 .favorites-page__empty p {
-  color: #826957;
+  color: #7c6352;
   font-weight: 650;
   max-width: 470px;
 }
 
 .favorites-page__empty a,
 .favorites-page__empty button {
-  background: #935b22;
+  background: var(--color-brand);
   border: 0;
   border-radius: 12px;
   color: #ffffff;
@@ -287,7 +287,7 @@
   }
 
   .favorites-page__hero-title h1 {
-    font-size: clamp(23px, 7vw, 29px);
+    font-size: var(--title-page);
   }
 
   .favorites-page__hero-title p {
@@ -362,7 +362,7 @@
   }
 
   .favorites-page__hero-stats dd {
-    font-size: 10px;
+    font-size: 12px;
     overflow-wrap: anywhere;
   }
 

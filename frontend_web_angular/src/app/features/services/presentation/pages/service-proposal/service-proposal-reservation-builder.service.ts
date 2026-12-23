@@ -29,10 +29,9 @@ export class ServiceProposalReservationBuilderService {
     const lines = [
       `Service: ${input.serviceName}.`,
       `Proposition de prix: ${input.amountLabel} FCFA.`,
-      `Date souhaitee: ${input.proposalDateLabel}.`,
+      `Date souhaitée: ${input.proposalDateLabel}.`,
       `Adresse: ${input.draft.adresseClient}.`,
       `Durée: ${input.draft.dureeMinutes} minutes.`,
-      `Paiement choisi: ${input.draft.paymentMethod}.`,
     ];
 
     if (input.isParcelDeliveryService) {

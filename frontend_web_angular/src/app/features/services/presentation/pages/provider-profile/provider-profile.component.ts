@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Observable } from 'rxjs';
 import { AuthSessionService } from '../../../../../core/auth/auth-session.service';
@@ -81,6 +81,7 @@ const TRAVEL_MODE_IMAGES: Record<ServiceTravelMode, string> = {
 })
 export class ProviderProfileComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly backNavigation = inject(BackNavigationService);
   private readonly servicesService = inject(ServicesService);
   private readonly favoritesService = inject(FavoritesService);
@@ -351,6 +352,14 @@ export class ProviderProfileComponent implements OnInit {
 
     this.servicesService.getProviderProfileDetail(this.profileId).subscribe({
       next: (detail) => {
+        // A doctor has its own profile: consultation vs teleconsultation, patient details…
+        if (detail.profile.utilisateur?.role === 'MEDECIN') {
+          void this.router.navigate(['/medecine', this.profileId], {
+            queryParams: { returnUrl: this.route.snapshot.queryParamMap.get('returnUrl') },
+            replaceUrl: true,
+          });
+          return;
+        }
         this.detail.set(detail);
         this.selectedVisualServiceId.set(
           this.primaryService()?.id ?? detail.services[0]?.id ?? null,

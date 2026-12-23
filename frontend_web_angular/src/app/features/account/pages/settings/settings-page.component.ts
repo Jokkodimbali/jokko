@@ -1,3 +1,4 @@
+import { reservationStatusLabel } from '../../../../shared/utils/jokko-status-labels';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -70,6 +71,7 @@ type ConfirmationDialogState = {
   styleUrl: './settings-page.component.scss',
 })
 export class SettingsPageComponent implements OnInit {
+  protected readonly reservationStatusLabel = reservationStatusLabel;
   private readonly authSession = inject(AuthSessionService);
   private readonly authService = inject(AuthService);
   private readonly feedback = inject(AppFeedbackService);
@@ -219,8 +221,8 @@ export class SettingsPageComponent implements OnInit {
   protected readonly modalPaymentMethods = computed(() =>
     this.selectedPaymentType() === 'CARD' ? this.savedCards() : this.savedWaveNumbers(),
   );
-  protected readonly defaultCard = computed(() => this.savedCards()[0] ?? null);
-  protected readonly defaultWaveNumber = computed(() => this.savedWaveNumbers()[0] ?? null);
+  protected readonly defaultCard = computed(() => this.savedCards().at(0) ?? null);
+  protected readonly defaultWaveNumber = computed(() => this.savedWaveNumbers().at(0) ?? null);
   protected readonly defaultCardLabel = computed(
     () => this.defaultCard()?.maskedValue || 'Aucune carte',
   );

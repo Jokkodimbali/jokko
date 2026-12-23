@@ -23,10 +23,18 @@
 
   <section class="service-structure-filters" aria-label="Filtres de structure des services">
     <div>
-      <span>{{ filteredCategoryCount(data) }} catégorie{{ filteredCategoryCount(data) === 1 ? '' : 's' }} affichée{{ filteredCategoryCount(data) === 1 ? '' : 's' }}</span>
+      <span
+        >{{ filteredCategoryCount(data) }} catégorie{{
+          filteredCategoryCount(data) > 1 ? 's' : ''
+        }}
+        affichée{{ filteredCategoryCount(data) > 1 ? 's' : '' }}</span
+      >
       <small>
-        {{ data.categories.length }} catégorie{{ data.categories.length === 1 ? '' : 's' }} au total ·
-        {{ data.availableSubCategories.length }} sous-catégorie{{ data.availableSubCategories.length === 1 ? '' : 's' }} libre{{ data.availableSubCategories.length === 1 ? '' : 's' }}
+        {{ data.categories.length }} catégorie{{ data.categories.length > 1 ? 's' : '' }} au total ·
+        {{ data.availableSubCategories.length }} sous-catégorie{{
+          data.availableSubCategories.length > 1 ? 's' : ''
+        }}
+        libre{{ data.availableSubCategories.length > 1 ? 's' : '' }}
       </small>
     </div>
 
@@ -126,7 +134,12 @@
     <header>
       <div>
         <strong>Sous-catégories libres</strong>
-        <span>{{ filteredAvailableSubCategories(data).length }} sous-catégorie{{ filteredAvailableSubCategories(data).length === 1 ? '' : 's' }} à affecter</span>
+        <span
+          >{{ filteredAvailableSubCategories(data).length }} sous-catégorie{{
+            filteredAvailableSubCategories(data).length > 1 ? 's' : ''
+          }}
+          à affecter</span
+        >
       </div>
       <button type="button" (click)="openBulkSubCategoryForm()">
         <lucide-icon name="plus" size="14" [strokeWidth]="2.3"></lucide-icon>
@@ -302,7 +315,12 @@
                 [strokeWidth]="2.2"
               ></lucide-icon>
               {{ subCategory.name }}
-              <small>{{ subCategory.registeredUsers }} utilisateur{{ subCategory.registeredUsers === 1 ? '' : 's' }} inscrit{{ subCategory.registeredUsers === 1 ? '' : 's' }}</small>
+              <small
+                >{{ subCategory.registeredUsers }} utilisateur{{
+                  subCategory.registeredUsers > 1 ? 's' : ''
+                }}
+                inscrit{{ subCategory.registeredUsers > 1 ? 's' : '' }}</small
+              >
               <select
                 [ngModel]="subCategory.professionalSpaceType || 'HERITER'"
                 [ngModelOptions]="{ standalone: true }"
@@ -329,7 +347,7 @@
               <li *ngFor="let option of branch.options">
                 <span>{{ option.label }}</span>
                 <small>
-                  {{ option.offerCount }} offre{{ option.offerCount === 1 ? '' : 's' }} ·
+                  {{ option.offerCount }} offre{{ option.offerCount > 1 ? 's' : '' }} ·
                   {{ formatDuration(option.minDurationMinutes, option.maxDurationMinutes) }} -
                   {{ formatPriceRange(option.minPrice, option.maxPrice) }}
                 </small>
@@ -550,9 +568,24 @@
             Catégorie : <b>{{ assignmentCategory?.name }}</b>
           </p>
           <div>
-            <span>{{ selectedSubCategoryIds.size }} sous-catégorie{{ selectedSubCategoryIds.size === 1 ? '' : 's' }} sélectionnée{{ selectedSubCategoryIds.size === 1 ? '' : 's' }}</span>
-            <span>{{ filteredAssignmentOptions(currentReport).length }} option{{ filteredAssignmentOptions(currentReport).length === 1 ? '' : 's' }} affichée{{ filteredAssignmentOptions(currentReport).length === 1 ? '' : 's' }}</span>
-            <span>{{ assignmentOptions(currentReport).length }} option{{ assignmentOptions(currentReport).length === 1 ? '' : 's' }} disponible{{ assignmentOptions(currentReport).length === 1 ? '' : 's' }}</span>
+            <span
+              >{{ selectedSubCategoryIds.size }} sous-catégorie{{
+                selectedSubCategoryIds.size > 1 ? 's' : ''
+              }}
+              sélectionnée{{ selectedSubCategoryIds.size > 1 ? 's' : '' }}</span
+            >
+            <span
+              >{{ filteredAssignmentOptions(currentReport).length }} option{{
+                filteredAssignmentOptions(currentReport).length > 1 ? 's' : ''
+              }}
+              affichée{{ filteredAssignmentOptions(currentReport).length > 1 ? 's' : '' }}</span
+            >
+            <span
+              >{{ assignmentOptions(currentReport).length }} option{{
+                assignmentOptions(currentReport).length > 1 ? 's' : ''
+              }}
+              disponible{{ assignmentOptions(currentReport).length > 1 ? 's' : '' }}</span
+            >
           </div>
         </div>
         <div class="service-assignment-toolbar">

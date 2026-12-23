@@ -82,6 +82,8 @@ export class NegotiationCommandService extends NegotiationAppService {
       throw appHttpException('RESERVATIONS_PROFESSIONAL_NOT_FOUND');
     }
 
+    this.assertProposedDateNotPast(command.dateHeure);
+
     const entity = NegotiationEntity.create({
       id: randomUUID(),
       clientId: requestUser.sub,
@@ -122,6 +124,13 @@ export class NegotiationCommandService extends NegotiationAppService {
     return created;
   }
 
+  /** An offer for a past slot could be accepted but never booked. */
+  private assertProposedDateNotPast(dateHeure?: string | Date | null): void {
+    if (dateHeure && new Date(dateHeure).getTime() <= Date.now()) {
+      throw appHttpException('NEGOTIATIONS_DATE_IN_PAST');
+    }
+  }
+
   async counterNegotiation(
     requestUser: AuthUser,
     negotiationId: string,
@@ -130,6 +139,7 @@ export class NegotiationCommandService extends NegotiationAppService {
     const { entity, actor, version } =
       await this.getAuthorizedNegotiationOrThrow(requestUser, negotiationId);
     const previousAmount = entity.montantCourant;
+    this.assertProposedDateNotPast(command.dateHeure);
 
     try {
       if (actor === 'PRESTATAIRE') {

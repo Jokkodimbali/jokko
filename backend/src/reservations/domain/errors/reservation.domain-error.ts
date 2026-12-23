@@ -142,6 +142,13 @@ export class ReservationDomainError extends ValidationError {
     );
   }
 
+  static tooEarlyForNoShow(): ReservationDomainError {
+    return new ReservationDomainError(
+      'RESERVATION_TOO_EARLY_FOR_NO_SHOW',
+      domainMessage('RESERVATION_TOO_EARLY_FOR_NO_SHOW'),
+    );
+  }
+
   static paymentRequired(): ReservationDomainError {
     return new ReservationDomainError(
       'RESERVATION_PAYMENT_REQUIRED',

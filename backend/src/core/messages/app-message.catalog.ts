@@ -597,6 +597,11 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message: 'Ce service ne permet pas la négociation de prix.',
     },
+    NEGOTIATIONS_DATE_IN_PAST: {
+      code: 'NEGOTIATIONS_DATE_IN_PAST',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message: 'La date proposée est déjà passée. Choisissez un autre créneau.',
+    },
     NEGOTIATIONS_ALREADY_ACTIVE: {
       code: 'NEGOTIATIONS_ALREADY_ACTIVE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
@@ -781,6 +786,24 @@ export const APP_MESSAGES_BY_MODULE = {
       code: 'DISPUTES_NOT_FOUND',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.NOT_FOUND,
       message: 'Litige introuvable.',
+    },
+    PAYMENTS_RESERVATION_NOT_PAYABLE: {
+      code: 'PAYMENTS_RESERVATION_NOT_PAYABLE',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Cette réservation ne peut plus être payée (annulée, terminée ou en litige).',
+    },
+    RESERVATIONS_PRESCRIPTION_NOT_ALLOWED: {
+      code: 'RESERVATIONS_PRESCRIPTION_NOT_ALLOWED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'L’ordonnance n’est possible que pour une consultation payée, en cours ou terminée.',
+    },
+    PAYMENTS_PRICE_ADJUSTMENT_PENDING: {
+      code: 'PAYMENTS_PRICE_ADJUSTMENT_PENDING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Acceptez ou refusez d’abord le nouveau prix proposé avant de payer.',
     },
     PAYMENTS_REFUND_PAYMENT_MISSING: {
       code: 'PAYMENTS_REFUND_PAYMENT_MISSING',

@@ -33,8 +33,18 @@ describe('ReservationEntity', () => {
     ).toThrow(/adresse du client/i);
   });
 
-  it('does not allow cancelling a no-show reservation', () => {
+  it('refuses a no-show before the appointment time', () => {
     const reservation = buildEntity();
+    reservation.markAsPaid();
+
+    expect(() => reservation.markAsNoShow()).toThrow(/après l’heure/i);
+  });
+
+  it('does not allow cancelling a no-show reservation', () => {
+    const reservation = ReservationEntity.reconstitute({
+      ...buildEntity().toView(),
+      dateHeure: new Date(Date.now() - 60 * 60 * 1000),
+    });
     reservation.markAsPaid();
     reservation.markAsNoShow();
 

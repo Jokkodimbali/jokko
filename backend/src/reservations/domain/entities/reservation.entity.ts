@@ -330,6 +330,11 @@ export class ReservationEntity {
       throw ReservationDomainError.notActive();
     }
 
+    // Nobody can be absent from an appointment that has not happened yet.
+    if (this._dateHeure.getTime() > Date.now()) {
+      throw ReservationDomainError.tooEarlyForNoShow();
+    }
+
     this._statut = 'NO_SHOW';
     this.touch();
   }

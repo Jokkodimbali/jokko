@@ -63,6 +63,8 @@ export const DOMAIN_MESSAGE_CATALOG = {
   RESERVATION_CANNOT_MARK_AS_PAID:
     'Impossible de marquer cette réservation comme payée.',
   RESERVATION_CANNOT_START: 'Impossible de démarrer cette réservation.',
+  RESERVATION_TOO_EARLY_FOR_NO_SHOW:
+    'Vous ne pouvez signaler une absence qu’après l’heure du rendez-vous.',
   RESERVATION_TOO_EARLY_TO_START:
     'La prestation ne peut démarrer que 15 minutes avant l’heure prévue.',
   RESERVATION_PAYMENT_REQUIRED:

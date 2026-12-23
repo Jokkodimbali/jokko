@@ -135,6 +135,20 @@ export class ReservationCommandService extends ReservationAppService {
     }
 
     const scheduledAt = this.parseDateOrThrow(command.dateHeure);
+    // A direct booking is not validated by the professional: it must fit the
+    // hours the professional published (negotiated ones are accepted by them).
+    if (scheduledAt.getTime() > Date.now()) {
+      const availability = await this.reservationQueryService.checkAvailability(
+        {
+          professionalId: professional.id,
+          dateHeure: scheduledAt.toISOString(),
+          dureeMinutes: command.dureeMinutes,
+        },
+      );
+      if (!availability.withinAvailability) {
+        throw appHttpException('RESERVATIONS_OUTSIDE_AVAILABILITY');
+      }
+    }
 
     try {
       const reservation = ReservationEntity.create({
@@ -660,6 +674,13 @@ export class ReservationCommandService extends ReservationAppService {
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
     this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    // An unpaid, cancelled or missed appointment gives no right to a
+    // prescription: nobody was examined.
+    if (
+      !['PAYEE_SEQUESTRE', 'EN_COURS', 'TERMINEE'].includes(reservation.statut)
+    ) {
+      throw appHttpException('RESERVATIONS_PRESCRIPTION_NOT_ALLOWED');
+    }
 
     const notes = this.mergeMedicalPrescriptionIntoNotes(
       reservation.notes,
@@ -882,12 +903,13 @@ export class ReservationCommandService extends ReservationAppService {
   private async assertPaymentAllowsMarkAsPaid(
     reservationId: string,
   ): Promise<void> {
+    const isProduction = this.config.get<string>('NODE_ENV') === 'production';
     const mode =
       this.config.get<string>('PAYMENT_GATEWAY_MODE') ??
-      (this.config.get<string>('NODE_ENV') === 'production'
-        ? 'external'
-        : 'mock');
-    if (mode === 'mock') {
+      (isProduction ? 'external' : 'mock');
+    // The shortcut without a payment only exists on a developer machine: even a
+    // production running simulated payments requires a captured one.
+    if (mode === 'mock' && !isProduction) {
       return;
     }
 

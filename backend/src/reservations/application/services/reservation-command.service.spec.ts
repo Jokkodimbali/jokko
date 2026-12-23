@@ -51,6 +51,7 @@ describe('ReservationCommandService', () => {
   const buildService = (overrides?: {
     reservation?: Reservation;
     professionalId?: string;
+    env?: Record<string, string>;
   }) => {
     const reservationsRepository = {
       findById: jest
@@ -187,7 +188,9 @@ describe('ReservationCommandService', () => {
         } as never,
         realtimeEvents as never,
         reservationQueryService as never,
-        { get: jest.fn().mockReturnValue('mock') } as never,
+        {
+          get: jest.fn((key: string) => overrides?.env?.[key] ?? 'mock'),
+        } as never,
       ),
       reservationsRepository,
       professionalsRepository,
@@ -483,6 +486,21 @@ describe('ReservationCommandService', () => {
     expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 
+  it('requires a captured payment to mark as paid in production, even with simulated payments', async () => {
+    const { service, reservationsRepository, prisma } = buildService({
+      reservation: buildReservation({ statut: 'CONFIRMEE' }),
+      env: { NODE_ENV: 'production', PAYMENT_GATEWAY_MODE: 'mock' },
+    });
+    Object.assign(prisma.paiement, {
+      findUnique: jest.fn().mockResolvedValue(null),
+    });
+
+    await expect(
+      service.markAsPaid(clientUser, 'reservation-id'),
+    ).rejects.toThrow('RESERVATIONS_PAYMENT_NOT_CAPTURED');
+    expect(reservationsRepository.update).not.toHaveBeenCalled();
+  });
+
   it('marks the pending payment as successful when the client confirms the simulated payment', async () => {
     const { service, reservationsRepository, prisma } = buildService({
       reservation: buildReservation({
@@ -562,6 +580,47 @@ describe('ReservationCommandService', () => {
         typeConsultation: 'TELECONSULTATION',
       }),
     ).rejects.toThrow("Ce motif n'est pas disponible en téléconsultation");
+  });
+
+  describe('hours published by the professional', () => {
+    const command = {
+      professionnelId: 'professional-id',
+      serviceId: 'service-id',
+      dateHeure: '2030-06-20T03:00:00.000Z',
+      adresseClient: 'Dakar Plateau',
+      dureeMinutes: 60,
+    };
+
+    it('refuses a direct booking outside the published hours', async () => {
+      const { service, reservationQueryService, reservationsRepository } =
+        buildService();
+      reservationQueryService.checkAvailability.mockResolvedValueOnce({
+        available: false,
+        withinAvailability: false,
+        hasConflict: false,
+      });
+
+      await expect(
+        service.createReservation(clientUser, command),
+      ).rejects.toThrow('ne fait pas partie des disponibilités');
+      expect(reservationsRepository.save).not.toHaveBeenCalled();
+      expect(reservationQueryService.checkAvailability).toHaveBeenCalledWith({
+        professionalId: 'professional-id',
+        dateHeure: '2030-06-20T03:00:00.000Z',
+        dureeMinutes: 60,
+      });
+    });
+
+    it('books when the slot is inside the published hours', async () => {
+      const { service, reservationsRepository } = buildService();
+
+      await service.createReservation(clientUser, {
+        ...command,
+        dateHeure: '2030-06-20T10:00:00.000Z',
+      });
+
+      expect(reservationsRepository.save).toHaveBeenCalled();
+    });
   });
 
   describe('address where the client is received', () => {
@@ -710,6 +769,22 @@ describe('ReservationCommandService', () => {
       }),
     );
   });
+
+  it.each(['CONFIRMEE', 'ANNULEE', 'NO_SHOW'] as const)(
+    'refuses a prescription on a %s consultation',
+    async (statut) => {
+      const { service, reservationsRepository } = buildService({
+        reservation: buildReservation({ statut }),
+      });
+
+      await expect(
+        service.saveMedicalPrescription(doctorUser, 'reservation-id', {
+          prescription: { treatments: ['Traitement test'] },
+        }),
+      ).rejects.toThrow('consultation payée');
+      expect(reservationsRepository.update).not.toHaveBeenCalled();
+    },
+  );
 
   it('prevents a provider from creating a medical prescription', async () => {
     const { service, reservationsRepository } = buildService({

@@ -8,6 +8,10 @@ import { AppModule } from '../src/app.module';
 import { ApiExceptionFilter } from '../src/core/http/api-exception.filter';
 import { buildValidationException } from '../src/core/http/validation-exception.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
+import {
+  futureBookingIso,
+  seedFullWeekAvailability,
+} from './support/availability';
 
 describe('ReservationsModule (e2e)', () => {
   jest.setTimeout(30000);
@@ -142,7 +146,7 @@ describe('ReservationsModule (e2e)', () => {
   };
 
   function buildFutureIso(hoursAhead: number): string {
-    return new Date(Date.now() + hoursAhead * 60 * 60 * 1000).toISOString();
+    return futureBookingIso(hoursAhead);
   }
 
   function buildFutureUtcSlot(
@@ -266,6 +270,7 @@ describe('ReservationsModule (e2e)', () => {
       },
       select: { id: true },
     });
+    await seedFullWeekAvailability(prisma, professionalProfileId);
 
     await prisma.categorie.create({
       data: {
@@ -285,6 +290,7 @@ describe('ReservationsModule (e2e)', () => {
       },
       select: { id: true },
     });
+    await seedFullWeekAvailability(prisma, secondProfessionalProfileId);
 
     await prisma.service.createMany({
       data: [
@@ -1045,6 +1051,16 @@ describe('ReservationsModule (e2e)', () => {
       .patch(`/api/v1/reservations/${reservation.id}/mark-paid`)
       .set('Authorization', `Bearer ${clientToken}`)
       .expect(200);
+
+    // Too early before the appointment, accepted once its time has passed.
+    await request(app.getHttpServer())
+      .patch(`/api/v1/reservations/${reservation.id}/no-show`)
+      .set('Authorization', `Bearer ${professionalToken}`)
+      .expect(400);
+    await prisma.reservation.update({
+      where: { id: reservation.id },
+      data: { dateHeure: new Date(Date.now() - 60 * 60 * 1000) },
+    });
 
     const response = await request(app.getHttpServer())
       .patch(`/api/v1/reservations/${reservation.id}/no-show`)

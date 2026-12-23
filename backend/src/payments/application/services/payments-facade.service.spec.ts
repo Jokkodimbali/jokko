@@ -304,3 +304,60 @@ describe('PaymentsFacade webhook events', () => {
     expect(security.verifySignature).not.toHaveBeenCalled();
   });
 });
+
+describe('PaymentsFacade payment initiation', () => {
+  const build = (statut: string, statutAjustementPrix = 'AUCUN') => {
+    const reservations = {
+      getReservationById: jest.fn().mockResolvedValue({
+        statut,
+        statutAjustementPrix,
+        clientId: 'client-1',
+        serviceId: 'service-1',
+      }),
+    };
+    const services = { getServiceById: jest.fn() };
+    const facade = new PaymentsFacade(
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      reservations as never,
+      {} as never,
+      services as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+    return { facade, services };
+  };
+
+  it.each(['ANNULEE', 'TERMINEE', 'EN_COURS', 'NO_SHOW', 'LITIGE'])(
+    'refuses to open a payment for a %s reservation',
+    async (statut) => {
+      const { facade, services } = build(statut);
+
+      await expect(
+        facade.initiatePaymentForReservation(
+          authUser('client-1', RoleUtilisateur.CLIENT),
+          { bookingId: 'booking-1', method: 'WAVE' } as never,
+        ),
+      ).rejects.toThrow('ne peut plus être payée');
+      expect(services.getServiceById).not.toHaveBeenCalled();
+    },
+  );
+
+  it('asks the client to answer a pending price adjustment first', async () => {
+    const { facade, services } = build('CONFIRMEE', 'EN_ATTENTE_CLIENT');
+
+    await expect(
+      facade.initiatePaymentForReservation(
+        authUser('client-1', RoleUtilisateur.CLIENT),
+        { bookingId: 'booking-1', method: 'WAVE' } as never,
+      ),
+    ).rejects.toThrow('nouveau prix');
+    expect(services.getServiceById).not.toHaveBeenCalled();
+  });
+});

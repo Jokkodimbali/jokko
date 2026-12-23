@@ -8,6 +8,10 @@ import { AppModule } from '../src/app.module';
 import { ApiExceptionFilter } from '../src/core/http/api-exception.filter';
 import { buildValidationException } from '../src/core/http/validation-exception.factory';
 import { PrismaService } from '../src/prisma/prisma.service';
+import {
+  futureBookingIso,
+  seedFullWeekAvailability,
+} from './support/availability';
 
 jest.setTimeout(30000);
 
@@ -149,6 +153,7 @@ describe('DisputesModule (e2e)', () => {
         },
       })
     ).id;
+    await seedFullWeekAvailability(prisma, professionalProfileId);
 
     serviceId = (
       await prisma.service.create({
@@ -264,9 +269,7 @@ describe('DisputesModule (e2e)', () => {
       .send({
         professionnelId: professionalProfileId,
         serviceId,
-        dateHeure: new Date(
-          Date.now() + (48 + idempotencySuffix) * 60 * 60 * 1000,
-        ).toISOString(),
+        dateHeure: futureBookingIso(48 + idempotencySuffix),
         adresseClient: 'Ouakam, Dakar',
         dureeMinutes: 60,
         notes: 'Scenario litige admin.',
@@ -639,7 +642,7 @@ describe('DisputesModule (e2e)', () => {
       .send({
         professionnelId: professionalProfileId,
         serviceId,
-        dateHeure: new Date(Date.now() + 90 * 60 * 60 * 1000).toISOString(),
+        dateHeure: futureBookingIso(90),
         adresseClient: 'Ouakam, Dakar',
         dureeMinutes: 60,
       })

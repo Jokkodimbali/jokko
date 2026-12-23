@@ -675,3 +675,50 @@
     bottom: calc(154px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+// The care file is a form: the box holding the map grows with it instead of
+// cutting it, so a doctor can write a prescription on a phone.
+.appointment-detail__live-map:has(.appointment-detail__medical-workbench:not([hidden])) {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+
+  .appointment-detail__provider-console-visual {
+    contain: none;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+    position: static;
+  }
+
+  .appointment-detail__medical-workbench {
+    overflow: visible;
+    padding: 18px;
+    position: static;
+  }
+
+  .appointment-detail__medical-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    overflow: visible;
+  }
+
+  .appointment-detail__medical-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.appointment-detail__teleconsultation-recall {
+  align-items: center;
+  background: var(--color-action);
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+}

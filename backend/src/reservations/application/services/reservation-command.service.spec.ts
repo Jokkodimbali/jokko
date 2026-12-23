@@ -161,7 +161,7 @@ describe('ReservationCommandService', () => {
         }),
       },
       appel: {
-        findFirst: jest.fn().mockResolvedValue(null),
+        findMany: jest.fn().mockResolvedValue([]),
       },
       commandePharmacie: { findFirst: jest.fn().mockResolvedValue(null) },
       commandeMateriel: { findFirst: jest.fn().mockResolvedValue(null) },
@@ -595,7 +595,7 @@ describe('ReservationCommandService', () => {
         prescription: { treatments: ['Traitement test'] },
       }),
     ).rejects.toThrow('La téléconsultation doit être acceptée et terminée');
-    expect(prisma.appel.findFirst).not.toHaveBeenCalled();
+    expect(prisma.appel.findMany).not.toHaveBeenCalled();
     expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 
@@ -862,7 +862,7 @@ describe('ReservationCommandService', () => {
 
     await expect(
       service.confirmTeleconsultationCompleted(doctorUser, 'reservation-id'),
-    ).rejects.toThrow("L'appel vidéo doit avoir été accepté et terminé");
+    ).rejects.toThrow("L'appel vidéo avec le patient doit avoir eu lieu");
     expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 
@@ -873,11 +873,27 @@ describe('ReservationCommandService', () => {
         typeConsultation: 'TELECONSULTATION',
       }),
     });
-    prisma.appel.findFirst.mockResolvedValue({ id: 'video-call-id' });
+    prisma.appel.findMany.mockResolvedValue([
+      {
+        accepteLe: new Date('2030-06-20T10:00:00.000Z'),
+        termineLe: new Date('2030-06-20T10:12:00.000Z'),
+      },
+    ]);
 
     await service.confirmTeleconsultationCompleted(
       doctorUser,
       'reservation-id',
+    );
+    // The patient may have booked this doctor before: search by the two people.
+    expect(prisma.appel.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          conversation: {
+            clientId: 'client-id',
+            prestataireId: doctorUser.sub,
+          },
+        }),
+      }),
     );
 
     expect(reservationsRepository.update).toHaveBeenCalledWith(
@@ -1192,5 +1208,27 @@ describe('ReservationCommandService', () => {
     expect(reservationsRepository.save).toHaveBeenCalledWith(
       expect.objectContaining({ prixConvenu: 6000 }),
     );
+  });
+
+  it('does not count a call dropped as soon as answered as a consultation', async () => {
+    const { service, prisma, reservationsRepository } = buildService({
+      reservation: buildReservation({
+        statut: 'EN_COURS',
+        typeConsultation: 'TELECONSULTATION',
+      }),
+      professionalId: 'professional-id',
+    });
+    const answeredAt = new Date('2030-06-20T10:00:00.000Z');
+    prisma.appel.findMany.mockResolvedValue([
+      {
+        accepteLe: answeredAt,
+        termineLe: new Date(answeredAt.getTime() + 2_000),
+      },
+    ]);
+
+    await expect(
+      service.confirmTeleconsultationCompleted(doctorUser, 'reservation-id'),
+    ).rejects.toThrow('au moins 30 secondes');
+    expect(reservationsRepository.update).not.toHaveBeenCalled();
   });
 });

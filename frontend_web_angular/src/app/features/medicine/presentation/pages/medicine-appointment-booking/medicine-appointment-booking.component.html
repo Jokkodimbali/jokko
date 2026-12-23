@@ -211,7 +211,7 @@
                     <lucide-icon name="map-pin" size="21" [strokeWidth]="2.3"></lucide-icon>
                   </span>
                   <div>
-                    <small>Adresse d'intervention</small>
+                    <small>Adresse du cabinet</small>
                     <strong
                       [class.medicine-booking__field-placeholder]="
                         doctorTravelsToPatient() && !appointmentAddressOverride() && !userAddress()
@@ -228,7 +228,7 @@
                       <lucide-icon name="map-pin" size="21" [strokeWidth]="2.3"></lucide-icon>
                     </span>
                     <div>
-                      <small>Adresse d'intervention</small>
+                      <small>Adresse du cabinet</small>
                       <strong
                         [class.medicine-booking__field-placeholder]="!doctorInterventionAddress()"
                       >
@@ -267,7 +267,7 @@
             <footer class="medicine-booking__actions">
               <button
                 type="button"
-                class="medicine-booking__primary medicine-booking__primary--dark"
+                class="medicine-booking__primary"
                 [disabled]="doctorAddressMissing()"
                 (click)="goToReservationStep()"
               >
@@ -372,7 +372,10 @@
           </section>
         </article>
 
-        <aside class="medicine-booking__summary">
+        <aside
+          class="medicine-booking__summary"
+          [class.medicine-booking__summary--repeats-form]="activeStep() === 'PERSONAL'"
+        >
           <article class="medicine-booking__summary-card">
             <header class="medicine-booking__doctor">
               <span class="medicine-booking__avatar">
@@ -391,7 +394,11 @@
                     [reviews]="detail()?.profile?.nombreAvis ?? 0"
                     size="small"
                   />
-                  {{ doctorRatingLabel() }} · {{ doctorReviewsLabel() }}
+                  {{
+                    (detail()?.profile?.nombreAvis ?? 0) > 0
+                      ? doctorRatingLabel() + ' · ' + doctorReviewsLabel()
+                      : 'Nouveau'
+                  }}
                 </p>
               </div>
             </header>
@@ -438,7 +445,7 @@
                   ></lucide-icon
                 ></span>
                 <dt>Prix fixe</dt>
-                <dd>{{ priceLabel() }}</dd>
+                <dd>{{ priceLabel().startsWith('0 ') ? 'À choisir' : priceLabel() }}</dd>
               </div>
             </dl>
 
@@ -462,6 +469,7 @@
       </section>
 
       <app-service-proposal-details-modal
+        [medical]="true"
         *ngIf="activeDetailsModal() as modal"
         [mode]="modal"
         [services]="bookableServices()"

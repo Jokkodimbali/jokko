@@ -554,7 +554,7 @@ describe('ReservationsModule (e2e)', () => {
       .send({
         professionnelId: professionalProfileId,
         serviceId: fixedServiceId,
-        dateHeure: buildFutureIso(33),
+        dateHeure: buildFutureIso(264),
         adresseClient: 'Dakar Medina',
         dureeMinutes: 60,
       })

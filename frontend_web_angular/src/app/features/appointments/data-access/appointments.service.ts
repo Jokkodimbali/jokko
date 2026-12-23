@@ -587,7 +587,7 @@ export class AppointmentsService {
         this.validProfessionalSubCategoryName(professional.professionalSubCategoryName, reservation),
         this.professionalSubCategoryName(reservation),
         this.validProfessionalSubCategoryName(professional.specialty, reservation),
-      ) || 'Spécialité non renseignée',
+      ) || (reservation.professionnel?.utilisateur.role === 'MEDECIN' ? 'Médecin' : 'Prestataire'),
       avatarUrl: publicAssetUrl(avatarUrl) || '',
       professionalPhone:
         professional.professionalPhone ??

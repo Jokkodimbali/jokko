@@ -261,7 +261,7 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     }
     items.push({
       label: role === 'MEDECIN' ? 'Motifs et disponibilités' : 'Disponibilités et services',
-      shortLabel: 'Disponibilités',
+      shortLabel: 'Horaires',
       icon: 'calendar-days',
       route,
       section: 'consultation',

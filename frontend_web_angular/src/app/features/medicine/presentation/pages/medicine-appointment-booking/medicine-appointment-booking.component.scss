@@ -1233,3 +1233,29 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+// The title wraps on phones: its lines must not fall under the progress bar.
+.medicine-booking h1,
+.medicine-booking h2 {
+  line-height: 1.2;
+}
+
+// On a phone the summary only repeats the fields just above it.
+@media (max-width: 920px) {
+  .medicine-booking__summary--repeats-form .medicine-booking__summary-list {
+    display: none;
+  }
+}
+
+// A two-line title must push the progress bar down, not slide under it.
+@media (max-width: 620px) {
+  .medicine-booking__card-head {
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+
+  .medicine-booking__progress {
+    margin-top: 0;
+    margin-bottom: 20px;
+  }
+}

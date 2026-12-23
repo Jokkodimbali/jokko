@@ -17,7 +17,7 @@
         <small *ngIf="mode === 'service'">Sélection</small>
         <small *ngIf="mode === 'schedule'">Calendrier</small>
         <small *ngIf="isAddressMode">Localisation</small>
-        <h2 *ngIf="mode === 'service'">Motif de prestation</h2>
+        <h2 *ngIf="mode === 'service'">{{ medical ? 'Motif de consultation' : 'Motif de prestation' }}</h2>
         <h2 *ngIf="mode === 'schedule'">{{ scheduleTitle }}</h2>
         <h2 *ngIf="isAddressMode">{{ addressHeaderTitle }}</h2>
       </div>
@@ -31,6 +31,7 @@
       *ngIf="mode === 'service' && !isCreatingCustomService"
     >
       <button
+        *ngIf="!medical"
         type="button"
         class="details-modal__custom-service"
         (click)="openCustomServiceCreation()"
@@ -43,7 +44,7 @@
         <em>Nouveau</em>
       </button>
 
-      <div class="details-modal__service-separator" aria-hidden="true"></div>
+      <div class="details-modal__service-separator" aria-hidden="true" *ngIf="!medical"></div>
 
       <button
         *ngFor="let service of services"

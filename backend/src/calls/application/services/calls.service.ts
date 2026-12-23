@@ -247,11 +247,19 @@ export class CallsService {
   private async isTeleconsultationConversation(
     conversationId: string,
   ): Promise<boolean> {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      select: { clientId: true, prestataireId: true },
+    });
+    if (!conversation) return false;
+    // The conversation outlives bookings: look for the consultation under way.
     return Boolean(
-      await this.prisma.conversation.findFirst({
+      await this.prisma.reservation.findFirst({
         where: {
-          id: conversationId,
-          reservation: { typeConsultation: 'TELECONSULTATION' },
+          clientId: conversation.clientId,
+          professionnel: { utilisateurId: conversation.prestataireId },
+          typeConsultation: 'TELECONSULTATION',
+          statut: 'EN_COURS',
         },
         select: { id: true },
       }),

@@ -63,6 +63,8 @@ import {
   type ParcelCheckpoint,
 } from './parcel-code';
 
+const MIN_CONSULTATION_CALL_MS = 30_000;
+
 /** Read back by the web app: keep the wording. */
 const PARCEL_RETURNED_NOTE = "Colis retourne a l'expediteur.";
 
@@ -800,20 +802,38 @@ export class ReservationCommandService extends ReservationAppService {
       );
     }
 
-    const completedVideoCall = await this.prisma.appel.findFirst({
+    const videoCalls = await this.prisma.appel.findMany({
       where: {
-        conversation: { reservationId: reservation.id },
+        // One conversation per patient and doctor, attached to their first
+        // booking: match the people, the dates below pick this consultation.
+        conversation: {
+          clientId: reservation.clientId,
+          prestataireId: requestUser.sub,
+        },
         type: 'VIDEO',
         statut: 'TERMINE',
         accepteLe: { not: null },
-        sonneLe: { gte: reservation.misAJourLe },
+        // From the start of the consultation: later saves must not erase the call.
+        sonneLe: {
+          gte: reservation.prestationDemarreeLe ?? reservation.misAJourLe,
+        },
       },
       orderBy: { termineLe: 'desc' },
-      select: { id: true },
+      take: 20,
+      select: { accepteLe: true, termineLe: true },
     });
-    if (!completedVideoCall) {
+    // A call answered and dropped at once (no network, no video service) is not
+    // a consultation, and completing releases the money.
+    const consulted = videoCalls.some(
+      (call) =>
+        call.accepteLe !== null &&
+        call.termineLe !== null &&
+        call.termineLe.getTime() - call.accepteLe.getTime() >=
+          MIN_CONSULTATION_CALL_MS,
+    );
+    if (!consulted) {
       throw new BadRequestException(
-        "L'appel vidéo doit avoir été accepté et terminé avant de confirmer la fin de la téléconsultation.",
+        "L'appel vidéo avec le patient doit avoir eu lieu (au moins 30 secondes) avant de confirmer la fin de la téléconsultation.",
       );
     }
 

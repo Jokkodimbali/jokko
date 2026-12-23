@@ -51,6 +51,7 @@ export class ServiceProposalDetailsModalComponent {
   @Input() parcelContactPhone = '';
   @Input() selfContact: { name: string; phone: string } | null = null;
   @Input() parcelDelivery = false;
+  @Input() medical = false;
   @Input() suggestions: ProposalAddressSuggestion[] = [];
   @Input() loadingSuggestions = false;
   @Input() locatingAddress = false;

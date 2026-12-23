@@ -714,7 +714,13 @@
                 />
               </div>
               <span class="appointment-detail__teleconsultation-active-badge">
-                <i></i>En consultation
+                <i></i>{{
+                  calls.call()?.phase === 'ACTIVE'
+                    ? 'En consultation'
+                    : calls.call()
+                      ? 'Appel en cours…'
+                      : 'Appel non connecté'
+                }}
               </span>
             </div>
             <div class="appointment-detail__waiting-details">
@@ -815,6 +821,18 @@
                 (click)="calls.toggleMute()"
               >
                 <lucide-icon [name]="calls.isMuted() ? 'mic-off' : 'mic'" size="23" />
+              </button>
+              <button
+                *ngIf="
+                  !calls.call() && appointment.status === 'EN_COURS' && !teleconsultationCompleted()
+                "
+                type="button"
+                class="appointment-detail__teleconsultation-recall"
+                [disabled]="isPreparingTeleconsultationCall()"
+                (click)="startTeleconsultation(appointment)"
+              >
+                <lucide-icon name="phone" size="20" />
+                Appeler
               </button>
               <button
                 *ngIf="calls.call()"
@@ -1099,7 +1117,7 @@
             <span>
               <lucide-icon name="check" size="34" [strokeWidth]="3"></lucide-icon>
             </span>
-            <h2>Mission terminée</h2>
+            <h2>{{ isMedicalAppointment() ? 'Consultation terminée' : 'Mission terminée' }}</h2>
             <p>{{ providerConsoleDescription() }}</p>
             <button
               *ngIf="isParcelTransportAppointment(appointment) || !isMedicalAppointment()"
@@ -1116,7 +1134,11 @@
               }}
             </button>
             <button
-              *ngIf="isMedicalAppointment() && !isParcelTransportAppointment(appointment)"
+              *ngIf="
+                isMedicalAppointment() &&
+                !isParcelTransportAppointment(appointment) &&
+                hasPrescription(appointment)
+              "
               type="button"
               (click)="downloadMedicalPrescription(appointment)"
             >
@@ -1304,13 +1326,21 @@
                 <lucide-icon name="check" size="34" [strokeWidth]="3"></lucide-icon>
               </span>
               <h2>
-                {{ isTeleconsultation() ? 'Téléconsultation terminée' : 'Mission accomplie' }}
+                {{
+                  isTeleconsultation()
+                    ? 'Téléconsultation terminée'
+                    : isMedicalAppointment()
+                      ? 'Consultation terminée'
+                      : 'Mission accomplie'
+                }}
               </h2>
               <p>
                 {{
                   isTeleconsultation()
                     ? 'La consultation vidéo est terminée. Vous pouvez consulter votre ordonnance et vos documents médicaux.'
-                    : isParcelReturned()
+                    : isMedicalAppointment()
+                      ? 'La consultation est terminée. Retrouvez vos documents ou écrivez au médecin.'
+                      : isParcelReturned()
                       ? 'Le destinataire était absent : le colis vous a été rapporté.'
                       : isParcelDeliveryFlow()
                       ? 'Votre colis a été livré au destinataire. Vous pouvez télécharger la facture.'
@@ -1322,7 +1352,7 @@
                 (click)="
                   isMedicineDelivery() || isMaterialDelivery()
                     ? downloadDeliveryOrderReceipt(appointment)
-                    : isMedicalAppointment() && !isParcelTransportAppointment(appointment)
+                    : isMedicalAppointment() && hasPrescription(appointment)
                     ? downloadMedicalPrescription(appointment)
                     : downloadInvoice(appointment)
                 "
@@ -1333,7 +1363,7 @@
                     ? "Télécharger la facture de médicaments"
                     : isMaterialDelivery()
                       ? 'Télécharger la facture de livraison de matériel'
-                      : isMedicalAppointment() && !isParcelTransportAppointment(appointment)
+                      : isMedicalAppointment() && hasPrescription(appointment)
                         ? "Télécharger l'ordonnance médicale"
                         : 'Télécharger la facture PDF'
                 }}
@@ -1351,7 +1381,7 @@
                 >
                   {{
                     shouldShowPrescriptionInProgress()
-                      ? 'Prescription des médicaments en cours'
+                      ? 'Consultation en cours'
                       : isTeleconsultation()
                         ? 'Téléconsultation en cours'
                         : 'Intervention en cours'
@@ -1795,7 +1825,7 @@
       <ng-template #providerRoutePanel>
         <aside class="appointment-detail__provider-console-sidebar">
           <section class="appointment-detail__provider-console-person">
-            <span>Client actuel</span>
+            <span>{{ isMedicalAppointment() ? 'Patient' : 'Client actuel' }}</span>
             <div>
               <img
                 *ngIf="appointment.clientAvatarUrl; else providerRouteClientInitials"
@@ -1835,10 +1865,16 @@
           </section>
 
           <section>
-            <span>Détails mission</span>
+            <span>{{ isMedicalAppointment() ? 'Consultation' : 'Détails mission' }}</span>
             <strong>{{ appointment.serviceName }}</strong>
             <p>
-              {{ isParcelDeliveryFlow() ? 'Prix de la livraison' : "Forfait d'intervention" }} :
+              {{
+                isParcelDeliveryFlow()
+                  ? 'Prix de la livraison'
+                  : isMedicalAppointment()
+                    ? 'Prix de la consultation'
+                    : "Forfait d'intervention"
+              }} :
               <b>{{ finalPriceLabel() }}</b>
             </p>
           </section>

@@ -525,6 +525,12 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly isDoctorViewer = computed(
     () => this.isProviderViewer() && this.currentUser()?.role === 'MEDECIN',
   );
+  /** No document and no medicine delivery for an empty prescription. */
+  protected hasPrescription(appointment: AppointmentView): boolean {
+    return this.medicalPrescriptionService.hasContent(
+      this.medicalPrescriptionForDocument(appointment),
+    );
+  }
   protected readonly isMedicalAppointment = computed(() => {
     const appointment = this.appointment();
     if (!appointment) return false;
@@ -626,7 +632,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       this.isClientViewer() &&
       this.isMedicalAppointment() &&
       !this.isParcelTransportAppointment(appointment) &&
-      appointment.status === 'TERMINEE'
+      appointment.status === 'TERMINEE' &&
+      this.medicalPrescriptionForDocument(appointment).treatments.length > 0
     );
   }
 
@@ -1199,7 +1206,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.isTeleconsultation() && this.isAppointmentCompleted()) {
       return 'Consultation terminée';
     }
-    if (this.isAppointmentCompleted()) return 'Mission terminée';
+    if (this.isAppointmentCompleted()) {
+      return this.isMedicalAppointment() ? 'Consultation terminée' : 'Mission terminée';
+    }
     if (this.isParcelDeliveryFlow() && this.isParcelAwaitingPickupScan())
       return "Sur place chez l'expéditeur";
     if (this.isParcelDeliveryFlow() && this.isParcelAwaitingDropoffScan())
@@ -1217,7 +1226,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return 'En attente du paiement du client. Vous pourrez démarrer dès qu’il aura payé.';
     }
     if (this.isAppointmentCompleted()) {
-      return `Paiement de ${this.finalPriceLabel()} libéré, commission Jokko déduite. Le client recevra sa facture PDF immédiatement.`;
+      return `Paiement de ${this.finalPriceLabel()} libéré, commission Jokko déduite. ${this.isMedicalAppointment() ? 'Le patient' : 'Le client'} recevra sa facture PDF immédiatement.`;
     }
     if (this.isTeleconsultation()) {
       return this.isProviderWorking()
@@ -1271,7 +1280,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const appointment = this.appointment();
     if (!appointment) return '00:00:00';
     const tracking = this.tracking();
+    // The work itself, not the trip that led to it.
     const startedAt =
+      appointment.workStartedAt ||
       tracking?.startedAt ||
       tracking?.updatedAt ||
       tracking?.lastPositionAt ||
@@ -3351,10 +3362,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     );
     this.teleconsultationCallEnded.set(false);
     this.calls.isEmbeddedVideoSession.set(appointment.consultationType === 'TELECONSULTATION');
-    if (appointment.consultationType !== 'TELECONSULTATION' || !appointment.conversationId) return;
+    if (appointment.consultationType !== 'TELECONSULTATION') return;
     if (appointment.status !== 'EN_COURS' && appointment.status !== 'TERMINEE') return;
 
-    const sessionStartedAt = Date.parse(appointment.updatedAt);
+    const sessionStartedAt = Date.parse(appointment.workStartedAt ?? appointment.updatedAt);
 
     this.teleconsultationStatusSubscription = timer(0, 2500)
       .pipe(switchMap(() => this.callsApi.listHistory().pipe(catchError(() => of([])))))
@@ -3362,11 +3373,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.teleconsultationCallEnded.set(
           history.some(
             (call) =>
-              call.conversationId === appointment.conversationId &&
+              // The conversation is created with the first call, after this watch.
+              call.conversationId === this.appointment()?.conversationId &&
               call.kind === 'VIDEO' &&
               call.status === 'ENDED' &&
               !!call.acceptedAt &&
               !!call.endedAt &&
+              // Dropped as soon as answered: nobody was seen.
+              Date.parse(call.endedAt) - Date.parse(call.acceptedAt) >= 30_000 &&
               Number.isFinite(sessionStartedAt) &&
               Date.parse(call.startedAt) >= sessionStartedAt,
           ),
@@ -3469,6 +3483,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.appointment.update((current) =>
           this.mergeAppointment(current ?? appointment, updated),
         );
+        // Only now that it has started can the end of the call be watched.
+        const started = this.appointment();
+        if (started?.consultationType === 'TELECONSULTATION') {
+          this.watchTeleconsultationCompletion(started);
+        }
         if (this.isParcelTransportAppointment(updated)) {
           this.beginParcelDropoffTracking(updated);
         } else {
@@ -4084,6 +4103,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const previousStatus = current?.status;
     const nextAppointment = current ? this.mergeAppointment(current, appointment) : appointment;
     this.appointment.set(nextAppointment);
+    // The patient learns of the start here, not from a button of their own.
+    if (nextAppointment.status === 'EN_COURS' && previousStatus !== 'EN_COURS' &&
+        nextAppointment.consultationType === 'TELECONSULTATION') {
+      this.watchTeleconsultationCompletion(nextAppointment);
+    }
     if (nextAppointment.status !== 'CONFIRMEE') {
       this.paymentStatusRefreshSubscription?.unsubscribe();
       this.paymentStatusRefreshSubscription = undefined;
@@ -5191,7 +5215,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     return appointment.travelMode === 'CLIENT_SE_DEPLACE'
-      ? "Adresse d'intervention"
+      ? this.isMedicalAppointment()
+        ? 'Cabinet du médecin'
+        : "Adresse d'intervention"
       : "Lieu d'intervention";
   }
 

@@ -139,14 +139,7 @@ export class CallsGateway
         (abandoned) => this.emitEnded(abandoned),
       );
     } catch (error) {
-      // An expected refusal (busy, unavailable) is an answer, not a silence.
-      if (error instanceof HttpException)
-        return { ok: false, message: error.message };
-      this.logger.error(
-        `call.initiate failed for user ${user.sub}`,
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw error;
+      return this.refusal(error, 'call.initiate', user);
     }
     const recipient = `user:${signal.recipientId}`;
     this.server.to(recipient).emit('call.incoming', signal);
@@ -193,10 +186,7 @@ export class CallsGateway
     try {
       signal = await this.calls.transition(user, input, status);
     } catch (error) {
-      // "Already over" is an answer too: no need to wait for a timeout.
-      if (error instanceof HttpException)
-        return { ok: false, message: error.message };
-      throw error;
+      return this.refusal(error, event, user);
     }
     if (status === 'ACCEPTED') {
       this.server.to(`user:${signal.callerId}`).emit(event, signal);
@@ -207,6 +197,17 @@ export class CallsGateway
       .to([`user:${signal.callerId}`, `user:${signal.recipientId}`])
       .emit(event, signal);
     return { ok: true, data: signal };
+  }
+
+  /** Every request is answered: without it, the phone waits for a timeout. */
+  private refusal(error: unknown, action: string, user: AuthUser) {
+    if (error instanceof HttpException)
+      return { ok: false, message: error.message };
+    this.logger.error(
+      `${action} failed for user ${user.sub}`,
+      error instanceof Error ? error.stack : String(error),
+    );
+    return { ok: false };
   }
 
   private requireUser(client: CallSocket): AuthUser {

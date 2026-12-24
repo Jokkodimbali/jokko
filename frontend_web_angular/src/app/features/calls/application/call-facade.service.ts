@@ -35,6 +35,8 @@ export class CallFacade {
   private static readonly RETRY_MS = 2_000;
   /** Hanging up looks like a lost connection until the server says otherwise. */
   private static readonly LEFT_MS = 1_500;
+  /** A microphone takes a moment to open at the start of a call. */
+  private static readonly MICROPHONE_OPENING_MS = 3_000;
   private readonly api = inject(CallsApiService);
   private readonly realtime = inject(CallsRealtimeService);
   private readonly auth = inject(AuthSessionService);
@@ -86,10 +88,13 @@ export class CallFacade {
   /** Whose connection is too weak for a good call. */
   readonly weakConnection = signal<'SELF' | 'COUNTERPART' | null>(null);
   readonly audioPlaybackBlocked = signal(false);
+  /** Refused, missing or taken by another application. */
+  private readonly microphoneBlocked = signal(false);
+  private readonly counterpartMuted = signal(false);
   readonly mutedRemoteTrackIds = signal<ReadonlySet<string>>(new Set());
   readonly isBusy = computed(() => this.callState() !== null);
   /** What is wrong with the line, in words for the person on the call. */
-  readonly lineStatus = computed<{ text: string; lost: boolean } | null>(() => {
+  readonly lineStatus = computed<{ text: string; lost: boolean; icon?: string } | null>(() => {
     const call = this.callState();
     if (!call || call.phase === 'INCOMING' || call.phase === 'DIALING') return null;
     const name = call.counterpartName;
@@ -102,16 +107,26 @@ export class CallFacade {
       return { lost: true, text: `${name} a perdu la connexion, on patiente…` };
     if (network === 'COUNTERPART_JOINING') return { lost: true, text: `Connexion de ${name}…` };
     if (network !== 'CONNECTED') return { lost: true, text: 'Reconnexion en cours…' };
-    if (call.phase !== 'ACTIVE' || !this.weakConnection()) return null;
+    if (call.phase !== 'ACTIVE') return null;
+    if (this.microphoneBlocked())
+      return {
+        lost: false,
+        icon: 'mic-off',
+        text: 'Votre micro est bloqué : on ne vous entend pas',
+      };
     if (this.weakConnection() === 'COUNTERPART')
       return { lost: false, text: `Connexion faible chez ${name}` };
-    return {
-      lost: false,
-      text:
-        call.kind === 'VIDEO' && this.isCameraEnabled()
-          ? 'Connexion faible : coupez la caméra pour garder le son'
-          : 'Votre connexion est faible',
-    };
+    if (this.weakConnection() === 'SELF')
+      return {
+        lost: false,
+        text:
+          call.kind === 'VIDEO' && this.isCameraEnabled()
+            ? 'Connexion faible : coupez la caméra pour garder le son'
+            : 'Votre connexion est faible',
+      };
+    return this.counterpartMuted()
+      ? { lost: false, icon: 'mic-off', text: `${name} a coupé son micro` }
+      : null;
   });
 
   constructor() {
@@ -375,8 +390,10 @@ export class CallFacade {
         this.observeLocalTrackEnd(room, publication.audioTrack, 'audio');
       }
       this.isMuted.set(!enable);
+      if (enable) this.microphoneBlocked.set(false);
     } catch (error) {
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'microphone'));
+      this.microphoneBlocked.set(true);
+      this.feedback.error(this.mediaDeviceErrorMessage(error, 'micro'));
     }
   }
 
@@ -396,7 +413,7 @@ export class CallFacade {
       }
       this.isCameraEnabled.set(enable);
     } catch (error) {
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'camera'));
+      this.feedback.error(this.mediaDeviceErrorMessage(error, 'caméra'));
     }
   }
 
@@ -559,6 +576,14 @@ export class CallFacade {
         });
       }
     });
+    for (const event of [
+      RoomEvent.TrackMuted,
+      RoomEvent.TrackUnmuted,
+      RoomEvent.TrackSubscribed,
+      RoomEvent.TrackUnsubscribed,
+      RoomEvent.ParticipantConnected,
+    ] as const)
+      room.on(event, () => this.followCounterpartMicrophone(room));
     room.on(RoomEvent.SignalReconnecting, () => this.networkState.set('SIGNAL_RECONNECTING'));
     room.on(RoomEvent.Reconnecting, () => this.networkState.set('RECONNECTING'));
     room.on(RoomEvent.Reconnected, () => {
@@ -612,6 +637,7 @@ export class CallFacade {
     }
     if (room.remoteParticipants.size) this.networkState.set('CONNECTED');
     else this.awaitCounterpart(room, 'COUNTERPART_JOINING');
+    this.followCounterpartMicrophone(room);
     await this.enableInitialMedia(room, call.kind);
     if (!isCurrent()) {
       await this.destroyRoom(room);
@@ -645,6 +671,21 @@ export class CallFacade {
     }, CallFacade.RECOVERY_MS);
   }
 
+  /** Saves both people from saying "allô ?" to a microphone that is off. */
+  private followCounterpartMicrophone(room: Room): void {
+    const isMuted = () => {
+      const [counterpart] = room.remoteParticipants.values();
+      return !!counterpart && !counterpart.isMicrophoneEnabled;
+    };
+    if (!isMuted()) {
+      this.counterpartMuted.set(false);
+      return;
+    }
+    setTimeout(() => {
+      if (this.room === room) this.counterpartMuted.set(isMuted());
+    }, CallFacade.MICROPHONE_OPENING_MS);
+  }
+
   private async enableInitialMedia(room: Room, kind: CallKind): Promise<void> {
     const microphone = !this.isMuted();
     const camera = this.isCameraEnabled();
@@ -661,7 +702,8 @@ export class CallFacade {
       this.isMuted.set(!microphone);
     } catch (error) {
       this.isMuted.set(true);
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'microphone'));
+      this.microphoneBlocked.set(true);
+      this.feedback.error(this.mediaDeviceErrorMessage(error, 'micro'));
     }
 
     if (this.room !== room || this.sessionEnded) return;
@@ -676,34 +718,39 @@ export class CallFacade {
     } catch (error) {
       this.localVideoTrackState.set(null);
       this.isCameraEnabled.set(false);
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'camera'));
+      this.feedback.error(
+        this.mediaDeviceErrorMessage(
+          error,
+          this.microphoneBlocked() ? 'micro ni caméra' : 'caméra',
+        ),
+      );
     }
   }
 
-  private mediaDeviceErrorMessage(error: unknown, device: 'microphone' | 'camera'): string {
-    const label = device === 'microphone' ? 'microphone' : 'caméra';
-    const action = device === 'microphone' ? 'le bouton micro' : 'le bouton caméra';
-    const errorName =
-      error instanceof DOMException
-        ? error.name
-        : typeof error === 'object' && error !== null && 'name' in error
-          ? String(error.name)
-          : '';
-    const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
+  private mediaDeviceErrorMessage(
+    error: unknown,
+    device: 'micro' | 'caméra' | 'micro ni caméra',
+  ): string {
+    const button = {
+      micro: '« Micro »',
+      caméra: '« Caméra »',
+      'micro ni caméra': '« Micro » et « Caméra »',
+    }[device];
+    const name =
+      typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : '';
+    const message = error instanceof Error ? error.message.toLowerCase() : '';
+    const isAny = (names: string[], words: string[]) =>
+      names.includes(name) || words.some((word) => message.includes(word));
+    const start = `L'appel continue sans ${device}`;
     if (
-      ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(errorName) ||
-      errorMessage.includes('permission') ||
-      errorMessage.includes('denied')
-    ) {
-      return `L'appel continue sans ${label}. Autorisez-le dans le navigateur puis utilisez ${action} pour l'activer.`;
-    }
-    if (errorName === 'NotFoundError' || errorMessage.includes('device not found')) {
-      return `L'appel continue sans ${label}. Aucun périphérique compatible n'a été détecté.`;
-    }
-    if (errorName === 'NotReadableError' || errorMessage.includes('could not start')) {
-      return `L'appel continue sans ${label}. Le périphérique est peut-être utilisé par une autre application.`;
-    }
-    return `L'appel continue sans ${label}. Utilisez ${action} pour réessayer.`;
+      isAny(['NotAllowedError', 'PermissionDeniedError', 'SecurityError'], ['permission', 'denied'])
+    )
+      return `${start}. Donnez l'autorisation dans le navigateur, puis touchez ${button}.`;
+    if (isAny(['NotFoundError'], ['device not found']))
+      return `${start} : aucun appareil n'a été trouvé.`;
+    if (isAny(['NotReadableError'], ['could not start']))
+      return `${start} : une autre application l'utilise peut-être.`;
+    return `${start}. Touchez ${button} pour réessayer.`;
   }
 
   private async clear(): Promise<void> {
@@ -734,6 +781,8 @@ export class CallFacade {
       this.networkState.set('CONNECTED');
       this.weakConnection.set(null);
       this.audioPlaybackBlocked.set(false);
+      this.microphoneBlocked.set(false);
+      this.counterpartMuted.set(false);
       this.mutedRemoteTrackIds.set(new Set());
       this.forgetOwnedCall();
       if (hadCall) this.historyVersion.update((version) => version + 1);
@@ -770,7 +819,8 @@ export class CallFacade {
         this.feedback.error("L'accès à la caméra a été interrompu.");
       } else {
         this.isMuted.set(true);
-        this.feedback.error("L'accès au microphone a été interrompu.");
+        this.microphoneBlocked.set(true);
+        this.feedback.error("L'accès au micro a été interrompu.");
       }
     });
   }

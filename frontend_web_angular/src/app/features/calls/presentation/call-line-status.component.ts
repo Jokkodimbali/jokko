@@ -12,7 +12,7 @@ import { CallFacade } from '../application/call-facade.service';
         @if (status.lost) {
           <i aria-hidden="true"></i>
         } @else {
-          <lucide-icon name="wifi-off" size="16" />
+          <lucide-icon [name]="status.icon ?? 'wifi-off'" size="16" />
         }
         <span>{{ status.text }}</span>
       </p>

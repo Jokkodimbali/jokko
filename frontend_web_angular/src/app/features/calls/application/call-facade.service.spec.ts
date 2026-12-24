@@ -301,3 +301,48 @@ it('hangs up when the other person never comes back', async () => {
   expect(feedback.info).toHaveBeenCalledOnce();
   vi.useRealTimers();
 });
+
+const talking = (facade: CallFacade, counterpart: object, microphone = vi.fn()) => {
+  const room = {
+    remoteParticipants: new Map([['them', counterpart]]),
+    localParticipant: { trackPublications: new Map(), setMicrophoneEnabled: microphone },
+    removeAllListeners: vi.fn(),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+  };
+  (facade as any).callState.set({ ...call, kind: 'VOICE', counterpartName: 'Awa' });
+  (facade as any).room = room;
+  return room;
+};
+
+it('keeps saying that nobody hears a blocked microphone until it works', async () => {
+  const { facade, feedback } = setup();
+  const microphone = vi
+    .fn()
+    .mockRejectedValueOnce(new DOMException('Permission denied', 'NotAllowedError'))
+    .mockResolvedValue(undefined);
+  const room = talking(facade, { isMicrophoneEnabled: true }, microphone);
+  await (facade as any).enableInitialMedia(room, 'VOICE');
+  expect(facade.isMuted()).toBe(true);
+  expect(facade.lineStatus()).toMatchObject({ icon: 'mic-off' });
+  expect(facade.lineStatus()?.text).toContain('on ne vous entend pas');
+  expect(feedback.error).toHaveBeenCalledWith(expect.stringContaining('sans micro'));
+  await facade.toggleMute();
+  expect(facade.isMuted()).toBe(false);
+  expect(facade.lineStatus()).toBeNull();
+});
+
+it('tells when the other microphone is off, but not while it is opening', () => {
+  vi.useFakeTimers();
+  const { facade } = setup();
+  const counterpart = { isMicrophoneEnabled: false };
+  const room = talking(facade, counterpart);
+  const follow = () => (facade as any).followCounterpartMicrophone(room);
+  follow();
+  expect(facade.lineStatus()).toBeNull();
+  vi.advanceTimersByTime(3_000);
+  expect(facade.lineStatus()?.text).toBe('Awa a coupé son micro');
+  counterpart.isMicrophoneEnabled = true;
+  follow();
+  expect(facade.lineStatus()).toBeNull();
+  vi.useRealTimers();
+});

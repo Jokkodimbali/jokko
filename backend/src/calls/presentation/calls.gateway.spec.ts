@@ -81,4 +81,15 @@ describe('CallsGateway answers', () => {
     });
     expect(emit).not.toHaveBeenCalled();
   });
+
+  it('still answers when something unexpected breaks', async () => {
+    const { gateway, client } = setup({
+      initiate: jest.fn().mockRejectedValue(new Error('database')),
+    });
+    const log = jest.spyOn(gateway['logger'], 'error').mockReturnValue();
+    await expect(gateway.initiate(client('caller'), signal)).resolves.toEqual({
+      ok: false,
+    });
+    expect(log).toHaveBeenCalledTimes(1);
+  });
 });

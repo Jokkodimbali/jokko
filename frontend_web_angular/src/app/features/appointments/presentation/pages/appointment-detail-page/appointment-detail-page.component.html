@@ -927,6 +927,7 @@
               <button
                 type="button"
                 class="appointment-detail__teleconsultation-device-control"
+                [class.is-active]="calls.isMuted()"
                 [attr.aria-label]="
                   calls.isMuted() ? 'Activer le microphone' : 'Couper le microphone'
                 "
@@ -959,6 +960,7 @@
               <button
                 type="button"
                 class="appointment-detail__teleconsultation-device-control"
+                [class.is-active]="!calls.isCameraEnabled()"
                 [attr.aria-label]="
                   calls.isCameraEnabled() ? 'Désactiver la caméra' : 'Activer la caméra'
                 "

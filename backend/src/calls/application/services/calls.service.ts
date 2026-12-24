@@ -66,7 +66,20 @@ export class CallsService {
         creation = await this.callsRepository.create(newCall);
     }
     if (creation === 'BUSY') {
-      throw new ConflictException('Un des participants est déjà en appel.');
+      const theirs = await this.callsRepository.findActiveForUser(
+        signal.recipientId,
+      );
+      if (!theirs) {
+        throw new ConflictException(
+          'Vous êtes déjà en appel sur un autre appareil.',
+        );
+      }
+      // Busy with someone else: they learn afterwards who tried to reach them.
+      if (![theirs.callerId, theirs.recipientId].includes(user.sub))
+        await this.notifyMissedCall({ ...signal, id: callId });
+      throw new ConflictException(
+        'Votre correspondant est déjà en appel. Réessayez plus tard.',
+      );
     }
     if (creation === 'IDEMPOTENT') return signal;
     // L'appel vocal est déjà signalé en temps réel par l'overlay d'appel.
@@ -145,7 +158,17 @@ export class CallsService {
     return signal;
   }
 
-  private async notifyMissedCall(call: CallView): Promise<void> {
+  private async notifyMissedCall(
+    call: Pick<
+      CallView,
+      | 'id'
+      | 'conversationId'
+      | 'kind'
+      | 'callerId'
+      | 'recipientId'
+      | 'callerName'
+    >,
+  ): Promise<void> {
     if (await this.isTeleconsultationConversation(call.conversationId)) return;
     await this.notifications.createInAppNotification({
       userId: call.recipientId,
@@ -215,7 +238,9 @@ export class CallsService {
     return this.mediaRooms.createJoinCredential({
       roomName: `jokko-call-${callId}`,
       userId: user.sub,
-      displayName: user.phoneNumber,
+      // Never the phone number: the other side receives this name.
+      displayName:
+        call.callerId === user.sub ? call.callerName : call.recipientName,
       kind: call.kind,
     });
   }

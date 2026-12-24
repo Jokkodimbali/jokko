@@ -1736,8 +1736,8 @@
 }
 
 .appointment-detail__waiting-device-controls button.is-active {
-  background: #3f3a34;
-  border-color: #3f3a34;
+  background: #665747;
+  border-color: #665747;
   color: #fff;
 }
 
@@ -2082,9 +2082,10 @@
   width: 54px;
 }
 
+/* Dark means switched off, as in the waiting room and the call window. */
 .appointment-detail__teleconsultation-controls
-  .appointment-detail__teleconsultation-device-control:last-child {
-  background: var(--color-brand);
+  .appointment-detail__teleconsultation-device-control.is-active {
+  background: #665747;
   color: #fff;
 }
 

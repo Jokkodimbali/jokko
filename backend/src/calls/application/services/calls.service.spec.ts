@@ -76,6 +76,8 @@ describe('CallsService security and idempotency', () => {
       expect.objectContaining({
         roomName: `jokko-call-${call.id}`,
         kind: 'VIDEO',
+        // The other side receives this name: never the phone number.
+        displayName: 'Client',
       }),
     );
   });
@@ -167,6 +169,49 @@ describe('CallsService security and idempotency', () => {
     it('does not cut a ring started by somebody else', async () => {
       active({ callerId: 'other', startedAt: minutesAgo(3) });
       await expect(start()).rejects.toBeInstanceOf(ConflictException);
+    });
+  });
+
+  describe('when the line is taken', () => {
+    const start = () =>
+      service.initiate(user, call.conversationId, 'new', 'VOICE');
+    const busy = (theirs: object | null) => {
+      messaging.getConversationForUser.mockResolvedValue({
+        clientUserId: user.sub,
+        professionalUserId: call.recipientId,
+      });
+      repository.create.mockReset();
+      repository.create.mockResolvedValue('BUSY');
+      repository.findActiveForUser.mockReset();
+      repository.findActiveForUser.mockImplementation((id: string) =>
+        Promise.resolve(
+          id === call.recipientId && theirs ? { ...call, ...theirs } : null,
+        ),
+      );
+    };
+
+    it('lets a busy person know who tried to reach them', async () => {
+      busy({ callerId: 'someone-else' });
+      await expect(start()).rejects.toThrow('correspondant est déjà en appel');
+      expect(notifications.createInAppNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: call.recipientId,
+          type: 'APPEL_MANQUE',
+          data: expect.objectContaining({ callId: 'new' }),
+        }),
+      );
+    });
+
+    it('reports nothing missed when both are calling each other', async () => {
+      busy({ callerId: call.recipientId, recipientId: user.sub });
+      await expect(start()).rejects.toBeInstanceOf(ConflictException);
+      expect(notifications.createInAppNotification).not.toHaveBeenCalled();
+    });
+
+    it('tells the caller when the busy phone is their own', async () => {
+      busy(null);
+      await expect(start()).rejects.toThrow('sur un autre appareil');
+      expect(notifications.createInAppNotification).not.toHaveBeenCalled();
     });
   });
 

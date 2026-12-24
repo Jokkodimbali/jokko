@@ -809,16 +809,17 @@
     grid-row: auto;
   }
 
-  .doctor-space--management .doctor-space__params-card {
+  // What the professional sets comes first, the long read-only preview last.
+  .doctor-space--management .doctor-space__schedule {
     order: 1;
   }
-  .doctor-space--management .doctor-space__available-slots {
+  .doctor-space--management .doctor-space__params-card {
     order: 2;
   }
-  .doctor-space--management .doctor-space__schedule {
+  .doctor-space--management .doctor-space__blocked-card {
     order: 3;
   }
-  .doctor-space--management .doctor-space__blocked-card {
+  .doctor-space--management .doctor-space__available-slots {
     order: 4;
   }
 }
@@ -952,8 +953,8 @@
 .doctor-space--management
   .doctor-space__params-preset-options
   button.doctor-space__params-preset--active {
-  background: var(--color-brand-hover);
-  border-color: var(--color-brand-hover);
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #fff;
 }
 
@@ -985,5 +986,89 @@
   .doctor-space--management .doctor-space__motif-add-panel .doctor-space__motif-submit,
   .doctor-space--management .doctor-space__motif-add-panel .doctor-space__motif-cancel {
     width: 100%;
+  }
+}
+
+.doctor-space--management .doctor-space__add {
+  align-content: center;
+  gap: 0;
+}
+
+.doctor-space--management .doctor-space__management-tabs {
+  align-items: stretch;
+}
+
+.doctor-space--management .doctor-space__management-tabs button {
+  height: 100%;
+}
+
+.doctor-space__motif-cell-label {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .doctor-space__motif-cell-label {
+    color: var(--color-muted);
+    display: inline;
+    font-size: 13px;
+  }
+
+  .doctor-space--management .doctor-space__motif-required-cell {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 620px) {
+  .doctor-space--management .doctor-space__available-slots > header {
+    display: grid;
+    gap: 6px;
+  }
+
+  .doctor-space--management .doctor-space__available-total {
+    text-align: left;
+  }
+
+  .doctor-space--management .doctor-space__management-tabs button {
+    min-height: 76px;
+  }
+
+  .doctor-space--management .doctor-space__motif-table .doctor-space__motif-row {
+    gap: 6px 12px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    padding: 14px;
+  }
+
+  .doctor-space--management .doctor-space__motif-image-cell {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .doctor-space--management .doctor-space__motif-name {
+    grid-column: 2 / -1;
+    grid-row: 1;
+  }
+
+  .doctor-space--management .doctor-space__motif-name strong {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .doctor-space--management .doctor-space__motif-price {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+
+  .doctor-space--management .doctor-space__motif-required-cell {
+    grid-column: 1 / 3;
+  }
+
+  .doctor-space--management .doctor-space__motif-actions {
+    grid-column: 3;
+    grid-row: 3 / span 2;
   }
 }

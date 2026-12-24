@@ -14,7 +14,12 @@
         class="provider-profile__hero-card"
         [style.backgroundImage]="'url(' + coverUrl() + ')'"
       >
-        <button type="button" class="provider-profile__back app-back-button" aria-label="Retour" (click)="goBack()">
+        <button
+          type="button"
+          class="provider-profile__back app-back-button"
+          aria-label="Retour"
+          (click)="goBack()"
+        >
           <lucide-icon name="arrow-left" size="23" [strokeWidth]="2.5"></lucide-icon>
           <span>Retour</span>
         </button>
@@ -169,7 +174,12 @@
                 </ng-container>
                 <ng-template #serviceVisualFallback>
                   <span class="provider-profile__gallery-fallback">
-                    {{ serviceVisualInitials(selectedService.name) }}
+                    <lucide-icon
+                      name="image-plus"
+                      size="34"
+                      [strokeWidth]="1.8"
+                      aria-hidden="true"
+                    ></lucide-icon>
                   </span>
                 </ng-template>
                 <div class="provider-profile__service-thumbnails" aria-label="Services proposés">

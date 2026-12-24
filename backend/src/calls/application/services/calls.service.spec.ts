@@ -22,7 +22,10 @@ describe('CallsService security and idempotency', () => {
     startedAt: new Date(),
   };
   const messaging = { getConversationForUser: jest.fn() };
-  const mediaRooms = { createJoinCredential: jest.fn() };
+  const mediaRooms = {
+    createJoinCredential: jest.fn(),
+    countParticipants: jest.fn(),
+  };
   const repository = {
     isUserActive: jest.fn(),
     findUserIdentity: jest.fn(),
@@ -32,6 +35,7 @@ describe('CallsService security and idempotency', () => {
     expireRinging: jest.fn(),
     findForParticipant: jest.fn(),
     findActiveForUser: jest.fn(),
+    listUserIdsInActiveCalls: jest.fn(),
   };
   const notifications = { createInAppNotification: jest.fn() };
   // No conversation is linked to a teleconsultation reservation by default.
@@ -103,6 +107,67 @@ describe('CallsService security and idempotency', () => {
         data: expect.objectContaining({ kind: 'VIDEO' }),
       }),
     );
+  });
+
+  describe('when a previous call was never closed', () => {
+    const minutesAgo = (value: number) => new Date(Date.now() - value * 60_000);
+    const start = (onEnded = jest.fn()) =>
+      service.initiate(user, call.conversationId, call.id, 'VOICE', onEnded);
+
+    beforeEach(() => {
+      messaging.getConversationForUser.mockResolvedValue({
+        clientUserId: user.sub,
+        professionalUserId: call.recipientId,
+      });
+      repository.create.mockReset();
+      repository.create
+        .mockResolvedValueOnce('BUSY')
+        .mockResolvedValue('CREATED');
+      repository.transition.mockResolvedValue(true);
+      repository.findActiveForUser.mockReset();
+    });
+
+    const active = (over: object) =>
+      repository.findActiveForUser
+        .mockResolvedValueOnce({ ...call, id: 'old', ...over })
+        .mockResolvedValue(null);
+
+    it('ends it and lets the new call through when the room is empty', async () => {
+      active({ status: 'ACCEPTED', acceptedAt: minutesAgo(5) });
+      mediaRooms.countParticipants.mockResolvedValue(1);
+      const onEnded = jest.fn();
+      await start(onEnded);
+      expect(repository.transition).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'old', to: 'ENDED' }),
+      );
+      expect(onEnded).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['both people are talking', minutesAgo(5), 2],
+      ['LiveKit does not answer', minutesAgo(5), null],
+      ['they are still joining', new Date(), 0],
+    ])('stays busy when %s', async (_label, acceptedAt, present) => {
+      active({ status: 'ACCEPTED', acceptedAt });
+      mediaRooms.countParticipants.mockResolvedValue(present);
+      await expect(start()).rejects.toBeInstanceOf(ConflictException);
+      expect(repository.transition).not.toHaveBeenCalled();
+    });
+
+    it('keeps a call whose other side is only reconnecting', async () => {
+      active({
+        status: 'ACCEPTED',
+        acceptedAt: minutesAgo(5),
+        callerId: 'other',
+      });
+      mediaRooms.countParticipants.mockResolvedValue(1);
+      await expect(start()).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('does not cut a ring started by somebody else', async () => {
+      active({ callerId: 'other', startedAt: minutesAgo(3) });
+      await expect(start()).rejects.toBeInstanceOf(ConflictException);
+    });
   });
 
   it('rejects a call that belongs to another conversation', async () => {

@@ -33,6 +33,7 @@
   *ngIf="showSupportButton()"
   type="button"
   class="app-support-button"
+  [class.app-support-button--in-menu]="supportIsInMenu()"
   [disabled]="isOpeningSupport()"
   (click)="openSupportConversation()"
   aria-label="Écrire au service client"

@@ -9,4 +9,6 @@ export interface MediaRoomProviderPort {
     displayName: string;
     kind: CallKind;
   }): Promise<{ serverUrl: string; token: string }>;
+  /** People really connected to the room; null when the provider cannot tell. */
+  countParticipants(roomName: string): Promise<number | null>;
 }

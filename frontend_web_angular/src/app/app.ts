@@ -71,9 +71,23 @@ export class App {
     const role = this.authSession.currentUser()?.role;
     const path = this.normalizedPath(this.currentUrl());
     // It would cover the buttons of a booking or of a trip in progress.
-    const isBookingFlow = /^\/(appointments\/[^/]+|services\/[^/]+\/proposition|medecine\/reservations\/|medecine\/[^/]+\/rendez-vous)/.test(path);
-    return path !== '/messages' && !isBookingFlow && (role === 'CLIENT' || role === 'PRESTATAIRE' || role === 'MEDECIN');
+    const isBookingFlow =
+      /^\/(appointments\/[^/]+|services\/[^/]+\/proposition|medecine\/reservations\/|medecine\/[^/]+\/rendez-vous)/.test(
+        path,
+      );
+    return (
+      path !== '/messages' &&
+      !isBookingFlow &&
+      (role === 'CLIENT' || role === 'PRESTATAIRE' || role === 'MEDECIN')
+    );
   });
+
+  // On phones the bubble covers the row actions of these pages: the menu holds it instead.
+  protected readonly supportIsInMenu = computed(() =>
+    /^\/(medecine\/espace|prestataire\/espace|settings)/.test(
+      this.normalizedPath(this.currentUrl()),
+    ),
+  );
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -135,12 +149,12 @@ export class App {
     });
   }
 
-
   private isNavbarRoute(url: string): boolean {
     const path = this.normalizedPath(url);
     if (
       path === '/services' ||
-      path === '/appels-offres' || path.startsWith('/appels-offres/') ||
+      path === '/appels-offres' ||
+      path.startsWith('/appels-offres/') ||
       path === '/favorites' ||
       path === '/notifications' ||
       path === '/appointments' ||
@@ -153,11 +167,19 @@ export class App {
 
     const role = this.authSession.currentUser()?.role;
     if (role === 'PRESTATAIRE' || role === 'MEDECIN') {
-      if (path === '/prestataire/espace' || path === '/medecine/espace' ||
-          path === '/medecine/espace/rdv-patients') return true;
-      if (role === 'PRESTATAIRE' &&
-          (path === '/pharmacy-orders' || path === '/material-orders' ||
-            /^\/(pharmacy-orders|material-orders)\/(?!select$)[^/]+$/.test(path))) return true;
+      if (
+        path === '/prestataire/espace' ||
+        path === '/medecine/espace' ||
+        path === '/medecine/espace/rdv-patients'
+      )
+        return true;
+      if (
+        role === 'PRESTATAIRE' &&
+        (path === '/pharmacy-orders' ||
+          path === '/material-orders' ||
+          /^\/(pharmacy-orders|material-orders)\/(?!select$)[^/]+$/.test(path))
+      )
+        return true;
     }
 
     if (/^\/services\/[^/]+$/.test(path)) return true;

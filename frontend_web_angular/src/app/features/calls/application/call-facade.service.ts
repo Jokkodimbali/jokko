@@ -14,7 +14,7 @@ import {
   type RemoteTrack,
 } from 'livekit-client';
 import { CallsApiService } from '../data-access/calls-api.service';
-import { CallsRealtimeService } from '../data-access/calls-realtime.service';
+import { CallRefusedError, CallsRealtimeService } from '../data-access/calls-realtime.service';
 import type { ActiveCall, CallKind, CallNetworkState, CallSignal } from '../domain/call.models';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { AppFeedbackService } from '../../../core/feedback/app-feedback.service';
@@ -170,7 +170,11 @@ export class CallFacade {
       this.isOverlayVisible.set(true);
       if (!confirmed.embeddedTeleconsultation) this.callAudio.playOutgoing();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "Impossible de démarrer l'appel."));
+      this.feedback.error(
+        error instanceof CallRefusedError
+          ? error.message
+          : getHttpErrorMessage(error, "Impossible de démarrer l'appel."),
+      );
     }
   }
 
@@ -620,7 +624,8 @@ export class CallFacade {
     this.tabStorage.set(CallFacade.OWNER_CALL_KEY, callId);
   }
 
-  private ownsCall(callId: string): boolean {
+  /** True when this tab started or accepted the call, even after a reload. */
+  ownsCall(callId: string): boolean {
     return this.tabStorage.get(CallFacade.OWNER_CALL_KEY) === callId;
   }
 

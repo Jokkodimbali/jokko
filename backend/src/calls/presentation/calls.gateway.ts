@@ -2,13 +2,19 @@ import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
+  OnGatewayInit,
   OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
 import { ConfigService } from '@nestjs/config';
-import { Logger, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  HttpException,
+  Logger,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
 import type { AuthUser } from '../../auth/security/auth-user.type';
@@ -31,7 +37,9 @@ type CallSocketData = { user?: AuthUser };
     transform: true,
   }),
 )
-export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class CallsGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   private static readonly DISCONNECT_GRACE_MS = 70_000;
   private readonly logger = new Logger(CallsGateway.name);
   private readonly disconnectTimers = new Map<
@@ -44,6 +52,28 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly config: ConfigService,
     private readonly calls: CallsService,
   ) {}
+
+  /** Disconnect timers are lost on restart: give everyone the same grace again. */
+  afterInit(): void {
+    const timer = setTimeout(() => {
+      void this.calls
+        .listUserIdsInActiveCalls()
+        .then(async (userIds) => {
+          for (const userId of userIds)
+            await this.finishCallIfUserStayedDisconnected(userId);
+        })
+        .catch((error: unknown) =>
+          this.logger.error('Failed to clean up calls after restart', error),
+        );
+    }, CallsGateway.DISCONNECT_GRACE_MS);
+    timer.unref?.();
+  }
+
+  private emitEnded(signal: CallSignal): void {
+    this.server
+      .to([`user:${signal.callerId}`, `user:${signal.recipientId}`])
+      .emit('call.ended', signal);
+  }
 
   async handleConnection(client: CallSocket): Promise<void> {
     const token =
@@ -96,8 +126,12 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
         input.conversationId,
         input.callId,
         input.kind,
+        (abandoned) => this.emitEnded(abandoned),
       );
     } catch (error) {
+      // An expected refusal (busy, unavailable) is an answer, not a silence.
+      if (error instanceof HttpException)
+        return { ok: false, message: error.message };
       this.logger.error(
         `call.initiate failed for user ${user.sub}`,
         error instanceof Error ? error.stack : String(error),
@@ -190,10 +224,7 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       const sockets = await this.server.in(`user:${userId}`).fetchSockets();
       if (sockets.length > 0) return;
       const signal = await this.calls.endActiveCallForDisconnectedUser(userId);
-      if (!signal) return;
-      this.server
-        .to([`user:${signal.callerId}`, `user:${signal.recipientId}`])
-        .emit('call.ended', signal);
+      if (signal) this.emitEnded(signal);
     } catch (error) {
       this.logger.error(
         `Failed to clean up disconnected call for user ${userId}`,

@@ -18,7 +18,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { EMPTY, Subscription, catchError, filter, finalize, forkJoin, of } from 'rxjs';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
@@ -69,6 +69,7 @@ interface AppNavItem {
   imports: [
     CommonModule,
     RouterLink,
+    RouterLinkActive,
     LucideAngularModule,
     NotificationAnchorDirective,
     NotificationFitTextDirective,
@@ -390,6 +391,28 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
 
   protected closeMobileNav(): void {
     this.isMobileNavOpen.set(false);
+  }
+
+  protected readonly isOpeningSupport = signal(false);
+
+  protected openSupport(): void {
+    if (this.isOpeningSupport()) return;
+    this.isOpeningSupport.set(true);
+    this.messagesService.createConversation({ support: true }).subscribe({
+      next: (conversation) => {
+        this.isOpeningSupport.set(false);
+        this.closeMobileNav();
+        void this.router.navigate(['/messages'], {
+          queryParams: { conversationId: conversation.id },
+        });
+      },
+      error: (error) => {
+        this.isOpeningSupport.set(false);
+        this.feedback.error(
+          getHttpErrorMessage(error, 'Impossible d’ouvrir la discussion avec le service client.'),
+        );
+      },
+    });
   }
 
   protected logout(): void {

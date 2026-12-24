@@ -23,6 +23,9 @@ import { PrismaService } from '../../../prisma/prisma.service';
 
 @Injectable()
 export class CallsService {
+  private static readonly RING_RETRY_MS = 15_000;
+  private static readonly JOINING_MS = 30_000;
+
   constructor(
     private readonly messaging: MessagingFacade,
     @Inject(MEDIA_ROOM_PROVIDER_PORT)
@@ -38,13 +41,14 @@ export class CallsService {
     conversationId: string,
     callId: string,
     kind: CallKind,
+    onAbandonedCallEnded?: (signal: CallSignal) => void,
   ): Promise<CallSignal> {
     await this.assertUserCanCall(user);
     const signal = await this.prepareSignal(user, conversationId, callId, kind);
     if (!(await this.callsRepository.isUserActive(signal.recipientId))) {
       throw new ConflictException("Le destinataire n'est pas disponible.");
     }
-    const creation = await this.callsRepository.create({
+    const newCall = {
       id: callId,
       conversationId,
       callerId: signal.callerId,
@@ -53,7 +57,14 @@ export class CallsService {
       // Aucun delai fonctionnel : l'appel reste en sonnerie jusqu'a une action
       // explicite de l'un des participants.
       expiresAt: new Date('9999-12-31T23:59:59.999Z'),
-    });
+    };
+    let creation = await this.callsRepository.create(newCall);
+    if (creation === 'BUSY') {
+      const ended = await this.endAbandonedCalls(user.sub, signal.recipientId);
+      ended.forEach((item) => onAbandonedCallEnded?.(item));
+      if (ended.length > 0)
+        creation = await this.callsRepository.create(newCall);
+    }
     if (creation === 'BUSY') {
       throw new ConflictException('Un des participants est déjà en appel.');
     }
@@ -242,6 +253,57 @@ export class CallsService {
       to: 'ENDED',
     });
     return changed ? this.toSignal(call) : null;
+  }
+
+  listUserIdsInActiveCalls(): Promise<string[]> {
+    return this.callsRepository.listUserIdsInActiveCalls();
+  }
+
+  /**
+   * A phone that dies or a server restart can leave a call open for ever, and
+   * nobody could then reach these two people. LiveKit knows who is really there.
+   */
+  private async endAbandonedCalls(
+    callerId: string,
+    recipientId: string,
+  ): Promise<CallSignal[]> {
+    const ended: CallSignal[] = [];
+    for (const userId of [callerId, recipientId]) {
+      const call = await this.callsRepository.findActiveForUser(userId);
+      if (!call || !(await this.isAbandoned(call, callerId))) continue;
+      const changed = await this.callsRepository.transition({
+        id: call.id,
+        actorId: userId,
+        from: ['RINGING', 'ACCEPTED'],
+        to: 'ENDED',
+      });
+      if (changed) ended.push(this.toSignal(call));
+    }
+    return ended;
+  }
+
+  private async isAbandoned(
+    call: CallView,
+    callerId: string,
+  ): Promise<boolean> {
+    if (call.status === 'RINGING') {
+      // The same person is calling again: their previous ring is lost.
+      return (
+        call.callerId === callerId &&
+        Date.now() - call.startedAt.getTime() > CallsService.RING_RETRY_MS
+      );
+    }
+    const since = (call.acceptedAt ?? call.startedAt).getTime();
+    if (Date.now() - since < CallsService.JOINING_MS) return false;
+    const present = await this.mediaRooms.countParticipants(
+      `jokko-call-${call.id}`,
+    );
+    if (present === null) return false;
+    // Someone calling again has left the old call. A stranger calling must not
+    // cut a conversation where one side is only reconnecting.
+    const callerWasInIt =
+      call.callerId === callerId || call.recipientId === callerId;
+    return callerWasInIt ? present < 2 : present === 0;
   }
 
   private async isTeleconsultationConversation(

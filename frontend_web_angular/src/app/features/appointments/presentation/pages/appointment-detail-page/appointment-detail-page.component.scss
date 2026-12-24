@@ -23,6 +23,28 @@
   text-align: center;
 }
 
+.appointment-detail__spinner {
+  animation: appointment-detail-spin 850ms linear infinite;
+  border: 3px solid #f4ece6;
+  border-radius: 50%;
+  border-top-color: var(--color-brand);
+  display: inline-block;
+  height: 32px;
+  width: 32px;
+}
+
+@keyframes appointment-detail-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appointment-detail__spinner {
+    animation: none;
+  }
+}
+
 .appointment-detail__state--error {
   color: var(--color-danger);
 }
@@ -1399,10 +1421,38 @@
 }
 
 .appointment-detail__teleconsultation-active-badge i {
-  background: var(--color-action);
+  background: currentColor;
   border-radius: 50%;
   height: 6px;
   width: 6px;
+}
+
+.appointment-detail__teleconsultation-active-badge--off {
+  background: var(--color-brand-soft);
+  border-color: rgba(134, 82, 33, 0.3);
+  color: var(--color-brand);
+}
+
+@media (max-width: 560px) {
+  .appointment-detail__teleconsultation-active-profile .appointment-detail__waiting-doctor-profile {
+    flex-wrap: wrap;
+  }
+
+  .appointment-detail__teleconsultation-active-profile
+    .appointment-detail__waiting-doctor-identity {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .appointment-detail__teleconsultation-stage {
+    order: -1;
+  }
+
+  .appointment-detail__teleconsultation-active-badge {
+    flex: 0 0 100%;
+    justify-content: center;
+    margin-left: 0;
+  }
 }
 
 .appointment-detail__teleconsultation-waiting {
@@ -1979,6 +2029,7 @@
 
 .appointment-detail__teleconsultation-thumbnail span {
   align-items: center;
+  background: var(--color-brand);
   color: #fff;
   display: flex;
   font-weight: 800;
@@ -2029,7 +2080,7 @@
 
 .appointment-detail__teleconsultation-controls
   .appointment-detail__teleconsultation-device-control:last-child {
-  background: #263142;
+  background: var(--color-brand);
   color: #fff;
 }
 
@@ -2047,6 +2098,17 @@
   height: 78px;
   opacity: 1;
   width: 78px;
+}
+
+.appointment-detail__teleconsultation-controls .appointment-detail__teleconsultation-recall {
+  background: var(--color-action);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 24px;
 }
 
 .appointment-detail__live-map--fullscreen .appointment-detail__teleconsultation {

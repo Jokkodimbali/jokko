@@ -1411,7 +1411,11 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (this.canClientPayAppointment()) return 'Paiement à finaliser';
     if (this.isTeleconsultation()) {
       if (this.isAppointmentCompleted()) return 'Terminé';
-      if (this.isProviderWorking()) return 'Téléconsultation en cours';
+      if (this.isProviderWorking()) {
+        return this.teleconsultationCompleted()
+          ? 'Prescription en cours'
+          : 'Téléconsultation en cours';
+      }
       return 'Téléconsultation programmée';
     }
     if (this.isMedicineDelivery() || this.isMaterialDelivery()) {
@@ -1446,7 +1450,9 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         return 'Votre téléconsultation est terminée. Vous pouvez consulter vos documents médicaux.';
       }
       if (this.isProviderWorking()) {
-        return 'La consultation vidéo sécurisée avec votre médecin est en cours.';
+        return this.teleconsultationCompleted()
+          ? "L'appel est terminé. Votre médecin rédige votre ordonnance, elle s'affichera ici."
+          : 'La consultation vidéo sécurisée avec votre médecin est en cours.';
       }
       return "Rejoignez la consultation vidéo à l'heure du rendez-vous. Aucun déplacement n'est nécessaire.";
     }
@@ -3111,9 +3117,13 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         return;
       }
 
-      if (activeCall) {
-        return;
-      }
+      // An old call this tab never joined must not block the consultation: the
+      // server ends it when nobody is left, or answers that the line is busy.
+      const isLiveHere =
+        !!activeCall &&
+        (this.calls.ownsCall(activeCall.callId) ||
+          (activeCall.status === 'RINGING' && activeCall.direction === 'INCOMING'));
+      if (isLiveHere) return;
 
       this.startTeleconsultation(current);
     } catch {

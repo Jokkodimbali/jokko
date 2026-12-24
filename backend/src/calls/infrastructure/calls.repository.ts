@@ -204,6 +204,18 @@ export class CallsRepository implements CallsRepositoryPort {
     return call ? this.toCallView(call) : null;
   }
 
+  async listUserIdsInActiveCalls(): Promise<string[]> {
+    const calls = await this.prisma.appel.findMany({
+      where: { statut: { in: [StatutAppel.SONNE, StatutAppel.ACCEPTE] } },
+      select: { appelantId: true, destinataireId: true },
+    });
+    return [
+      ...new Set(
+        calls.flatMap((call) => [call.appelantId, call.destinataireId]),
+      ),
+    ];
+  }
+
   private toCallView(call: {
     id: string;
     conversationId: string;
@@ -212,6 +224,7 @@ export class CallsRepository implements CallsRepositoryPort {
     appelantId: string;
     destinataireId: string;
     sonneLe: Date;
+    accepteLe: Date | null;
     appelant: { nom: string; urlAvatar: string | null };
     destinataire: { nom: string; urlAvatar: string | null };
   }): CallView {
@@ -227,6 +240,7 @@ export class CallsRepository implements CallsRepositoryPort {
       recipientName: call.destinataire.nom,
       recipientAvatarUrl: call.destinataire.urlAvatar,
       startedAt: call.sonneLe,
+      acceptedAt: call.accepteLe,
     };
   }
   async expireRinging(now: Date) {

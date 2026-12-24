@@ -6,6 +6,9 @@ import { environment } from '../../../../environments/environment';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import type { CallSignal } from '../domain/call.models';
 
+/** The server answered no and said why; the text can be shown as is. */
+export class CallRefusedError extends Error {}
+
 @Injectable({ providedIn: 'root' })
 export class CallsRealtimeService {
   private readonly auth = inject(AuthSessionService);
@@ -65,10 +68,17 @@ export class CallsRealtimeService {
             .timeout(5000)
             .emit(
               type,
-            payload,
-              (error: Error | null, response?: { ok?: boolean; data?: CallSignal }) => {
+              payload,
+              (
+                error: Error | null,
+                response?: { ok?: boolean; data?: CallSignal; message?: string },
+              ) => {
+                if (response?.message) {
+                  reject(new CallRefusedError(response.message));
+                  return;
+                }
                 if (error || !response?.ok || !response.data) {
-                  reject(error ?? new Error("Le serveur n’a pas confirmé l’action."));
+                  reject(error ?? new Error('Le serveur n’a pas confirmé l’action.'));
                   return;
                 }
                 resolve(response.data);
@@ -77,9 +87,11 @@ export class CallsRealtimeService {
         });
       } catch (error) {
         lastError = error;
+        // Asking again would not change the answer.
+        if (error instanceof CallRefusedError) break;
       }
     }
-    throw lastError ?? new Error("Le serveur n’a pas confirmé l’action.");
+    throw lastError ?? new Error('Le serveur n’a pas confirmé l’action.');
   }
 
   disconnect(): void {

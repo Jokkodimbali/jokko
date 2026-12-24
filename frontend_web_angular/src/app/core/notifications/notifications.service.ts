@@ -246,8 +246,8 @@ export function notificationWalletAmount(notification: UserNotificationView): st
 
 export function notificationWalletTitlePrefix(notification: UserNotificationView): string | null {
   const tone = notificationWalletAmountTone(notification);
-  if (tone === 'credit') return 'Votre portefeuille est crédité de';
-  if (tone === 'debit') return 'Votre portefeuille est débité de';
+  if (tone === 'credit') return 'Portefeuille :';
+  if (tone === 'debit') return 'Portefeuille :';
   return null;
 }
 

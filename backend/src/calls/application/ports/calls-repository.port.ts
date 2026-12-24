@@ -35,6 +35,7 @@ export type CallView = {
   recipientName: string;
   recipientAvatarUrl: string | null;
   startedAt: Date;
+  acceptedAt?: Date | null;
 };
 
 export interface CallsRepositoryPort {
@@ -58,6 +59,8 @@ export interface CallsRepositoryPort {
   }): Promise<boolean>;
   findForParticipant(id: string, userId: string): Promise<CallView | null>;
   findActiveForUser(userId: string): Promise<CallView | null>;
+  /** Everyone whose call is still marked as ringing or in progress. */
+  listUserIdsInActiveCalls(): Promise<string[]>;
   listForUser(
     userId: string,
     limit: number,

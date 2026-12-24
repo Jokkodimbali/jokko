@@ -264,7 +264,7 @@
 }
 
 .appointment-detail__map-top-actions .appointment-detail__map-external:hover {
-  background: #263142;
+  background: var(--color-brand);
   transform: translateY(-1px);
 }
 
@@ -466,7 +466,7 @@
 }
 
 .appointment-detail__route-action--primary:hover:not(:disabled) {
-  background: #263142;
+  background: var(--color-brand);
 }
 
 .appointment-detail__route-action--success:hover:not(:disabled) {

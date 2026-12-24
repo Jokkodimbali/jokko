@@ -1,5 +1,9 @@
 ﻿<main class="appointment-detail">
   <h1 class="visually-hidden" *ngIf="detailUiState() !== 'closed'">Détail du rendez-vous</h1>
+  <section *ngIf="isLoading()" class="appointment-detail__state" role="status">
+    <span class="appointment-detail__spinner" aria-hidden="true"></span>
+    <p>Chargement du rendez-vous…</p>
+  </section>
   <section
     class="appointment-detail__state appointment-detail__state--error"
     *ngIf="!isLoading() && errorMessage()"
@@ -501,7 +505,7 @@
           </p>
           <p>
             <lucide-icon name="briefcase-business" size="17" [strokeWidth]="2.1"></lucide-icon>
-            <span>Motif de consultation</span>
+            <span>{{ isMedicalAppointment() ? 'Motif de consultation' : 'Service' }}</span>
             <strong>{{ appointment.serviceName }}</strong>
           </p>
         </section>
@@ -807,7 +811,10 @@
                   size="small"
                 />
               </div>
-              <span class="appointment-detail__teleconsultation-active-badge">
+              <span
+                class="appointment-detail__teleconsultation-active-badge"
+                [class.appointment-detail__teleconsultation-active-badge--off]="!calls.call()"
+              >
                 <i></i
                 >{{
                   calls.call()?.phase === 'ACTIVE'
@@ -856,7 +863,13 @@
                 <span aria-hidden="true">
                   <lucide-icon name="video-off" size="23" [strokeWidth]="1.8" />
                 </span>
-                <strong>Caméra pas activée</strong>
+                <strong>{{
+                  calls.call()?.phase === 'ACTIVE'
+                    ? 'Caméra désactivée'
+                    : calls.call()
+                      ? 'Connexion en cours…'
+                      : 'Appel non connecté'
+                }}</strong>
               </div>
 
               <span
@@ -962,7 +975,7 @@
             >
               <lucide-icon name="phone-off" size="24" />
               <h3 id="teleconsultation-end-title">Terminer l'appel ?</h3>
-              <p>Voulez-vous continuer l'appel ou le terminer pour passer à la prescription ?</p>
+              <p>Vous passerez ensuite à la prescription.</p>
               <div>
                 <button type="button" (click)="continueTeleconsultationCall()">
                   Continuer l'appel
@@ -973,7 +986,7 @@
                   [disabled]="isUpdatingStatus()"
                   (click)="confirmTeleconsultationEndAndContinue(appointment)"
                 >
-                  Quitter et continuer
+                  Terminer et prescrire
                 </button>
               </div>
             </section>
@@ -1246,7 +1259,11 @@
                 <div>
                   <span>
                     <i></i>
-                    Consultation en cours
+                    {{
+                      teleconsultationCompleted()
+                        ? 'Votre médecin rédige l’ordonnance'
+                        : 'Consultation en cours'
+                    }}
                   </span>
                   <h2>Dossier de soins</h2>
                   <p>Renseignez les actes, vaccins et traitements au fil de la consultation.</p>

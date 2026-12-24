@@ -330,8 +330,9 @@
     grid-template-columns: 1fr;
   }
 
+  .app-footer__newsletter input,
   .app-footer__newsletter button {
-    min-height: 38px;
+    min-height: 44px;
   }
 
   .app-footer__badges a {

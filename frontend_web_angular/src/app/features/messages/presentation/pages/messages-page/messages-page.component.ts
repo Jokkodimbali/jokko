@@ -882,7 +882,7 @@ export class MessagesPageComponent implements OnInit, OnDestroy {
       return 'Pièce jointe';
     }
 
-    return 'Conversation ouverte';
+    return 'Aucun message';
   }
 
   protected isImageMedia(url: string | null | undefined): boolean {

@@ -630,8 +630,8 @@
 }
 
 .provider-profile__price-action--primary {
-  background: #44b5f4;
-  border: 1px solid #44b5f4;
+  background: var(--color-action);
+  border: 1px solid var(--color-action);
   color: #fff;
 }
 
@@ -991,7 +991,7 @@
 
   .provider-profile__mobile-price-action {
     align-items: center;
-    background: #44b5f4;
+    background: var(--color-action);
     border-radius: 12px;
     color: #fff;
     display: flex;
@@ -1137,4 +1137,11 @@
   .provider-profile__summary-card--travel {
     grid-column: 1 / -1;
   }
+}
+
+/* The thumbnails sit at the bottom of an empty gallery: its icon stays above them. */
+.provider-profile__gallery-fallback {
+  align-items: flex-start;
+  color: var(--color-brand);
+  padding-top: 16px;
 }

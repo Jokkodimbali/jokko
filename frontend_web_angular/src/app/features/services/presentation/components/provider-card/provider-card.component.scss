@@ -606,11 +606,8 @@
 }
 
 // The vehicle label and the thumbnails fill an empty gallery on their own.
-@media (max-width: 420px) {
-  .provider-card__service-main:has(app-provider-travel-badge)
-    .provider-card__service-image-fallback {
-    visibility: hidden;
-  }
+.provider-card__service-main:has(app-provider-travel-badge) .provider-card__service-image-fallback {
+  visibility: hidden;
 }
 
 // The thumbnails cover the lower part of an empty gallery: its icon is enough.
@@ -645,6 +642,10 @@
     grid-column: 2;
     justify-content: flex-start;
     min-width: 0;
+  }
+
+  .provider-card__actions {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 }
 

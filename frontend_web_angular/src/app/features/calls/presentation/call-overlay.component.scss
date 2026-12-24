@@ -314,7 +314,7 @@
   overflow: hidden;
   padding: 7px 10px;
   color: #fff;
-  background: #000000;
+  background: rgb(23 36 51 / 72%);
   font-size: 13px;
   text-align: center;
   text-overflow: ellipsis;
@@ -416,7 +416,14 @@
   width: 128px;
   height: 128px;
   border-radius: 50%;
-  background: rgba(255, 248, 239, 0.55);
+  color: #fff;
+  background: var(--color-brand);
+}
+.call-overlay__camera-off img {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .call-overlay__camera-off strong {
   font-size: clamp(24px, 2.5vw, 40px);
@@ -425,7 +432,6 @@
 .call-overlay__camera-off small {
   margin-top: -10px;
   font-size: 15px;
-  opacity: 0.7;
 }
 
 .call-overlay__voice-identity img,
@@ -536,7 +542,7 @@
   overflow: hidden;
   padding: 7px 12px;
   color: #fff;
-  background: #000000;
+  background: rgb(23 36 51 / 72%);
   font-size: clamp(12px, 1.4vw, 21px);
   text-align: center;
   text-overflow: ellipsis;
@@ -1105,4 +1111,57 @@
   aspect-ratio: auto;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* Touch screens force 44px buttons: the two halves of a pill must still fit inside it. */
+.call-overlay__control--pill > span > button {
+  min-height: 0 !important;
+  min-width: 0;
+}
+
+.call-overlay__incoming-identity h2,
+.call-overlay__voice-identity h2 {
+  line-height: 1.3;
+}
+
+.call-overlay__controls--incoming {
+  gap: clamp(28px, 12vw, 64px);
+}
+
+.call-overlay__controls--incoming .call-overlay__control > span {
+  border-radius: 50%;
+  height: 60px;
+  width: 60px;
+}
+
+.call-overlay__controls--incoming .call-overlay__control {
+  min-width: 60px;
+}
+
+@media (max-width: 480px) {
+  .call-overlay:not(.call-overlay--floating-video)
+    .call-overlay__controls:not(.call-overlay__controls--incoming) {
+    gap: 8px;
+  }
+
+  .call-overlay:not(.call-overlay--floating-video) .call-overlay__control--pill,
+  .call-overlay:not(.call-overlay--floating-video) .call-overlay__control--pill > span {
+    min-width: 0;
+    width: 80px;
+  }
+
+  .call-overlay:not(.call-overlay--floating-video) .call-overlay__control--pill > span > button {
+    height: 43px;
+    width: 40px;
+  }
+
+  .call-overlay--incoming-video .call-overlay__incoming-identity {
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .call-overlay--incoming-video .call-overlay__incoming-identity > :is(img, span) {
+    font-size: 32px;
+    width: 76px;
+  }
 }

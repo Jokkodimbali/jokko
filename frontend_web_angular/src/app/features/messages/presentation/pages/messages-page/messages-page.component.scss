@@ -51,7 +51,7 @@
 
 .messages-page__sidebar-head h1 {
   color: var(--color-title);
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 850;
   letter-spacing: 0;
   margin: 0;
@@ -59,13 +59,14 @@
 
 .messages-page__search {
   align-items: center;
-  background: #e9e6df;
-  border-radius: 11px;
+  background: #fffaf4;
+  border: 1px solid #eadfd6;
+  border-radius: 12px;
   color: var(--color-muted);
   display: flex;
   gap: 9px;
-  height: 40px;
-  margin: 0 20px 15px 14px;
+  height: 46px;
+  margin: 0 14px 14px;
   padding: 0 12px;
 }
 
@@ -81,7 +82,7 @@
 }
 
 .messages-page__search input::placeholder {
-  color: #1f1f1f;
+  color: var(--color-muted);
   opacity: 1;
 }
 
@@ -325,7 +326,7 @@
 
 .messages-page__unread-badge {
   align-items: center;
-  background: #22c55e;
+  background: var(--color-danger);
   border-radius: 999px;
   color: #fff;
   display: inline-flex;
@@ -417,10 +418,10 @@
 
 .messages-page__chat-actions button {
   align-items: center;
-  background: #e9e6df;
+  background: var(--color-brand-soft);
   border: 0;
   border-radius: 16px;
-  color: var(--color-muted);
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   height: 46px;
@@ -433,7 +434,7 @@
 
 .messages-page__chat-actions button:hover,
 .messages-page__chat-actions button:focus-visible {
-  background: #e9e6df;
+  background: var(--color-brand-soft);
   transform: translateY(-1px);
 }
 
@@ -446,7 +447,7 @@
 .messages-page__call-event {
   align-items: center;
   align-self: center;
-  background: #f2f6f4;
+  background: #f4ece6;
   border-radius: 14px;
   color: #5f5b58;
   display: inline-flex;
@@ -467,7 +468,7 @@
 }
 
 .messages-page__call-direction {
-  background: #f2f6f4;
+  background: #f4ece6;
   border-radius: 50%;
   bottom: -3px;
   padding: 1px;
@@ -591,7 +592,7 @@
 
 .messages-page__bubble-stack time {
   align-self: center;
-  background: #f2f6f4;
+  background: #f4ece6;
   border-radius: 999px;
   color: var(--color-muted);
   font-size: 12px;
@@ -600,10 +601,10 @@
 }
 
 .messages-page__bubble {
-  background: #44b5f4;
+  background: #f4ece6;
   border-radius: 15px 15px 15px 3px;
-  color: #fff;
-  font-size: 13px;
+  color: var(--color-text);
+  font-size: 15px;
   font-weight: 550;
   line-height: 1.45;
   margin: 0;
@@ -613,6 +614,8 @@
 }
 
 .messages-page__bubble-row--own .messages-page__bubble {
+  background: var(--color-brand);
+  color: #fff;
   border-radius: 15px 15px 3px 15px;
 }
 
@@ -729,7 +732,7 @@
 
 .messages-page__media-file-download {
   align-items: center;
-  background: #e9e6df;
+  background: var(--color-brand-soft);
   border: 0;
   border-radius: 999px;
   color: #505050;
@@ -786,7 +789,7 @@
 
 .messages-page__preview-head button:hover,
 .messages-page__preview-head button:focus-visible {
-  background: #e9e6df;
+  background: var(--color-brand-soft);
   color: #151515;
 }
 
@@ -860,7 +863,7 @@
 }
 
 .messages-page__preview-compose input {
-  background: #e9e6df;
+  background: var(--color-brand-soft);
   border: 0;
   border-radius: 10px;
   color: #151515;
@@ -1062,7 +1065,7 @@
 
 .messages-page__reservation-main em[data-tone='active'] {
   background: #f4ece6;
-  border-color: #bfdbfe;
+  border-color: rgba(134, 82, 33, 0.3);
   color: var(--color-brand);
 }
 
@@ -1079,7 +1082,7 @@
 }
 
 .messages-page__reservation-main em[data-tone='neutral'] {
-  background: #f2f6f4;
+  background: #f4ece6;
   border-color: #dedede;
   color: #66645d;
 }
@@ -1545,5 +1548,84 @@
       opacity: 0.6;
       cursor: progress;
     }
+  }
+}
+
+/* A conversation is a compact row: time above, pin and favourite side by side below. */
+.messages-page__conversation-list .messages-page__conversation {
+  border-bottom: 1px solid #f4ece6;
+  gap: 12px;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  min-height: 78px;
+  padding: 10px 12px;
+}
+
+.messages-page__conversation .messages-page__avatar {
+  height: 48px;
+  width: 48px;
+}
+
+.messages-page__conversation-copy small {
+  font-size: 13px;
+}
+
+.messages-page__conversation-meta {
+  align-items: center;
+  column-gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 4px;
+  width: 78px;
+}
+
+.messages-page__conversation-meta time {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.messages-page__conversation-meta .messages-page__unread-badge {
+  order: -1;
+}
+
+.messages-page__conversation-meta :is(.messages-page__pin, .messages-page__favorite) {
+  height: 34px;
+  min-height: 34px !important;
+  min-width: 36px !important;
+  width: 36px;
+}
+
+.messages-page__conversation-list {
+  padding-inline: 0;
+}
+
+/* Phones: the name comes first, on two lines when it is long; the rating stays on the profile. */
+@media (max-width: 767px) {
+  .messages-page__chat-head .messages-page__avatar--large {
+    flex-basis: 42px;
+    height: 42px;
+    width: 42px;
+  }
+
+  .messages-page__chat-head .messages-page__chat-title strong {
+    display: -webkit-box;
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .messages-page__chat-head .messages-page__chat-title .messages-page__chat-rating {
+    display: none;
+  }
+
+  .messages-page__chat-head .messages-page__chat-actions {
+    gap: 4px;
+  }
+
+  .messages-page__chat-head .messages-page__chat-actions button {
+    min-width: 40px;
+    width: 40px;
   }
 }

@@ -28,7 +28,7 @@
   max-width: 720px;
 }
 .hardware-selection__heading span {
-  color: #9b6429;
+  color: var(--color-brand);
   font-size: delivery-type.$caption;
   font-weight: 700;
   text-transform: uppercase;
@@ -39,7 +39,7 @@
   margin: 8px 0;
 }
 .hardware-selection__heading p {
-  color: #73798a;
+  color: var(--color-muted);
   line-height: 1.6;
   margin: 0;
 }
@@ -137,11 +137,11 @@
 }
 .hardware-selection__state {
   background: #ffffff;
-  color: #6b7280;
+  color: var(--color-muted);
 }
 .hardware-selection__error {
-  background: #fff0ee;
-  color: #a8322a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 :host ::ng-deep .hardware-map-marker {

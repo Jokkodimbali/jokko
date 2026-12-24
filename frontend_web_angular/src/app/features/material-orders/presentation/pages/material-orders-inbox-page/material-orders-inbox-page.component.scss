@@ -3,7 +3,7 @@
 :host {
   display: block;
   min-height: 100%;
-  color: #292f2a;
+  color: var(--color-text);
 }
 
 .material-page {
@@ -61,7 +61,7 @@
 .material-hero p {
   max-width: 600px;
   margin: 0;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.98rem;
   line-height: 1.6;
 }
@@ -84,12 +84,15 @@
   font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
 }
 
 .material-hero__refresh:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #aa7742;
+  border-color: var(--color-brand);
   background: #fffaf4;
 }
 
@@ -109,7 +112,7 @@
   border: 1px solid #efe2d1;
   border-radius: 50%;
   background: #fffaf4;
-  color: #a66a2c;
+  color: var(--color-brand);
   opacity: 0.72;
 }
 
@@ -147,12 +150,12 @@
 
 .material-metric--progress .material-metric__icon {
   background: #f4f0df;
-  color: #77702f;
+  color: var(--color-brand);
 }
 
 .material-metric--complete .material-metric__icon {
-  background: #edf3e9;
-  color: #436b45;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .material-metric--total .material-metric__icon {
@@ -168,13 +171,13 @@
 }
 
 .material-metric__value small {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.8rem;
   font-weight: 650;
 }
 
 .material-metric__value strong {
-  color: #292f2a;
+  color: var(--color-text);
   font-size: 1.55rem;
   font-weight: 760;
   line-height: 1;
@@ -182,7 +185,7 @@
 
 .material-metric__note {
   grid-column: 2;
-  color: #929188;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 
@@ -204,7 +207,7 @@
 
 .material-content__heading h2 {
   margin: 0 0 5px;
-  color: #292f2a;
+  color: var(--color-text);
   font-size: 1.24rem;
   font-weight: 740;
   letter-spacing: -0.02em;
@@ -212,7 +215,7 @@
 
 .material-content__heading p {
   margin: 0;
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.88rem;
 }
 
@@ -243,8 +246,10 @@
   border: 1px solid #eadfd6;
   border-radius: 12px;
   background: #fff;
-  color: #8a6b45;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  color: var(--color-muted);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .material-search {
@@ -255,7 +260,7 @@
 
 .material-search:focus-within,
 .material-status-select:focus-within {
-  border-color: #a66a2c;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(164, 108, 50, 0.12);
 }
 
@@ -266,13 +271,13 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #292f2a;
+  color: var(--color-text);
   font: inherit;
   font-size: 0.9rem;
 }
 
 .material-search input::placeholder {
-  color: #929188;
+  color: var(--color-muted);
 }
 
 .material-search button {
@@ -341,7 +346,7 @@
   padding: 0 13px;
   border: 0;
   background: transparent;
-  color: #74766e;
+  color: var(--color-muted);
   font: inherit;
   font-size: 0.84rem;
   font-weight: 680;
@@ -364,7 +369,7 @@
 }
 
 .material-tabs button.is-active::after {
-  background: #9b6429;
+  background: var(--color-brand);
 }
 
 .material-tabs button span {
@@ -375,7 +380,7 @@
   place-items: center;
   border-radius: 999px;
   background: #e9e6df;
-  color: #726c62;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 750;
 }
@@ -402,7 +407,10 @@
   background: #fff;
   color: inherit;
   text-decoration: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .material-card:hover {
@@ -444,7 +452,7 @@
 }
 
 .material-card__topline > small {
-  color: #929188;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 
@@ -477,32 +485,32 @@
 
 .material-status--success {
   border-color: #dce9d9;
-  background: #edf3e9;
-  color: #436b45;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .material-status--warning {
   border-color: #eee5c9;
   background: #f4f0df;
-  color: #77702f;
+  color: var(--color-brand);
 }
 
 .material-status--danger {
   border-color: #ecd5ce;
-  background: #fff0ee;
-  color: #9a4e42;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .material-status--neutral {
   border-color: #e9e6df;
   background: #f2f6f4;
-  color: #686a62;
+  color: var(--color-muted);
 }
 
 .material-card h3 {
   overflow: hidden;
   margin: 0 0 5px;
-  color: #292f2a;
+  color: var(--color-text);
   font-size: 1rem;
   font-weight: 740;
   text-overflow: ellipsis;
@@ -516,7 +524,7 @@
   gap: 6px;
   overflow: hidden;
   margin: 0 0 7px;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.8rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -525,7 +533,7 @@
 .material-card__service lucide-icon,
 .material-card__address lucide-icon {
   flex: 0 0 auto;
-  color: #9b6429;
+  color: var(--color-brand);
 }
 
 .material-card__items {
@@ -541,7 +549,7 @@
   border: 1px solid #e9e6df;
   border-radius: 7px;
   background: #fffaf4;
-  color: #686a62;
+  color: var(--color-muted);
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -563,7 +571,7 @@
 
 .material-card__reference,
 .material-card__quantity {
-  color: #929188;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 
@@ -575,14 +583,16 @@
 }
 
 .material-card__side strong small {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 650;
 }
 
 .material-card__arrow {
-  color: #a08e76;
-  transition: color 160ms ease, transform 160ms ease;
+  color: var(--color-muted);
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
 }
 
 .material-card:hover .material-card__arrow {
@@ -634,7 +644,7 @@
 .material-state p {
   max-width: 440px;
   margin: 7px 0 0;
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.84rem;
   line-height: 1.55;
 }
@@ -654,12 +664,12 @@
 }
 
 .material-state--error .material-state__icon {
-  background: #fff0ee;
-  color: #9a4e42;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .material-state--error button {
-  background: #82503c;
+  background: var(--color-brand);
 }
 
 .visually-hidden {
@@ -673,7 +683,9 @@
 }
 
 @keyframes material-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (max-width: 900px) {
@@ -817,7 +829,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

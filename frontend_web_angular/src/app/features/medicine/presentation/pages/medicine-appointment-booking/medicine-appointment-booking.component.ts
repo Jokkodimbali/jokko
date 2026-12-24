@@ -214,7 +214,10 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   );
   protected readonly patientTravelsToDoctor = computed(() => !this.doctorTravelsToPatient());
   protected readonly services = computed(() =>
-    (this.detail()?.services ?? []).filter((service) => service.estDisponible),
+    (this.detail()?.services ?? []).filter(
+      // Unpriced motifs are refused at booking time: do not offer them.
+      (service) => service.estDisponible && Number(service.prix) > 0,
+    ),
   );
   protected readonly doctorInterventionAddress = computed(() => {
     const profile = this.detail()?.profile;
@@ -254,12 +257,12 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
   );
   protected readonly patientSummaryPhone = computed(() => {
     if (this.appointmentFor() === 'ME') {
-      return normalizeSenegalPhoneNumber(this.appointmentPhoneValue()) || 'Téléphone a renseigner';
+      return normalizeSenegalPhoneNumber(this.appointmentPhoneValue()) || 'Téléphone à renseigner';
     }
 
     return (
       normalizeSenegalPhoneNumber(this.relativePatient().phoneNumber || this.userPhoneNumber()) ||
-      'Téléphone a renseigner'
+      'Téléphone à renseigner'
     );
   });
   protected readonly locationSummary = computed(() => {
@@ -773,7 +776,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
 
   protected patientSummaryName(): string {
     if (this.appointmentFor() === 'ME') return this.userName();
-    return this.normalizeText(this.relativePatient().fullName) || 'Patient a renseigner';
+    return this.normalizeText(this.relativePatient().fullName) || 'Patient à renseigner';
   }
 
   protected patientSummaryAddress(): string {
@@ -786,7 +789,7 @@ export class MedicineAppointmentBookingComponent implements OnInit, OnDestroy {
         this.appointmentAddressOverride() || this.userAddress() || 'Adresse à ajouter au profil'
       );
     }
-    return this.normalizeText(this.relativePatient().address) || 'Adresse du proche a renseigner';
+    return this.normalizeText(this.relativePatient().address) || 'Adresse du proche à renseigner';
   }
 
   protected selectedServiceSummary(): string {

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import {
   Ack,
   ConnectedSocket,
@@ -40,10 +41,16 @@ type TrackingLocationAcknowledgement = {
 export class LiveTrackingGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {
+  private readonly logger = new Logger(LiveTrackingGateway.name);
+
   @WebSocketServer()
   server!: Server;
 
   private readonly socketUsers = new Map<string, AuthUser>();
+  private readonly authentications = new WeakMap<
+    AuthenticatedSocket,
+    Promise<void>
+  >();
   private readonly userSockets = new Map<string, Set<string>>();
 
   constructor(
@@ -54,7 +61,24 @@ export class LiveTrackingGateway
     private readonly accountStatus: AccountStatusService,
   ) {}
 
-  async handleConnection(client: AuthenticatedSocket): Promise<void> {
+  handleConnection(client: AuthenticatedSocket): Promise<void> {
+    const ready = this.authenticate(client);
+    this.authentications.set(client, ready);
+    return ready;
+  }
+
+  /**
+   * A client subscribes as soon as it is connected, possibly before its token
+   * is verified: handlers wait instead of disconnecting it for good.
+   */
+  private async authenticatedUser(
+    client: AuthenticatedSocket,
+  ): Promise<AuthUser | null> {
+    await this.authentications.get(client);
+    return this.getSocketUser(client);
+  }
+
+  private async authenticate(client: AuthenticatedSocket): Promise<void> {
     const token = this.extractToken(client);
     if (!token) {
       client.disconnect();
@@ -110,31 +134,12 @@ export class LiveTrackingGateway
     });
   }
 
-  @SubscribeMessage('session.logout')
-  handleSessionLogout(
-    @ConnectedSocket() client: AuthenticatedSocket,
-    @Ack() acknowledge?: () => void,
-  ): void {
-    const user = this.getSocketUser(client);
-    if (!user) return;
-
-    this.realtimeEvents.emit('user.presence.updated', {
-      userId: user.sub,
-      isOnline: false,
-      changedAt: new Date().toISOString(),
-    });
-    acknowledge?.();
-    queueMicrotask(() => {
-      this.server.in(this.buildUserRoom(user.sub)).disconnectSockets(true);
-    });
-  }
-
   @SubscribeMessage('tracking.subscribe')
   async handleSubscribe(
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: { reservationId: string },
   ) {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user || !this.isValidIdentifier(payload?.reservationId)) {
       client.disconnect();
       return;
@@ -174,7 +179,7 @@ export class LiveTrackingGateway
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: { professionalId: string },
   ) {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user || !this.isValidIdentifier(payload?.professionalId)) {
       client.disconnect();
       return;
@@ -187,7 +192,7 @@ export class LiveTrackingGateway
 
     return {
       event: 'professional.presence.snapshot',
-      data: presence,
+      data: this.withoutCoordinates(presence),
     };
   }
 
@@ -196,7 +201,7 @@ export class LiveTrackingGateway
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: { professionalId: string },
   ) {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user || !this.isValidIdentifier(payload?.professionalId)) {
       client.disconnect();
       return;
@@ -238,7 +243,7 @@ export class LiveTrackingGateway
     },
     @Ack() acknowledge?: (response: TrackingLocationAcknowledgement) => void,
   ): Promise<void> {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user || !this.isValidIdentifier(payload?.reservationId)) {
       acknowledge?.({ accepted: false });
       client.disconnect();
@@ -252,7 +257,11 @@ export class LiveTrackingGateway
         payload,
       );
       acknowledge?.({ accepted: result.accepted, tracking: result.tracking });
-    } catch {
+    } catch (error) {
+      // A silent refusal freezes the map on the other side: keep a trace.
+      this.logger.warn(
+        `Position refused for reservation ${payload.reservationId}: ${error instanceof Error ? error.message : String(error)}`,
+      );
       acknowledge?.({ accepted: false });
     }
   }
@@ -288,12 +297,8 @@ export class LiveTrackingGateway
   handleTrackingSessionResumed(tracking: ReservationTrackingView): void {
     this.server
       .to(this.buildReservationRoom(tracking.reservationId))
-      .emit('tracking.snapshot', tracking);
-    this.server
       .to(this.buildUserRoom(tracking.clientUserId))
-      .emit('tracking.snapshot', tracking);
-    this.server
-      .to(this.buildProfessionalRoom(tracking.professionalId))
+      .to(this.buildUserRoom(tracking.professionalUserId))
       .emit('tracking.snapshot', tracking);
   }
 
@@ -303,14 +308,10 @@ export class LiveTrackingGateway
     clientUserId: string;
     professionalId: string;
   }): void {
+    // Only the reservation room is checked for access, and only the tracking
+    // socket joins it: each participant receives one copy.
     this.server
       .to(this.buildReservationRoom(payload.reservationId))
-      .emit('tracking.location.updated', payload);
-    this.server
-      .to(this.buildUserRoom(payload.clientUserId))
-      .emit('tracking.location.updated', payload);
-    this.server
-      .to(this.buildProfessionalRoom(payload.professionalId))
       .emit('tracking.location.updated', payload);
   }
 
@@ -320,17 +321,9 @@ export class LiveTrackingGateway
     clientUserId: string;
     professionalId: string;
   }): void {
+    // The route ends at the client's address: participants only.
     this.server
       .to(this.buildReservationRoom(payload.reservationId))
-      .emit('tracking.route-metadata.updated', payload);
-    this.server
-      .to(this.buildUserRoom(payload.clientUserId))
-      .emit('tracking.route-metadata.updated', payload);
-    // Après le scan de retrait, le livreur quitte le trajet vers
-    // l'expéditeur pour celui vers le destinataire. Il doit recevoir la
-    // même route recalculée que le client, sans attendre le prochain GPS.
-    this.server
-      .to(this.buildProfessionalRoom(payload.professionalId))
       .emit('tracking.route-metadata.updated', payload);
   }
 
@@ -338,7 +331,7 @@ export class LiveTrackingGateway
   handlePresenceRealtimeUpdate(payload: { professionalId: string }): void {
     this.server
       .to(this.buildProfessionalRoom(payload.professionalId))
-      .emit('professional.presence.updated', payload);
+      .emit('professional.presence.updated', this.withoutCoordinates(payload));
   }
 
   @OnEvent('professional.availability.changed')
@@ -373,15 +366,13 @@ export class LiveTrackingGateway
       ...(tracking ? { tracking } : {}),
       ...event.payload,
     };
-    this.server
+    const rooms = this.server
       .to(this.buildReservationRoom(event.payload.reservationId))
-      .emit('tracking.mission.updated', payload);
-    this.server
-      .to(this.buildUserRoom(event.payload.clientUserId))
-      .emit('tracking.mission.updated', payload);
-    this.server
-      .to(this.buildProfessionalRoom(event.payload.professionalId))
-      .emit('tracking.mission.updated', payload);
+      .to(this.buildUserRoom(event.payload.clientUserId));
+    (tracking
+      ? rooms.to(this.buildUserRoom(tracking.professionalUserId))
+      : rooms
+    ).emit('tracking.mission.updated', payload);
   }
 
   private async safeGetReservationTrackingSnapshot(event: {
@@ -402,6 +393,20 @@ export class LiveTrackingGateway
     } catch {
       return null;
     }
+  }
+
+  /** Anyone may follow a professional's availability, never their position. */
+  private withoutCoordinates<T extends object>(presence: T): T {
+    return {
+      ...presence,
+      lastLatitude: null,
+      lastLongitude: null,
+      lastAccuracyMeters: null,
+      lastHeadingDegrees: null,
+      lastSpeedKmh: null,
+      lastLocationLabel: null,
+      lastPositionAt: null,
+    };
   }
 
   private extractToken(client: Socket): string | null {

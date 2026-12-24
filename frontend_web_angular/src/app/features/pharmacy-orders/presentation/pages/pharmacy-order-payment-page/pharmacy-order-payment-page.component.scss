@@ -28,7 +28,7 @@
 
 .payment-prescription {
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: var(--payment-card-radius);
   box-shadow: 0 1px 2px rgba(17, 24, 39, 0.12);
   color: #1d2233;
@@ -37,7 +37,7 @@
 
 .payment-prescription > header {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: flex;
   gap: 9px;
   padding: 20px 22px 16px;
@@ -66,17 +66,17 @@
 }
 
 .payment-prescription > header small {
-  color: #858d9a;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   margin-top: 3px;
 }
 
 .payment-prescription > header em {
   align-items: center;
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border: 1px solid #bbf7d0;
   border-radius: 999px;
-  color: #248c5b;
+  color: var(--color-action-hover);
   display: flex;
   font-size: delivery-type.$caption;
   font-style: normal;
@@ -86,14 +86,14 @@
 }
 
 .payment-prescription__prescriber {
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: flex;
   flex-direction: column;
   padding: 16px 22px;
 }
 
 .payment-prescription__prescriber small {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -111,7 +111,7 @@
 
 .payment-prescription__items > div {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: flex;
   gap: 13px;
   padding: 14px 0;
@@ -124,15 +124,15 @@
 }
 
 .payment-prescription__items > div.is-unavailable > span {
-  background: #fff0ee;
-  color: #b42318;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .payment-prescription__items > div > span {
   align-items: center;
-  background: #e4edf6;
+  background: #f4ece6;
   border-radius: 50%;
-  color: #4f9cf9;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 34px;
   height: 34px;
@@ -151,7 +151,7 @@
 }
 
 .payment-prescription__items small {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   margin-top: 3px;
 }
@@ -167,15 +167,15 @@
 }
 
 .payment-prescription__price {
-  color: #287644;
+  color: var(--color-action-hover);
   margin-left: auto;
   white-space: nowrap;
 }
 
 .payment-prescription__unavailable {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-radius: 999px;
-  color: #b42318;
+  color: var(--color-danger);
   font-size: delivery-type.$caption;
   font-style: normal;
   font-weight: 700;
@@ -185,7 +185,7 @@
 }
 
 .payment-prescription__empty {
-  color: #858d9a;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   line-height: 1.5;
   padding: 22px 0;
@@ -194,7 +194,7 @@
 .payment-prescription footer {
   align-items: center;
   background: #ffffff;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #f4ece6;
   display: flex;
   gap: 10px;
   justify-content: space-between;
@@ -202,7 +202,7 @@
 }
 
 .payment-prescription footer span {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
 }
 
@@ -223,7 +223,7 @@
 }
 
 .pharmacy-payment__methods > p {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: delivery-type.$body;
   line-height: 1.55;
   margin: 0 0 23px;
@@ -236,7 +236,7 @@
 .pharmacy-payment__delivery-option > label {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: var(--payment-card-radius);
   box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
   cursor: pointer;
@@ -247,7 +247,7 @@
 
 .pharmacy-payment__delivery-option > label.is-selected {
   background: #fffaf4;
-  border-color: #9b6429;
+  border-color: var(--color-brand);
 }
 
 .pharmacy-payment__delivery-option input {
@@ -280,7 +280,7 @@
 
 .pharmacy-payment__delivery-option small,
 .pharmacy-payment__delivery-option > p {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
 }
 
@@ -308,7 +308,7 @@
 .pharmacy-payment__options button {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
   cursor: pointer;
@@ -320,7 +320,7 @@
 
 .pharmacy-payment__options button.is-selected {
   background: #fffaf4;
-  border-color: #9b6429;
+  border-color: var(--color-brand);
 }
 
 .pharmacy-payment__options img {
@@ -342,7 +342,7 @@
 }
 
 .pharmacy-payment__options small {
-  color: #858d9a;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   margin-top: 2px;
 }
@@ -372,14 +372,14 @@
 }
 
 .pharmacy-payment__total span {
-  color: #737c89;
+  color: var(--color-muted);
   display: grid;
   font-size: delivery-type.$caption;
   gap: 2px;
 }
 
 .pharmacy-payment__total span small {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
 }
 
@@ -412,7 +412,7 @@
 
 .pharmacy-payment__state {
   align-items: center;
-  color: #7b8490;
+  color: var(--color-muted);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -436,7 +436,7 @@
 }
 
 .pharmacy-payment__error {
-  color: #b42318;
+  color: var(--color-danger);
   margin: 28px auto;
   max-width: 600px;
   text-align: center;
@@ -544,7 +544,7 @@
 }
 
 .delivery-picker > header p {
-  color: #737c89;
+  color: var(--color-muted);
   font-size: 13px;
   margin: 0;
 }
@@ -580,7 +580,7 @@
 }
 
 .delivery-picker__selection small {
-  color: #8d7a68;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;

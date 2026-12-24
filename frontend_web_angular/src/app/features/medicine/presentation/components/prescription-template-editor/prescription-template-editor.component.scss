@@ -17,7 +17,7 @@
   margin: 0 0 5px;
 }
 .prescription-editor__heading p {
-  color: #627386;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
@@ -79,7 +79,7 @@
   grid-column: 1 / -1;
 }
 .prescription-editor input:not([type='file']):not([type='checkbox']) {
-  background: #edf0f4;
+  background: #f4ece6;
   border: 1px solid #cbd9df;
   border-radius: 10px;
   color: #294056;
@@ -107,7 +107,7 @@
   padding: 10px;
 }
 .prescription-editor__hint {
-  color: #627386;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 1.5;
   margin: 14px 0;
@@ -118,7 +118,7 @@
   top: calc(var(--app-navbar-height, 104px) + 16px);
 }
 .prescription-editor__preview-label {
-  color: #627386;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 800;
   margin-bottom: 10px;
@@ -182,7 +182,7 @@
   flex: 1;
 }
 .prescription-editor__body p {
-  color: #8294a3;
+  color: var(--color-muted);
   font-style: italic;
   line-height: 1.6;
   max-width: 70%;

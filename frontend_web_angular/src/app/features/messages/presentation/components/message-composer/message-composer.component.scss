@@ -32,13 +32,13 @@
 }
 
 .message-composer__amount--medical {
-  background: #2f80ed;
+  background: var(--color-brand);
   box-shadow: 0 8px 18px rgba(47, 128, 237, 0.28);
 }
 
 .message-composer__amount--medical:hover,
 .message-composer__amount--medical:focus-visible {
-  background: #2f6edb;
+  background: var(--color-brand);
 }
 
 .message-composer__field,
@@ -83,7 +83,7 @@
 }
 
 .message-composer__tool {
-  color: #686f75;
+  color: var(--color-muted);
   height: 34px;
   width: 34px;
 }
@@ -116,7 +116,7 @@
 }
 
 .message-composer__input-row input::placeholder {
-  color: #a0a5ad;
+  color: var(--color-muted);
   opacity: 1;
 }
 
@@ -169,13 +169,13 @@
 .message-composer__send:focus-visible,
 .message-composer__voice:hover,
 .message-composer__voice:focus-visible {
-  background: #237f20;
+  background: var(--color-action);
   transform: scale(1.05);
 }
 
 .message-composer__send:hover .message-composer__send-icon::after,
 .message-composer__send:focus-visible .message-composer__send-icon::after {
-  background: #237f20;
+  background: var(--color-action);
 }
 
 .message-composer__pending-media {
@@ -211,7 +211,7 @@
 
 .message-composer__pending-media button {
   background: #f2f6f4;
-  color: #627069;
+  color: var(--color-muted);
   height: 21px;
   width: 21px;
 }
@@ -228,7 +228,7 @@
 
 .message-composer__voice-cancel {
   background: #f2f6f4;
-  color: #77736d;
+  color: var(--color-muted);
   height: 30px;
   width: 30px;
 }
@@ -261,7 +261,7 @@
 }
 
 .message-composer__voice-hint {
-  color: #77736d;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
   min-width: 0;

@@ -1,7 +1,7 @@
 import { TabSessionStorageService } from './core/storage/tab-session-storage.service';
 import { DeliveryOfferCardComponent } from './features/delivery-offers/delivery-offer-card.component';
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
@@ -14,7 +14,6 @@ import { AppNavbarComponent } from './shared/ui/app-navbar/app-navbar.component'
 import { AppFooterComponent } from './shared/ui/app-footer/app-footer.component';
 import { AppNavbarPresentationService } from './shared/ui/app-navbar/app-navbar-presentation.service';
 import { AuthSessionService } from './core/auth/auth-session.service';
-import { professionalHomeRoute } from './core/auth/professional-space-role.utils';
 import { MessagesRealtimeService } from './features/messages/data-access/messages-realtime.service';
 import { MessagesService } from './features/messages/data-access/messages.service';
 import { getHttpErrorMessage } from './core/http/api-response.utils';
@@ -70,9 +69,25 @@ export class App {
   protected readonly isOpeningSupport = signal(false);
   protected readonly showSupportButton = computed(() => {
     const role = this.authSession.currentUser()?.role;
-    const isMessagesPage = this.normalizedPath(this.currentUrl()) === '/messages';
-    return !isMessagesPage && (role === 'CLIENT' || role === 'PRESTATAIRE' || role === 'MEDECIN');
+    const path = this.normalizedPath(this.currentUrl());
+    // It would cover the buttons of a booking or of a trip in progress.
+    const isBookingFlow =
+      /^\/(appointments\/[^/]+|services\/[^/]+\/proposition|medecine\/reservations\/|medecine\/[^/]+\/rendez-vous)/.test(
+        path,
+      );
+    return (
+      path !== '/messages' &&
+      !isBookingFlow &&
+      (role === 'CLIENT' || role === 'PRESTATAIRE' || role === 'MEDECIN')
+    );
   });
+
+  // On phones the bubble covers the row actions of these pages: the menu holds it instead.
+  protected readonly supportIsInMenu = computed(() =>
+    /^\/(medecine\/espace|prestataire\/espace|settings)/.test(
+      this.normalizedPath(this.currentUrl()),
+    ),
+  );
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -85,14 +100,10 @@ export class App {
 
   protected readonly feedbackMessage = this.feedback.message;
   protected readonly showNavbar = computed(() => this.isNavbarRoute(this.currentUrl()));
-  protected readonly showProfessionalFooter = computed(() => {
-    if (!professionalHomeRoute(this.authSession.currentUser()?.role)) return false;
-    const path = this.normalizedPath(this.currentUrl());
-    return path === '/prestataire/espace' || path.startsWith('/medecine/espace') ||
-      path === '/pharmacy-orders' || path === '/material-orders' ||
-      /^\/(pharmacy-orders|material-orders)\/[^/]+$/.test(path) &&
-        !path.endsWith('/select');
-  });
+  // A chat fills the screen: a footer under it would only move the message field.
+  protected readonly showFooter = computed(
+    () => this.showNavbar() && this.normalizedPath(this.currentUrl()) !== '/messages',
+  );
   protected readonly navbarMobileLocationStatic = computed(
     () => this.normalizedPath(this.currentUrl()) === '/services',
   );
@@ -141,12 +152,20 @@ export class App {
     });
   }
 
+  /** Signed out in another tab: this one has no session left either. */
+  @HostListener('window:storage')
+  protected followSignOut(): void {
+    if (!this.authSession.currentUser() || this.authSession.getAccessToken()) return;
+    this.authSession.clear();
+    void this.router.navigate(['/auth/login']);
+  }
 
   private isNavbarRoute(url: string): boolean {
     const path = this.normalizedPath(url);
     if (
       path === '/services' ||
-      path === '/appels-offres' || path.startsWith('/appels-offres/') ||
+      path === '/appels-offres' ||
+      path.startsWith('/appels-offres/') ||
       path === '/favorites' ||
       path === '/notifications' ||
       path === '/appointments' ||
@@ -159,11 +178,19 @@ export class App {
 
     const role = this.authSession.currentUser()?.role;
     if (role === 'PRESTATAIRE' || role === 'MEDECIN') {
-      if (path === '/prestataire/espace' || path === '/medecine/espace' ||
-          path === '/medecine/espace/rdv-patients') return true;
-      if (role === 'PRESTATAIRE' &&
-          (path === '/pharmacy-orders' || path === '/material-orders' ||
-            /^\/(pharmacy-orders|material-orders)\/(?!select$)[^/]+$/.test(path))) return true;
+      if (
+        path === '/prestataire/espace' ||
+        path === '/medecine/espace' ||
+        path === '/medecine/espace/rdv-patients'
+      )
+        return true;
+      if (
+        role === 'PRESTATAIRE' &&
+        (path === '/pharmacy-orders' ||
+          path === '/material-orders' ||
+          /^\/(pharmacy-orders|material-orders)\/(?!select$)[^/]+$/.test(path))
+      )
+        return true;
     }
 
     if (/^\/services\/[^/]+$/.test(path)) return true;

@@ -16,7 +16,7 @@
 
 .delivery-offer__card {
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 16px;
   box-shadow: 0 18px 48px rgba(31, 41, 55, 0.1);
   overflow: hidden;
@@ -114,7 +114,7 @@
 }
 
 .delivery-offer__notice {
-  color: #737c89;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   line-height: 1.55;
   margin: 20px 0;
@@ -137,7 +137,7 @@
 }
 
 .delivery-offer__pricing small {
-  color: #8d7a68;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   font-weight: 700;
 }
@@ -171,7 +171,7 @@
 
 .delivery-offer__state {
   align-items: center;
-  color: #737c89;
+  color: var(--color-muted);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -196,7 +196,7 @@
 }
 
 .delivery-offer__error {
-  color: #b42318;
+  color: var(--color-danger);
   margin: 40px auto;
   text-align: center;
 }

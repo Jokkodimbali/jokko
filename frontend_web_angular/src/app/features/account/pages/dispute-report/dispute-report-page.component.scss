@@ -3,20 +3,18 @@
 }
 
 .dispute-report {
-  background: #ffffff;
+  background: #fffaf4;
   color: #000000;
   min-height: 100vh;
 }
 
 .dispute-report__top {
   align-items: center;
-  border-bottom: 1px solid #d9dee7;
+  border-bottom: 1px solid #eadfd6;
   display: flex;
   min-height: 64px;
   padding: 0 32px;
 }
-
-
 
 .dispute-report__content {
   margin: 0 auto;
@@ -26,20 +24,20 @@
 
 .dispute-report__heading {
   align-items: start;
-  color: #b45246;
+  color: var(--color-danger);
   display: flex;
   gap: 18px;
   margin-bottom: 30px;
 }
 
 .dispute-report__alert-icon {
-  color: #b45246;
+  color: var(--color-danger);
   flex: 0 0 auto;
   padding-top: 6px;
 }
 
 .dispute-report__heading h1 {
-  color: #b45246;
+  color: var(--color-danger);
   font-size: var(--title-page);
   font-weight: 950;
   letter-spacing: 0;
@@ -48,16 +46,16 @@
 }
 
 .dispute-report__heading p {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 20px;
   font-weight: 650;
-  line-height: 1.08;
+  line-height: 1.4;
   margin: 4px 0 0;
 }
 
 .dispute-report__summary {
   align-items: center;
-  border: 1px solid #cbd8e8;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   display: grid;
   gap: 16px;
@@ -69,7 +67,7 @@
 
 .dispute-report__service-icon {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 50%;
   color: #111318;
   display: inline-flex;
@@ -91,7 +89,7 @@
 }
 
 .dispute-report__summary span {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 650;
 }
@@ -106,10 +104,10 @@
 }
 
 .dispute-report__error {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border: 1px solid #f5c0bd;
   border-radius: 14px;
-  color: #b42318;
+  color: var(--color-danger);
   font-size: 14px;
   font-weight: 850;
   margin: -10px 0 24px;
@@ -117,7 +115,7 @@
 }
 
 .dispute-report__step {
-  border: 2px solid #cbd8e8;
+  border: 1px solid #eadfd6;
   border-radius: 22px;
   margin-bottom: 30px;
   overflow: hidden;
@@ -125,7 +123,7 @@
 
 .dispute-report__step > header {
   align-items: center;
-  background: #dedede;
+  background: var(--color-brand-soft);
   display: flex;
   gap: 24px;
   min-height: 76px;
@@ -163,7 +161,7 @@
 
 .dispute-report__reasons button {
   background: #ffffff;
-  border: 1px solid #cbd8e8;
+  border: 1px solid #eadfd6;
   border-radius: 20px;
   color: #111318;
   cursor: pointer;
@@ -191,7 +189,7 @@
 }
 
 .dispute-report__reasons small {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
 }
@@ -215,9 +213,9 @@
 }
 
 .dispute-report__textarea-wrap textarea {
-  border: 1px solid #cbd8e8;
+  border: 1px solid #eadfd6;
   border-radius: 22px;
-  color: #667085;
+  color: var(--color-muted);
   font: inherit;
   font-size: 18px;
   font-weight: 650;
@@ -246,7 +244,7 @@
 .dispute-report__add-file {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #d9dee7;
+  border: 1px solid #eadfd6;
   border-radius: 18px;
   color: #000000;
   display: inline-flex;
@@ -260,7 +258,7 @@
 }
 
 .dispute-report__file span {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   max-width: 88px;
@@ -272,9 +270,9 @@
 .dispute-report__file button {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #d9dee7;
+  border: 1px solid #eadfd6;
   border-radius: 50%;
-  color: #667085;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   height: 24px;
@@ -353,7 +351,7 @@
 
 .dispute-report__empty {
   align-items: center;
-  color: #667085;
+  color: var(--color-muted);
   display: grid;
   justify-items: center;
   margin: 70px auto;
@@ -400,7 +398,7 @@
   }
 
   .dispute-report__heading p {
-    font-size: 17px;
+    font-size: 15px;
   }
 
   .dispute-report__summary {

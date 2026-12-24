@@ -49,6 +49,9 @@ export class ServiceProposalDetailsModalComponent {
   @Input() coordinate: MapCoordinate | null = null;
   @Input() parcelContactName = '';
   @Input() parcelContactPhone = '';
+  @Input() selfContact: { name: string; phone: string } | null = null;
+  @Input() parcelDelivery = false;
+  @Input() medical = false;
   @Input() suggestions: ProposalAddressSuggestion[] = [];
   @Input() loadingSuggestions = false;
   @Input() locatingAddress = false;
@@ -67,6 +70,41 @@ export class ServiceProposalDetailsModalComponent {
   @Output() readonly parcelContactPhoneChanged = new EventEmitter<string>();
   @Output() readonly suggestionSelected = new EventEmitter<ProposalAddressSuggestion>();
   @Output() readonly locate = new EventEmitter<void>();
+
+  protected get scheduleTitle(): string {
+    return this.parcelDelivery ? 'Heure de retrait du colis' : 'Planifier le rendez-vous';
+  }
+
+  protected get addressHelp(): string {
+    if (this.mode === 'parcelPickup') {
+      return 'Où le livreur doit-il prendre le colis ? Cherchez l’adresse ou placez le repère sur la carte.';
+    }
+    if (this.mode === 'parcelDropoff') {
+      return 'Où faut-il livrer le colis ? Cherchez l’adresse ou placez le repère sur la carte.';
+    }
+    return 'Déplacez la carte pour définir votre zone d’intervention ou recherchez une adresse dans la liste de suggestions.';
+  }
+
+  protected get selfContactLabel(): string {
+    return this.mode === 'parcelPickup' ? 'C’est moi qui envoie' : 'C’est moi qui reçois';
+  }
+
+  /** Times already gone are noise; booked ones stay, struck through. */
+  protected get upcomingSlots(): ReservationAvailabilitySlotView[] {
+    return this.slots.filter(
+      (slot) => slot.available || new Date(slot.dateHeure).getTime() > Date.now(),
+    );
+  }
+
+  protected get firstFreeSlot(): ReservationAvailabilitySlotView | null {
+    return this.slots.find((slot) => slot.available) ?? null;
+  }
+
+  protected useSelfContact(): void {
+    if (!this.selfContact) return;
+    this.parcelContactNameChanged.emit(this.selfContact.name);
+    this.parcelContactPhoneChanged.emit(this.selfContact.phone);
+  }
 
   protected get isAddressMode(): boolean {
     return this.mode === 'address' || this.isParcelAddressMode;

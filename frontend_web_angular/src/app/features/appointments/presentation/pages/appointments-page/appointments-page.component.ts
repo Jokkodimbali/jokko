@@ -3,7 +3,6 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subscription, forkJoin, of, switchMap } from 'rxjs';
-import { AppFooterComponent } from '../../../../../shared/ui/app-footer/app-footer.component';
 import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   isNegotiationInProgressStatus,
@@ -78,7 +77,6 @@ interface CalendarDay {
   imports: [
     CommonModule,
     RouterLink,
-    AppFooterComponent,
     AppPaginationComponent,
     LucideAngularModule,
     RefundConfirmationDialogComponent,
@@ -435,7 +433,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       return appointment.refund?.simulated ? 'Simulation terminée' : 'Remboursé';
     if (appointment.status === 'LITIGE') return 'Litige';
     if (appointment.priceAdjustmentStatus === 'EN_ATTENTE_CLIENT') return 'Urgent';
-    if (appointment.status === 'CONFIRMEE') return 'Confirmé';
+    if (appointment.status === 'CONFIRMEE') return 'À payer';
     if (appointment.status === 'TERMINEE') return 'Terminé';
 
     return reservationStatusLabel(appointment.status);
@@ -649,14 +647,16 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
           this.cancellingAppointmentId.set(null);
           this.refundToConfirm.set(null);
           this.refreshAppointments('CLIENT');
-          if (wasPaidBeforeWork && hasCompletedCancellationRefund(updated)) {
+          if (wasPaidBeforeWork && updated.refund?.status === 'TERMINE') {
             void this.router.navigate(['/appointments', appointment.id]);
           }
           this.showCancellationMessage(
             wasPaidBeforeWork
               ? hasCompletedCancellationRefund(updated)
                 ? 'Remboursement confirmé.'
-                : 'Réservation annulée. Le remboursement n’est pas encore confirmé. Consultez le détail.'
+                : updated.refund?.status === 'TERMINE'
+                  ? 'Réservation annulée. Remboursement simulé.'
+                  : 'Réservation annulée. Le remboursement n’est pas encore confirmé. Consultez le détail.'
               : 'Rendez-vous annulé avec succès.',
             'success',
           );
@@ -943,7 +943,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       return 'green';
     if (negotiation.statut === 'REFUSEE') return 'red';
     if (negotiation.statut === 'ANNULEE') return 'red';
-    if (isNegotiationInProgressStatus(negotiation.statut)) return 'red';
+    if (isNegotiationInProgressStatus(negotiation.statut)) return 'blue';
     return 'red';
   }
 

@@ -21,7 +21,7 @@
 }
 
 .service-proposal__state--error {
-  color: #a8322a;
+  color: var(--color-danger);
 }
 
 @media (max-width: 900px) {
@@ -90,7 +90,7 @@
 
   .service-proposal__steps {
     grid-template-columns: 1fr;
-    max-width: 100%;
+    max-width: calc(100% - 32px);
   }
 
   .service-proposal__steps-title,
@@ -170,6 +170,10 @@
     gap: 10px;
     grid-template-columns: 34px minmax(0, 1fr) 18px;
     padding-inline: 12px;
+  }
+
+  .service-proposal__booking-accordion-head {
+    grid-template-columns: 34px minmax(0, 1fr) 36px;
   }
 
   .service-proposal__booking-accordion-icon,

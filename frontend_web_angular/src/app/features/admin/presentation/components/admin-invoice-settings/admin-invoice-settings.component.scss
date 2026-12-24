@@ -30,7 +30,7 @@ h3 {
   margin-bottom: 18px;
 }
 .invoice-settings__header p:not(.eyebrow) {
-  color: #697680;
+  color: var(--color-muted);
   max-width: 680px;
   line-height: 1.6;
   font-size: 14px;
@@ -75,8 +75,8 @@ button.primary {
 }
 .invoice-settings__error {
   padding: 14px;
-  background: #fff0ee;
-  color: #a8322a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   border-radius: 10px;
   margin-bottom: 18px;
 }
@@ -132,7 +132,7 @@ button:focus-visible,
 small,
 .hint {
   font-size: 12px;
-  color: #78838a;
+  color: var(--color-muted);
   line-height: 1.65;
   font-weight: 400;
 }
@@ -205,7 +205,9 @@ small,
   }
 }
 @media (max-width: 550px) {
-  .invoice-settings { padding: 18px; }
+  .invoice-settings {
+    padding: 18px;
+  }
   .settings-card {
     padding: 16px;
   }

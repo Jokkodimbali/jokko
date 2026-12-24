@@ -188,8 +188,8 @@
                 <div class="service-proposal__waiting-copy">
                   <h1>N&eacute;gociation en cours…</h1>
                   <p>
-                    Veuillez patienter pendant que {{ proposalClientName() }} examine votre
-                    contre-offre sur son application client.
+                    {{ proposalClientName() }} examine votre contre-offre. Sa réponse
+                    s’affichera ici.
                   </p>
                 </div>
 
@@ -301,7 +301,7 @@
                         [strokeWidth]="2.2"
                       ></lucide-icon>
                       <span>
-                        <small>Offre du client {{ shortOfferName(proposalClientName()) }}</small>
+                        <small>Offre de {{ shortOfferName(proposalClientName()) }}</small>
                         <strong>{{ providerCurrentClientOfferLabel() }} <em>FCFA</em></strong>
                       </span>
                     </div>
@@ -330,6 +330,13 @@
                         />
                         <strong>FCFA</strong>
                       </label>
+                      <p
+                        class="service-proposal__amount-error"
+                        role="alert"
+                        *ngIf="offerRangeError()"
+                      >
+                        {{ offerRangeError() }}
+                      </p>
                     </div>
 
                     <div class="service-proposal__amount-actions">
@@ -408,7 +415,11 @@
           </ng-template>
 
           <aside class="service-proposal__side-stack">
-            <section class="service-proposal__summary" aria-label="Récapitulatif de la proposition">
+            <section
+              class="service-proposal__summary"
+              [class.service-proposal__summary--repeats-form]="clientBookingStep() === 'DETAILS'"
+              aria-label="Récapitulatif de la proposition"
+            >
               <div class="service-proposal__provider">
                 <span class="service-proposal__avatar-wrap">
                   <img
@@ -477,7 +488,11 @@
                 </span>
                 <p>
                   <small>{{ providerSummaryPriceLabel() }}</small>
-                  <strong>{{ providerSummaryAmountLabel() }} FCFA</strong>
+                  <strong>{{
+                      providerSummaryAmountLabel() === '0'
+                        ? 'À définir'
+                        : providerSummaryAmountLabel() + ' FCFA'
+                    }}</strong>
                 </p>
               </div>
             </section>
@@ -518,7 +533,7 @@
             >
               <header class="service-proposal__hero">
                 <div>
-                  <h1>Réservation finale</h1>
+                  <h1>{{ bookingHeading() }}</h1>
                   <p>
                     avec <strong>{{ displayName() }}</strong>
                     <span class="service-proposal__online-badge">
@@ -602,53 +617,33 @@
                           ></lucide-icon>
                         </button>
 
-                        <div
-                          *ngIf="parcelDescriptionExpanded()"
-                          class="service-proposal__parcel-table"
-                          role="table"
-                          aria-label="Liste des colis"
-                        >
-                          <div class="service-proposal__parcel-head" role="row">
-                            <span>N de colis</span>
-                            <span>Aperçu</span>
-                            <span>Description et dimensions</span>
-                            <span>Action</span>
-                          </div>
-                          <p *ngIf="parcels().length === 0" class="service-proposal__parcel-empty">
-                            Aucun colis ajouté. Cliquez sur « Ajouter un colis » pour renseigner une
-                            ligne.
-                          </p>
+                        <div *ngIf="parcelDescriptionExpanded()" class="service-proposal__parcel-list">
                           <div
-                            *ngFor="let parcel of parcels(); trackBy: trackByParcelId"
+                            *ngFor="
+                              let parcel of parcels();
+                              let index = index;
+                              trackBy: trackByParcelId
+                            "
                             class="service-proposal__parcel-row"
-                            role="row"
                           >
-                            <strong>{{ parcel.number }}</strong>
-                            <span class="service-proposal__parcel-preview">
-                              <lucide-icon
-                                name="package"
-                                size="18"
-                                [strokeWidth]="2.1"
-                              ></lucide-icon>
-                              Colis
-                            </span>
+                            <label [for]="parcel.id">
+                              Colis {{ index + 1 }} <strong>n° {{ parcel.number }}</strong>
+                            </label>
+                            <button
+                              *ngIf="parcels().length > 1"
+                              type="button"
+                              [attr.aria-label]="'Supprimer le colis ' + (index + 1)"
+                              (click)="removeParcel(parcel.id)"
+                            >
+                              <lucide-icon name="trash-2" size="15" [strokeWidth]="2.4"></lucide-icon>
+                            </button>
                             <input
+                              [id]="parcel.id"
                               type="text"
                               [ngModel]="parcel.description"
                               (ngModelChange)="updateParcelDescription(parcel.id, $event)"
-                              placeholder="Ex. : Carton lourd d’imprimantes…"
+                              placeholder="Que contient-il ? Ex. : carton de documents"
                             />
-                            <button
-                              type="button"
-                              aria-label="Supprimer ce colis"
-                              (click)="removeParcel(parcel.id)"
-                            >
-                              <lucide-icon
-                                name="trash-2"
-                                size="15"
-                                [strokeWidth]="2.4"
-                              ></lucide-icon>
-                            </button>
                           </div>
                         </div>
 
@@ -688,7 +683,7 @@
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
-                                {{ formattedDate() }} à {{ selectedSlotLabel() }}
+                                {{ scheduleLabel() }}
                               </strong>
                             </span>
                             <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -724,6 +719,7 @@
                           </span>
                         </label>
 
+                        <div class="service-proposal__parcel-field">
                         <button
                           type="button"
                           class="service-proposal__field service-proposal__field--parcel-address"
@@ -751,7 +747,15 @@
                           </span>
                           <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
                         </button>
+                          <p *ngIf="clientDetailsErrors().pickupContact" class="service-proposal__field-error">
+                            {{ clientDetailsErrors().pickupContact }}
+                          </p>
+                          <p *ngIf="clientDetailsErrors().pickupAddress" class="service-proposal__field-error">
+                            {{ clientDetailsErrors().pickupAddress }}
+                          </p>
+                        </div>
 
+                        <div class="service-proposal__parcel-field">
                         <button
                           type="button"
                           class="service-proposal__field service-proposal__field--parcel-address"
@@ -779,34 +783,15 @@
                           </span>
                           <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
                         </button>
+                          <p *ngIf="clientDetailsErrors().dropoffContact" class="service-proposal__field-error">
+                            {{ clientDetailsErrors().dropoffContact }}
+                          </p>
+                          <p *ngIf="clientDetailsErrors().dropoffAddress" class="service-proposal__field-error">
+                            {{ clientDetailsErrors().dropoffAddress }}
+                          </p>
+                        </div>
                       </div>
 
-                      <div class="service-proposal__parcel-errors">
-                        <p
-                          *ngIf="clientDetailsErrors().pickupContact"
-                          class="service-proposal__field-error"
-                        >
-                          {{ clientDetailsErrors().pickupContact }}
-                        </p>
-                        <p
-                          *ngIf="clientDetailsErrors().pickupAddress"
-                          class="service-proposal__field-error"
-                        >
-                          {{ clientDetailsErrors().pickupAddress }}
-                        </p>
-                        <p
-                          *ngIf="clientDetailsErrors().dropoffContact"
-                          class="service-proposal__field-error"
-                        >
-                          {{ clientDetailsErrors().dropoffContact }}
-                        </p>
-                        <p
-                          *ngIf="clientDetailsErrors().dropoffAddress"
-                          class="service-proposal__field-error"
-                        >
-                          {{ clientDetailsErrors().dropoffAddress }}
-                        </p>
-                      </div>
                     </section>
                   </ng-container>
 
@@ -868,7 +853,7 @@
                               <strong
                                 [class.service-proposal__field-placeholder]="!appointmentDate()"
                               >
-                                {{ formattedDate() }} à {{ selectedSlotLabel() }}
+                                {{ scheduleLabel() }}
                               </strong>
                             </span>
                             <lucide-icon name="pencil" size="15" [strokeWidth]="2.2"></lucide-icon>
@@ -937,7 +922,11 @@
                     (click)="continueClientBooking()"
                   >
                     <ng-container *ngIf="isFixedPriceService(); else negotiableContinueLabel">
-                      Réserver pour {{ formattedOffer() }} FCFA
+                      {{
+                        isParcelDeliveryService() && !parcelComputedPrice()
+                          ? 'Réserver la livraison'
+                          : 'Réserver pour ' + formattedOffer() + ' FCFA'
+                      }}
                     </ng-container>
                     <ng-template #negotiableContinueLabel>
                       {{
@@ -981,6 +970,13 @@
                         />
                         <strong>FCFA</strong>
                       </label>
+                      <p
+                        class="service-proposal__amount-error"
+                        role="alert"
+                        *ngIf="offerRangeError()"
+                      >
+                        {{ offerRangeError() }}
+                      </p>
                     </div>
 
                     <div class="service-proposal__amount-actions">
@@ -1047,7 +1043,7 @@
               >
                 <header class="service-proposal__hero">
                   <div>
-                    <h1>Réservation finale</h1>
+                    <h1>{{ bookingHeading() }}</h1>
                     <p>
                       avec <strong>{{ displayName() }}</strong>
                       <span class="service-proposal__online-badge">
@@ -1079,8 +1075,8 @@
                       <div class="service-proposal__waiting-copy">
                         <h1>N&eacute;gociation en cours…</h1>
                         <p>
-                          Veuillez patienter pendant que {{ displayName() }} examine votre
-                          proposition sur son application prestataire.
+                          {{ displayName() }} examine votre proposition. La réponse
+                          s’affichera ici.
                         </p>
                       </div>
 
@@ -1180,6 +1176,13 @@
                             />
                             <strong>FCFA</strong>
                           </label>
+                          <p
+                            class="service-proposal__amount-error"
+                            role="alert"
+                            *ngIf="offerRangeError()"
+                          >
+                            {{ offerRangeError() }}
+                          </p>
                         </div>
 
                         <div class="service-proposal__amount-actions">
@@ -1251,7 +1254,13 @@
             </ng-template>
 
             <aside class="service-proposal__side-stack">
-              <section class="service-proposal__summary" aria-label="Récapitulatif du rendez-vous">
+              <section
+                class="service-proposal__summary"
+                [class.service-proposal__summary--repeats-form]="
+                  isParcelDeliveryService() && clientBookingStep() === 'DETAILS'
+                "
+                aria-label="Récapitulatif du rendez-vous"
+              >
                 <div class="service-proposal__provider service-proposal__provider--booking-summary">
                   <span class="service-proposal__avatar-wrap">
                     <img
@@ -1337,7 +1346,7 @@
                   </span>
                   <p>
                     <small>Départ colis</small>
-                    <strong>{{ parcelPickupAddress() || '(VIDE)' }}</strong>
+                    <strong>{{ parcelPickupAddress() || 'À renseigner' }}</strong>
                   </p>
                 </div>
 
@@ -1349,7 +1358,7 @@
                     <small>{{ appointmentAddressLabel() }}</small>
                     <strong>{{
                       isParcelDeliveryService()
-                        ? parcelDropoffAddress() || '(VIDE)'
+                        ? parcelDropoffAddress() || 'À renseigner'
                         : shortAddress()
                     }}</strong>
                     <em *ngIf="!isParcelDeliveryService()">{{
@@ -1370,7 +1379,11 @@
                     <small>{{
                       isParcelDeliveryService() ? 'Montant de la livraison' : 'Prix équitable du service'
                     }}</small
-                    ><strong>{{ providerSummaryAmountLabel() }} FCFA</strong>
+                    ><strong>{{
+                      providerSummaryAmountLabel() === '0'
+                        ? 'À définir'
+                        : providerSummaryAmountLabel() + ' FCFA'
+                    }}</strong>
                     <em *ngIf="isParcelDeliveryService()">
                       Distance estimée : {{ parcelDistanceLabel() || '--' }}
                     </em>
@@ -1386,7 +1399,7 @@
               </button>
 
               <section
-                *ngIf="!isFixedPriceService()"
+                *ngIf="!isFixedPriceService() && clientBookingStep() === 'PRICE'"
                 class="service-proposal__help-card"
                 aria-label="Fonctionnement"
               >
@@ -1447,7 +1460,7 @@
           (click)="openDetailsModal('schedule')"
         >
           <span>Date et heure</span>
-          <strong>{{ formattedDate() }} à {{ selectedSlotLabel() }}</strong>
+          <strong>{{ scheduleLabel() }}</strong>
         </button>
         <button
           type="button"
@@ -1637,6 +1650,8 @@
     [coordinate]="appointmentAddressCoordinate()"
     [parcelContactName]="activeModalContactName()"
     [parcelContactPhone]="activeModalContactPhone()"
+    [selfContact]="selfContact()"
+    [parcelDelivery]="isParcelDeliveryService()"
     [suggestions]="addressSuggestions()"
     [loadingSuggestions]="isLoadingAddressSuggestions()"
     [locatingAddress]="isLocatingAddress()"
@@ -1660,13 +1675,19 @@
       </span>
 
       <header class="service-proposal__confirmed-heading">
-        <h1>Rendez-vous confirmé !</h1>
-        <p>Votre réservation a été enregistrée. Le prestataire se prépare pour votre service.</p>
+        <h1>Offre acceptée !</h1>
+        <p *ngIf="!isProviderProposalMode">
+          Votre rendez-vous est enregistré. Ouvrez-le pour vérifier le paiement et suivre la
+          prestation.
+        </p>
+        <p *ngIf="isProviderProposalMode">
+          Le rendez-vous est enregistré. Il est confirmé une fois le paiement du client effectué.
+        </p>
       </header>
 
       <section
         class="service-proposal__confirmed-summary"
-        aria-label="Résumé du rendez-vous confirmé"
+        aria-label="Résumé du rendez-vous"
       >
         <header>
           <span>
@@ -1677,7 +1698,7 @@
             <strong>{{ confirmedReservationServiceLabel() }}</strong>
           </div>
           <div>
-            <small>Total payé</small>
+            <small>Montant convenu</small>
             <strong>{{ confirmedReservationAmountLabel() }} FCFA</strong>
           </div>
         </header>
@@ -1719,7 +1740,7 @@
           </div>
           <span class="service-proposal__confirmed-status">
             <i aria-hidden="true"></i>
-            Confirmé
+            Paiement attendu
           </span>
         </footer>
       </section>
@@ -1743,7 +1764,7 @@
         Me faire livrer ce matériel
       </button>
 
-      <p class="service-proposal__confirmed-note">Un récapitulatif a été envoyé par SMS et e-mail</p>
+      <p class="service-proposal__confirmed-note">Retrouvez-le à tout moment dans « Rendez-vous ».</p>
     </article>
   </ng-template>
 </main>

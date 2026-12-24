@@ -261,6 +261,47 @@ describe('Pharmacy and material orders (e2e)', () => {
     expect(second).not.toBe(first);
   });
 
+  it('hands over a pharmacy delivery only with the codes of each side', async () => {
+    const orderId = await paidPharmacyOrder(3);
+    const delivery = await acceptDelivery(`pharmacy-orders/${orderId}`);
+    const url = `/api/v1/reservations/${delivery}`;
+    const codes = async (actor: Actor) =>
+      (await http().get(`${url}/parcel-codes`).set(as(actor)).expect(200)).body
+        .data as { pickupCode: string | null; dropoffCode: string | null };
+
+    await http().get(`${url}/parcel-codes`).set(as(courier)).expect(403);
+    const shop = await codes(pharmacy);
+    expect(shop.pickupCode).toMatch(/^\d{6}$/);
+    expect(shop.dropoffCode).toBeNull();
+    const patient = await codes(client);
+    expect(patient.pickupCode).toBe(shop.pickupCode);
+
+    await http()
+      .patch(`${url}/on-the-way`)
+      .set(as(courier))
+      .send({ latitude: 14.69, longitude: -17.44 })
+      .expect(200);
+    await http()
+      .patch(`${url}/live-tracking/arrival`)
+      .set(as(courier))
+      .send({})
+      .expect(200);
+    await http().patch(`${url}/start`).set(as(courier)).send({}).expect(400);
+    await http()
+      .patch(`${url}/start`)
+      .set(as(courier))
+      .send({ parcelCode: shop.pickupCode })
+      .expect(200);
+    await http().patch(`${url}/complete`).set(as(courier)).send({}).expect(400);
+    await http()
+      .patch(`${url}/complete`)
+      .set(as(courier))
+      .send({ parcelCode: patient.dropoffCode })
+      .expect(200);
+
+    expect((await pharmacyOrder(orderId)).statut).toBe('LIVREE');
+  });
+
   it('explains why a busy courier cannot take a second run', async () => {
     const first = await paidPharmacyOrder(4);
     const second = await paidPharmacyOrder(5);

@@ -130,7 +130,7 @@
 
 :host .favorite-row {
   align-items: center !important;
-  background: #8f4721;
+  background: var(--color-brand);
   border-radius: 999px;
   color: #fff;
   display: flex !important;
@@ -195,7 +195,7 @@
 }
 
 :host .favorite-row small {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 12px;
   font-weight: 400;
   overflow: hidden;
@@ -205,7 +205,7 @@
 
 :host .favorites-manage {
   align-items: center;
-  background: #8f4721;
+  background: var(--color-brand);
   border: 0;
   border-radius: 14px;
   box-sizing: border-box;
@@ -575,7 +575,7 @@
 }
 
 :host .services-pagination > span {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 750;
   margin-right: auto;
@@ -616,7 +616,7 @@
 }
 
 :host .services-pagination strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 900;
   min-width: 90px;
@@ -675,7 +675,7 @@
 }
 
 :host .services-promo__content a {
-  background: #e56a0b;
+  background: var(--color-brand);
   border-radius: 999px;
   color: #fff;
   font-size: 12px;

@@ -7,10 +7,15 @@ const MIN_MOVEMENT_METERS = 4;
 const MAX_ACCEPTED_ACCURACY_METERS = 100;
 const MAX_PLAUSIBLE_VEHICLE_SPEED_KMH = 220;
 const GPS_RELOCATION_CONFIRMATIONS = 3;
+// About 120 km/h.
+const MAX_CONFIRMATION_SPEED_MS = 33;
+// A new spot reported this long is real even if the person has stopped there.
+const STABLE_RELOCATION_MS = 6000;
 
 type GpsRelocationCandidate = {
   position: ProviderGpsPosition;
   confirmations: number;
+  firstSeenAt: number;
 };
 
 export type ProviderGpsPosition = {
@@ -40,7 +45,11 @@ export class ProviderLocationService {
     }
   }
 
-  watch(intervalMilliseconds = 1000, initialPosition: ProviderGpsPosition | null = null): Observable<ProviderGpsPosition> {
+  watch(
+    intervalMilliseconds = 1000,
+    initialPosition: ProviderGpsPosition | null = null,
+    onCompass?: (headingDegrees: number) => void,
+  ): Observable<ProviderGpsPosition> {
     return new Observable((subscriber) => {
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
         subscriber.error(new Error('GEOLOCATION_UNAVAILABLE'));
@@ -77,6 +86,8 @@ export class ProviderLocationService {
           if (difference < 2) return;
           compassHeading = this.smoothHeading(compassHeading, normalized, 0.22);
         }
+        // The screen follows the phone at once, without waiting for a GPS fix.
+        onCompass?.(compassHeading!);
 
         if (!filteredPosition) return;
         const now = Date.now();
@@ -216,24 +227,61 @@ export class ProviderLocationService {
     const moving = effectiveSpeedKmh >= STATIONARY_SPEED_KMH && rawDistance >= 1.2;
     const poorAccuracyJump =
       raw.accuracyMeters > MAX_ACCEPTED_ACCURACY_METERS && rawDistance < raw.accuracyMeters * 1.5;
-    const unconfirmedStationaryJump = reportedStationary &&
-      rawDistance > stationaryUncertainty && rawDistance > 18;
+    const unconfirmedStationaryJump =
+      reportedStationary && rawDistance > stationaryUncertainty && rawDistance > 18;
 
     if (impossibleJump || unconfirmedStationaryJump) {
       const candidateDistance = relocationCandidate
         ? this.distanceMeters(relocationCandidate.position, raw)
         : Number.POSITIVE_INFINITY;
-      const confirmationRadius = Math.max(25, raw.accuracyMeters * 1.5);
-      const extendsMovement = !unconfirmedStationaryJump || !relocationCandidate ||
+      // Two candidate fixes of a moving vehicle are as far apart as it drove in
+      // between, so the radius grows with the time separating them.
+      const confirmationRadius = Math.max(
+        25,
+        raw.accuracyMeters * 1.5,
+        relocationCandidate
+          ? ((raw.recordedAt - relocationCandidate.position.recordedAt) / 1000) *
+              MAX_CONFIRMATION_SPEED_MS
+          : 0,
+      );
+      const extendsMovement =
+        !unconfirmedStationaryJump ||
+        !relocationCandidate ||
         rawDistance >= this.distanceMeters(previous, relocationCandidate.position) + 3;
+      // A walker does not gain 3 m between two samples: keep the candidate
+      // until the movement shows, instead of starting over at every step.
       const nextCandidate =
-        candidateDistance <= confirmationRadius && extendsMovement
-          ? { position: raw, confirmations: relocationCandidate!.confirmations + 1 }
-          : { position: raw, confirmations: 1 };
-      if (nextCandidate.confirmations >= GPS_RELOCATION_CONFIRMATIONS) {
+        candidateDistance > confirmationRadius
+          ? { position: raw, confirmations: 1, firstSeenAt: raw.recordedAt }
+          : extendsMovement
+            ? {
+                position: raw,
+                confirmations: relocationCandidate!.confirmations + 1,
+                firstSeenAt: relocationCandidate!.firstSeenAt,
+              }
+            : relocationCandidate!;
+      // After a tunnel or a signal loss the phone reports one new spot and stays
+      // there: waiting for more movement would freeze the old position forever.
+      const settled =
+        relocationCandidate !== null &&
+        candidateDistance <= Math.max(25, raw.accuracyMeters * 1.5) &&
+        raw.recordedAt - relocationCandidate.firstSeenAt >= STABLE_RELOCATION_MS;
+      if (settled || nextCandidate.confirmations >= GPS_RELOCATION_CONFIRMATIONS) {
+        // Keep the movement known to the next fix when the phone gives no
+        // speed, otherwise every following sample is doubted again.
+        const elapsedSinceCandidate = relocationCandidate
+          ? (raw.recordedAt - relocationCandidate.position.recordedAt) / 1000
+          : 0;
+        const confirmedSpeedKmh =
+          raw.speedKmh ??
+          (elapsedSinceCandidate > 0
+            ? (this.distanceMeters(relocationCandidate!.position, raw) / elapsedSinceCandidate) *
+              3.6
+            : null);
         return {
           position: {
             ...raw,
+            speedKmh: confirmedSpeedKmh,
             headingDegrees: raw.headingDegrees ?? previousHeading,
           },
           relocationCandidate: null,
@@ -253,8 +301,11 @@ export class ProviderLocationService {
 
     // Une mesure isolée dans la marge d'erreur du capteur ne déplace pas le
     // point de départ, même si le déplacement apparent induit une vitesse élevée.
-    if ((reportedStationary && rawDistance <= stationaryUncertainty) ||
-        (!moving && rawDistance <= stationaryRadius) || poorAccuracyJump) {
+    if (
+      (reportedStationary && rawDistance <= stationaryUncertainty) ||
+      (!moving && rawDistance <= stationaryRadius) ||
+      poorAccuracyJump
+    ) {
       return {
         position: {
           ...raw,

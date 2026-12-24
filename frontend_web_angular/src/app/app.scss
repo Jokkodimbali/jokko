@@ -15,7 +15,8 @@
   right: 24px;
   top: 96px;
   width: max-content;
-  z-index: 2000;
+  /* Above everything, a call or the full-screen map included. */
+  z-index: 11000;
 }
 
 // Floating card: the navbar is fixed at the top, so an in-flow banner was hidden behind it.
@@ -38,7 +39,8 @@
   padding: 0 18px;
   position: fixed;
   right: 24px;
-  z-index: 1100;
+  /* Above map controls in their own context, below every dialog (z-index 1000+). */
+  z-index: 999;
 }
 
 .app-support-button:hover,
@@ -80,8 +82,8 @@
 }
 
 .app-feedback--error {
-  background: #b4232f;
-  box-shadow: 0 18px 42px rgba(180, 35, 47, 0.22);
+  background: var(--color-danger);
+  box-shadow: 0 18px 42px rgba(180, 35, 24, 0.22);
 }
 
 .app-feedback--info {
@@ -128,6 +130,12 @@
 
   // Icon only on small screens so the button does not hide page content.
   .app-support-button span {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .app-support-button--in-menu {
     display: none;
   }
 }

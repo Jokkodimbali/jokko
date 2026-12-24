@@ -18,6 +18,9 @@ const RESERVATION_SELECT = {
   serviceId: true,
   dateHeure: true,
   adresseClient: true,
+  // The point picked on the map: both screens route to it.
+  clientLatitude: true,
+  clientLongitude: true,
   dureeMinutes: true,
   statut: true,
   notes: true,

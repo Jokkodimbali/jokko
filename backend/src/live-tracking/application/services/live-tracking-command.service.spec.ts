@@ -37,6 +37,25 @@ describe('LiveTrackingCommandService realtime payload contracts', () => {
     expect(emit.mock.calls[0][1]).not.toHaveProperty('presence');
   });
 
+  it('accepts the null a phone reports for an unmeasured heading or speed', () => {
+    const check = service as unknown as {
+      assertTelemetry(dto: unknown): void;
+    };
+
+    expect(() =>
+      check.assertTelemetry({
+        accuracyMeters: 8,
+        headingDegrees: null,
+        speedKmh: null,
+        locationLabel: null,
+      }),
+    ).not.toThrow();
+    expect(() => check.assertTelemetry({ speedKmh: 900 })).toThrow();
+    expect(() =>
+      check.assertTelemetry({ headingDegrees: Number.NaN }),
+    ).toThrow();
+  });
+
   it('publishes route metadata without replaying GPS fields', () => {
     internals.publishRouteMetadataRealtime(trackingView());
 

@@ -62,7 +62,9 @@
           </span>
           <p>
             <strong>{{ servicesCountLabel() }}</strong>
-            <small>{{ +servicesCountLabel() > 1 ? 'Motifs de consultation' : 'Motif de consultation' }}</small>
+            <small>{{
+              +servicesCountLabel() > 1 ? 'Motifs de consultation' : 'Motif de consultation'
+            }}</small>
           </p>
         </div>
         <div class="doctor-profile__summary-card doctor-profile__summary-card--rating">
@@ -114,7 +116,7 @@
         </article>
 
         <article class="doctor-profile__card doctor-profile__contact">
-          <h2>Adresse d'intervention</h2>
+          <h2>Adresse du cabinet</h2>
           <p>
             <lucide-icon name="map-pin" size="15" [strokeWidth]="2.4"></lucide-icon>
             <span>{{ doctorLocation() }}</span>
@@ -174,6 +176,4 @@
       </article>
     </section>
   </div>
-
-  <app-footer />
 </main>

@@ -49,42 +49,43 @@ export class CallsRepository implements CallsRepositoryPort {
     kind: CallKind;
     expiresAt: Date;
   }): Promise<'CREATED' | 'IDEMPOTENT' | 'BUSY'> {
-    return this.prisma.$transaction(
-      async (tx) => {
-        const existing = await tx.appel.findUnique({ where: { id: input.id } });
-        if (existing) {
-          return existing.conversationId === input.conversationId &&
-            existing.appelantId === input.callerId &&
-            existing.destinataireId === input.recipientId &&
-            existing.type ===
-              (input.kind === 'VIDEO' ? TypeAppel.VIDEO : TypeAppel.VOCAL)
-            ? 'IDEMPOTENT'
-            : 'BUSY';
-        }
-        const active = await tx.appel.count({
-          where: {
-            statut: { in: [StatutAppel.SONNE, StatutAppel.ACCEPTE] },
-            OR: [
-              { appelantId: { in: [input.callerId, input.recipientId] } },
-              { destinataireId: { in: [input.callerId, input.recipientId] } },
-            ],
-          },
-        });
-        if (active > 0) return 'BUSY';
-        await tx.appel.create({
-          data: {
-            id: input.id,
-            conversationId: input.conversationId,
-            appelantId: input.callerId,
-            destinataireId: input.recipientId,
-            type: input.kind === 'VIDEO' ? TypeAppel.VIDEO : TypeAppel.VOCAL,
-            expireLe: input.expiresAt,
-          },
-        });
-        return 'CREATED';
-      },
-      { isolationLevel: 'Serializable' },
-    );
+    return this.prisma.$transaction(async (tx) => {
+      // One call at a time per person: two people calling each other at the same
+      // moment must get one ringing call, not a database conflict.
+      for (const userId of [input.callerId, input.recipientId].sort())
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}), 2)`;
+      const existing = await tx.appel.findUnique({ where: { id: input.id } });
+      if (existing) {
+        return existing.conversationId === input.conversationId &&
+          existing.appelantId === input.callerId &&
+          existing.destinataireId === input.recipientId &&
+          existing.type ===
+            (input.kind === 'VIDEO' ? TypeAppel.VIDEO : TypeAppel.VOCAL)
+          ? 'IDEMPOTENT'
+          : 'BUSY';
+      }
+      const active = await tx.appel.count({
+        where: {
+          statut: { in: [StatutAppel.SONNE, StatutAppel.ACCEPTE] },
+          OR: [
+            { appelantId: { in: [input.callerId, input.recipientId] } },
+            { destinataireId: { in: [input.callerId, input.recipientId] } },
+          ],
+        },
+      });
+      if (active > 0) return 'BUSY';
+      await tx.appel.create({
+        data: {
+          id: input.id,
+          conversationId: input.conversationId,
+          appelantId: input.callerId,
+          destinataireId: input.recipientId,
+          type: input.kind === 'VIDEO' ? TypeAppel.VIDEO : TypeAppel.VOCAL,
+          expireLe: input.expiresAt,
+        },
+      });
+      return 'CREATED';
+    });
   }
   async transition(input: {
     id: string;
@@ -204,6 +205,18 @@ export class CallsRepository implements CallsRepositoryPort {
     return call ? this.toCallView(call) : null;
   }
 
+  async listUserIdsInActiveCalls(): Promise<string[]> {
+    const calls = await this.prisma.appel.findMany({
+      where: { statut: { in: [StatutAppel.SONNE, StatutAppel.ACCEPTE] } },
+      select: { appelantId: true, destinataireId: true },
+    });
+    return [
+      ...new Set(
+        calls.flatMap((call) => [call.appelantId, call.destinataireId]),
+      ),
+    ];
+  }
+
   private toCallView(call: {
     id: string;
     conversationId: string;
@@ -212,6 +225,7 @@ export class CallsRepository implements CallsRepositoryPort {
     appelantId: string;
     destinataireId: string;
     sonneLe: Date;
+    accepteLe: Date | null;
     appelant: { nom: string; urlAvatar: string | null };
     destinataire: { nom: string; urlAvatar: string | null };
   }): CallView {
@@ -227,6 +241,7 @@ export class CallsRepository implements CallsRepositoryPort {
       recipientName: call.destinataire.nom,
       recipientAvatarUrl: call.destinataire.urlAvatar,
       startedAt: call.sonneLe,
+      acceptedAt: call.accepteLe,
     };
   }
   async expireRinging(now: Date) {

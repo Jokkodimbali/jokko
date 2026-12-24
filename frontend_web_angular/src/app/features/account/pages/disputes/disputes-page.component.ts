@@ -239,7 +239,7 @@ export class DisputesPageComponent implements OnInit {
   }
 
   protected amountLabel(appointment: AppointmentView): string {
-    return this.isPaidLike(appointment) ? 'Montant payé' : 'Montant estime';
+    return this.isPaidLike(appointment) ? 'Montant payé' : 'Montant estimé';
   }
 
   protected formatMoney(value: number | null): string {
@@ -265,12 +265,12 @@ export class DisputesPageComponent implements OnInit {
   }
 
   protected paymentLabel(dispute: ReservationDisputeView): string {
-    if (!dispute.payment) return 'Non séquestre';
+    if (!dispute.payment) return 'Non séquestré';
     const labels: Record<string, string> = {
-      LOCKED: 'Séquestre',
-      DISPUTED: 'Séquestre',
-      RELEASED: 'Verse',
-      REFUNDED: 'Rembourse',
+      LOCKED: 'Séquestré',
+      DISPUTED: 'Séquestré',
+      RELEASED: 'Versé',
+      REFUNDED: 'Remboursé',
     };
     return labels[dispute.payment.escrowStatus] ?? dispute.payment.escrowStatus;
   }

@@ -10,7 +10,7 @@
 
 .service-proposal__parcel-card {
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -33,7 +33,7 @@
 }
 
 .service-proposal__parcel-card-header > lucide-icon {
-  color: #98a2b3;
+  color: var(--color-muted);
   transition: transform 160ms ease;
 }
 
@@ -55,69 +55,42 @@
 }
 
 .service-proposal__parcel-card h2 b {
-  background: #111827;
+  background: var(--color-brand);
   border-radius: 999px;
   color: #ffffff;
   font-size: delivery-type.$caption;
   padding: 2px 7px;
 }
 
-.service-proposal__parcel-table {
+.service-proposal__parcel-list {
   display: grid;
-  gap: 0;
-  overflow-x: auto;
+  gap: 10px;
 }
 
-.service-proposal__parcel-head,
 .service-proposal__parcel-row {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: 120px 72px minmax(220px, 1fr) 42px;
-  min-width: 560px;
-  padding: 10px 0;
-}
-
-.service-proposal__parcel-head {
-  color: #98a2b3;
-  font-size: delivery-type.$caption;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding-top: 0;
-  text-transform: uppercase;
-}
-
-.service-proposal__parcel-empty {
-  border: 1px dashed #d9dee7;
+  border: 1px solid #f4ece6;
   border-radius: 12px;
-  color: #9299a4;
-  font-size: delivery-type.$caption;
-  font-weight: 700;
-  margin: 10px 0 0;
-  padding: 16px;
-  text-align: center;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 10px;
 }
 
-.service-proposal__parcel-row strong {
-  background: #edf0f4;
-  border-radius: 8px;
+.service-proposal__parcel-row label {
   color: #111827;
-  display: inline-flex;
   font-size: delivery-type.$caption;
   font-weight: 700;
-  justify-self: start;
-  padding: 5px 8px;
 }
 
-.service-proposal__parcel-preview {
-  align-items: center;
-  color: #111827;
-  display: inline-grid;
-  font-size: delivery-type.$caption;
+.service-proposal__parcel-row label strong {
+  color: var(--color-muted);
   font-weight: 700;
-  justify-items: center;
-  line-height: 1;
+  margin-left: 6px;
+}
+
+.service-proposal__parcel-row input {
+  grid-column: 1 / -1;
 }
 
 .service-proposal__parcel-row input {
@@ -128,14 +101,14 @@
   font: inherit;
   font-size: delivery-type.$caption;
   font-weight: 700;
-  min-height: 36px;
+  min-height: 44px;
   outline: 0;
   padding: 0 13px;
   width: 100%;
 }
 
 .service-proposal__parcel-row input:focus {
-  border-color: #9bc785;
+  border-color: var(--color-action);
   box-shadow: 0 0 0 3px rgba(79, 136, 58, 0.12);
 }
 
@@ -145,7 +118,7 @@
   background: #ffffff;
   border: 1px solid #d9dee7;
   border-radius: 10px;
-  color: #9299a4;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -158,8 +131,8 @@
 }
 
 .service-proposal__parcel-row button:hover {
-  border-color: #ffd1dc;
-  color: #d1435b;
+  border-color: rgba(180, 35, 24, 0.25);
+  color: var(--color-danger);
 }
 
 .service-proposal__parcel-add {
@@ -193,15 +166,9 @@
   gap: 8px;
 }
 
-.service-proposal__parcel-errors {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 .service-proposal__summary-row--pickup > span {
-  background: #ecfdf3;
-  color: #18a874;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .service-proposal__locate-button {
@@ -220,7 +187,7 @@
 
 .service-proposal__locate-button:hover,
 .service-proposal__locate-button:focus-visible {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   color: var(--color-action-hover);
 }
 
@@ -273,7 +240,7 @@
 
 .service-proposal__address-suggestions button:hover,
 .service-proposal__address-suggestions button:focus-visible {
-  background: #f2f6f4;
+  background: var(--color-action-soft);
 }
 
 .service-proposal__address-suggestions strong {
@@ -288,7 +255,7 @@
 
 .service-proposal__address-suggestions small,
 .service-proposal__address-loading {
-  color: #667085;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   font-weight: 700;
   line-height: 1.25;
@@ -296,7 +263,7 @@
 
 .service-proposal__address-suggestions button > span:first-child {
   align-items: center;
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-radius: 50%;
   color: var(--color-action);
   display: inline-flex;
@@ -319,44 +286,12 @@
     padding: 12px;
   }
 
-  .service-proposal__parcel-table {
-    gap: 10px;
-    overflow-x: visible;
-  }
-
-  .service-proposal__parcel-head {
-    display: none;
-  }
-
-  .service-proposal__parcel-row {
-    align-items: stretch;
-    border: 1px solid #edf0f4;
-    border-radius: 12px;
-    gap: 10px;
-    grid-template-columns: 1fr auto;
-    min-width: 0;
-    padding: 10px;
-  }
-
-  .service-proposal__parcel-row strong,
-  .service-proposal__parcel-preview,
-  .service-proposal__parcel-row input {
-    grid-column: 1 / -1;
-  }
-
-  .service-proposal__parcel-row button {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-
   .service-proposal__parcel-add {
     justify-self: stretch;
     width: 100%;
   }
 
-  .service-proposal__fields--parcel,
-  .service-proposal__parcel-errors {
+  .service-proposal__fields--parcel {
     grid-template-columns: 1fr;
   }
 }
@@ -374,4 +309,38 @@
     grid-template-columns: 28px minmax(0, 1fr);
     padding-inline: 8px;
   }
+}
+
+// Two columns cut the field values short below a desktop width.
+@media (max-width: 1100px) {
+  .service-proposal__fields--parcel {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 920px) {
+  .service-proposal__summary--repeats-form .service-proposal__summary-row {
+    display: none;
+  }
+}
+
+.service-proposal__parcel-field {
+  align-content: start;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+// Field values wrap rather than being cut: a date or a service name must be read whole.
+.service-proposal__field-copy strong,
+.service-proposal__service-field strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.service-proposal__booking-accordion-head small {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
 }

@@ -44,7 +44,7 @@
 }
 .tender-summary__info p {
   margin: 0;
-  color: #627386;
+  color: var(--color-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -54,9 +54,7 @@
   align-items: center;
   gap: 5px;
   color: #344b62;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .tender-summary__info lucide-icon {
   flex: 0 0 auto;
@@ -73,14 +71,14 @@
   border: 1px solid #eadbd6;
   border-radius: 9px;
   background: #fff;
-  color: #9a4e42;
+  color: var(--color-danger);
   font-size: 0.75rem;
   font-weight: 650;
 }
 .tender-summary__cancel:hover:not(:disabled) {
   border-color: #d9b7ad;
   background: #fff7f7;
-  color: #873c30;
+  color: var(--color-danger);
 }
 .tender-price-card {
   padding: 19px;
@@ -93,7 +91,7 @@
 }
 .tender-price-card__heading h2 {
   margin: 0;
-  color: #292a24;
+  color: var(--color-text);
   font-size: 1.03rem;
   font-weight: 740;
   letter-spacing: -0.025em;
@@ -101,7 +99,7 @@
 }
 .tender-price-card > p {
   margin: 2px 0 12px;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.76rem;
 }
 .tender-price-card__assurance {
@@ -129,7 +127,7 @@
 }
 .tender-republish__note {
   margin: -7px 2px 0;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
   line-height: 1.45;
 }
@@ -141,7 +139,7 @@
   background: var(--color-brand);
   min-height: 74px;
   padding: 14px;
-  color: #292a24;
+  color: var(--color-text);
 }
 .tender-audience__avatars {
   display: flex;
@@ -177,7 +175,7 @@
 }
 .tender-audience small {
   margin-top: 3px;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
   opacity: 1;
 }
@@ -187,8 +185,8 @@
   padding: 6px 10px;
   font-weight: 800;
   border: 1px solid #edf3e9;
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
   font-size: 0.75rem;
 }
 .tender-audience__live i {
@@ -212,7 +210,7 @@
   margin: 0;
 }
 .tender-offers__heading h2 {
-  color: #292a24;
+  color: var(--color-text);
   font-size: 0.98rem;
   font-weight: 740;
 }
@@ -235,7 +233,7 @@
 }
 .tender-offers__heading p {
   text-align: right;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 .tender-offers__empty {
@@ -246,7 +244,7 @@
   box-shadow: none;
 }
 .tender-offer {
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 19px;
   background: #fff;
   overflow: hidden;
@@ -269,8 +267,8 @@
   font-size: 0.75rem;
 }
 .tender-offer--base .tender-offer__status {
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 .tender-offer__status span {
   display: inline-flex;
@@ -284,7 +282,7 @@
   color: #fff;
   width: 21px;
   height: 21px;
-  background: #8a6b45;
+  background: var(--color-brand);
 }
 .tender-offer--base .tender-offer__status lucide-icon {
   background: var(--color-action);
@@ -324,7 +322,7 @@
 }
 .tender-offer__person a {
   font-weight: 800;
-  color: #292a24;
+  color: var(--color-text);
   font-size: 0.87rem;
 }
 .tender-offer__person a:hover {
@@ -345,7 +343,7 @@
 .tender-offer__person small {
   display: block;
   margin: 3px 0 0;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 .tender-offer__person p {
@@ -364,14 +362,14 @@
   white-space: nowrap;
 }
 .tender-offer--base .tender-offer__price strong {
-  color: #008638;
+  color: var(--color-action-hover);
 }
 .tender-offer__price strong small {
   font-size: 12px;
 }
 .tender-offer__price > span {
   font-size: 12px;
-  color: #74766e;
+  color: var(--color-muted);
 }
 .tender-offer__message {
   grid-column: 1 / -1;
@@ -398,14 +396,14 @@
 }
 .tender-offer__actions .secondary {
   border-color: #e9e6df;
-  color: #686a62;
+  color: var(--color-muted);
 }
 .tender-offer__actions .primary {
   background: var(--color-brand);
   border-color: var(--color-brand);
 }
 .tender-offer__actions .primary:hover:not(:disabled) {
-  background: #6f3c16;
+  background: var(--color-brand-hover);
 }
 .tender-detail--accepted .tender-price-card {
   filter: blur(4px);
@@ -429,19 +427,19 @@
   width: 55px;
   height: 55px;
   margin-bottom: 13px;
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 .tender-accepted h2 {
   margin: 0;
   font-weight: 800;
-  color: #292a24;
+  color: var(--color-text);
   font-size: 1.45rem;
   letter-spacing: -0.04em;
 }
 .tender-accepted > p {
   margin: 10px 0 19px;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -469,7 +467,7 @@
 .tender-accepted__person p {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #74766e;
+  color: var(--color-muted);
 }
 .tender-accepted__price {
   flex: 0 0 auto;
@@ -478,11 +476,11 @@
 .tender-accepted__price small {
   display: block;
   font-size: 12px;
-  color: #74766e;
+  color: var(--color-muted);
 }
 .tender-accepted__price strong {
   white-space: nowrap;
-  color: #292a24;
+  color: var(--color-text);
   font-size: 1.25rem;
 }
 .tender-accepted__price strong span {
@@ -508,7 +506,7 @@
 }
 .tender-accepted__actions .secondary {
   border-color: #e9e6df;
-  color: #686a62;
+  color: var(--color-muted);
 }
 .tender-accepted__actions .primary {
   border-color: var(--color-brand);
@@ -573,12 +571,12 @@
   box-shadow: 0 6px 20px -17px rgba(33, 33, 28, 0.35);
 }
 .tender-summary__info > strong {
-  color: #292a24;
+  color: var(--color-text);
   font-size: 1rem;
   font-weight: 740;
 }
 .tender-summary__info > p {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.78rem;
   line-height: 1.5;
   white-space: normal;
@@ -608,12 +606,12 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #aa7742;
+  background: var(--color-brand);
 }
 .tender-status-pill--selected {
   border-color: #dce9d9 !important;
-  background: #edf3e9 !important;
-  color: #547447 !important;
+  background: var(--color-action-soft) !important;
+  color: var(--color-action-hover) !important;
 }
 .tender-status-pill--selected i {
   background: var(--color-action);
@@ -621,33 +619,33 @@
 .tender-status-pill--cancelled {
   border-color: #eadbd6 !important;
   background: #fff7f7 !important;
-  color: #9a4e42 !important;
+  color: var(--color-danger) !important;
 }
 .tender-status-pill--cancelled i {
-  background: #b76556;
+  background: var(--color-danger);
 }
 .tender-price-card__heading > .negotiable {
   padding: 5px 8px;
   border-color: #e9e6df;
   background: #ffffff;
-  color: #686a62;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 .tender-price-card__heading > .negotiable::before {
-  color: #678756;
+  color: var(--color-action-hover);
 }
 .tender-republish:hover:not(:disabled) {
-  background: #704319;
+  background: var(--color-brand-hover);
 }
 .tender-offers__empty > lucide-icon {
-  color: #8d806f;
+  color: var(--color-muted);
 }
 .tender-offers__empty h3 {
-  color: #292a24;
+  color: var(--color-text);
   font-size: 0.9rem;
 }
 .tender-offers__empty p {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 .tender-offer:hover {
@@ -656,7 +654,7 @@
 }
 .tender-offer__price strong,
 .tender-offer--base .tender-offer__price strong {
-  color: #292a24;
+  color: var(--color-text);
   font-size: 1.3rem;
 }
 .tender-offer__actions .primary,

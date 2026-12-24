@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BehaviorSubject, Observable, Subject, filter } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../../environments/environment';
@@ -95,6 +96,11 @@ export class TrackingRealtimeService {
   readonly locationUpdated$ = this.locationUpdates.asObservable();
   readonly routeMetadataUpdated$ = this.routeMetadataUpdates.asObservable();
 
+  constructor() {
+    // The next person to sign in here must get a connection of their own.
+    this.authSession.sessionEnding$.pipe(takeUntilDestroyed()).subscribe(() => this.disconnect());
+  }
+
   watchReservation(reservationId: string): Observable<AppointmentTrackingView> {
     this.reservationIds.add(reservationId);
     this.connect();
@@ -156,8 +162,11 @@ export class TrackingRealtimeService {
   private sendRouteSelection(selection: TrackingRouteSelection): void {
     if (!this.socket?.connected) return;
     this.socket.emit('tracking.route.select', selection, (response?: { accepted: boolean }) => {
-      if (response?.accepted &&
-          this.pendingRouteSelections.get(selection.reservationId)?.selectedAt === selection.selectedAt) {
+      if (
+        response?.accepted &&
+        this.pendingRouteSelections.get(selection.reservationId)?.selectedAt ===
+          selection.selectedAt
+      ) {
         this.pendingRouteSelections.delete(selection.reservationId);
       }
     });

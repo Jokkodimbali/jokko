@@ -1,6 +1,6 @@
 .tender-page {
-  --tender-ink: #292a24;
-  --tender-muted: #74766e;
+  --tender-ink: var(--color-text);
+  --tender-muted: var(--color-muted);
   --tender-brand: var(--color-brand);
   --tender-border: #e9e6df;
   --tender-paper: #fff;
@@ -54,7 +54,6 @@
   margin: 0 0 14px;
 }
 
-
 .provider-status {
   display: flex;
   align-items: center;
@@ -103,7 +102,7 @@
   border: 1px solid #ecd5ce;
   border-radius: 13px;
   background: #fff7f7;
-  color: #963b29;
+  color: var(--color-danger);
 }
 
 .loading {
@@ -212,7 +211,7 @@
 }
 .client-history__trust > lucide-icon {
   flex: 0 0 auto;
-  color: #547447;
+  color: var(--color-action-hover);
 }
 
 .provider-request {
@@ -222,7 +221,7 @@
   border: 1px solid var(--tender-border);
   border-radius: 17px;
   background: var(--tender-paper);
-  box-shadow: 0 5px 18px -15px #292a24;
+  box-shadow: 0 5px 18px -15px var(--color-text);
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease,
@@ -230,7 +229,7 @@
 }
 .provider-request:hover {
   border-color: #d7c6b4;
-  box-shadow: 0 14px 28px -23px #292a24;
+  box-shadow: 0 14px 28px -23px var(--color-text);
   transform: translateY(-1px);
 }
 .provider-request__head {
@@ -283,8 +282,8 @@
   font-weight: 750;
 }
 .provider-request__state--selected {
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 .provider-request__price {
   flex: 0 0 auto;
@@ -369,7 +368,7 @@
   padding: 10px 12px;
   border-radius: 10px;
   background: #f2f6f4;
-  color: #526b46;
+  color: var(--color-action-hover);
   font-size: 0.75rem;
   line-height: 1.45;
 }
@@ -400,14 +399,14 @@
   margin: 10px 0;
   padding: 5px 9px;
   border-radius: 99px;
-  background: #fff0ee;
-  color: #9a4e42;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   font-size: 0.75rem;
   white-space: normal;
 }
 .provider-request__delta.lower {
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 .provider-request__counter-actions {
   display: grid;
@@ -428,7 +427,7 @@
   box-shadow: none;
 }
 .provider-empty lucide-icon {
-  color: #929188;
+  color: var(--color-muted);
 }
 .provider-empty h3 {
   margin: 12px 0 5px;
@@ -583,7 +582,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #686a62;
+  color: var(--color-muted);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -617,13 +616,13 @@
 }
 .provider-board__heading h2 {
   margin: 0;
-  color: #292a24;
+  color: var(--color-text);
   font-size: 1.25rem;
   letter-spacing: -0.04em;
 }
 .provider-board__heading p {
   margin: 4px 0 0;
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.81rem;
 }
 .provider-board__grid {
@@ -668,11 +667,11 @@
   gap: 2px;
 }
 .client-history__trust strong {
-  color: #292a24;
+  color: var(--color-text);
   font-size: 0.78rem;
 }
 .client-history__trust small {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.75rem;
   line-height: 1.4;
 }

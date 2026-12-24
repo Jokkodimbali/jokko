@@ -71,6 +71,40 @@ describe('TrackingRouteEstimatorService', () => {
     expect(result.route?.estimatedArrivalAt).toBeTruthy();
   });
 
+  it('routes to the point the client saved instead of geocoding the address', async () => {
+    const geocode = {
+      execute: jest.fn().mockResolvedValue({
+        latitude: 14.6937,
+        longitude: -17.4441,
+        formattedAddress: 'Dakar Plateau',
+        placeId: 'place-id',
+      }),
+    } as unknown as jest.Mocked<GeocodeAddressUseCase>;
+    const routes = {
+      execute: jest.fn().mockResolvedValue([
+        {
+          id: 'route-0',
+          distanceMeters: 4200,
+          durationSeconds: 720,
+          encodedPolyline: 'encoded',
+          coordinates: [
+            { latitude: 14.7167, longitude: -17.4677 },
+            { latitude: 14.6937, longitude: -17.4441 },
+          ],
+        },
+      ]),
+    } as unknown as jest.Mocked<ComputeRoutesUseCase>;
+    const service = new TrackingRouteEstimatorService(geocode, routes);
+
+    const result = await service.enrich(tracking, 'Dakar Plateau', {
+      latitude: 14.67,
+      longitude: -17.434,
+    });
+
+    expect(result.route).not.toBeNull();
+    expect(geocode.execute).not.toHaveBeenCalled();
+  });
+
   it('uses the persisted actor polyline for the client even when Google estimates another route', async () => {
     const geocode = {
       execute: jest

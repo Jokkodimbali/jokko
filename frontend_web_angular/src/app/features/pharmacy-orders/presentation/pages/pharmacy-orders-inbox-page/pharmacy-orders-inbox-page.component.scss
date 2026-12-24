@@ -1,8 +1,8 @@
 @use '../../../../../shared/styles/delivery-typography' as delivery-type;
 
 :host {
-  --pharmacy-ink: #342720;
-  --pharmacy-muted: #817467;
+  --pharmacy-ink: var(--color-text);
+  --pharmacy-muted: var(--color-muted);
   --pharmacy-line: #eadfd6;
   --pharmacy-accent: var(--color-brand);
   background: #fffaf4;
@@ -102,7 +102,9 @@
   min-height: 42px;
   padding: 0 13px;
   position: relative;
-  transition: background 150ms ease, transform 150ms ease;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
   z-index: 1;
 }
 
@@ -153,7 +155,10 @@
   grid-template-columns: 42px minmax(0, 1fr);
   min-height: 98px;
   padding: 17px 19px;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .pharmacy-inbox__metric:hover {
@@ -176,7 +181,7 @@
 
 .pharmacy-inbox__metric--pending .pharmacy-inbox__metric-icon {
   background: #fff3e5;
-  color: #a45d20;
+  color: var(--color-brand);
 }
 
 .pharmacy-inbox__metric div {
@@ -200,7 +205,7 @@
 }
 
 .pharmacy-inbox__metric-note {
-  color: #9a8d7f;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -262,14 +267,16 @@
   background: #fff;
   border: 1px solid #eadfd6;
   border-radius: 11px;
-  color: #8d7a68;
+  color: var(--color-muted);
   display: flex;
   flex: 1 1 300px;
   gap: 9px;
   max-width: 480px;
   min-height: 43px;
   padding: 0 11px;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .pharmacy-inbox__search:focus-within {
@@ -290,7 +297,7 @@
 }
 
 .pharmacy-inbox__search input::placeholder {
-  color: #a69a8e;
+  color: var(--color-muted);
 }
 
 .pharmacy-inbox__search button {
@@ -317,7 +324,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 9px;
-  color: #817467;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -326,7 +333,9 @@
   gap: 7px;
   min-height: 38px;
   padding: 0 10px;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .pharmacy-inbox__tabs button:hover {
@@ -369,7 +378,10 @@
   min-width: 0;
   padding: 15px 16px;
   text-decoration: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
 
 .pharmacy-inbox__card:hover {
@@ -409,7 +421,7 @@
 }
 
 .pharmacy-inbox__card-topline > small {
-  color: #9a8d7f;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -432,22 +444,22 @@
 
 .pharmacy-inbox__status--pending {
   background: #fff3e5;
-  color: #a45d20;
+  color: var(--color-brand);
 }
 
 .pharmacy-inbox__status--success {
-  background: #edf3e9;
-  color: #287644;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .pharmacy-inbox__status--warning {
-  background: #fff5dc;
-  color: #92702d;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
 }
 
 .pharmacy-inbox__status--danger {
-  background: #fff0ee;
-  color: #9a4e42;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .pharmacy-inbox__status--neutral {
@@ -522,7 +534,7 @@
 }
 
 .pharmacy-inbox__card-side > span {
-  color: #8a6b45;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
 }
@@ -531,11 +543,14 @@
   align-items: center;
   background: #fffaf4;
   border-radius: 9px;
-  color: #97714b;
+  color: var(--color-brand);
   display: flex;
   height: 30px;
   justify-content: center;
-  transition: background 150ms ease, color 150ms ease, transform 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
   width: 30px;
 }
 
@@ -585,9 +600,9 @@
 }
 
 .pharmacy-inbox__state--error .pharmacy-inbox__state-icon {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-color: #ecd5ce;
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .pharmacy-inbox__state--error button {
@@ -614,7 +629,9 @@
 }
 
 @keyframes pharmacy-inbox-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

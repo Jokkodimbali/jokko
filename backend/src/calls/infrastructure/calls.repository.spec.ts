@@ -110,3 +110,37 @@ describe('CallsRepository transitions', () => {
     },
   );
 });
+
+describe('CallsRepository creation', () => {
+  it('locks both people in the same order whoever is calling', async () => {
+    const locked: string[] = [];
+    const tx = {
+      $executeRaw: (_: TemplateStringsArray, userId: string) => {
+        locked.push(userId);
+        return Promise.resolve(1);
+      },
+      appel: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        count: jest.fn().mockResolvedValueOnce(0).mockResolvedValueOnce(1),
+        create: jest.fn(),
+      },
+    };
+    const repository = new CallsRepository({
+      $transaction: (run: (client: typeof tx) => unknown) => run(tx),
+    } as never);
+    const call = (id: string, callerId: string, recipientId: string) =>
+      repository.create({
+        id,
+        callerId,
+        recipientId,
+        conversationId: 'conversation-1',
+        kind: 'VOICE',
+        expiresAt: new Date(),
+      });
+
+    await expect(call('call-1', 'b', 'a')).resolves.toBe('CREATED');
+    await expect(call('call-2', 'a', 'b')).resolves.toBe('BUSY');
+    expect(locked).toEqual(['a', 'b', 'a', 'b']);
+    expect(tx.appel.create).toHaveBeenCalledTimes(1);
+  });
+});

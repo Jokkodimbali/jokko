@@ -167,6 +167,7 @@ import {
   X,
   Zap,
   LucideAngularModule,
+  WifiOff,
 } from 'lucide-angular';
 // Register French locale
 registerLocaleData(localeFr);
@@ -175,10 +176,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     { provide: LOCALE_ID, useValue: 'fr-FR' },
-    provideRouter(
-      routes,
-      withPreloading(isDevMode() ? NoPreloading : PreloadAllModules),
-    ),
+    provideRouter(routes, withPreloading(isDevMode() ? NoPreloading : PreloadAllModules)),
     provideHttpClient(withInterceptors([jwtInterceptor, httpCacheInterceptor])),
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),
@@ -186,6 +184,7 @@ export const appConfig: ApplicationConfig = {
     }),
     importProvidersFrom(
       LucideAngularModule.pick({
+        WifiOff,
         Hourglass,
         Pin,
         HandCoins,

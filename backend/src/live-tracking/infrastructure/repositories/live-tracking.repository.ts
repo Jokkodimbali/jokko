@@ -56,6 +56,8 @@ export class LiveTrackingRepository implements LiveTrackingRepositoryPort {
         statut: true,
         dateHeure: true,
         adresseClient: true,
+        clientLatitude: true,
+        clientLongitude: true,
         notes: true,
         service: {
           select: {
@@ -98,6 +100,14 @@ export class LiveTrackingRepository implements LiveTrackingRepositoryPort {
       travelMode: reservation.service.modeDeplacement,
       dateHeure: reservation.dateHeure,
       adresseClient: reservation.adresseClient,
+      coordonneesClient:
+        reservation.clientLatitude != null &&
+        reservation.clientLongitude != null
+          ? {
+              latitude: Number(reservation.clientLatitude),
+              longitude: Number(reservation.clientLongitude),
+            }
+          : null,
       reservationNotes: reservation.notes,
       adresseDestinationPrestataire: this.buildProfessionalDestinationAddress({
         companyName: reservation.professionnel.nomEntreprise,

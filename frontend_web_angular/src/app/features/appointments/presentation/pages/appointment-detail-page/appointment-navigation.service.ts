@@ -3,34 +3,20 @@ import { Injectable } from '@angular/core';
 export type AppointmentNavigationStep = {
   instruction: string;
   maneuver: string | null;
-  distanceMeters: number | null;
-  end: { lat: number; lng: number } | null;
 };
 
 export type AppointmentNavigationInstruction = {
+  id: string;
   instruction: string;
   maneuver: string | null;
   distanceMeters: number | null;
 };
 
+const NEAR_METERS = 40;
+
 @Injectable({ providedIn: 'root' })
 export class AppointmentNavigationService {
   private lastSpokenNavigationKey = '';
-
-  findUpcomingStep(
-    steps: AppointmentNavigationStep[],
-    distanceFromCurrentPosition: (destination: { lat: number; lng: number }) => number,
-  ): AppointmentNavigationStep | null {
-    if (steps.length === 0) return null;
-    const withDistance = steps
-      .map((step) => ({
-        step,
-        distance: step.end ? distanceFromCurrentPosition(step.end) : Number.POSITIVE_INFINITY,
-      }))
-      .filter(({ distance }) => Number.isFinite(distance) && distance > 12)
-      .sort((left, right) => left.distance - right.distance);
-    return withDistance[0]?.step ?? steps[0];
-  }
 
   normalizeInstruction(step: AppointmentNavigationStep): string {
     const instruction = step.instruction.replace(/<[^>]+>/g, '').trim();
@@ -64,13 +50,15 @@ export class AppointmentNavigationService {
       return;
     }
 
-    const key = `${navigation.maneuver ?? 'CONTINUE'}|${navigation.instruction}`;
+    // Said once when it comes up, and once more on the spot.
+    const near = navigation.distanceMeters !== null && navigation.distanceMeters <= NEAR_METERS;
+    const key = `${navigation.id}|${navigation.instruction}|${near}`;
     if (!force && key === this.lastSpokenNavigationKey) return;
 
     this.lastSpokenNavigationKey = key;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(
-      navigation.distanceMeters && navigation.distanceMeters > 30
+      navigation.distanceMeters && navigation.distanceMeters > NEAR_METERS
         ? `Dans ${distanceLabel}, ${navigation.instruction}`
         : navigation.instruction,
     );

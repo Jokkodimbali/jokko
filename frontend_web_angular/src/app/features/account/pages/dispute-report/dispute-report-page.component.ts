@@ -70,7 +70,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
       key: 'billing',
       icon: 'banknote',
       label: 'Problème de facture',
-      caption: 'Le prix demande sur place était différent',
+      caption: 'Le prix demandé sur place était différent',
     },
     {
       key: 'other',
@@ -233,7 +233,7 @@ export class DisputeReportPageComponent implements OnInit, OnDestroy {
       appointment.status,
     )
       ? 'Montant payé'
-      : 'Montant estime';
+      : 'Montant estimé';
   }
 
   protected formatMoney(value: number | null): string {

@@ -70,7 +70,7 @@
 }
 
 .favorites-page__hero-stats dd {
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 12px;
   font-weight: 600;
   margin-top: 4px;
@@ -99,7 +99,7 @@
 
 .favorites-page__breadcrumb {
   align-items: center;
-  color: #9a8170;
+  color: var(--color-muted);
   display: flex;
   font-size: 14px;
   font-weight: 650;
@@ -134,7 +134,7 @@
   background: #fffaf4;
   border: 1px solid #ddcfc4;
   border-radius: 11px;
-  color: #7c6352;
+  color: var(--color-muted);
   cursor: pointer;
   font-size: 14px;
   font-weight: 750;
@@ -159,7 +159,7 @@
   background: #fffaf4;
   border: 1px solid #ddcfc4;
   border-radius: 11px;
-  color: #9a8170;
+  color: var(--color-muted);
   gap: 8px;
   min-height: 38px;
   padding: 0 12px;
@@ -175,7 +175,7 @@
   appearance: none;
   background: transparent;
   border: 0;
-  color: #7c6352;
+  color: var(--color-muted);
   cursor: pointer;
   font: inherit;
   font-weight: 800;
@@ -224,7 +224,7 @@
 }
 
 .favorites-page__empty p {
-  color: #7c6352;
+  color: var(--color-muted);
   font-weight: 650;
   max-width: 470px;
 }

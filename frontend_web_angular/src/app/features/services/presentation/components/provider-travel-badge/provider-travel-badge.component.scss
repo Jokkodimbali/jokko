@@ -10,9 +10,9 @@
 
 .provider-travel-badge--movement {
   align-items: center;
-  background: #f5c0bd;
+  background: #e9e6df;
   border-radius: 10px;
-  color: #d7192c;
+  color: var(--color-text);
   display: flex;
   flex: 1 1 auto;
   justify-content: center;
@@ -70,9 +70,18 @@
   transform: scale(1.04);
 }
 
+// Neutral trip: red is kept for errors and refusals.
+.provider-travel-badge--movement:not(
+    .provider-travel-badge--provider,
+    .provider-travel-badge--parcel
+  )
+  img {
+  filter: grayscale(1) brightness(0.6);
+}
+
 .provider-travel-badge--provider {
-  background: #bfe0b3;
-  color: #436b45;
+  background: #dcebd4;
+  color: var(--color-action-hover);
 }
 
 .provider-travel-badge--parcel {

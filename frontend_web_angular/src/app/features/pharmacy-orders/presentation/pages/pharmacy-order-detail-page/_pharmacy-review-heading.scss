@@ -23,7 +23,7 @@
 }
 
 .pharmacy-review__heading p {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: delivery-type.$body;
   margin: 0;
 }
@@ -39,7 +39,7 @@
 .pharmacy-review__form,
 .pharmacy-review__processed {
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   box-shadow: 0 16px 40px rgba(35, 27, 20, 0.07);
   overflow: hidden;
@@ -47,7 +47,7 @@
 
 .pharmacy-review__prescription > header {
   align-items: flex-start;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: flex;
   justify-content: space-between;
   padding: 22px 24px;
@@ -67,7 +67,7 @@
 
 .pharmacy-review__prescription > header small,
 .pharmacy-review__patient small {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   letter-spacing: 0.08em;
   margin-top: 5px;
@@ -83,7 +83,7 @@
 
 .pharmacy-review__patient {
   background: #ffffff;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   padding: 15px 24px;
 }
 

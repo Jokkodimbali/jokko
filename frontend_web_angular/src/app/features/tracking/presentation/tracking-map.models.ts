@@ -57,6 +57,8 @@ export type TrackingMapRenderState = {
   headingDegrees: number | null;
   arrived: boolean;
   travelerMarker: TrackingTravelerMarker;
+  /** The viewer is the one driving: heading-up map, whatever the marker. */
+  driverView?: boolean;
 };
 
 export type NavigationCameraMode = 'FOLLOWING' | 'FREE' | 'RECENTERING' | 'OVERVIEW' | 'ARRIVAL';

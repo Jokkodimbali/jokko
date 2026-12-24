@@ -21,7 +21,8 @@
       <div class="doctor-space__header-copy">
         <h1>
           <ng-container *ngIf="activeSection() === 'consultation'; else otherPageTitle"
-            >Disponibilité et <span>services</span></ng-container
+            >Disponibilités et
+            <span>{{ isProviderSpace() ? 'services' : 'motifs' }}</span></ng-container
           ><ng-template #otherPageTitle>{{ pageTitle() }}</ng-template>
         </h1>
         <p *ngIf="pageSubtitle()">{{ pageSubtitle() }}</p>
@@ -232,11 +233,16 @@
         [class.doctor-space__management-tab--active]="managementTab() === 'services'"
         (click)="selectManagementTab('services')"
       >
-        <span class="doctor-space__management-step">3</span
+        <span class="doctor-space__management-step">{{
+          showStandardSchedulingOptions() ? 3 : 2
+        }}</span
         ><span
           ><strong>{{ isProviderSpace() ? 'Services et tarifs' : 'Motifs et tarifs' }}</strong
           ><small>Que proposez-vous, à quel prix ?</small></span
-        ><span class="doctor-space__management-count">{{ motifs().length }} motifs</span>
+        ><span class="doctor-space__management-count"
+          >{{ motifs().length }} {{ isProviderSpace() ? 'service' : 'motif'
+          }}{{ motifs().length > 1 ? 's' : '' }}</span
+        >
       </button>
       <button
         *ngIf="!isProviderSpace()"
@@ -261,7 +267,9 @@
         [class.doctor-space__management-tab--active]="managementTab() === 'invoices'"
         (click)="selectManagementTab('invoices')"
       >
-        <span class="doctor-space__management-step">4</span
+        <span class="doctor-space__management-step">{{
+          showStandardSchedulingOptions() ? 4 : 3
+        }}</span
         ><span><strong>Facture</strong><small>Vos documents de paiement</small></span>
       </button>
     </div>
@@ -583,7 +591,10 @@
         <header>
           <div>
             <h3>Aperçu des créneaux</h3>
-            <p>Ce que vos clients voient au moment de réserver.</p>
+            <p>
+              Ce que vos {{ isProviderSpace() ? 'clients' : 'patients' }} voient au moment de
+              réserver.
+            </p>
           </div>
           <span class="doctor-space__available-total"
             >{{ availabilityPreviewTotal() }} créneaux sur 7 jours</span
@@ -850,10 +861,12 @@
                 [class.doctor-space__motif-switch--active]="motif.isRequired"
                 [disabled]="isSaving()"
                 (click)="toggleMotifRequired(motif)"
-                aria-label="Changer le statut obligatoire du motif"
+                [attr.aria-pressed]="motif.isRequired"
+                [attr.aria-label]="'Rendre obligatoire : ' + motif.name"
               >
                 <span></span>
               </button>
+              <small class="doctor-space__motif-cell-label">Obligatoire</small>
             </div>
             <div *ngIf="!isProviderSpace()" class="doctor-space__motif-required-cell" role="cell">
               <lucide-icon
@@ -865,6 +878,9 @@
                     : 'Téléconsultation inactive'
                 "
               ></lucide-icon>
+              <small class="doctor-space__motif-cell-label">{{
+                motif.teleconsultationEnabled ? 'Téléconsultation' : 'Au cabinet uniquement'
+              }}</small>
             </div>
             <div class="doctor-space__motif-actions" role="cell">
               <button
@@ -891,11 +907,12 @@
           <footer class="doctor-space__motif-table-foot">
             <span>
               <lucide-icon name="clipboard" size="14" [strokeWidth]="2"></lucide-icon>
-              {{ motifs().length }} {{ isProviderSpace() ? 'services' : 'motifs' }} au total
+              {{ motifs().length }} {{ isProviderSpace() ? 'service' : 'motif'
+              }}{{ motifs().length > 1 ? 's' : '' }} au total
             </span>
             <span>
               <lucide-icon name="lock" size="14" [strokeWidth]="2"></lucide-icon>
-              {{ motifRequiredCount() }} obligatoires
+              {{ motifRequiredCount() }} obligatoire{{ motifRequiredCount() > 1 ? 's' : '' }}
             </span>
             <strong>
               <lucide-icon name="banknote" size="14" [strokeWidth]="2"></lucide-icon>
@@ -2404,17 +2421,6 @@
       *ngIf="!isLoading() && !errorMessage() && activeSection() === 'wallet'"
       class="doctor-space__wallet"
     >
-      <header class="doctor-space__wallet-heading">
-        <div>
-          <span>PORTEFEUILLE</span>
-          <h2>Votre activité financière</h2>
-          <p>Retrouvez vos revenus, vos fonds en attente et le détail de vos transactions.</p>
-        </div>
-        <span class="doctor-space__wallet-heading-icon">
-          <lucide-icon name="wallet-cards" size="23" [strokeWidth]="2"></lucide-icon>
-        </span>
-      </header>
-
       <section class="doctor-space__wallet-summary">
         <article class="doctor-space__wallet-balance">
           <div>

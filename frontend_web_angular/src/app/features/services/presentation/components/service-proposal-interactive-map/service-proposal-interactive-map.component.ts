@@ -250,29 +250,39 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
   private loadMap(): void {
     if (this.mapLoadStarted) return;
     this.mapLoadStarted = true;
-    void this.mapProvider.config().then((config) => {
-      if (config.provider === 'geoapify') {
-        this.isGeoapify = true;
-        this.geoapifyKey = config.geoapifyBrowserApiKey;
-        if (!this.geoapifyKey) {
-          this.zone.run(() => this.showMapUnavailable('Clé navigateur Geoapify manquante.'));
+    void this.mapProvider
+      .config()
+      .then((config) => {
+        if (config.provider === 'geoapify') {
+          this.isGeoapify = true;
+          this.geoapifyKey = config.geoapifyBrowserApiKey;
+          if (!this.geoapifyKey) {
+            this.zone.run(() => this.showMapUnavailable('Clé navigateur Geoapify manquante.'));
+            return;
+          }
+          this.zone.run(() => {
+            this.loading = false;
+            this.hasGoogleMap = false;
+            this.geocodingStatus = 'Cliquez sur la carte pour choisir l’adresse.';
+            this.cdr.detectChanges();
+            void this.initializeGeoapifyMap();
+          });
           return;
         }
-        this.zone.run(() => {
-          this.loading = false;
-          this.hasGoogleMap = false;
-          this.geocodingStatus = 'Cliquez sur la carte pour choisir l’adresse.';
-          this.cdr.detectChanges();
-          void this.initializeGeoapifyMap();
-        });
-        return;
-      }
-      this.googleMaps.load().then((google) => {
-        this.google = google;
-        this.hasGoogleMap = true;
-        this.initializeMapWhenReady();
-      }).catch(() => this.zone.run(() => this.showMapUnavailable('Carte Google Maps indisponible.')));
-    }).catch(() => this.zone.run(() => this.showMapUnavailable('Configuration de la carte indisponible.')));
+        this.googleMaps
+          .load()
+          .then((google) => {
+            this.google = google;
+            this.hasGoogleMap = true;
+            this.initializeMapWhenReady();
+          })
+          .catch(() =>
+            this.zone.run(() => this.showMapUnavailable('Carte Google Maps indisponible.')),
+          );
+      })
+      .catch(() =>
+        this.zone.run(() => this.showMapUnavailable('Configuration de la carte indisponible.')),
+      );
   }
 
   private showMapUnavailable(message: string): void {
@@ -323,7 +333,7 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
           radius: 9,
           color: '#ffffff',
           weight: 3,
-          fillColor: '#8d5527',
+          fillColor: '#865221',
           fillOpacity: 1,
         })
         .addTo(this.leafletMap);
@@ -554,11 +564,13 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
       try {
         const results = await firstValueFrom(this.mapsApi.autocomplete(query));
         if (requestId !== this.autocompleteRequestId) return;
-        this.addressSuggestions.set(results.map((result, index) => ({
-          id: result.placeId || `${query}-${index}`,
-          label: result.formattedAddress,
-          coordinate: { latitude: result.latitude, longitude: result.longitude },
-        })));
+        this.addressSuggestions.set(
+          results.map((result, index) => ({
+            id: result.placeId || `${query}-${index}`,
+            label: result.formattedAddress,
+            coordinate: { latitude: result.latitude, longitude: result.longitude },
+          })),
+        );
       } catch {
         if (requestId === this.autocompleteRequestId) this.addressSuggestions.set([]);
       } finally {
@@ -592,11 +604,13 @@ export class ServiceProposalInteractiveMapComponent implements AfterViewInit, On
             .flatMap((suggestion, index): AddressSuggestion[] => {
               const prediction = suggestion.placePrediction;
               if (!prediction) return [];
-              return [{
-                id: prediction.placeId || `${query}-${index}`,
-                label: prediction.text.toString(),
-                prediction,
-              }];
+              return [
+                {
+                  id: prediction.placeId || `${query}-${index}`,
+                  label: prediction.text.toString(),
+                  prediction,
+                },
+              ];
             })
             .slice(0, 6),
         );

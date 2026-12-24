@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject, filter } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../../environments/environment';
@@ -19,6 +20,11 @@ export class AvailabilityRealtimeService {
   private readonly professionalIds = new Set<string>();
   private socket: Socket | null = null;
 
+  constructor() {
+    // The next person to sign in here must get a connection of their own.
+    this.authSession.sessionEnding$.pipe(takeUntilDestroyed()).subscribe(() => this.disconnect());
+  }
+
   watchProfessional(professionalId: string): Observable<ProfessionalAvailabilityChangedEvent> {
     this.professionalIds.add(professionalId);
     this.connect();
@@ -32,6 +38,12 @@ export class AvailabilityRealtimeService {
     this.socket?.emit('professional.availability.unsubscribe', { professionalId });
   }
 
+  private disconnect(): void {
+    this.socket?.disconnect();
+    this.socket = null;
+    this.professionalIds.clear();
+  }
+
   private connect(): void {
     if (!isPlatformBrowser(this.platformId) || this.socket) return;
 
@@ -42,7 +54,7 @@ export class AvailabilityRealtimeService {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnection: true,
-      reconnectionAttempts: 5,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       timeout: 5000,

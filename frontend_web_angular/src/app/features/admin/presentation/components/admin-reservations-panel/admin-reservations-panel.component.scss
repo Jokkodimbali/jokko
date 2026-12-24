@@ -1,5 +1,5 @@
 .admin-reservations {
-  color: #342720;
+  color: var(--color-text);
   display: grid;
   gap: 20px;
 }
@@ -21,15 +21,15 @@
 }
 
 .admin-reservations p {
-  color: #806b5e;
+  color: var(--color-muted);
   margin: 0;
 }
 
 .admin-reservations__error {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border: 1px solid #f1cbc6;
   border-radius: 16px;
-  color: #9c2926 !important;
+  color: var(--color-danger) !important;
   padding: 14px 16px;
 }
 
@@ -90,7 +90,7 @@
 }
 
 .admin-reservations__stats small {
-  color: #8b776b;
+  color: var(--color-muted);
   font-weight: 850;
   text-transform: uppercase;
 }
@@ -147,7 +147,7 @@
 }
 
 .admin-reservations td small {
-  color: #8b776b;
+  color: var(--color-muted);
   margin-top: 4px;
 }
 
@@ -165,7 +165,7 @@
   align-items: center;
   background: #fffaf4;
   border-top: 1px solid #eadfd6;
-  color: #806b5e;
+  color: var(--color-muted);
   display: flex;
   justify-content: space-between;
   padding: 16px 20px;
@@ -178,7 +178,7 @@
 }
 
 .admin-reservations__pagination b {
-  color: #342720;
+  color: var(--color-text);
 }
 
 .admin-reservations__pagination button {
@@ -237,7 +237,7 @@
 }
 
 .admin-reservations dt {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 900;
   text-transform: uppercase;
@@ -255,7 +255,7 @@
 }
 
 .admin-reservations__state {
-  color: #806b5e;
+  color: var(--color-muted);
   padding: 28px;
   text-align: center;
 }

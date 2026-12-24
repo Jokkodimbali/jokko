@@ -475,7 +475,8 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     component['closePrescriptionPreview'] = vi.fn();
     component['calls'] = {
       call: () => null,
-      isEmbeddedVideoSession: Object.assign(() => false, { set: vi.fn() }),
+      isEmbeddedVideoSession: () => false,
+      teleconsultationOpen: { set: vi.fn() },
     };
 
     component['ngOnDestroy']();
@@ -576,6 +577,19 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     },
   );
 
+  it('notices a U-turn although the traveller is still on the line', () => {
+    const component = bareComponent();
+    component['routeCoordinates'] = [[14.7, -17.45], [14.71, -17.45]];
+    component['geo'] = { distanceMetersBetweenPoints: (a: { lat: number }, b: { lat: number }) =>
+      Math.abs(b.lat - a.lat) * 110_540 };
+    const at = (lat: number) => component['isGoingBackAlongRoute']({ lat, lng: -17.45 }, 8);
+    expect(at(14.701)).toBe(false);
+    expect(at(14.704)).toBe(false);
+    // GPS jitter backwards is not a U-turn.
+    expect(at(14.70385)).toBe(false);
+    expect(at(14.7035)).toBe(true);
+  });
+
   it.each([
     ['stale age', 14_000, 0],
     ['origin drift', 100, 100],
@@ -604,6 +618,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
       distanceMetersBetweenPoints: () => driftMeters,
     };
     component['scheduleNavigationRetry'] = retry;
+    component['routeService'] = { mapGoogleRoutes: () => [] };
 
     component['applyRouteRecalculationResult']({
       request: {

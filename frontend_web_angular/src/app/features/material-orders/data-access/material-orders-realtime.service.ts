@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../../environments/environment';
@@ -21,6 +22,11 @@ export class MaterialOrdersRealtimeService {
 
   readonly orderChanged$: Observable<string> = this.changed.asObservable();
 
+  constructor() {
+    // The next person to sign in here must get a connection of their own.
+    this.authSession.sessionEnding$.pipe(takeUntilDestroyed()).subscribe(() => this.disconnect());
+  }
+
   connect(): void {
     if (!isPlatformBrowser(this.platformId) || this.socket) return;
     const token = this.authSession.getAccessToken();
@@ -37,7 +43,10 @@ export class MaterialOrdersRealtimeService {
     });
     this.socket.io.on('reconnect_attempt', () => {
       const currentToken = this.authSession.getAccessToken();
-      if (!currentToken) { this.disconnect(); return; }
+      if (!currentToken) {
+        this.disconnect();
+        return;
+      }
       if (this.socket) this.socket.auth = { token: currentToken };
     });
     this.socket.on('connect', () => this.connected.next());

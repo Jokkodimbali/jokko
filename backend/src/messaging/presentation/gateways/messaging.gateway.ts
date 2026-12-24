@@ -51,6 +51,11 @@ type DisputeMediationMessagePayload = {
   cors: buildSocketCorsOptionsFromProcessEnv(),
 })
 export class MessagingGateway implements OnGatewayConnection {
+  private readonly authentications = new WeakMap<
+    AuthenticatedSocket,
+    Promise<void>
+  >();
+
   @WebSocketServer()
   server!: Server;
 
@@ -61,7 +66,19 @@ export class MessagingGateway implements OnGatewayConnection {
     private readonly accountStatus: AccountStatusService,
   ) {}
 
-  async handleConnection(client: AuthenticatedSocket): Promise<void> {
+  handleConnection(client: AuthenticatedSocket): Promise<void> {
+    const ready = this.authenticate(client);
+    this.authentications.set(client, ready);
+    return ready;
+  }
+
+  /** A client subscribes as soon as it connects: wait for its token check. */
+  private async authenticatedUser(client: AuthenticatedSocket) {
+    await this.authentications.get(client);
+    return this.getSocketUser(client);
+  }
+
+  private async authenticate(client: AuthenticatedSocket): Promise<void> {
     const token = this.extractToken(client);
     if (!token) {
       client.disconnect();
@@ -89,7 +106,7 @@ export class MessagingGateway implements OnGatewayConnection {
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() payload: { conversationId: string },
   ) {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user) {
       client.disconnect();
       return;
@@ -122,7 +139,7 @@ export class MessagingGateway implements OnGatewayConnection {
     @MessageBody()
     payload: { conversationId: string; content?: string; mediaUrl?: string },
   ) {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user) {
       client.disconnect();
       return;
@@ -150,7 +167,7 @@ export class MessagingGateway implements OnGatewayConnection {
     @MessageBody()
     payload: { conversationId: string; isTyping: boolean },
   ) {
-    const user = this.getSocketUser(client);
+    const user = await this.authenticatedUser(client);
     if (!user) {
       client.disconnect();
       return;

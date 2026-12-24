@@ -38,6 +38,9 @@ export class TrackingMapRendererService {
   setHeading(degrees: number): void {
     this.active?.setHeading(degrees);
   }
+  setCompassHeading(degrees: number): void {
+    this.active?.setCompassHeading?.(degrees);
+  }
   recenterNavigationCamera(): void {
     this.active?.recenterNavigationCamera();
   }

@@ -44,7 +44,6 @@ import {
   ServiceSubCategory,
 } from '../../../domain/models/services.models';
 import { SERVICES_UI_MESSAGES } from '../../../domain/services-ui.messages';
-import { AppFooterComponent } from '../../../../../shared/ui/app-footer/app-footer.component';
 import { AppNavbarPresentationService } from '../../../../../shared/ui/app-navbar/app-navbar-presentation.service';
 import { AppPresenceDotComponent } from '../../../../../shared/ui/app-presence-dot/app-presence-dot.component';
 import {
@@ -73,7 +72,6 @@ const SERVICE_CARD_COVER_URL =
   imports: [
     CommonModule,
     RouterLink,
-    AppFooterComponent,
     AppPresenceDotComponent,
     AppSearchBarComponent,
     ProviderCardComponent,
@@ -113,8 +111,8 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   locationSort = signal<'RATING' | 'DISTANCE'>('RATING');
   categories = signal<CategoryStructure[]>([]);
   protected readonly filterCategories = computed(() =>
-    this.categories().filter((category) =>
-      !['pharmacie', 'quincailleries'].includes(this.normalizeLabel(category.nom)),
+    this.categories().filter(
+      (category) => !['pharmacie', 'quincailleries'].includes(this.normalizeLabel(category.nom)),
     ),
   );
   failedImageUrls = signal<Set<string>>(new Set());
@@ -910,12 +908,13 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   protected toggleCategoryDropdown(categoryId: string): void {
-    this.expandedCategoryId.update((current) => current === categoryId ? null : categoryId);
+    this.expandedCategoryId.update((current) => (current === categoryId ? null : categoryId));
   }
 
   @HostListener('document:click', ['$event'])
   protected closeCategoryDropdownOutside(event: MouseEvent): void {
-    if (event.target instanceof Element && event.target.closest('.service-filters__category')) return;
+    if (event.target instanceof Element && event.target.closest('.service-filters__category'))
+      return;
     this.expandedCategoryId.set(null);
   }
 
@@ -1479,12 +1478,18 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   providerPriceRangeLabel(provider: Professional): string {
-    const prices = provider.services
+    // A parcel tariff is per kilometre: it cannot share a range with flat prices.
+    const flat = provider.services.filter((service) => service.travelMode !== 'TRANSPORT_COLIS');
+    const comparable = flat.length ? flat : provider.services;
+    const prices = comparable
       .map((service) => Number(service.price))
       .filter((price) => Number.isFinite(price) && price > 0);
     const min = prices.length ? Math.min(...prices) : provider.servicePriceMin;
     const max = prices.length ? Math.max(...prices) : provider.servicePriceMax;
-    const suffix = provider.serviceTravelMode === 'TRANSPORT_COLIS' ? ' FCFA/KM' : ' FCFA';
+    const perKilometre = provider.services.length
+      ? !flat.length
+      : provider.serviceTravelMode === 'TRANSPORT_COLIS';
+    const suffix = perKilometre ? ' FCFA/KM' : ' FCFA';
 
     if (!min && !max) {
       return provider.servicePriceType === 'NEGOCIABLE' ? 'Prix négociable' : 'Tarif à confirmer';
@@ -1544,6 +1549,8 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
         this.applyResolvedProviderLocation(provider.id, cachedLabel);
         continue;
       }
+
+      if (!this.authSession.hasAuthenticatedSession()) continue;
 
       this.mapsApi
         .reverseGeocode({
@@ -1622,11 +1629,10 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       .join(', ');
   }
 
-  private resolveMobileLocationLabel(
-    latitude: number,
-    longitude: number,
-    requestId: number,
-  ): void {
+  private resolveMobileLocationLabel(latitude: number, longitude: number, requestId: number): void {
+    // Address lookup is reserved to signed-in accounts; visitors keep the default label.
+    if (!this.authSession.hasAuthenticatedSession()) return;
+
     this.mapsApi.reverseGeocode({ latitude, longitude }).subscribe({
       next: (result) => {
         if (requestId !== this.locationRequestVersion) return;

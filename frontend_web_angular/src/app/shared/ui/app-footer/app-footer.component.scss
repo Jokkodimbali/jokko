@@ -25,10 +25,10 @@
   align-items: start;
   display: grid;
   gap: clamp(22px, 3vw, 38px);
-  grid-template-columns: minmax(280px, 1.2fr) minmax(150px, 0.55fr) minmax(150px, 0.55fr) minmax(
-      210px,
-      0.76fr
-    );
+  grid-template-columns:
+    minmax(250px, 1.2fr)
+    repeat(3, minmax(125px, 0.55fr))
+    minmax(185px, 0.76fr);
 }
 
 .app-footer__brand {
@@ -330,8 +330,9 @@
     grid-template-columns: 1fr;
   }
 
+  .app-footer__newsletter input,
   .app-footer__newsletter button {
-    min-height: 38px;
+    min-height: 44px;
   }
 
   .app-footer__badges a {
@@ -342,4 +343,11 @@
   .app-footer__bottom nav {
     justify-content: flex-start;
   }
+}
+
+/* Room for a fingertip. */
+.app-footer__column a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 36px;
 }

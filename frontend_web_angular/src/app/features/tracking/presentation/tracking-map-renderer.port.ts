@@ -13,6 +13,8 @@ export interface TrackingMapRendererPort {
   setSatellite(enabled: boolean): void;
   setTopView(enabled: boolean): void;
   setHeading(degrees: number): void;
+  /** Where the phone points, used while standing still. */
+  setCompassHeading?(degrees: number): void;
   recenterNavigationCamera(): void;
   getCameraMode(): NavigationCameraMode;
   resetTravelerMarker(): void;

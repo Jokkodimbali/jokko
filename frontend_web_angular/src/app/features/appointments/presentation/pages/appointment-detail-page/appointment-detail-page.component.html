@@ -1,10 +1,18 @@
 ﻿<main class="appointment-detail">
   <h1 class="visually-hidden" *ngIf="detailUiState() !== 'closed'">Détail du rendez-vous</h1>
+  <section *ngIf="isLoading()" class="appointment-detail__state" role="status">
+    <span class="appointment-detail__spinner" aria-hidden="true"></span>
+    <p>Chargement du rendez-vous…</p>
+  </section>
   <section
     class="appointment-detail__state appointment-detail__state--error"
     *ngIf="!isLoading() && errorMessage()"
   >
-    {{ errorMessage() }}
+    <p>{{ errorMessage() }}</p>
+    <div class="appointment-detail__state-actions">
+      <button type="button" (click)="goBack()">Retour</button>
+      <button type="button" (click)="retryLoading()">Réessayer</button>
+    </div>
   </section>
 
   <ng-container *ngIf="!isLoading() && !errorMessage() && appointment() as appointment">
@@ -68,9 +76,18 @@
             [disabled]="isUpdatingStatus()"
             (click)="requestRefund(appointment)"
           >
-            <span class="appointment-detail__refund-icon" [attr.data-payment-method]="appointment.paymentMethod">
-              <img *ngIf="refundMethodLogo(appointment) as logo; else upcomingRefundIcon" [src]="logo" alt="" />
-              <ng-template #upcomingRefundIcon><lucide-icon name="wallet-cards" size="19" [strokeWidth]="2.4"></lucide-icon></ng-template>
+            <span
+              class="appointment-detail__refund-icon"
+              [attr.data-payment-method]="appointment.paymentMethod"
+            >
+              <img
+                *ngIf="refundMethodLogo(appointment) as logo; else upcomingRefundIcon"
+                [src]="logo"
+                alt=""
+              />
+              <ng-template #upcomingRefundIcon
+                ><lucide-icon name="wallet-cards" size="19" [strokeWidth]="2.4"></lucide-icon
+              ></ng-template>
             </span>
             Rembourser {{ currentPriceLabel() }}
           </button>
@@ -208,16 +225,25 @@
             (click)="cancelAppointment(appointment)"
           >
             <lucide-icon name="circle-x" size="16" [strokeWidth]="2.4"></lucide-icon>
-            {{ appointment.status === 'CONFIRMEE' ? 'Annuler la réservation' : 'Annuler et se faire rembourser' }}
+            {{
+              appointment.status === 'CONFIRMEE'
+                ? 'Annuler la réservation'
+                : 'Annuler et se faire rembourser'
+            }}
           </button>
           <button
-            *ngIf="isClientViewer() && isParcelTransportAppointment(appointment) && !isMedicineDelivery() && !isParcelPickupValidated()"
+            *ngIf="
+              isClientViewer() &&
+              isParcelTransportAppointment(appointment) &&
+              !isMedicineDelivery() &&
+              !isParcelPickupValidated()
+            "
             type="button"
             class="appointment-detail__upcoming-qr"
             (click)="openQrCodePage(appointment, 'expediteur')"
           >
             <lucide-icon name="download" size="16" [strokeWidth]="2.4"></lucide-icon>
-            Page de téléchargement QR
+            Voir mes QR codes
           </button>
         </section>
       </aside>
@@ -299,7 +325,10 @@
       </div>
     </section>
 
-    <section *ngIf="detailUiState() === 'closed' && hasCompletedRefund()" class="appointment-detail__refund-page">
+    <section
+      *ngIf="detailUiState() === 'closed' && hasCompletedRefund()"
+      class="appointment-detail__refund-page"
+    >
       <header class="appointment-detail__refund-topbar">
         <button type="button" aria-label="Retour" (click)="goBack()">
           <lucide-icon name="arrow-left" size="19" [strokeWidth]="2.4"></lucide-icon>
@@ -314,26 +343,76 @@
           <h2>{{ appointment.refund?.simulated ? 'Montant simulé' : 'Montant remboursé' }}</h2>
           <strong>{{ formatCurrency(appointment.refund?.amount ?? 0) }}</strong>
           <div class="appointment-detail__refund-destination">
-            <span class="appointment-detail__refund-icon" [attr.data-payment-method]="appointment.paymentMethod">
-              <img *ngIf="refundMethodLogo(appointment) as logo; else refundedWalletIcon" [src]="logo" alt="" />
-              <ng-template #refundedWalletIcon><lucide-icon name="wallet-cards" size="19" [strokeWidth]="2.4"></lucide-icon></ng-template>
+            <span
+              class="appointment-detail__refund-icon"
+              [attr.data-payment-method]="appointment.paymentMethod"
+            >
+              <img
+                *ngIf="refundMethodLogo(appointment) as logo; else refundedWalletIcon"
+                [src]="logo"
+                alt=""
+              />
+              <ng-template #refundedWalletIcon
+                ><lucide-icon name="wallet-cards" size="19" [strokeWidth]="2.4"></lucide-icon
+              ></ng-template>
             </span>
-            <span>{{ appointment.refund?.simulated ? 'Simulation sur' : 'Vers' }} votre moyen de paiement {{ refundMethodLabel(appointment) }}</span>
+            <span
+              >{{ appointment.refund?.simulated ? 'Simulation sur' : 'Vers' }} votre moyen de
+              paiement {{ refundMethodLabel(appointment) }}</span
+            >
           </div>
         </article>
 
         <article class="appointment-detail__refund-summary">
-          <h1>{{ appointment.refund?.simulated ? 'Remboursement simulé' : 'Remboursement effectué' }}</h1>
-          <p *ngIf="appointment.refund?.simulated; else realRefundDescription">Cette opération a été simulée dans l'application. Aucun crédit réel sur votre compte n'a été vérifié.</p>
-          <ng-template #realRefundDescription><p>Le remboursement a été confirmé sur le moyen de paiement utilisé pour ce rendez-vous. Le crédit peut prendre du temps selon l'opérateur.</p></ng-template>
+          <h1>
+            {{ appointment.refund?.simulated ? 'Remboursement simulé' : 'Remboursement effectué' }}
+          </h1>
+          <p *ngIf="appointment.refund?.simulated; else realRefundDescription">
+            Cette opération a été simulée dans l'application. Aucun crédit réel sur votre compte n'a
+            été vérifié.
+          </p>
+          <ng-template #realRefundDescription
+            ><p>
+              Le remboursement a été confirmé sur le moyen de paiement utilisé pour ce rendez-vous.
+              Le crédit peut prendre du temps selon l'opérateur.
+            </p></ng-template
+          >
           <dl>
-            <div><dt>Rendez-vous</dt><dd>{{ appointment.serviceName }}</dd></div>
-            <div><dt>Prestataire</dt><dd>{{ appointment.doctorName }} · {{ appointment.specialty || appointment.serviceName }}</dd></div>
-            <div><dt>Date du rendez-vous</dt><dd>{{ appointment.fullDateLabel }}, {{ appointment.timeLabel }}</dd></div>
-            <div><dt>Moyen de paiement</dt><dd>{{ refundMethodLabel(appointment) }}</dd></div>
-            <div *ngIf="appointment.refund?.reference as reference"><dt>Référence</dt><dd>{{ reference }}</dd></div>
-            <div *ngIf="refundCompletedDate(appointment) as completedAt"><dt>Effectué le</dt><dd>{{ completedAt }}</dd></div>
-            <div><dt>Statut</dt><dd>{{ appointment.refund?.simulated ? 'Simulation terminée' : 'Remboursement confirmé' }}</dd></div>
+            <div>
+              <dt>Rendez-vous</dt>
+              <dd>{{ appointment.serviceName }}</dd>
+            </div>
+            <div>
+              <dt>Prestataire</dt>
+              <dd>
+                {{ appointment.doctorName }} ·
+                {{ appointment.specialty || appointment.serviceName }}
+              </dd>
+            </div>
+            <div>
+              <dt>Date du rendez-vous</dt>
+              <dd>{{ appointment.fullDateLabel }}, {{ appointment.timeLabel }}</dd>
+            </div>
+            <div>
+              <dt>Moyen de paiement</dt>
+              <dd>{{ refundMethodLabel(appointment) }}</dd>
+            </div>
+            <div *ngIf="appointment.refund?.reference as reference">
+              <dt>Référence</dt>
+              <dd>{{ reference }}</dd>
+            </div>
+            <div *ngIf="refundCompletedDate(appointment) as completedAt">
+              <dt>Effectué le</dt>
+              <dd>{{ completedAt }}</dd>
+            </div>
+            <div>
+              <dt>Statut</dt>
+              <dd>
+                {{
+                  appointment.refund?.simulated ? 'Simulation terminée' : 'Remboursement confirmé'
+                }}
+              </dd>
+            </div>
           </dl>
         </article>
       </div>
@@ -426,7 +505,7 @@
           </p>
           <p>
             <lucide-icon name="briefcase-business" size="17" [strokeWidth]="2.1"></lucide-icon>
-            <span>Motif de consultation</span>
+            <span>{{ isMedicalAppointment() ? 'Motif de consultation' : 'Service' }}</span>
             <strong>{{ appointment.serviceName }}</strong>
           </p>
         </section>
@@ -555,7 +634,9 @@
               <div class="appointment-detail__waiting-doctor-avatar">
                 <img
                   *ngIf="
-                    (isDoctorViewer() ? appointment.clientAvatarUrl : appointment.avatarUrl) as waitingProfileAvatar;
+                    isDoctorViewer()
+                      ? appointment.clientAvatarUrl
+                      : appointment.avatarUrl as waitingProfileAvatar;
                     else waitingProfileFallback
                   "
                   [src]="waitingProfileAvatar"
@@ -563,7 +644,9 @@
                 />
                 <ng-template #waitingProfileFallback>
                   <span>
-                    {{ isDoctorViewer() ? clientInitials(appointment) : avatarInitials(appointment) }}
+                    {{
+                      isDoctorViewer() ? clientInitials(appointment) : avatarInitials(appointment)
+                    }}
                   </span>
                 </ng-template>
                 <i
@@ -587,7 +670,9 @@
               <span
                 *ngIf="!isDoctorViewer()"
                 class="appointment-detail__waiting-presence"
-                [class.appointment-detail__waiting-presence--offline]="!tracking()?.presence?.isOnline"
+                [class.appointment-detail__waiting-presence--offline]="
+                  !tracking()?.presence?.isOnline
+                "
               >
                 <i></i>{{ tracking()?.presence?.isOnline ? 'En ligne' : 'Hors ligne' }}
               </span>
@@ -596,7 +681,9 @@
             <div class="appointment-detail__waiting-details">
               <div>
                 <span><lucide-icon name="stethoscope" size="18" /></span>
-                <p><small>MOTIF DE CONSULTATION</small><strong>{{ appointment.serviceName }}</strong></p>
+                <p>
+                  <small>MOTIF DE CONSULTATION</small><strong>{{ appointment.serviceName }}</strong>
+                </p>
               </div>
               <div>
                 <span><lucide-icon name="clock" size="18" /></span>
@@ -614,7 +701,10 @@
               [class.appointment-detail__waiting-preview--camera-on]="waitingRoomCameraEnabled()"
             >
               <span aria-hidden="true">
-                <lucide-icon [name]="waitingRoomCameraEnabled() ? 'video' : 'video-off'" size="28" />
+                <lucide-icon
+                  [name]="waitingRoomCameraEnabled() ? 'video' : 'video-off'"
+                  size="28"
+                />
               </span>
               <strong>
                 {{ waitingRoomCameraEnabled() ? 'Caméra activée' : 'Caméra désactivée' }}
@@ -676,21 +766,24 @@
                 <lucide-icon name="phone" size="18" />
                 Entrer en consultation maintenant
               </button>
-              <p class="appointment-detail__start-hint" *ngIf="startWindowHint() as hint">{{ hint }}</p>
+              <p class="appointment-detail__start-hint" *ngIf="startWindowHint() as hint">
+                {{ hint }}
+              </p>
             </div>
           </article>
         </section>
 
-        <section
-          *ngIf="isTeleconsultation() && isProviderWorking() && !teleconsultationCompleted()"
-          class="appointment-detail__teleconsultation"
-        >
-          <article class="appointment-detail__waiting-doctor-card appointment-detail__teleconsultation-active-profile">
+        <section *ngIf="showsTeleconsultationVideo()" class="appointment-detail__teleconsultation">
+          <article
+            class="appointment-detail__waiting-doctor-card appointment-detail__teleconsultation-active-profile"
+          >
             <div class="appointment-detail__waiting-doctor-profile">
               <div class="appointment-detail__waiting-doctor-avatar">
                 <img
                   *ngIf="
-                    (isDoctorViewer() ? appointment.clientAvatarUrl : appointment.avatarUrl) as activeProfileAvatar;
+                    isDoctorViewer()
+                      ? appointment.clientAvatarUrl
+                      : appointment.avatarUrl as activeProfileAvatar;
                     else activeProfileFallback
                   "
                   [src]="activeProfileAvatar"
@@ -698,7 +791,9 @@
                 />
                 <ng-template #activeProfileFallback>
                   <span>
-                    {{ isDoctorViewer() ? clientInitials(appointment) : avatarInitials(appointment) }}
+                    {{
+                      isDoctorViewer() ? clientInitials(appointment) : avatarInitials(appointment)
+                    }}
                   </span>
                 </ng-template>
                 <i aria-hidden="true"></i>
@@ -713,8 +808,18 @@
                   size="small"
                 />
               </div>
-              <span class="appointment-detail__teleconsultation-active-badge">
-                <i></i>En consultation
+              <span
+                class="appointment-detail__teleconsultation-active-badge"
+                [class.appointment-detail__teleconsultation-active-badge--off]="!calls.call()"
+              >
+                <i></i
+                >{{
+                  calls.call()?.phase === 'ACTIVE'
+                    ? 'En consultation'
+                    : calls.call()
+                      ? 'Appel en cours…'
+                      : 'Appel non connecté'
+                }}
               </span>
             </div>
             <div class="appointment-detail__waiting-details">
@@ -748,6 +853,7 @@
                 [appCallMediaTrack]="track"
                 [callMediaMuted]="!calls.isSpeakerEnabled()"
               ></span>
+              <app-call-line-status class="appointment-detail__teleconsultation-line-status" />
               <div
                 *ngIf="teleconsultationRemoteVideoTracks().length === 0"
                 class="appointment-detail__teleconsultation-camera-off"
@@ -755,14 +861,25 @@
                 <span aria-hidden="true">
                   <lucide-icon name="video-off" size="23" [strokeWidth]="1.8" />
                 </span>
-                <strong>Caméra pas activée</strong>
+                <strong>{{
+                  !calls.call()
+                    ? 'Appel non connecté'
+                    : calls.call()?.phase === 'OUTGOING' || calls.call()?.phase === 'DIALING'
+                      ? 'Appel en cours…'
+                      : calls.call()?.phase !== 'ACTIVE' ||
+                          calls.networkState() === 'COUNTERPART_JOINING'
+                        ? 'Connexion en cours…'
+                        : calls.lineStatus()?.lost
+                          ? 'Image interrompue'
+                          : 'Caméra désactivée'
+                }}</strong>
               </div>
 
               <span
-                *ngIf="calls.call()?.phase === 'ACTIVE'"
+                *ngIf="calls.call()?.phase === 'ACTIVE' && !calls.lineStatus()?.lost"
                 class="appointment-detail__teleconsultation-live"
               >
-                <i></i>{{ calls.call() ? 'EN DIRECT' : 'PRÊT' }}
+                <i></i>EN DIRECT
               </span>
               <span
                 *ngIf="calls.call()?.phase === 'ACTIVE'"
@@ -810,11 +927,26 @@
               <button
                 type="button"
                 class="appointment-detail__teleconsultation-device-control"
-                [attr.aria-label]="calls.isMuted() ? 'Activer le microphone' : 'Couper le microphone'"
+                [class.is-active]="calls.isMuted()"
+                [attr.aria-label]="
+                  calls.isMuted() ? 'Activer le microphone' : 'Couper le microphone'
+                "
                 [disabled]="!calls.call()"
                 (click)="calls.toggleMute()"
               >
                 <lucide-icon [name]="calls.isMuted() ? 'mic-off' : 'mic'" size="23" />
+              </button>
+              <button
+                *ngIf="
+                  !calls.call() && appointment.status === 'EN_COURS' && !teleconsultationCompleted()
+                "
+                type="button"
+                class="appointment-detail__teleconsultation-recall"
+                [disabled]="isPreparingTeleconsultationCall()"
+                (click)="startTeleconsultation(appointment)"
+              >
+                <lucide-icon name="phone" size="20" />
+                Appeler
               </button>
               <button
                 *ngIf="calls.call()"
@@ -828,6 +960,7 @@
               <button
                 type="button"
                 class="appointment-detail__teleconsultation-device-control"
+                [class.is-active]="!calls.isCameraEnabled()"
                 [attr.aria-label]="
                   calls.isCameraEnabled() ? 'Désactiver la caméra' : 'Activer la caméra'
                 "
@@ -847,7 +980,7 @@
             >
               <lucide-icon name="phone-off" size="24" />
               <h3 id="teleconsultation-end-title">Terminer l'appel ?</h3>
-              <p>Voulez-vous continuer l'appel ou le terminer pour passer à la prescription ?</p>
+              <p>Vous passerez ensuite à la prescription.</p>
               <div>
                 <button type="button" (click)="continueTeleconsultationCall()">
                   Continuer l'appel
@@ -858,7 +991,7 @@
                   [disabled]="isUpdatingStatus()"
                   (click)="confirmTeleconsultationEndAndContinue(appointment)"
                 >
-                  Quitter et continuer
+                  Terminer et prescrire
                 </button>
               </div>
             </section>
@@ -997,10 +1130,7 @@
           aria-labelledby="teleconsultation-document-title"
           (click)="closeTeleconsultationDocumentPreview()"
         >
-          <section
-            class="appointment-detail__document-preview"
-            (click)="$event.stopPropagation()"
-          >
+          <section class="appointment-detail__document-preview" (click)="$event.stopPropagation()">
             <header>
               <span><lucide-icon name="file-text" size="20" /></span>
               <div>
@@ -1074,10 +1204,7 @@
               >
                 <lucide-icon name="file" size="42" />
                 <strong>Aperçu indisponible pour ce format</strong>
-                <button
-                  type="button"
-                  (click)="downloadTeleconsultationDocument(preview.message)"
-                >
+                <button type="button" (click)="downloadTeleconsultationDocument(preview.message)">
                   Télécharger le document
                 </button>
               </div>
@@ -1087,8 +1214,7 @@
 
         <div
           *ngIf="
-            showProviderConsoleVisual() &&
-            !(isTeleconsultation() && !teleconsultationCompleted())
+            showProviderConsoleVisual() && !(isTeleconsultation() && !teleconsultationCompleted())
           "
           class="appointment-detail__provider-console-visual appointment-detail__provider-console-visual--visible"
         >
@@ -1099,7 +1225,7 @@
             <span>
               <lucide-icon name="check" size="34" [strokeWidth]="3"></lucide-icon>
             </span>
-            <h2>Mission terminée</h2>
+            <h2>{{ isMedicalAppointment() ? 'Consultation terminée' : 'Mission terminée' }}</h2>
             <p>{{ providerConsoleDescription() }}</p>
             <button
               *ngIf="isParcelTransportAppointment(appointment) || !isMedicalAppointment()"
@@ -1109,14 +1235,18 @@
               <lucide-icon name="receipt" size="17" [strokeWidth]="2.5"></lucide-icon>
               {{
                 isMedicineDelivery()
-                  ? "Télécharger la facture de médicaments"
+                  ? 'Télécharger la facture de médicaments'
                   : isMaterialDelivery()
                     ? 'Télécharger la facture de livraison de matériel'
                     : 'Télécharger la facture'
               }}
             </button>
             <button
-              *ngIf="isMedicalAppointment() && !isParcelTransportAppointment(appointment)"
+              *ngIf="
+                isMedicalAppointment() &&
+                !isParcelTransportAppointment(appointment) &&
+                hasPrescription(appointment)
+              "
               type="button"
               (click)="downloadMedicalPrescription(appointment)"
             >
@@ -1134,7 +1264,11 @@
                 <div>
                   <span>
                     <i></i>
-                    Consultation en cours
+                    {{
+                      teleconsultationCompleted()
+                        ? 'Votre médecin rédige l’ordonnance'
+                        : 'Consultation en cours'
+                    }}
                   </span>
                   <h2>Dossier de soins</h2>
                   <p>Renseignez les actes, vaccins et traitements au fil de la consultation.</p>
@@ -1161,14 +1295,22 @@
                       (ngModelChange)="updateMedicalDraft('act', $event)"
                       placeholder="Ex. : Auscultation cardiopulmonaire"
                     />
-                    <button type="button" aria-label="Ajouter un acte médical" (click)="addMedicalRecord('act')">
+                    <button
+                      type="button"
+                      aria-label="Ajouter un acte médical"
+                      (click)="addMedicalRecord('act')"
+                    >
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
                     </button>
                   </div>
                   <ul class="appointment-detail__medical-list">
                     <li *ngFor="let act of medicalActs(); let index = index">
                       <span>{{ act }}</span>
-                      <button type="button" aria-label="Supprimer cet acte médical" (click)="removeMedicalRecord('act', index)">
+                      <button
+                        type="button"
+                        aria-label="Supprimer cet acte médical"
+                        (click)="removeMedicalRecord('act', index)"
+                      >
                         <lucide-icon name="trash-2" size="14" [strokeWidth]="2.4"></lucide-icon>
                       </button>
                     </li>
@@ -1193,14 +1335,22 @@
                       (ngModelChange)="updateMedicalDraft('vaccine', $event)"
                       placeholder="Ex. : Vaxigrip Tetra"
                     />
-                    <button type="button" aria-label="Ajouter un vaccin" (click)="addMedicalRecord('vaccine')">
+                    <button
+                      type="button"
+                      aria-label="Ajouter un vaccin"
+                      (click)="addMedicalRecord('vaccine')"
+                    >
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
                     </button>
                   </div>
                   <ul class="appointment-detail__medical-list">
                     <li *ngFor="let vaccine of medicalVaccines(); let index = index">
                       <span>{{ vaccine }}</span>
-                      <button type="button" aria-label="Supprimer ce vaccin" (click)="removeMedicalRecord('vaccine', index)">
+                      <button
+                        type="button"
+                        aria-label="Supprimer ce vaccin"
+                        (click)="removeMedicalRecord('vaccine', index)"
+                      >
                         <lucide-icon name="trash-2" size="14" [strokeWidth]="2.4"></lucide-icon>
                       </button>
                     </li>
@@ -1227,14 +1377,22 @@
                       (ngModelChange)="updateMedicalDraft('treatment', $event)"
                       placeholder="Ex. : Paracétamol 1g toutes les 6 heures"
                     />
-                    <button type="button" aria-label="Ajouter un traitement" (click)="addMedicalRecord('treatment')">
+                    <button
+                      type="button"
+                      aria-label="Ajouter un traitement"
+                      (click)="addMedicalRecord('treatment')"
+                    >
                       <lucide-icon name="plus" size="15" [strokeWidth]="2.8"></lucide-icon>
                     </button>
                   </div>
                   <ul class="appointment-detail__medical-list">
                     <li *ngFor="let treatment of medicalTreatments(); let index = index">
                       <span>{{ treatment }}</span>
-                      <button type="button" aria-label="Supprimer ce traitement" (click)="removeMedicalRecord('treatment', index)">
+                      <button
+                        type="button"
+                        aria-label="Supprimer ce traitement"
+                        (click)="removeMedicalRecord('treatment', index)"
+                      >
                         <lucide-icon name="trash-2" size="14" [strokeWidth]="2.4"></lucide-icon>
                       </button>
                     </li>
@@ -1293,8 +1451,7 @@
         </div>
         <div
           *ngIf="
-            showClientTrackingVisual() &&
-            !(isTeleconsultation() && !teleconsultationCompleted())
+            showClientTrackingVisual() && !(isTeleconsultation() && !teleconsultationCompleted())
           "
           class="appointment-detail__client-tracking-visual"
         >
@@ -1304,13 +1461,25 @@
                 <lucide-icon name="check" size="34" [strokeWidth]="3"></lucide-icon>
               </span>
               <h2>
-                {{ isTeleconsultation() ? 'Téléconsultation terminée' : 'Mission accomplie' }}
+                {{
+                  isTeleconsultation()
+                    ? 'Téléconsultation terminée'
+                    : isMedicalAppointment()
+                      ? 'Consultation terminée'
+                      : 'Mission accomplie'
+                }}
               </h2>
               <p>
                 {{
                   isTeleconsultation()
                     ? 'La consultation vidéo est terminée. Vous pouvez consulter votre ordonnance et vos documents médicaux.'
-                    : "L'intervention est terminée. Vous pouvez télécharger vos justificatifs ou contacter le prestataire."
+                    : isMedicalAppointment()
+                      ? 'La consultation est terminée. Retrouvez vos documents ou écrivez au médecin.'
+                      : isParcelReturned()
+                        ? 'Le destinataire était absent : le colis vous a été rapporté.'
+                        : isParcelDeliveryFlow()
+                          ? 'Votre colis a été livré au destinataire. Vous pouvez télécharger la facture.'
+                          : "L'intervention est terminée. Vous pouvez télécharger vos justificatifs ou contacter le prestataire."
                 }}
               </p>
               <button
@@ -1318,18 +1487,18 @@
                 (click)="
                   isMedicineDelivery() || isMaterialDelivery()
                     ? downloadDeliveryOrderReceipt(appointment)
-                    : isMedicalAppointment() && !isParcelTransportAppointment(appointment)
-                    ? downloadMedicalPrescription(appointment)
-                    : downloadInvoice(appointment)
+                    : isMedicalAppointment() && hasPrescription(appointment)
+                      ? downloadMedicalPrescription(appointment)
+                      : downloadInvoice(appointment)
                 "
               >
                 <lucide-icon name="file-text" size="17" [strokeWidth]="2.5"></lucide-icon>
                 {{
                   isMedicineDelivery()
-                    ? "Télécharger la facture de médicaments"
+                    ? 'Télécharger la facture de médicaments'
                     : isMaterialDelivery()
                       ? 'Télécharger la facture de livraison de matériel'
-                      : isMedicalAppointment() && !isParcelTransportAppointment(appointment)
+                      : isMedicalAppointment() && hasPrescription(appointment)
                         ? "Télécharger l'ordonnance médicale"
                         : 'Télécharger la facture PDF'
                 }}
@@ -1347,7 +1516,7 @@
                 >
                   {{
                     shouldShowPrescriptionInProgress()
-                      ? 'Prescription des médicaments en cours'
+                      ? 'Consultation en cours'
                       : isTeleconsultation()
                         ? 'Téléconsultation en cours'
                         : 'Intervention en cours'
@@ -1369,12 +1538,12 @@
               <p
                 *ngIf="!isTeleconsultation() && !isProviderOnTheWay() && !clientTravelsToProvider()"
               >
-                Arrivée prévue
+                {{ isParcelDeliveryFlow() ? 'Retrait prévu' : 'Arrivée prévue' }}
               </p>
               <h2>{{ appointment.timeLabel }}</h2>
               <strong *ngIf="!isTeleconsultation()">
                 <lucide-icon name="map-pin" size="18" [strokeWidth]="2.5"></lucide-icon>
-                {{ appointment.addressLabel }}
+                {{ (isParcelDeliveryFlow() && parcelPickupAddress()) || appointment.addressLabel }}
               </strong>
             </div>
           </ng-template>
@@ -1408,7 +1577,7 @@
           "
         >
           <lucide-icon name="map-pin" size="40" [strokeWidth]="2.4"></lucide-icon>
-                <strong class="appointment-detail__medical-work-timer">
+          <strong class="appointment-detail__medical-work-timer">
             {{
               !hasActiveTrackingNavigation()
                 ? 'Prêt à démarrer'
@@ -1568,7 +1737,7 @@
             <strong>{{ navigationInstruction().instruction }}</strong>
             <small *ngIf="navigationDistanceLabel()"> Dans {{ navigationDistanceLabel() }} </small>
             <em
-              *ngIf="upcomingNavigationManeuvers()[1] as nextManeuver"
+              *ngIf="followingNavigationManeuver() as nextManeuver"
               class="appointment-detail__navigation-up-next"
             >
               <lucide-icon [name]="nextManeuver.icon" size="14" [strokeWidth]="2.8"></lucide-icon>
@@ -1626,14 +1795,21 @@
           <em *ngIf="hasActiveTrackingNavigation() && routeRemainingBadgeLabel() !== 'GPS'">
             {{ routeRemainingBadgeLabel() }}
           </em>
-          <em>
-            <i></i> {{ hasActiveTrackingNavigation() ? 'GPS actif' : 'GPS en attente' }}
+          <em [class.appointment-signal-stale]="stalePositionLabel()">
+            <i></i>
+            {{
+              stalePositionLabel() ||
+                (hasActiveTrackingNavigation() ? 'GPS actif' : 'GPS en attente')
+            }}
           </em>
         </div>
       </article>
 
       <aside *ngIf="showClientRoutePanel()" class="appointment-detail__client-summary-panel">
-        <section class="appointment-detail__client-summary-status" [class.appointment-detail__client-summary-status--delivery]="isParcelDeliveryFlow()">
+        <section
+          class="appointment-detail__client-summary-status"
+          [class.appointment-detail__client-summary-status--delivery]="isParcelDeliveryFlow()"
+        >
           <h2
             [class.appointment-detail__client-summary-title--teleconsultation]="
               isTeleconsultation()
@@ -1658,7 +1834,12 @@
           <div>
             <h3>{{ appointment.doctorName }}</h3>
             <p>
-              {{ isParcelDeliveryFlow() ? appointment.serviceName : (appointment.specialty || appointment.serviceName) }} ·
+              {{
+                isParcelDeliveryFlow()
+                  ? appointment.serviceName
+                  : appointment.specialty || appointment.serviceName
+              }}
+              ·
               <app-star-rating [value]="appointment.professionalRating" size="small" />
               {{ providerRatingLabel(appointment) }}
             </p>
@@ -1695,9 +1876,18 @@
           [disabled]="isUpdatingStatus()"
           (click)="requestRefund(appointment)"
         >
-          <span class="appointment-detail__refund-icon" [attr.data-payment-method]="appointment.paymentMethod">
-            <img *ngIf="refundMethodLogo(appointment) as logo; else trackingRefundIcon" [src]="logo" alt="" />
-            <ng-template #trackingRefundIcon><lucide-icon name="wallet-cards" size="19" [strokeWidth]="2.4"></lucide-icon></ng-template>
+          <span
+            class="appointment-detail__refund-icon"
+            [attr.data-payment-method]="appointment.paymentMethod"
+          >
+            <img
+              *ngIf="refundMethodLogo(appointment) as logo; else trackingRefundIcon"
+              [src]="logo"
+              alt=""
+            />
+            <ng-template #trackingRefundIcon
+              ><lucide-icon name="wallet-cards" size="19" [strokeWidth]="2.4"></lucide-icon
+            ></ng-template>
           </span>
           Rembourser {{ currentPriceLabel() }}
         </button>
@@ -1741,10 +1931,22 @@
           [returnUrl]="'/appointments/' + appointment.id"
         ></app-pharmacy-order-entry>
 
-
-
+        <button
+          type="button"
+          class="appointment-detail__pay-now"
+          *ngIf="canClientPayAppointment()"
+          (click)="payAppointment(appointment)"
+        >
+          <lucide-icon name="wallet-cards" size="16" [strokeWidth]="2.4"></lucide-icon>
+          Payer {{ finalPriceLabel() }}
+        </button>
         <div
-          *ngIf="isClientViewer() && isParcelDeliveryFlow() && isParcelPickupValidated() && !isParcelDropoffValidated()"
+          *ngIf="
+            isClientViewer() &&
+            isParcelDeliveryFlow() &&
+            isParcelPickupValidated() &&
+            !isParcelDropoffValidated()
+          "
           class="appointment-detail__client-summary-qr"
         >
           <button type="button" (click)="openQrCodePage(appointment, 'destinataire')">
@@ -1752,18 +1954,27 @@
             Afficher le QR code
           </button>
           <p>Présentez ce QR code au livreur à son arrivée pour confirmer la remise.</p>
+          <button type="button" (click)="openQrCodePage(appointment, 'retour')">
+            <lucide-icon name="rotate-ccw" size="16" [strokeWidth]="2.4"></lucide-icon>
+            Destinataire absent : code de retour
+          </button>
         </div>
         <div
-          *ngIf="isClientViewer() && isParcelTransportAppointment(appointment) && !isMedicineDelivery() && !isParcelPickupValidated()"
+          *ngIf="
+            isClientViewer() &&
+            isParcelTransportAppointment(appointment) &&
+            !isMedicineDelivery() &&
+            !isParcelPickupValidated()
+          "
           class="appointment-detail__client-summary-qr"
         >
           <button type="button" (click)="openQrCodePage(appointment, 'expediteur')">
             <lucide-icon name="download" size="16" [strokeWidth]="2.4"></lucide-icon>
-            Page de téléchargement QR
+            Voir mes QR codes
           </button>
           <p>
-            Remettez le QR expéditeur avant l'enlèvement et le QR destinataire avant la livraison.
-            Le livreur devra les scanner.
+            Donnez le QR de retrait à l'expéditeur et le QR de remise au destinataire. Le livreur
+            les scannera.
           </p>
         </div>
       </aside>
@@ -1775,7 +1986,7 @@
       <ng-template #providerRoutePanel>
         <aside class="appointment-detail__provider-console-sidebar">
           <section class="appointment-detail__provider-console-person">
-            <span>Client actuel</span>
+            <span>{{ isMedicalAppointment() ? 'Patient' : 'Client actuel' }}</span>
             <div>
               <img
                 *ngIf="appointment.clientAvatarUrl; else providerRouteClientInitials"
@@ -1787,16 +1998,45 @@
               </ng-template>
               <div>
                 <h2>{{ appointment.clientName }}</h2>
-                <p *ngIf="!isTeleconsultation()">{{ appointment.addressLabel }}</p>
+                <p *ngIf="!isTeleconsultation() && !isParcelDeliveryFlow()">
+                  {{ appointment.addressLabel }}
+                </p>
               </div>
             </div>
           </section>
 
+          <section *ngIf="isParcelDeliveryFlow()" aria-label="Points de la livraison">
+            <button
+              type="button"
+              class="appointment-detail__parcel-return"
+              *ngIf="isParcelPickupValidated() && !isParcelDropoffValidated()"
+              (click)="openQrCodePage(appointment, 'retour', true)"
+            >
+              Destinataire absent ? Rapporter à l’expéditeur
+            </button>
+            <div class="appointment-detail__parcel-stop" *ngFor="let stop of parcelStops()">
+              <span>{{ stop.label }}</span>
+              <strong>{{ stop.name }}</strong>
+              <p>{{ stop.address }}</p>
+              <a *ngIf="phoneHref(stop.phone) as href" [href]="href">
+                <lucide-icon name="phone" size="15" [strokeWidth]="2.5"></lucide-icon>
+                {{ stop.phone }}
+              </a>
+            </div>
+          </section>
+
           <section>
-            <span>Détails mission</span>
+            <span>{{ isMedicalAppointment() ? 'Consultation' : 'Détails mission' }}</span>
             <strong>{{ appointment.serviceName }}</strong>
             <p>
-              Forfait d'intervention :
+              {{
+                isParcelDeliveryFlow()
+                  ? 'Prix de la livraison'
+                  : isMedicalAppointment()
+                    ? 'Prix de la consultation'
+                    : "Forfait d'intervention"
+              }}
+              :
               <b>{{ finalPriceLabel() }}</b>
             </p>
           </section>
@@ -1808,12 +2048,12 @@
             </button>
             <button type="button" (click)="messageProvider(appointment)">
               <lucide-icon name="message-circle" size="16" [strokeWidth]="2.5"></lucide-icon>
-              SMS
+              Message
             </button>
           </div>
 
           <app-reservation-material-list
-            *ngIf="!isMedicalAppointment()"
+            *ngIf="!isMedicalAppointment() && !isParcelDeliveryFlow()"
             class="appointment-detail__summary-materials"
             [reservationId]="appointment.id"
             [status]="appointment.status"
@@ -2012,12 +2252,22 @@
         </header>
 
         <div class="appointment-detail__prescription-preview-content">
-          <p *ngIf="prescriptionPreviewLoading()" role="status">Chargement de l’ordonnance personnalisée…</p>
-          <div *ngIf="prescriptionPreviewHtml() as html" [style.zoom]="prescriptionPreviewZoom()" [innerHTML]="html"></div>
+          <p *ngIf="prescriptionPreviewLoading()" role="status">
+            Chargement de l’ordonnance personnalisée…
+          </p>
+          <div
+            *ngIf="prescriptionPreviewHtml() as html"
+            [style.zoom]="prescriptionPreviewZoom()"
+            [innerHTML]="html"
+          ></div>
         </div>
 
         <div class="appointment-detail__prescription-actions">
-          <button type="button" (click)="downloadPrescriptionFromPreview(appointment)" [disabled]="prescriptionPreviewLoading()">
+          <button
+            type="button"
+            (click)="downloadPrescriptionFromPreview(appointment)"
+            [disabled]="prescriptionPreviewLoading()"
+          >
             <lucide-icon name="download" size="16" [strokeWidth]="2.5"></lucide-icon>
             Télécharger l'ordonnance
           </button>

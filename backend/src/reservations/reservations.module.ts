@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { MapsModule } from '../maps/maps.module';
 import { AuthModule } from '../auth/auth.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { ProfessionalsModule } from '../professionals/professionals.module';
@@ -29,6 +30,7 @@ import { MediaModule } from '../shared/media/media.module';
     DisputesModule,
     LiveTrackingModule,
     MediaModule,
+    MapsModule,
   ],
   controllers: [
     ReservationAvailabilityController,

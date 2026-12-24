@@ -2,12 +2,11 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
-import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
 
 @Component({
   selector: 'app-contact-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule, AppFooterComponent],
+  imports: [CommonModule, RouterLink, LucideAngularModule],
   templateUrl: './contact-page.component.html',
   styleUrl: './contact-page.component.scss',
 })

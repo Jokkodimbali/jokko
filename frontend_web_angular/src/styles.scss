@@ -168,10 +168,14 @@ textarea {
   --color-muted: #53616e;
   --color-border: #ccd7e5;
   --color-page-soft: #e7f1f5;
-  --color-auth-surface: #e7eef2;
+  --color-auth-surface: #fffaf4;
   --color-white: #fff;
   --color-ink: #2c2c2c;
   --color-success: #22c55e;
+  // Errors, refusals and cancellations.
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeceb;
+  --color-action-soft: #edf3e9;
   --service-gallery-placeholder-start: #f8efe5;
   --service-gallery-placeholder-end: #ead8c4;
   --service-gallery-placeholder-text: #865221;
@@ -1517,7 +1521,6 @@ textarea {
   cursor: wait;
   opacity: 0.55;
 }
-
 
 :where(
   .app-navbar__profile-avatar,

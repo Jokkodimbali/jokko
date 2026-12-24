@@ -7,36 +7,28 @@
   [class.call-overlay--video]="call.kind === 'VIDEO'"
   [class.call-overlay--incoming-video]="call.kind === 'VIDEO' && call.phase === 'INCOMING'"
   [class.call-overlay--incoming-voice]="call.kind === 'VOICE' && call.phase === 'INCOMING'"
-  [class.call-overlay--embedded]="
-    calls.isEmbeddedVideoSession() && call.kind === 'VIDEO'
-  "
+  [class.call-overlay--embedded]="calls.isEmbeddedVideoSession() && call.kind === 'VIDEO'"
   [class.call-overlay--incoming-dragged]="call.phase === 'INCOMING' && !!floatingPosition()"
   [style.left.px]="
-    !calls.isOverlayVisible() || call.phase === 'INCOMING'
-      ? floatingPosition()?.x
-      : null
+    !calls.isOverlayVisible() || call.phase === 'INCOMING' ? floatingPosition()?.x : null
   "
   [style.top.px]="
-    !calls.isOverlayVisible() || call.phase === 'INCOMING'
-      ? floatingPosition()?.y
-      : null
+    !calls.isOverlayVisible() || call.phase === 'INCOMING' ? floatingPosition()?.y : null
   "
   [style.right]="
-    (!calls.isOverlayVisible() || call.phase === 'INCOMING') && floatingPosition()
-      ? 'auto'
-      : null
+    (!calls.isOverlayVisible() || call.phase === 'INCOMING') && floatingPosition() ? 'auto' : null
   "
   [style.bottom]="
-    (!calls.isOverlayVisible() || call.phase === 'INCOMING') && floatingPosition()
-      ? 'auto'
-      : null
+    (!calls.isOverlayVisible() || call.phase === 'INCOMING') && floatingPosition() ? 'auto' : null
   "
-  (pointerdown)="(!calls.isOverlayVisible() || call.phase === 'INCOMING') && startFloatingDrag($event)"
+  (pointerdown)="
+    (!calls.isOverlayVisible() || call.phase === 'INCOMING') && startFloatingDrag($event)
+  "
   (pointermove)="moveFloatingWindow($event)"
   (pointerup)="stopFloatingDrag($event)"
   (pointercancel)="stopFloatingDrag($event)"
   role="dialog"
-  aria-modal="true"
+  [attr.aria-modal]="calls.isOverlayVisible()"
   aria-label="Appel en cours"
 >
   <header class="call-overlay__topbar">
@@ -50,42 +42,30 @@
       >
         <lucide-icon name="message-circle" size="23" [strokeWidth]="2.2" />
       </button>
-      <button type="button" aria-label="Afficher en plein écran" (click)="toggleFullscreen()">
+      <button
+        *ngIf="!calls.isOverlayVisible() || (canFullscreen && call.phase !== 'INCOMING')"
+        type="button"
+        aria-label="Afficher en plein écran"
+        (click)="toggleFullscreen()"
+      >
         <lucide-icon name="maximize-2" size="27" [strokeWidth]="2.5" />
       </button>
     </div>
   </header>
 
   <main class="call-overlay__stage">
-    <div *ngIf="calls.networkState() !== 'CONNECTED'" class="call-overlay__network-state">
-      {{
-        calls.networkState() === 'COUNTERPART_DISCONNECTED'
-          ? 'Participant déconnecté — reconnexion en attente…'
-          : 'Reconnexion en cours…'
-      }}
-    </div>
-    <button
-      *ngIf="calls.audioPlaybackBlocked()"
-      type="button"
-      class="call-overlay__enable-audio"
-      (click)="calls.enableRemoteAudio()"
-    >
-      Activer le son
-    </button>
-    <div
-      *ngIf="call.kind === 'VIDEO' && call.phase === 'INCOMING'"
-      class="call-overlay__incoming-identity"
-    >
+    <app-call-line-status />
+    <div *ngIf="showsIdentity(call)" class="call-overlay__identity">
       <img
-        *ngIf="call.counterpartAvatarUrl; else incomingInitial"
+        *ngIf="call.counterpartAvatarUrl; else noPicture"
         [src]="call.counterpartAvatarUrl"
         [alt]="call.counterpartName"
       />
-      <ng-template #incomingInitial>
-        <span><lucide-icon name="user-round" size="42" [strokeWidth]="1.8" /></span>
+      <ng-template #noPicture>
+        <span><lucide-icon name="user-round" [strokeWidth]="1.8" /></span>
       </ng-template>
       <h2>{{ call.counterpartName }}</h2>
-      <p>Appel vidéo entrant</p>
+      <p>{{ phaseLabel() }}</p>
     </div>
     <div
       class="call-overlay__remote-media"
@@ -100,36 +80,6 @@
         [callMediaMuted]="!calls.isSpeakerEnabled()"
       ></span>
       <strong *ngIf="isLocalVideoMain()">{{ call.counterpartName }}</strong>
-    </div>
-
-    <div
-      *ngIf="call.kind === 'VIDEO' && call.phase !== 'INCOMING' && !hasRemoteVideo()"
-      class="call-overlay__camera-off"
-    >
-      <span><lucide-icon name="video-off" size="38" [strokeWidth]="2.2" /></span>
-      <strong>Caméra pas activée</strong>
-      <small *ngIf="call.phase !== 'ACTIVE'">Connexion en cours…</small>
-    </div>
-
-    <div *ngIf="call.kind === 'VOICE'" class="call-overlay__voice-identity">
-      <img
-        *ngIf="call.counterpartAvatarUrl"
-        [src]="call.counterpartAvatarUrl"
-        [alt]="call.counterpartName"
-      />
-      <span *ngIf="!call.counterpartAvatarUrl">
-        <lucide-icon name="user-round" size="48" [strokeWidth]="1.8" />
-      </span>
-      <h2>{{ call.counterpartName }}</h2>
-      <p>
-        {{
-          call.phase === 'INCOMING'
-            ? 'Appel vocal entrant'
-            : call.phase === 'ACTIVE'
-              ? formatDuration(calls.durationSeconds())
-              : 'Appel en cours…'
-        }}
-      </p>
     </div>
 
     <aside
@@ -162,7 +112,11 @@
       <strong>{{ ownDisplayName() }}</strong>
     </aside>
 
-    <span *ngIf="call.phase === 'ACTIVE'" class="call-overlay__duration">
+    <span
+      *ngIf="call.kind === 'VIDEO' && call.phase === 'ACTIVE'"
+      class="call-overlay__duration"
+      [class.call-overlay__duration--aside]="calls.lineStatus()"
+    >
       {{ formatDuration(calls.durationSeconds()) }}
     </span>
   </main>
@@ -175,10 +129,10 @@
       <button
         class="call-overlay__control call-overlay__control--reject"
         type="button"
-        aria-label="Raccrocher"
+        aria-label="Refuser"
         (click)="calls.reject()"
       >
-        <span><lucide-icon name="phone-off" /></span><small>Raccrocher</small>
+        <span><lucide-icon name="phone-off" /></span><small>Refuser</small>
       </button>
       <button
         class="call-overlay__control call-overlay__control--accept"

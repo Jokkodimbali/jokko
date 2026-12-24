@@ -34,7 +34,10 @@ import {
 import type { TrackingLocationCommand } from '../commands/tracking-location.command';
 import type { ActiveProfessionalLocationCommand } from '../commands/active-professional-location.command';
 import { TrackingRouteEstimatorService } from './tracking-route-estimator.service';
-import { resolveTrackingDestinationAddress } from './tracking-parcel-destination.helper';
+import {
+  resolveTrackingDestinationAddress,
+  resolveTrackingDestinationPoint,
+} from './tracking-parcel-destination.helper';
 
 @Injectable()
 export class LiveTrackingCommandService {
@@ -751,15 +754,15 @@ export class LiveTrackingCommandService {
   }
 
   private assertLocationPair(dto: TrackingLocationCommand): void {
-    const hasLatitude = dto.latitude !== undefined;
-    const hasLongitude = dto.longitude !== undefined;
+    const hasLatitude = dto.latitude != null;
+    const hasLongitude = dto.longitude != null;
     if (hasLatitude !== hasLongitude) {
       throw LiveTrackingDomainError.invalidLocation();
     }
 
     if (
-      dto.latitude !== undefined &&
-      dto.longitude !== undefined &&
+      dto.latitude != null &&
+      dto.longitude != null &&
       !this.isValidCoordinate(dto.latitude, dto.longitude)
     ) {
       throw LiveTrackingDomainError.invalidLocation();
@@ -773,12 +776,16 @@ export class LiveTrackingCommandService {
     return this.routeEstimator.enrich(
       tracking,
       resolveTrackingDestinationAddress(context),
+      resolveTrackingDestinationPoint(context),
     );
   }
 
+  // Phones report `null` for what they do not measure (heading or speed while
+  // standing still). The socket channel passes it through untouched, unlike the
+  // HTTP pipe, so `null` must mean "not provided".
   private assertTelemetry(dto: TrackingLocationCommand): void {
     if (
-      dto.accuracyMeters !== undefined &&
+      dto.accuracyMeters != null &&
       (!Number.isFinite(dto.accuracyMeters) ||
         dto.accuracyMeters < 0 ||
         dto.accuracyMeters > 10_000)
@@ -786,7 +793,7 @@ export class LiveTrackingCommandService {
       throw LiveTrackingDomainError.invalidLocation();
     }
     if (
-      dto.headingDegrees !== undefined &&
+      dto.headingDegrees != null &&
       (!Number.isFinite(dto.headingDegrees) ||
         dto.headingDegrees < 0 ||
         dto.headingDegrees > 360)
@@ -794,13 +801,13 @@ export class LiveTrackingCommandService {
       throw LiveTrackingDomainError.invalidLocation();
     }
     if (
-      dto.speedKmh !== undefined &&
+      dto.speedKmh != null &&
       (!Number.isFinite(dto.speedKmh) || dto.speedKmh < 0 || dto.speedKmh > 300)
     ) {
       throw LiveTrackingDomainError.invalidLocation();
     }
     if (
-      dto.locationLabel !== undefined &&
+      dto.locationLabel != null &&
       (typeof dto.locationLabel !== 'string' || dto.locationLabel.length > 255)
     ) {
       throw LiveTrackingDomainError.invalidLocation();

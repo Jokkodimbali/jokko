@@ -302,11 +302,41 @@ export class AppointmentsService {
       .pipe(map(unwrapApiResponse));
   }
 
-  startAppointment(reservationId: string): Observable<AppointmentView> {
+  quoteParcelDelivery(input: {
+    serviceId: string;
+    pickupAddress: string;
+    dropoffAddress: string;
+  }): Observable<{ distanceKm: number; amount: number }> {
+    return this.http
+      .post<
+        ApiResponse<{ distanceKm: number; amount: number }>
+      >(`${this.apiUrl}/reservations/parcel-quote`, input)
+      .pipe(map(unwrapApiResponse));
+  }
+
+  getParcelCodes(
+    reservationId: string,
+  ): Observable<{
+    pickupCode: string | null;
+    dropoffCode: string | null;
+    returnCode: string | null;
+  }> {
+    return this.http
+      .get<
+        ApiResponse<{
+          pickupCode: string | null;
+          dropoffCode: string | null;
+          returnCode: string | null;
+        }>
+      >(`${this.apiUrl}/reservations/${reservationId}/parcel-codes`)
+      .pipe(map(unwrapApiResponse));
+  }
+
+  startAppointment(reservationId: string, parcelCode?: string): Observable<AppointmentView> {
     return this.http
       .patch<
         ApiResponse<BackendReservation>
-      >(`${this.apiUrl}/reservations/${reservationId}/start`, {})
+      >(`${this.apiUrl}/reservations/${reservationId}/start`, parcelCode ? { parcelCode } : {})
       .pipe(
         map(unwrapApiResponse),
         map((reservation) => this.mapAppointment(reservation)),
@@ -316,11 +346,13 @@ export class AppointmentsService {
   completeAppointment(
     reservationId: string,
     prescription?: MedicalPrescriptionPayload,
+    parcelCode?: string,
   ): Observable<AppointmentView> {
     return this.http
-      .patch<
-        ApiResponse<BackendReservation>
-      >(`${this.apiUrl}/reservations/${reservationId}/complete`, prescription ? { prescription } : {})
+      .patch<ApiResponse<BackendReservation>>(
+        `${this.apiUrl}/reservations/${reservationId}/complete`,
+        { ...(prescription ? { prescription } : {}), ...(parcelCode ? { parcelCode } : {}) },
+      )
       .pipe(
         map(unwrapApiResponse),
         map((reservation) => this.mapAppointment(reservation)),
@@ -555,7 +587,7 @@ export class AppointmentsService {
         this.validProfessionalSubCategoryName(professional.professionalSubCategoryName, reservation),
         this.professionalSubCategoryName(reservation),
         this.validProfessionalSubCategoryName(professional.specialty, reservation),
-      ) || 'Spécialité non renseignée',
+      ) || (reservation.professionnel?.utilisateur.role === 'MEDECIN' ? 'Médecin' : 'Prestataire'),
       avatarUrl: publicAssetUrl(avatarUrl) || '',
       professionalPhone:
         professional.professionalPhone ??

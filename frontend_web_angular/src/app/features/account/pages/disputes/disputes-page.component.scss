@@ -3,20 +3,18 @@
 }
 
 .disputes-page {
-  background: #ffffff;
+  background: #fffaf4;
   color: #000000;
   min-height: 100vh;
 }
 
 .disputes-page__top {
   align-items: center;
-  border-bottom: 1px solid #d9dee7;
+  border-bottom: 1px solid #eadfd6;
   display: flex;
   min-height: 64px;
   padding: 0 32px;
 }
-
-
 
 .disputes-page__content {
   margin: 0 auto;
@@ -34,7 +32,7 @@
 }
 
 .disputes-page__heading p {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 20px;
   font-weight: 650;
   letter-spacing: 0;
@@ -77,12 +75,12 @@
 }
 
 .disputes-page__filter-dispute {
-  border-color: #c45a4b !important;
-  color: #b33f34 !important;
+  border-color: var(--color-danger) !important;
+  color: var(--color-danger) !important;
 }
 
 .disputes-page__filter-dispute.active {
-  background: #c45a4b !important;
+  background: var(--color-danger) !important;
   color: #ffffff !important;
 }
 
@@ -109,7 +107,7 @@
 .disputes-page__card {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 22px;
   display: grid;
   gap: 16px;
@@ -119,24 +117,24 @@
 }
 
 .disputes-page__card--actionable {
-  border-color: #22c55e;
+  border-color: var(--color-action);
   box-shadow: none;
 }
 
 .disputes-page__card--dispute {
-  border-color: #e35f50;
+  border-color: var(--color-danger);
 }
 
 .disputes-page__card--selected {
-  border-color: #111318;
+  border-color: var(--color-brand);
   box-shadow: 0 16px 42px rgba(11, 12, 15, 0.08);
 }
 
 .disputes-page__service-icon {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 50%;
-  color: #111318;
+  color: var(--color-text);
   display: inline-flex;
   height: 48px;
   justify-content: center;
@@ -158,7 +156,7 @@
 .disputes-page__reservation span,
 .disputes-page__reservation small,
 .disputes-page__amount span {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 650;
 }
@@ -168,7 +166,7 @@
 }
 
 .disputes-page__reservation b {
-  color: #111318;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 950;
   line-height: 1.1;
@@ -179,7 +177,7 @@
 }
 
 .disputes-page__amount strong {
-  color: #111318;
+  color: var(--color-text);
   font-size: 17px;
   font-weight: 950;
   white-space: nowrap;
@@ -200,21 +198,21 @@
 
 .disputes-page__status--upcoming {
   background: #e9e6df;
-  color: #111318;
+  color: var(--color-text);
 }
 
 .disputes-page__status--active {
   background: #eef2ff;
-  color: #2b72f6;
+  color: var(--color-brand);
 }
 
 .disputes-page__status--done {
-  background: #ecfdf3;
-  color: #16a34a;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .disputes-page__status--dispute {
-  background: #b45246;
+  background: var(--color-danger);
   color: #ffffff !important;
   text-transform: uppercase;
   -webkit-text-fill-color: #ffffff;
@@ -226,7 +224,7 @@
 }
 
 .disputes-page__status--report {
-  background: #16a34a;
+  background: var(--color-action);
   color: #ffffff !important;
   font-size: 12px;
   min-height: 24px;
@@ -241,8 +239,8 @@
 }
 
 .disputes-page__status--neutral {
-  background: #edf0f4;
-  color: #667085;
+  background: #f4ece6;
+  color: var(--color-muted);
 }
 
 .disputes-page__action {
@@ -259,7 +257,7 @@
 }
 
 .disputes-page__action--report {
-  background: #22c55e;
+  background: var(--color-action);
   border-radius: 50%;
   height: 44px;
   min-width: 0;
@@ -268,12 +266,12 @@
 }
 
 .disputes-page__card--dispute .disputes-page__action {
-  background: #b45246;
+  background: var(--color-danger);
 }
 
 .disputes-page__action:disabled {
-  background: #edf0f4;
-  color: #98a2b3;
+  background: #f4ece6;
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
@@ -295,7 +293,7 @@
 
 .disputes-page__summary-panel header span {
   align-items: center;
-  color: #b33f34;
+  color: var(--color-danger);
   display: inline-flex;
   font-size: 12px;
   font-weight: 950;
@@ -311,7 +309,7 @@
 }
 
 .disputes-page__summary-panel header strong {
-  color: #111318;
+  color: var(--color-text);
   font-size: 24px;
   font-weight: 950;
 }
@@ -319,7 +317,7 @@
 .disputes-page__summary-panel header p,
 .disputes-page__summary-reason,
 .disputes-page__summary-empty p {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.45;
@@ -342,13 +340,13 @@
 }
 
 .disputes-page__summary-panel dt {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
 }
 
 .disputes-page__summary-panel dd {
-  color: #111318;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 950;
   margin: 0;
@@ -356,7 +354,7 @@
 }
 
 .disputes-page__summary-panel dd.red {
-  color: #b45246;
+  color: var(--color-danger);
 }
 
 .disputes-page__summary-metrics {
@@ -400,7 +398,7 @@
 }
 
 .disputes-page__summary-actions button {
-  background: #111318;
+  background: var(--color-brand);
   border: 0;
   color: #ffffff;
 }
@@ -421,7 +419,7 @@
   padding-top: 16px;
 
   h3 {
-    color: #8b776b;
+    color: var(--color-muted);
     font-size: 13px;
     font-weight: 850;
     margin: 0 0 12px;
@@ -468,7 +466,7 @@
   background: #ffffff;
   border: 1px solid #eadfd6;
   border-radius: 50%;
-  color: #b45246;
+  color: var(--color-danger);
   cursor: pointer;
   display: flex;
   height: 20px;
@@ -492,7 +490,7 @@
 }
 
 .disputes-page__evidence-name {
-  color: #73798a;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
   max-width: 100%;
@@ -504,7 +502,7 @@
 
 .disputes-page__summary-empty {
   align-items: center;
-  color: #8b776b;
+  color: var(--color-muted);
   display: grid;
   gap: 9px;
   justify-items: center;
@@ -513,26 +511,26 @@
 }
 
 .disputes-page__summary-empty strong {
-  color: #111318;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 950;
 }
 
 .disputes-page__state {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 15px;
   font-weight: 800;
 }
 
 .disputes-page__state--error {
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 .disputes-page__empty {
   align-items: center;
-  border: 1px dashed #d9dee7;
+  border: 1px dashed #eadfd6;
   border-radius: 22px;
-  color: #667085;
+  color: var(--color-muted);
   display: grid;
   justify-items: center;
   margin-top: 26px;
@@ -543,7 +541,7 @@
 
 .disputes-page__empty h1,
 .disputes-page__empty h2 {
-  color: #111318;
+  color: var(--color-text);
   font-size: 24px;
   font-weight: 950;
   margin: 0;
@@ -602,5 +600,16 @@
   .disputes-page__action {
     grid-column: 3;
     grid-row: 1;
+  }
+}
+
+// Phones: the summary only takes room once a dispute is picked.
+@media (max-width: 760px) {
+  .disputes-page__heading p {
+    font-size: 16px;
+  }
+
+  .disputes-page__summary-panel--empty {
+    display: none;
   }
 }

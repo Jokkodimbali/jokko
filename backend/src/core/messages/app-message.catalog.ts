@@ -1004,6 +1004,12 @@ export const APP_MESSAGES_BY_MODULE = {
       message:
         'Ce professionnel n’a pas encore renseigné l’adresse où vous recevoir. Contactez-le ou choisissez un autre professionnel.',
     },
+    RESERVATIONS_SERVICE_PRICE_MISSING: {
+      code: 'RESERVATIONS_SERVICE_PRICE_MISSING',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
+      message:
+        'Le tarif de cette prestation n’est pas encore défini. Contactez le prestataire.',
+    },
     RESERVATIONS_SERVICE_NOT_AVAILABLE: {
       code: 'RESERVATIONS_SERVICE_NOT_AVAILABLE',
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
@@ -1066,6 +1072,24 @@ export const APP_MESSAGES_BY_MODULE = {
       httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.CONFLICT,
       message:
         'La réservation doit être confirmée ou en cours pour cette action.',
+    },
+    RESERVATIONS_PARCEL_ADDRESSES_REQUIRED: {
+      code: 'RESERVATIONS_PARCEL_ADDRESSES_REQUIRED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'Renseignez les adresses de départ et d’arrivée du colis pour calculer le prix.',
+    },
+    RESERVATIONS_PARCEL_CODE_REQUIRED: {
+      code: 'RESERVATIONS_PARCEL_CODE_REQUIRED',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'Scannez le QR code ou saisissez le code à 6 chiffres présenté sur place.',
+    },
+    RESERVATIONS_PARCEL_CODE_INVALID: {
+      code: 'RESERVATIONS_PARCEL_CODE_INVALID',
+      httpStatus: HTTP_STATUS_CODES.CLIENT_ERROR.BAD_REQUEST,
+      message:
+        'Ce code ne correspond pas à cette livraison. Vérifiez-le avec la personne qui vous le présente.',
     },
     RESERVATIONS_ARRIVAL_REQUIRED: {
       code: 'RESERVATIONS_ARRIVAL_REQUIRED',

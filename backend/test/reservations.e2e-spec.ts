@@ -554,7 +554,7 @@ describe('ReservationsModule (e2e)', () => {
       .send({
         professionnelId: professionalProfileId,
         serviceId: fixedServiceId,
-        dateHeure: buildFutureIso(33),
+        dateHeure: buildFutureIso(264),
         adresseClient: 'Dakar Medina',
         dureeMinutes: 60,
       })
@@ -583,7 +583,7 @@ describe('ReservationsModule (e2e)', () => {
       .send({
         professionnelId: professionalProfileId,
         serviceId: fixedServiceId,
-        dateHeure: buildFutureIso(36),
+        dateHeure: buildFutureIso(240),
         adresseClient: 'Dakar Almadies',
         dureeMinutes: 45,
       })
@@ -1030,6 +1030,34 @@ describe('ReservationsModule (e2e)', () => {
     expect(body.errorCode).toBe(
       'RESERVATIONS_PRICE_ADJUSTMENT_FORBIDDEN_AFTER_PAYMENT',
     );
+  });
+
+  it('GET /api/v1/reservations/:id returns the point the client picked', async () => {
+    const created = await request(app.getHttpServer())
+      .post('/api/v1/reservations')
+      .set('Authorization', `Bearer ${clientToken}`)
+      .send({
+        professionnelId: professionalProfileId,
+        serviceId: fixedServiceId,
+        dateHeure: buildFutureIso(216),
+        adresseClient: 'Dakar Parcelles Assainies',
+        clientLatitude: 14.67,
+        clientLongitude: -17.434,
+        dureeMinutes: 60,
+      })
+      .expect(201);
+    const id = (created.body as ReservationSuccessResponse)
+      .data as ReservationView;
+
+    const response = await request(app.getHttpServer())
+      .get(`/api/v1/reservations/${id.id}`)
+      .set('Authorization', `Bearer ${clientToken}`)
+      .expect(200);
+
+    expect(response.body.data).toMatchObject({
+      clientLatitude: 14.67,
+      clientLongitude: -17.434,
+    });
   });
 
   it('PATCH /api/v1/reservations/:id/no-show marks no-show', async () => {

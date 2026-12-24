@@ -29,7 +29,7 @@
 }
 
 .service-proposal__pending-aura {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-radius: 50%;
   height: 126px;
   left: 50%;
@@ -42,7 +42,7 @@
 
 .service-proposal__pending-avatar {
   align-items: center;
-  background: #d8edd6;
+  background: var(--color-action-soft);
   border-radius: 50%;
   display: inline-flex;
   height: 72px;
@@ -77,7 +77,7 @@
 
 .service-proposal__pending-badge {
   align-items: center;
-  background: #b33f34;
+  background: var(--color-brand);
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
@@ -109,7 +109,7 @@
 }
 
 .service-proposal__pending p {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 650;
   line-height: 1.45;
@@ -132,9 +132,9 @@
 }
 .service-proposal__waiting-spinner {
   animation: service-proposal-spin 900ms linear infinite;
-  border: 5px solid #ecfdf3;
+  border: 5px solid var(--color-action-soft);
   border-radius: 50%;
-  border-right-color: #18c98b;
+  border-right-color: var(--color-action);
   flex: 0 0 auto;
   height: 78px;
   margin: 20px auto 18px;
@@ -174,7 +174,7 @@
   letter-spacing: 0.06em;
 }
 .service-proposal__waiting-party small {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
 }
@@ -191,7 +191,7 @@
 }
 .service-proposal__waiting-line {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 999px;
   display: flex;
   height: 4px;
@@ -201,7 +201,7 @@
 }
 .service-proposal__waiting-line i {
   animation: service-proposal-line-shuttle 1.25s ease-in-out infinite alternate;
-  background: #18c98b;
+  background: var(--color-action);
   border-radius: 999px;
   display: block;
   height: 4px;
@@ -248,7 +248,7 @@
 .service-proposal__pending-offer {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 14px;
   display: flex;
   justify-content: space-between;
@@ -263,7 +263,7 @@
 }
 
 .service-proposal__pending-offer small {
-  color: #98a2b3;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-weight: 900;
@@ -281,23 +281,23 @@
 }
 
 .service-proposal__pending-offer em {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 13px;
   font-style: normal;
   font-weight: 850;
 }
 
 .service-proposal__pending-offer lucide-icon {
-  background: #dcf2e8;
+  background: var(--color-action-soft);
   border-radius: 50%;
-  color: #248c5b;
+  color: var(--color-action-hover);
   padding: 8px;
 }
 
 .service-proposal__cancel-offer {
   background: transparent;
   border: 0;
-  color: #758094;
+  color: var(--color-danger);
   cursor: pointer;
   font: inherit;
   font-size: 12px;
@@ -316,7 +316,7 @@
 
 .service-proposal__counter-hero {
   align-items: center;
-  background: #a8322a;
+  background: var(--color-brand);
   border-radius: 16px 16px 0 0;
   color: #ffffff;
   display: flex;
@@ -362,7 +362,7 @@
   background: #ffffff;
   border-radius: 50%;
   bottom: -10px;
-  color: #a8322a;
+  color: var(--color-danger);
   display: inline-flex;
   height: 28px;
   justify-content: center;
@@ -419,12 +419,12 @@
 
 .service-proposal__counter-old {
   background: #ffffff;
-  border: 1px solid #edf0f4;
-  color: #98a2b3;
+  border: 1px solid #f4ece6;
+  color: var(--color-muted);
 }
 
 .service-proposal__counter-new {
-  background: #7cc75b;
+  background: var(--color-action);
   color: #ffffff;
 }
 
@@ -448,7 +448,7 @@
 }
 
 .service-proposal__counter-old strong {
-  color: #98a2b3;
+  color: var(--color-muted);
   text-decoration: line-through;
 }
 
@@ -460,9 +460,9 @@
 
 .service-proposal__counter-difference {
   align-items: center;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-radius: 12px;
-  color: #b42318;
+  color: var(--color-danger);
   display: flex;
   font-size: 12px;
   font-weight: 900;
@@ -475,7 +475,7 @@
 
 .service-proposal__counter-divider {
   align-items: center;
-  color: #98a2b3;
+  color: var(--color-muted);
   display: grid;
   font-size: 12px;
   font-weight: 750;
@@ -485,7 +485,7 @@
 }
 
 .service-proposal__counter-divider span {
-  background: #edf0f4;
+  background: #f4ece6;
   height: 1px;
 }
 
@@ -496,7 +496,7 @@
 }
 
 .service-proposal__counter-steps > span {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
 }
@@ -509,7 +509,7 @@
 
 .service-proposal__counter-steps button {
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 10px;
   color: #344054;
   cursor: pointer;
@@ -520,8 +520,8 @@
 }
 
 .service-proposal__counter-steps .service-proposal__step--selected {
-  background: #357333;
-  border-color: #357333;
+  background: var(--color-action);
+  border-color: var(--color-action);
   color: #ffffff;
 }
 
@@ -554,23 +554,23 @@
 }
 
 .service-proposal__counter-adjust--down {
-  background: #fff0ee;
-  border: 1px solid #ffc3cc;
-  color: #e23c5b;
+  background: var(--color-brand-soft);
+  border: 1px solid var(--color-brand);
+  color: var(--color-brand);
 }
 
 .service-proposal__counter-adjust--down lucide-icon {
-  background: #e23c5b;
+  background: var(--color-brand);
 }
 
 .service-proposal__counter-adjust--up {
-  background: #ecfdf3;
-  border: 1px solid #a7ecd4;
-  color: #18a874;
+  background: var(--color-action-soft);
+  border: 1px solid var(--color-action);
+  color: var(--color-action-hover);
 }
 
 .service-proposal__counter-adjust--up lucide-icon {
-  background: #18a874;
+  background: var(--color-action);
 }
 
 .service-proposal__counter-current {
@@ -620,7 +620,7 @@
 }
 
 .service-proposal__counter-current small {
-  color: #357333;
+  color: var(--color-action-hover);
   font-size: 12px;
   font-weight: 850;
   margin-top: 6px;
@@ -628,7 +628,7 @@
 
 .service-proposal__counter-accept {
   align-items: center;
-  background: #357333;
+  background: var(--color-action);
   border: 0;
   border-radius: 999px;
   color: #ffffff;
@@ -659,7 +659,7 @@
 .service-proposal__counter-refuse {
   background: transparent;
   border: 0;
-  color: #98a2b3;
+  color: var(--color-danger);
   cursor: pointer;
   display: block;
   font: inherit;
@@ -742,7 +742,7 @@
 }
 
 .service-proposal__provider > div > span {
-  color: #667085;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-weight: 700;
@@ -773,7 +773,7 @@
   box-shadow:
     0 1px 3px rgb(95 66 31 / 8%),
     inset 0 1px 0 rgb(255 255 255 / 65%);
-  color: #5f421f;
+  color: var(--color-brand-hover);
   display: inline-flex;
   gap: 9px;
   justify-content: center;
@@ -802,7 +802,7 @@
 
 .professional-vehicle-badge strong {
   align-items: center;
-  color: #5f421f;
+  color: var(--color-brand-hover);
   display: inline-flex;
   font-size: 14px;
   font-weight: 950;
@@ -819,9 +819,9 @@
 
 .service-proposal__movement-badge {
   align-items: center;
-  background: #f5c0bd;
+  background: var(--color-danger-soft);
   border-radius: 999px;
-  color: #d7192c;
+  color: var(--color-danger);
   display: inline-flex;
   gap: 6px;
   grid-column: 1 / -1;
@@ -839,8 +839,8 @@
 }
 
 .service-proposal__movement-badge--provider {
-  background: #bfe0b3;
-  color: #436b45;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .service-proposal__movement-badge strong {
@@ -865,7 +865,7 @@
 
 .service-proposal__summary-row {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: grid;
   gap: 12px;
   grid-template-columns: 32px minmax(0, 1fr);
@@ -875,9 +875,9 @@
 
 .service-proposal__summary-row > span {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 50%;
-  color: #667085;
+  color: var(--color-muted);
   display: inline-flex;
   height: 32px;
   justify-content: center;
@@ -902,9 +902,9 @@
 }
 
 .service-proposal__summary-row em {
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #248c5b;
+  color: var(--color-action-hover);
   display: inline-flex;
   font-size: 12px;
   font-style: normal;
@@ -916,7 +916,7 @@
 .service-proposal__provider-offer {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 14px;
   color: #111827;
   display: flex;
@@ -940,7 +940,7 @@
 }
 
 .service-proposal__provider-offer span > em {
-  color: #7b8490;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-style: normal;
@@ -950,7 +950,7 @@
 }
 
 .service-proposal__provider-offer lucide-icon {
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 50%;
   color: var(--color-brand);
   padding: 8px;

@@ -1,7 +1,10 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import {
+  ConnectionQuality,
+  DisconnectReason,
   Room,
   RoomEvent,
   Track,
@@ -14,7 +17,7 @@ import {
   type RemoteTrack,
 } from 'livekit-client';
 import { CallsApiService } from '../data-access/calls-api.service';
-import { CallsRealtimeService } from '../data-access/calls-realtime.service';
+import { CallRefusedError, CallsRealtimeService } from '../data-access/calls-realtime.service';
 import type { ActiveCall, CallKind, CallNetworkState, CallSignal } from '../domain/call.models';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { AppFeedbackService } from '../../../core/feedback/app-feedback.service';
@@ -25,6 +28,15 @@ import { TabSessionStorageService } from '../../../core/storage/tab-session-stor
 @Injectable({ providedIn: 'root' })
 export class CallFacade {
   private static readonly OWNER_CALL_KEY = 'jokko.activeCallOwner';
+  private static readonly STARTED_AT_KEY = 'jokko.activeCallStartedAt';
+  private static readonly MEDIA_KEY = 'jokko.activeCallMedia';
+  /** How long a lost connection is retried before the call is given up. */
+  private static readonly RECOVERY_MS = 45_000;
+  private static readonly RETRY_MS = 2_000;
+  /** Hanging up looks like a lost connection until the server says otherwise. */
+  private static readonly LEFT_MS = 1_500;
+  /** A microphone takes a moment to open at the start of a call. */
+  private static readonly MICROPHONE_OPENING_MS = 3_000;
   private readonly api = inject(CallsApiService);
   private readonly realtime = inject(CallsRealtimeService);
   private readonly auth = inject(AuthSessionService);
@@ -39,10 +51,14 @@ export class CallFacade {
   private room: Room | null = null;
   private joinPromise: Promise<void> | null = null;
   private durationTimer: ReturnType<typeof setInterval> | null = null;
+  private absenceTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly observedLocalTracks = new WeakSet<LocalTrack>();
   private clearing = false;
+  private rejoining = false;
   private sessionEnded = false;
   private sessionGeneration = 0;
+  /** Hung up without network: the server is told as soon as it is back. */
+  private unsentEnd: ActiveCall | null = null;
   readonly call = this.callState.asReadonly();
   readonly remoteTrack = this.remoteTrackState.asReadonly();
   readonly localVideoTrack = this.localVideoTrackState.asReadonly();
@@ -51,7 +67,13 @@ export class CallFacade {
   readonly isCameraEnabled = signal(true);
   readonly isSpeakerEnabled = signal(true);
   readonly isOverlayVisible = signal(true);
-  readonly isEmbeddedVideoSession = signal(false);
+  /** The teleconsultation page shows the video itself while it is open. */
+  readonly teleconsultationOpen = signal(false);
+  readonly isEmbeddedVideoSession = computed(
+    () => this.teleconsultationOpen() && !!this.callState()?.embeddedTeleconsultation,
+  );
+  /** Chosen in the waiting room, before the doctor calls. */
+  readonly waitingRoomMedia = signal({ microphone: true, camera: true });
   readonly audioInputDevices = signal<MediaDeviceInfo[]>([]);
   readonly videoInputDevices = signal<MediaDeviceInfo[]>([]);
   readonly selectedAudioInputId = signal<string | null>(null);
@@ -63,9 +85,49 @@ export class CallFacade {
     endedAt: string;
   } | null>(null);
   readonly networkState = signal<CallNetworkState>('CONNECTED');
+  /** Whose connection is too weak for a good call. */
+  readonly weakConnection = signal<'SELF' | 'COUNTERPART' | null>(null);
   readonly audioPlaybackBlocked = signal(false);
+  /** Refused, missing or taken by another application. */
+  private readonly microphoneBlocked = signal(false);
+  private readonly counterpartMuted = signal(false);
   readonly mutedRemoteTrackIds = signal<ReadonlySet<string>>(new Set());
   readonly isBusy = computed(() => this.callState() !== null);
+  /** What is wrong with the line, in words for the person on the call. */
+  readonly lineStatus = computed<{ text: string; lost: boolean; icon?: string } | null>(() => {
+    const call = this.callState();
+    if (!call || call.phase === 'INCOMING' || call.phase === 'DIALING') return null;
+    const name = call.counterpartName;
+    if (call.phase === 'OUTGOING')
+      return call.recipientOnline === false
+        ? { lost: false, text: `${name} n'est pas en ligne. L'appel sonnera à son retour.` }
+        : null;
+    const network = this.networkState();
+    if (network === 'COUNTERPART_DISCONNECTED')
+      return { lost: true, text: `${name} a perdu la connexion, on patiente…` };
+    if (network === 'COUNTERPART_JOINING') return { lost: true, text: `Connexion de ${name}…` };
+    if (network !== 'CONNECTED') return { lost: true, text: 'Reconnexion en cours…' };
+    if (call.phase !== 'ACTIVE') return null;
+    if (this.microphoneBlocked())
+      return {
+        lost: false,
+        icon: 'mic-off',
+        text: 'Votre micro est bloqué : on ne vous entend pas',
+      };
+    if (this.weakConnection() === 'COUNTERPART')
+      return { lost: false, text: `Connexion faible chez ${name}` };
+    if (this.weakConnection() === 'SELF')
+      return {
+        lost: false,
+        text:
+          call.kind === 'VIDEO' && this.isCameraEnabled()
+            ? 'Connexion faible : coupez la caméra pour garder le son'
+            : 'Votre connexion est faible',
+      };
+    return this.counterpartMuted()
+      ? { lost: false, icon: 'mic-off', text: `${name} a coupé son micro` }
+      : null;
+  });
 
   constructor() {
     setLogLevel(LogLevel.error);
@@ -85,21 +147,31 @@ export class CallFacade {
       });
     });
     effect(() => {
-      if (this.realtime.connectionVersion() > 0) void this.resynchronizeCall();
+      if (this.realtime.connectionVersion() > 0)
+        untracked(() => {
+          void this.resynchronizeCall();
+          this.hastenRecovery();
+        });
+    });
+    effect(() => {
+      const media = { muted: this.isMuted(), camera: this.isCameraEnabled() };
+      if (this.callState()) this.tabStorage.set(CallFacade.MEDIA_KEY, JSON.stringify(media));
     });
     this.realtime.events$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ type, signal }) => {
         if (this.sessionEnded || !this.auth.currentUser()) return;
         if (type === 'call.incoming' && !this.callState()) {
-          this.isEmbeddedVideoSession.set(!!signal.embeddedTeleconsultation);
-          this.callState.set({
+          this.open({
             ...signal,
             phase: 'INCOMING',
             counterpartName: signal.callerName,
             counterpartAvatarUrl: signal.callerAvatarUrl,
           });
-          if (!signal.embeddedTeleconsultation) this.callAudio.playIncoming();
+        } else if (type === 'call.ringing' && this.matches(signal)) {
+          if (this.callState()?.recipientOnline !== false) return;
+          this.callState.update((call) => (call ? { ...call, recipientOnline: true } : null));
+          this.ring();
         } else if (type === 'call.accepted' && this.matches(signal)) {
           this.callAudio.stop();
           void this.joinRoom();
@@ -121,21 +193,56 @@ export class CallFacade {
               endedAt: signal.occurredAt,
             });
           }
+          this.explainEnd(type);
           void this.clear();
         }
       });
+  }
+
+  /** Shows a call, with the sound and the devices that go with it. */
+  private open(call: ActiveCall): void {
+    this.callState.set(call);
+    this.isOverlayVisible.set(true);
+    if (call.embeddedTeleconsultation) {
+      this.isMuted.set(!this.waitingRoomMedia().microphone);
+      this.isCameraEnabled.set(this.waitingRoomMedia().camera);
+    }
+    this.ring();
+  }
+
+  private ring(): void {
+    const call = this.callState();
+    // The teleconsultation page answers by itself: nothing to ring for.
+    if (!call || this.isEmbeddedVideoSession()) return;
+    if (call.phase === 'INCOMING') this.callAudio.playIncoming();
+    else if (call.phase === 'OUTGOING' && call.recipientOnline !== false)
+      this.callAudio.playOutgoing();
+  }
+
+  /** The window closes by itself: say why. */
+  private explainEnd(type: string): void {
+    const call = this.callState();
+    if (type === 'call.answered-elsewhere') this.feedback.info('Appel pris sur un autre appareil.');
+    else if (!call || call.phase === 'INCOMING') return;
+    else if (type === 'call.rejected') this.feedback.info('Appel refusé.');
+    else if (type === 'call.ended')
+      this.feedback.info(
+        call.phase === 'OUTGOING'
+          ? `${call.counterpartName} n'a pas répondu.`
+          : "L'appel est terminé.",
+      );
   }
 
   private terminateSessionCall(): void {
     this.sessionEnded = true;
     this.sessionGeneration += 1;
     const call = this.callState();
-    if (call) {
-      // Notify the counterpart while credentials/socket are still available.
-      void this.realtime.emit('call.end', call).catch(() => undefined);
-    }
+    // The counterpart must hear about it before the socket closes.
+    const ending = call
+      ? this.realtime.emit(call.phase === 'INCOMING' ? 'call.reject' : 'call.end', call)
+      : undefined;
     void this.clear();
-    this.realtime.disconnect();
+    this.realtime.disconnect(ending);
   }
 
   async start(
@@ -146,7 +253,7 @@ export class CallFacade {
   ): Promise<void> {
     if (this.isBusy() || this.sessionEnded || !this.auth.currentUser()) return;
     const generation = this.sessionGeneration;
-    const signal: CallSignal = {
+    const call: ActiveCall = {
       callId: crypto.randomUUID(),
       conversationId,
       kind,
@@ -155,39 +262,67 @@ export class CallFacade {
       callerName: '',
       callerAvatarUrl: null,
       occurredAt: new Date().toISOString(),
+      embeddedTeleconsultation: kind === 'VIDEO' && this.teleconsultationOpen(),
+      phase: 'DIALING',
+      counterpartName,
+      counterpartAvatarUrl,
     };
+    // Shown at once: on a slow network, a button that does nothing is pressed twice.
+    this.rememberOwnedCall(call.callId);
+    this.open(call);
     try {
-      const confirmed = await this.realtime.emit('call.initiate', signal);
+      const confirmed = await this.realtime.emit('call.initiate', call);
       if (generation !== this.sessionGeneration) return;
-      this.isEmbeddedVideoSession.set(!!confirmed.embeddedTeleconsultation);
-      this.callState.set({
-        ...confirmed,
-        phase: 'OUTGOING',
-        counterpartName,
-        counterpartAvatarUrl,
-      });
-      this.rememberOwnedCall(confirmed.callId);
-      this.isOverlayVisible.set(true);
-      if (!confirmed.embeddedTeleconsultation) this.callAudio.playOutgoing();
+      if (!this.matches(call)) {
+        // Hung up before the server answered: the other phone may be ringing.
+        await this.sendEnd(call);
+        return;
+      }
+      if (this.callState()?.phase !== 'DIALING') return;
+      this.callState.set({ ...call, ...confirmed, phase: 'OUTGOING' });
+      this.ring();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "Impossible de démarrer l'appel."));
+      if (generation !== this.sessionGeneration) return;
+      const refused = error instanceof CallRefusedError;
+      // Without an answer, the other phone may be ringing all the same.
+      if (!refused) await this.sendEnd(call);
+      if (!this.matches(call)) return;
+      await this.clear();
+      // Both called each other at the same moment: theirs came first, answer it.
+      if (refused) await this.resynchronizeCall();
+      if (this.callState()) return;
+      this.feedback.error(
+        refused ? error.message : 'Connexion trop faible pour appeler. Réessayez dans un instant.',
+      );
     }
   }
 
   async accept(): Promise<void> {
     const call = this.callState();
-    if (!call) return;
+    if (call?.phase !== 'INCOMING') return;
+    const generation = this.sessionGeneration;
+    const isCurrent = () => generation === this.sessionGeneration && this.matches(call);
+    // Shown and owned before the server answers: a slow network must neither look
+    // like a dead button nor pass for an answer given on another device.
+    this.callAudio.stop();
+    this.rememberOwnedCall(call.callId);
+    this.callState.set({ ...call, phase: 'CONNECTING' });
     try {
-      const generation = this.sessionGeneration;
       await this.realtime.emit('call.accept', call);
-      if (generation !== this.sessionGeneration) return;
-      this.rememberOwnedCall(call.callId);
-      this.callAudio.stop();
-      await this.joinRoom();
+      if (isCurrent()) await this.joinRoom();
     } catch (error) {
-      this.feedback.error(
-        getHttpErrorMessage(error, "L'acceptation de l'appel n'a pas été confirmée."),
-      );
+      if (!isCurrent()) return;
+      if (error instanceof CallRefusedError) {
+        this.explainEnd('call.ended');
+        await this.clear();
+        return;
+      }
+      // No answer: the server knows whether it heard this one.
+      this.callState.set(call);
+      await this.resynchronizeCall();
+      if (!isCurrent() || this.callState()?.phase !== 'INCOMING') return;
+      this.ring();
+      this.feedback.error('Connexion trop faible pour décrocher. Réessayez dans un instant.');
     }
   }
 
@@ -201,18 +336,28 @@ export class CallFacade {
   async reject(): Promise<void> {
     const call = this.callState();
     if (!call) return;
+    const cleared = this.clear();
     try {
       await this.realtime.emit('call.reject', call);
-      await this.clear();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "Le rejet de l'appel n'a pas été confirmé."));
+      this.unsentEnd = error instanceof CallRefusedError ? null : call;
     }
+    await cleared;
   }
+
   async end(): Promise<void> {
     const call = this.callState();
     if (!call) return;
+    // Hanging up always works at once, even without network.
+    const cleared = this.clear();
+    await this.sendEnd(call);
+    await cleared;
+  }
+
+  private async sendEnd(call: ActiveCall): Promise<void> {
     try {
       const ended = await this.realtime.emit('call.end', call);
+      if (this.unsentEnd?.callId === call.callId) this.unsentEnd = null;
       if (call.kind === 'VIDEO' && call.phase === 'ACTIVE') {
         this.lastEndedVideoCall.set({
           callId: call.callId,
@@ -220,16 +365,20 @@ export class CallFacade {
           endedAt: ended.occurredAt,
         });
       }
-      await this.clear();
     } catch (error) {
-      this.feedback.error(getHttpErrorMessage(error, "La fin de l'appel n'a pas été confirmée."));
+      // A refusal means the call is already over.
+      this.unsentEnd = error instanceof CallRefusedError ? null : call;
     }
   }
 
   async toggleMute(): Promise<void> {
     const room = this.room;
-    if (!room) return;
     const enable = this.isMuted();
+    if (!room) {
+      // Chosen before the line opens: applied as soon as it does.
+      if (this.callState()) this.isMuted.set(!enable);
+      return;
+    }
     try {
       const publication = await room.localParticipant.setMicrophoneEnabled(enable, {
         echoCancellation: true,
@@ -241,16 +390,21 @@ export class CallFacade {
         this.observeLocalTrackEnd(room, publication.audioTrack, 'audio');
       }
       this.isMuted.set(!enable);
+      if (enable) this.microphoneBlocked.set(false);
     } catch (error) {
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'microphone'));
+      this.microphoneBlocked.set(true);
+      this.feedback.error(this.mediaDeviceErrorMessage(error, 'micro'));
     }
   }
 
   async toggleCamera(): Promise<void> {
     if (this.callState()?.kind !== 'VIDEO') return;
     const room = this.room;
-    if (!room) return;
     const enable = !this.isCameraEnabled();
+    if (!room) {
+      this.isCameraEnabled.set(enable);
+      return;
+    }
     try {
       const publication = await room.localParticipant.setCameraEnabled(enable);
       if (enable && publication?.videoTrack) {
@@ -259,7 +413,7 @@ export class CallFacade {
       }
       this.isCameraEnabled.set(enable);
     } catch (error) {
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'camera'));
+      this.feedback.error(this.mediaDeviceErrorMessage(error, 'caméra'));
     }
   }
 
@@ -296,22 +450,81 @@ export class CallFacade {
 
   private async joinRoom(): Promise<void> {
     const call = this.callState();
-    if (!call || call.phase === 'ACTIVE' || call.phase === 'CONNECTING') return;
+    if (!call || call.phase === 'ACTIVE') return;
     if (this.joinPromise) return this.joinPromise;
     this.callState.update((value) => (value ? { ...value, phase: 'CONNECTING' } : null));
     this.joinPromise = this.connectToRoom(call);
+    let failed = false;
     try {
       await this.joinPromise;
-    } catch (error: unknown) {
-      this.feedback.error(this.callConnectionErrorMessage(error, call.kind));
-      try {
-        await this.realtime.emit('call.end', call);
-      } catch {
-        // La resynchronisation serveur corrigera l'etat apres le retour reseau.
-      }
-      await this.clear();
+    } catch {
+      // A weak network often misses the first try: that must not hang up on both.
+      failed = true;
     } finally {
       this.joinPromise = null;
+    }
+    if (failed) await this.recoverCall();
+  }
+
+  /**
+   * LiveKit spaces out its own retries, up to half a minute: once the network is
+   * back, join again rather than wait for the next one.
+   */
+  private hastenRecovery(): void {
+    const room = this.room;
+    if (!room || this.networkState() === 'CONNECTED') return;
+    setTimeout(() => {
+      const state = this.networkState();
+      if (this.room === room && (state === 'RECONNECTING' || state === 'SIGNAL_RECONNECTING'))
+        void this.recoverCall();
+    }, CallFacade.RETRY_MS);
+  }
+
+  /**
+   * The media connection is gone for good (long network loss): join the same
+   * call again while the server still holds it, then give up and say so.
+   */
+  private async recoverCall(): Promise<void> {
+    const call = this.callState();
+    const lost = this.room;
+    if (!call || this.rejoining || this.joinPromise) return;
+    this.rejoining = true;
+    this.room = null;
+    this.remoteTrackState.set([]);
+    this.localVideoTrackState.set(null);
+    this.weakConnection.set(null);
+    this.networkState.set('RECONNECTING');
+    if (lost) void this.destroyRoom(lost);
+    const isSameCall = () => !this.sessionEnded && this.callState()?.callId === call.callId;
+    const deadline = Date.now() + CallFacade.RECOVERY_MS;
+    let reason = "Connexion perdue : l'appel est terminé.";
+    try {
+      while (isSameCall() && Date.now() < deadline) {
+        try {
+          const active = await firstValueFrom(this.api.getActiveCall());
+          if (!isSameCall()) return;
+          if (active?.callId !== call.callId) {
+            this.feedback.info("L'appel est terminé.");
+            await this.clear();
+            return;
+          }
+          await this.connectToRoom(call);
+          return;
+        } catch (error) {
+          // The server said no: trying again would not change the answer.
+          if (error instanceof HttpErrorResponse && error.status >= 400 && error.status < 500) {
+            reason = getHttpErrorMessage(error, reason);
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, CallFacade.RETRY_MS));
+        }
+      }
+      if (!isSameCall()) return;
+      this.feedback.error(reason);
+      await this.clear();
+      await this.sendEnd(call);
+    } finally {
+      this.rejoining = false;
     }
   }
 
@@ -363,14 +576,27 @@ export class CallFacade {
         });
       }
     });
+    for (const event of [
+      RoomEvent.TrackMuted,
+      RoomEvent.TrackUnmuted,
+      RoomEvent.TrackSubscribed,
+      RoomEvent.TrackUnsubscribed,
+      RoomEvent.ParticipantConnected,
+    ] as const)
+      room.on(event, () => this.followCounterpartMicrophone(room));
     room.on(RoomEvent.SignalReconnecting, () => this.networkState.set('SIGNAL_RECONNECTING'));
     room.on(RoomEvent.Reconnecting, () => this.networkState.set('RECONNECTING'));
     room.on(RoomEvent.Reconnected, () => {
       this.networkState.set('CONNECTED');
+      if (!room.remoteParticipants.size) this.awaitCounterpart(room, 'COUNTERPART_DISCONNECTED');
       void this.resynchronizeCall();
     });
     room.on(RoomEvent.ParticipantDisconnected, () => {
-      this.networkState.set('COUNTERPART_DISCONNECTED');
+      setTimeout(() => {
+        if (this.room !== room || room.remoteParticipants.size) return;
+        if (this.networkState() === 'CONNECTED')
+          this.awaitCounterpart(room, 'COUNTERPART_DISCONNECTED');
+      }, CallFacade.LEFT_MS);
     });
     room.on(RoomEvent.ParticipantConnected, () => this.networkState.set('CONNECTED'));
     room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
@@ -385,8 +611,18 @@ export class CallFacade {
       this.feedback.error("Un périphérique audio ou vidéo n'est plus disponible.");
       void this.refreshMediaDevices();
     });
-    room.on(RoomEvent.Disconnected, () => {
-      if (!this.clearing) void this.clear();
+    room.on(RoomEvent.ConnectionQualityChanged, (quality, participant) => {
+      const who = participant.isLocal ? 'SELF' : 'COUNTERPART';
+      if (quality === ConnectionQuality.Poor || quality === ConnectionQuality.Lost) {
+        if (this.weakConnection() !== 'SELF') this.weakConnection.set(who);
+      } else if (this.weakConnection() === who) this.weakConnection.set(null);
+    });
+    room.on(RoomEvent.Disconnected, (reason) => {
+      if (this.clearing || this.room !== room) return;
+      if (reason === DisconnectReason.DUPLICATE_IDENTITY) {
+        this.feedback.info('Appel pris sur un autre appareil.');
+        void this.clear();
+      } else void this.recoverCall();
     });
     try {
       await room.connect(credential.serverUrl, credential.token);
@@ -399,6 +635,9 @@ export class CallFacade {
       await this.destroyRoom(room);
       return;
     }
+    if (room.remoteParticipants.size) this.networkState.set('CONNECTED');
+    else this.awaitCounterpart(room, 'COUNTERPART_JOINING');
+    this.followCounterpartMicrophone(room);
     await this.enableInitialMedia(room, call.kind);
     if (!isCurrent()) {
       await this.destroyRoom(room);
@@ -410,51 +649,48 @@ export class CallFacade {
     this.startDurationTimer();
   }
 
-  private matches(signal: CallSignal): boolean {
+  private matches(signal: Pick<CallSignal, 'callId'>): boolean {
     return this.callState()?.callId === signal.callId;
   }
 
-  private callConnectionErrorMessage(error: unknown, kind: CallKind): string {
-    const errorName =
-      error instanceof DOMException
-        ? error.name
-        : typeof error === 'object' && error !== null && 'name' in error
-          ? String(error.name)
-          : '';
-    const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
-    const isPermissionError =
-      ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(errorName) ||
-      errorMessage.includes('permission') ||
-      errorMessage.includes('denied');
+  /**
+   * The server ends the call of someone who left, except when they still have the
+   * site open elsewhere: nobody should be left waiting in front of the screen.
+   */
+  private awaitCounterpart(
+    room: Room,
+    state: 'COUNTERPART_JOINING' | 'COUNTERPART_DISCONNECTED',
+  ): void {
+    this.networkState.set(state);
+    if (this.absenceTimer) clearTimeout(this.absenceTimer);
+    this.absenceTimer = setTimeout(() => {
+      const call = this.callState();
+      if (!call || this.room !== room || room.remoteParticipants.size) return;
+      this.feedback.info(`${call.counterpartName} n'est plus en ligne : l'appel est terminé.`);
+      void this.end();
+    }, CallFacade.RECOVERY_MS);
+  }
 
-    if (isPermissionError) {
-      return kind === 'VIDEO'
-        ? 'Autorisez le microphone et la caméra dans les paramètres du navigateur, puis réessayez.'
-        : 'Autorisez le microphone dans les paramètres du navigateur, puis réessayez.';
+  /** Saves both people from saying "allô ?" to a microphone that is off. */
+  private followCounterpartMicrophone(room: Room): void {
+    const isMuted = () => {
+      const [counterpart] = room.remoteParticipants.values();
+      return !!counterpart && !counterpart.isMicrophoneEnabled;
+    };
+    if (!isMuted()) {
+      this.counterpartMuted.set(false);
+      return;
     }
-
-    if (errorName === 'NotFoundError' || errorMessage.includes('device not found')) {
-      return kind === 'VIDEO'
-        ? 'Aucun microphone ou aucune caméra utilisable n’a été détecté.'
-        : 'Aucun microphone utilisable n’a été détecté.';
-    }
-
-    if (errorName === 'NotReadableError' || errorMessage.includes('could not start')) {
-      return 'Le périphérique est déjà utilisé par une autre application.';
-    }
-
-    const httpMessage = getHttpErrorMessage(error, '');
-    if (httpMessage) return httpMessage;
-
-    const technicalMessage = error instanceof Error ? error.message.trim() : '';
-    return technicalMessage
-      ? `Impossible d'établir l'appel : ${technicalMessage}`
-      : "Impossible d'établir l'appel pour le moment.";
+    setTimeout(() => {
+      if (this.room === room) this.counterpartMuted.set(isMuted());
+    }, CallFacade.MICROPHONE_OPENING_MS);
   }
 
   private async enableInitialMedia(room: Room, kind: CallKind): Promise<void> {
+    const microphone = !this.isMuted();
+    const camera = this.isCameraEnabled();
     try {
-      const publication = await room.localParticipant.setMicrophoneEnabled(true, {
+      const publication = await room.localParticipant.setMicrophoneEnabled(microphone, {
         echoCancellation: true,
         noiseSuppression: true,
         autoGainControl: true,
@@ -463,52 +699,58 @@ export class CallFacade {
       if (publication?.audioTrack) {
         this.observeLocalTrackEnd(room, publication.audioTrack, 'audio');
       }
-      this.isMuted.set(false);
+      this.isMuted.set(!microphone);
     } catch (error) {
       this.isMuted.set(true);
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'microphone'));
+      this.microphoneBlocked.set(true);
+      this.feedback.error(this.mediaDeviceErrorMessage(error, 'micro'));
     }
 
     if (this.room !== room || this.sessionEnded) return;
     if (kind !== 'VIDEO') return;
     try {
-      const publication = await room.localParticipant.setCameraEnabled(true);
-      if (publication?.videoTrack) {
+      const publication = await room.localParticipant.setCameraEnabled(camera);
+      if (camera && publication?.videoTrack) {
         this.observeLocalTrackEnd(room, publication.videoTrack, 'video');
         this.localVideoTrackState.set(publication.videoTrack);
       }
-      this.isCameraEnabled.set(true);
+      this.isCameraEnabled.set(camera);
     } catch (error) {
       this.localVideoTrackState.set(null);
       this.isCameraEnabled.set(false);
-      this.feedback.error(this.mediaDeviceErrorMessage(error, 'camera'));
+      this.feedback.error(
+        this.mediaDeviceErrorMessage(
+          error,
+          this.microphoneBlocked() ? 'micro ni caméra' : 'caméra',
+        ),
+      );
     }
   }
 
-  private mediaDeviceErrorMessage(error: unknown, device: 'microphone' | 'camera'): string {
-    const label = device === 'microphone' ? 'microphone' : 'caméra';
-    const action = device === 'microphone' ? 'le bouton micro' : 'le bouton caméra';
-    const errorName =
-      error instanceof DOMException
-        ? error.name
-        : typeof error === 'object' && error !== null && 'name' in error
-          ? String(error.name)
-          : '';
-    const errorMessage = error instanceof Error ? error.message.toLowerCase() : '';
+  private mediaDeviceErrorMessage(
+    error: unknown,
+    device: 'micro' | 'caméra' | 'micro ni caméra',
+  ): string {
+    const button = {
+      micro: '« Micro »',
+      caméra: '« Caméra »',
+      'micro ni caméra': '« Micro » et « Caméra »',
+    }[device];
+    const name =
+      typeof error === 'object' && error !== null && 'name' in error ? String(error.name) : '';
+    const message = error instanceof Error ? error.message.toLowerCase() : '';
+    const isAny = (names: string[], words: string[]) =>
+      names.includes(name) || words.some((word) => message.includes(word));
+    const start = `L'appel continue sans ${device}`;
     if (
-      ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(errorName) ||
-      errorMessage.includes('permission') ||
-      errorMessage.includes('denied')
-    ) {
-      return `L'appel continue sans ${label}. Autorisez-le dans le navigateur puis utilisez ${action} pour l'activer.`;
-    }
-    if (errorName === 'NotFoundError' || errorMessage.includes('device not found')) {
-      return `L'appel continue sans ${label}. Aucun périphérique compatible n'a été détecté.`;
-    }
-    if (errorName === 'NotReadableError' || errorMessage.includes('could not start')) {
-      return `L'appel continue sans ${label}. Le périphérique est peut-être utilisé par une autre application.`;
-    }
-    return `L'appel continue sans ${label}. Utilisez ${action} pour réessayer.`;
+      isAny(['NotAllowedError', 'PermissionDeniedError', 'SecurityError'], ['permission', 'denied'])
+    )
+      return `${start}. Donnez l'autorisation dans le navigateur, puis touchez ${button}.`;
+    if (isAny(['NotFoundError'], ['device not found']))
+      return `${start} : aucun appareil n'a été trouvé.`;
+    if (isAny(['NotReadableError'], ['could not start']))
+      return `${start} : une autre application l'utilise peut-être.`;
+    return `${start}. Touchez ${button} pour réessayer.`;
   }
 
   private async clear(): Promise<void> {
@@ -519,6 +761,8 @@ export class CallFacade {
       this.callAudio.stop();
       if (this.durationTimer) clearInterval(this.durationTimer);
       this.durationTimer = null;
+      if (this.absenceTimer) clearTimeout(this.absenceTimer);
+      this.absenceTimer = null;
       const room = this.room;
       this.room = null;
       const roomCleanup = room ? this.destroyRoom(room) : Promise.resolve();
@@ -535,7 +779,10 @@ export class CallFacade {
       this.selectedAudioInputId.set(null);
       this.selectedVideoInputId.set(null);
       this.networkState.set('CONNECTED');
+      this.weakConnection.set(null);
       this.audioPlaybackBlocked.set(false);
+      this.microphoneBlocked.set(false);
+      this.counterpartMuted.set(false);
       this.mutedRemoteTrackIds.set(new Set());
       this.forgetOwnedCall();
       if (hadCall) this.historyVersion.update((version) => version + 1);
@@ -572,30 +819,56 @@ export class CallFacade {
         this.feedback.error("L'accès à la caméra a été interrompu.");
       } else {
         this.isMuted.set(true);
-        this.feedback.error("L'accès au microphone a été interrompu.");
+        this.microphoneBlocked.set(true);
+        this.feedback.error("L'accès au micro a été interrompu.");
       }
     });
   }
 
   private async resynchronizeCall(): Promise<void> {
     if (!this.auth.currentUser() || this.sessionEnded) return;
+    if (this.unsentEnd) await this.sendEnd(this.unsentEnd);
     const generation = this.sessionGeneration;
+    const before = this.callState();
     try {
       const active = await firstValueFrom(this.api.getActiveCall());
-      if (generation !== this.sessionGeneration) return;
-      if (!active) {
-        if (this.callState()) await this.clear();
-        return;
-      }
       const current = this.callState();
-      if (current?.callId === active.callId) return;
-      if (active.status === 'ACCEPTED' && !this.ownsCall(active.callId)) {
-        if (current) await this.clear();
+      // The call moved on while the server was answering: this answer is out of date.
+      if (
+        generation !== this.sessionGeneration ||
+        current?.callId !== before?.callId ||
+        current?.phase !== before?.phase ||
+        current?.phase === 'DIALING'
+      )
+        return;
+      if (!active) {
+        if (!current) return;
+        if (current.phase !== 'INCOMING') this.feedback.info("L'appel est terminé.");
+        await this.clear();
         return;
       }
-      this.callAudio.stop();
-      this.isEmbeddedVideoSession.set(!!active.embeddedTeleconsultation);
-      this.callState.set({
+      const isOwn = this.ownsCall(active.callId);
+      if (current?.callId === active.callId) {
+        // Answered while this phone was offline: catch up.
+        if (
+          active.status !== 'ACCEPTED' ||
+          (current.phase !== 'OUTGOING' && current.phase !== 'INCOMING')
+        )
+          return;
+        this.callAudio.stop();
+        if (isOwn) await this.joinRoom();
+        else {
+          this.explainEnd('call.answered-elsewhere');
+          await this.clear();
+        }
+        return;
+      }
+      const media = this.savedMedia();
+      if (current) await this.clear();
+      // Placed or picked up on another device or tab: it lives there.
+      if (!isOwn && (active.status === 'ACCEPTED' || active.direction === 'OUTGOING')) return;
+      if (isOwn) this.rememberOwnedCall(active.callId);
+      this.open({
         ...active,
         phase:
           active.status === 'ACCEPTED'
@@ -604,12 +877,13 @@ export class CallFacade {
               ? 'INCOMING'
               : 'OUTGOING',
       });
-      this.isOverlayVisible.set(true);
-      if (active.status === 'ACCEPTED') await this.joinRoom();
-      else if (!active.embeddedTeleconsultation && active.direction === 'INCOMING') {
-        this.callAudio.playIncoming();
-      } else if (!active.embeddedTeleconsultation) {
-        this.callAudio.playOutgoing();
+      if (active.status === 'ACCEPTED') {
+        // A reload must not switch a muted microphone back on.
+        if (media) {
+          this.isMuted.set(media.muted);
+          this.isCameraEnabled.set(media.camera);
+        }
+        await this.joinRoom();
       }
     } catch {
       // Une indisponibilite temporaire ne doit pas detruire un appel local valide.
@@ -620,21 +894,32 @@ export class CallFacade {
     this.tabStorage.set(CallFacade.OWNER_CALL_KEY, callId);
   }
 
-  private ownsCall(callId: string): boolean {
+  /** True when this tab started or accepted the call, even after a reload. */
+  ownsCall(callId: string): boolean {
     return this.tabStorage.get(CallFacade.OWNER_CALL_KEY) === callId;
+  }
+
+  private savedMedia(): { muted: boolean; camera: boolean } | null {
+    const saved = this.tabStorage.get(CallFacade.MEDIA_KEY);
+    return saved ? (JSON.parse(saved) as { muted: boolean; camera: boolean }) : null;
   }
 
   private forgetOwnedCall(): void {
     this.tabStorage.remove(CallFacade.OWNER_CALL_KEY);
+    this.tabStorage.remove(CallFacade.MEDIA_KEY);
+    this.tabStorage.remove(CallFacade.STARTED_AT_KEY);
   }
 
   private startDurationTimer(): void {
     if (this.durationTimer) clearInterval(this.durationTimer);
-    this.durationSecondsState.set(0);
-    this.durationTimer = setInterval(
-      () => this.durationSecondsState.update((seconds) => seconds + 1),
-      1000,
-    );
+    // Kept through a page reload or a reconnection: it is the same call.
+    const saved = Number(this.tabStorage.get(CallFacade.STARTED_AT_KEY));
+    const startedAt = saved > 0 ? saved : Date.now();
+    this.tabStorage.set(CallFacade.STARTED_AT_KEY, `${startedAt}`);
+    const update = (): void =>
+      this.durationSecondsState.set(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
+    update();
+    this.durationTimer = setInterval(update, 1000);
   }
 
   private async refreshMediaDevices(): Promise<void> {

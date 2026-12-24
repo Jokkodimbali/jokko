@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../../environments/environment';
@@ -22,6 +23,11 @@ export class ReservationsRealtimeService {
   private readonly updates = new Subject<ReservationRealtimeEvent>();
   private readonly scopes = new Set<'CLIENT' | 'PRESTATAIRE'>();
   private socket: Socket | null = null;
+
+  constructor() {
+    // The next person to sign in here must get a connection of their own.
+    this.authSession.sessionEnding$.pipe(takeUntilDestroyed()).subscribe(() => this.disconnect());
+  }
 
   watchMyReservations(scope: 'CLIENT' | 'PRESTATAIRE'): Observable<ReservationRealtimeEvent> {
     this.scopes.add(scope);
@@ -51,7 +57,7 @@ export class ReservationsRealtimeService {
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnection: true,
-      reconnectionAttempts: 5,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 700,
       reconnectionDelayMax: 3000,
       timeout: 5000,

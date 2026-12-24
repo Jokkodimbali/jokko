@@ -3,10 +3,10 @@
 }
 
 .settings-page {
-  --settings-ink: #292f2a;
-  --settings-muted: #74766e;
+  --settings-ink: var(--color-text);
+  --settings-muted: var(--color-muted);
   --settings-accent: var(--color-brand);
-  --settings-accent-soft: #fff3e5;
+  --settings-accent-soft: var(--color-brand-soft);
   --settings-border: #e9e6df;
   --settings-surface: #fffaf4;
   background: #fffaf4;
@@ -79,7 +79,7 @@
   display: grid;
   gap: 22px;
   grid-template-columns: 150px minmax(0, 1fr);
-  margin-top: -92px;
+  margin: -92px auto 0;
   min-height: 170px;
   position: relative;
   width: min(calc(100% - 48px), 1360px);
@@ -145,7 +145,7 @@
 
 .settings-page__identity p,
 .settings-page__identity small {
-  color: #a0a5ad;
+  color: var(--color-muted);
   font-size: 16px;
   font-weight: 850;
   margin: 0;
@@ -166,7 +166,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 11px;
-  color: #74766e;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   flex: 1 1 0;
@@ -177,7 +177,10 @@
   justify-content: center;
   min-height: 48px;
   padding: 0 16px;
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .settings-page__switcher button:hover:not(.settings-page__switcher-button--active) {
@@ -201,14 +204,14 @@
 }
 
 .settings-page__section-heading > div > span {
-  color: #97714b;
+  color: var(--color-brand);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 
 .settings-page__section-heading h2 {
-  color: #292f2a;
+  color: var(--color-text);
   font-size: clamp(1.45rem, 2.4vw, 1.9rem);
   font-weight: 750;
   letter-spacing: -0.035em;
@@ -217,7 +220,7 @@
 }
 
 .settings-page__section-heading p {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.91rem;
   line-height: 1.55;
   margin: 0;
@@ -226,10 +229,10 @@
 
 .settings-page__sync-badge {
   align-items: center;
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border: 1px solid #dce9d9;
   border-radius: 999px;
-  color: #526b46;
+  color: var(--color-action-hover);
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 0.76rem;
@@ -244,14 +247,14 @@
   border: 1px solid #eadfd6;
   border-radius: 12px;
   background: #fffaf4;
-  color: #726c62;
+  color: var(--color-muted);
   font-size: 0.87rem;
 }
 
 .settings-page__state--error {
   border-color: #ecd5ce;
   background: #fff7f7;
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .settings-page__panel {
@@ -305,7 +308,7 @@
 
 .settings-page__card > header h2,
 .settings-page__payments-head h2 {
-  color: #292f2a;
+  color: var(--color-text);
   font-size: 1.12rem;
   font-weight: 740;
   letter-spacing: -0.02em;
@@ -354,7 +357,7 @@
   height: 3px;
   margin: -3px 0 14px;
   border-radius: 3px;
-  background: #a66a2c;
+  background: var(--color-brand);
 }
 
 .settings-page__about-card > p {
@@ -378,7 +381,7 @@
   border: 1px solid #eadfd6;
   border-radius: 999px;
   background: #fffaf4;
-  color: #726c62;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 680;
 }
@@ -394,7 +397,7 @@
 }
 
 .settings-page__summary-specialty span {
-  color: #70786a;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 650;
 }
@@ -432,7 +435,7 @@
 .settings-page__form label > span:first-child,
 .settings-page__payment-form label > span:first-child,
 .settings-page__medical-form label > span:first-child {
-  color: #686a62;
+  color: var(--color-muted);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -453,10 +456,12 @@
   border-radius: 10px;
   outline: 0;
   background: #fff;
-  color: #292f2a;
+  color: var(--color-text);
   font: inherit;
   font-size: 0.87rem;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .settings-page__form textarea,
@@ -472,7 +477,7 @@
 .settings-page__medical-form textarea:focus,
 .settings-page__password input:focus,
 .settings-page__expertise-form input:focus {
-  border-color: #a66a2c;
+  border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(163, 109, 56, 0.12);
 }
 
@@ -498,7 +503,9 @@
   font-size: 0.85rem;
   font-weight: 740;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .settings-page__form > button:hover:not(:disabled),
@@ -506,7 +513,7 @@
 .settings-page__medical-form > button:hover:not(:disabled),
 .settings-page__password > button:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: #704319;
+  background: var(--color-brand-hover);
 }
 
 .settings-page__form button:disabled,
@@ -583,8 +590,8 @@
   padding: 6px 10px;
   border: 1px solid #dce9d9;
   border-radius: 999px;
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
   font-size: 0.75rem;
   font-weight: 720;
 }
@@ -612,7 +619,7 @@
 }
 
 .settings-page__documents > header span {
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 
@@ -656,7 +663,7 @@
 
 .settings-page__documents article small {
   margin-top: 4px;
-  color: #85857c;
+  color: var(--color-muted);
 }
 
 .settings-page__documents article nav {
@@ -682,7 +689,7 @@
 
 .settings-page__documents article nav button,
 .settings-page__expertise-table article button {
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .settings-page__upload-zone {
@@ -699,12 +706,14 @@
   min-height: 118px;
   padding: 15px;
   text-align: center;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
 .settings-page__upload-zone:hover,
 .settings-page__upload-zone--loading {
-  border-color: #a66a2c;
+  border-color: var(--color-brand);
   background: #fff3e5;
 }
 
@@ -713,7 +722,7 @@
 }
 
 .settings-page__upload-zone span {
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 
@@ -723,12 +732,12 @@
 
 .settings-page__document-feedback {
   margin: 0;
-  color: #547447;
+  color: var(--color-action-hover);
   font-size: 0.78rem;
 }
 
 .settings-page__document-feedback--error {
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .settings-page__expertise-table {
@@ -740,7 +749,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0 8px;
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 720;
   text-transform: uppercase;
@@ -779,7 +788,7 @@
 }
 
 .settings-page__empty-line {
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.84rem;
   line-height: 1.6;
   margin: 0;
@@ -805,7 +814,7 @@
 
 .settings-page__medical-cell span,
 .settings-page__identity-grid span {
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -819,18 +828,6 @@
   overflow-wrap: anywhere;
 }
 
-.settings-page__medical-cell--orange strong {
-  color: #a45d20;
-}
-
-.settings-page__medical-cell--green strong {
-  color: #436b45;
-}
-
-.settings-page__medical-cell--blue strong {
-  color: #6d7548;
-}
-
 .settings-page__alerts {
   align-items: center;
   border-top: 1px solid #eadfd6;
@@ -842,7 +839,7 @@
 }
 
 .settings-page__alerts > strong {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.76rem;
   font-weight: 760;
 }
@@ -862,21 +859,21 @@
 }
 
 .settings-page__alert--empty {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-color: #edf3e9;
-  color: #5c7150;
+  color: var(--color-action-hover);
 }
 
 .settings-page__alert--red {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-color: #ecd5ce;
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .settings-page__alert--blue {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-color: #edf3e9;
-  color: #5c7150;
+  color: var(--color-action-hover);
 }
 
 .settings-page__section-title {
@@ -902,13 +899,13 @@
 }
 
 .settings-page__section-title--green i {
-  background: #edf3e9;
-  color: #547447;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .settings-page__section-title--blue i {
-  background: #edf3e9;
-  color: #6d7548;
+  background: var(--color-action-soft);
+  color: var(--color-muted);
 }
 
 .settings-page__treatment-list,
@@ -947,7 +944,7 @@
 .settings-page__treatment-item small,
 .settings-page__history-item span,
 .settings-page__history-item time {
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.75rem;
   margin-top: 4px;
 }
@@ -969,7 +966,7 @@
 }
 
 .settings-page__treatment-item button:last-child {
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .settings-page__dashed-action,
@@ -1087,7 +1084,7 @@
 }
 
 .settings-page__bank-card {
-  background: #292f2a;
+  background: var(--color-text);
   color: #fff;
 }
 
@@ -1235,7 +1232,7 @@
   background: #e9e6df;
   border: 1px solid #eadfd6;
   border-radius: 999px;
-  color: #74766e;
+  color: var(--color-muted);
   cursor: pointer;
   font: inherit;
   font-size: 0.77rem;
@@ -1261,7 +1258,7 @@
 }
 
 .settings-page__card-security-note {
-  color: #686a62;
+  color: var(--color-muted);
   font-size: 0.75rem;
   grid-column: 1 / -1;
   line-height: 1.45;
@@ -1292,7 +1289,7 @@
 }
 
 .settings-page__saved-method span {
-  color: #74766e;
+  color: var(--color-muted);
   overflow-wrap: anywhere;
 }
 
@@ -1329,7 +1326,7 @@
 }
 
 .settings-page__security-grid h3 {
-  color: #85857c;
+  color: var(--color-muted);
   font-size: 0.75rem;
   font-weight: 740;
   margin: 0;
@@ -1343,7 +1340,7 @@
 }
 
 .settings-page__security-grid p {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.78rem;
   line-height: 1.55;
   margin: 0;
@@ -1367,7 +1364,7 @@
 
 .settings-page__security-grid button.danger {
   border-color: #ecd5ce;
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .settings-page__modal {
@@ -1413,7 +1410,7 @@
 }
 
 .settings-page__modal-card h2 {
-  color: #292f2a;
+  color: var(--color-text);
   font-size: 1.15rem;
   font-weight: 740;
   margin: 0;
@@ -1465,7 +1462,7 @@
 }
 
 .settings-page__confirm-card p {
-  color: #74766e;
+  color: var(--color-muted);
   font-size: 0.88rem;
   line-height: 1.6;
   margin: 0;
@@ -1499,7 +1496,7 @@
 }
 
 .settings-page__confirm-card--danger .settings-page__confirm-submit {
-  background: #9a4e42;
+  background: var(--color-danger);
 }
 
 .settings-page__login {
@@ -1553,7 +1550,6 @@
   .settings-page__payment-editor-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-
 }
 
 @media (max-width: 1120px) {
@@ -1745,4 +1741,40 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (max-width: 1100px) {
+  .settings-page__avatar > span {
+    font-size: 32px;
+  }
+
+  .settings-page__avatar i {
+    border-width: 3px;
+    bottom: 0;
+    height: 36px;
+    right: -6px;
+    width: 36px;
+  }
+
+  .settings-page__avatar i ::ng-deep svg {
+    height: 16px;
+    width: 16px;
+  }
+}
+
+// Tablets: the name stays below the banner instead of straddling it.
+@media (min-width: 721px) and (max-width: 1100px) {
+  .settings-page__identity {
+    align-items: end;
+    grid-template-columns: 112px minmax(0, 1fr);
+    margin-top: -56px;
+    min-height: 112px;
+  }
+}
+
+// The shared back button style resets the position: keep it off the banner corner.
+.settings-page__back.app-back-button {
+  left: 16px;
+  position: absolute;
+  top: 16px;
 }

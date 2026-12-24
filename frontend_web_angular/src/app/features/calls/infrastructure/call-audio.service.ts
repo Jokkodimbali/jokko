@@ -15,7 +15,10 @@ export class CallAudioService {
 
   constructor() {
     if (!isPlatformBrowser(this.platformId)) return;
-    const unlock = () => void this.audioContext()?.resume().catch(() => undefined);
+    const unlock = () =>
+      void this.audioContext()
+        ?.resume()
+        .catch(() => undefined);
     this.document.addEventListener('pointerdown', unlock, { once: true, passive: true });
     this.document.addEventListener('keydown', unlock, { once: true, passive: true });
     this.destroyRef.onDestroy(() => {

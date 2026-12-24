@@ -1,7 +1,25 @@
-import type { TrackingMapRoute, TrackingMapNavigationStep, TrackingMapRenderState, TrackingTravelerMarker, TrackingDestinationMarker, NavigationCameraMode } from './tracking-map.models';
+import type {
+  TrackingMapRoute,
+  TrackingMapNavigationStep,
+  TrackingMapRenderState,
+  TrackingTravelerMarker,
+  TrackingDestinationMarker,
+  NavigationCameraMode,
+} from './tracking-map.models';
 import type { TrackingMapRendererPort } from './tracking-map-renderer.port';
-export type { TrackingMapRoute, TrackingMapNavigationStep, TrackingMapRenderState, TrackingTravelerMarker, TrackingDestinationMarker, NavigationCameraMode } from './tracking-map.models';
-import { MERCHANT_MAP_IMAGES, MERCHANT_MAP_STYLE, applyMerchantAvatarStyle } from '../../../shared/maps/merchant-map-assets';
+export type {
+  TrackingMapRoute,
+  TrackingMapNavigationStep,
+  TrackingMapRenderState,
+  TrackingTravelerMarker,
+  TrackingDestinationMarker,
+  NavigationCameraMode,
+} from './tracking-map.models';
+import {
+  MERCHANT_MAP_IMAGES,
+  MERCHANT_MAP_STYLE,
+  applyMerchantAvatarStyle,
+} from '../../../shared/maps/merchant-map-assets';
 import { Injectable, inject } from '@angular/core';
 import {
   GoogleMapsAdvancedMarkerInstance,
@@ -106,7 +124,6 @@ type RouteProjection = {
   distanceAlongRouteMeters: number;
   distanceFromRouteMeters: number;
 };
-
 
 @Injectable()
 export class TrackingGoogleMapRendererService implements TrackingMapRendererPort {
@@ -1229,9 +1246,12 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
     );
     // Un GPS hors du corridor (ou un changement de tracé éloigné du marqueur)
     // reste une position GPS libre : ne jamais le projeter sur une autre rue.
-    const canFollowRoute = routeCoordinates.length >= 2 &&
-      originProjection !== null && originProjection.distanceFromRouteMeters <= 30 &&
-      destinationProjection !== null && destinationProjection.distanceFromRouteMeters <= 20;
+    const canFollowRoute =
+      routeCoordinates.length >= 2 &&
+      originProjection !== null &&
+      originProjection.distanceFromRouteMeters <= 30 &&
+      destinationProjection !== null &&
+      destinationProjection.distanceFromRouteMeters <= 20;
     this.markerFreeTarget = canFollowRoute ? null : destination;
     if (!canFollowRoute) {
       // Une sortie de route invalide l'avancement mémorisé : au retour,
@@ -1261,7 +1281,7 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
     if (!canFollowRoute && holdStationaryPosition) this.markerFreeTarget = current;
     const destinationProgress = holdStationaryPosition
       ? originProgress
-      : destinationProjection?.distanceAlongRouteMeters ?? originProgress;
+      : (destinationProjection?.distanceAlongRouteMeters ?? originProgress);
     const measuredVelocityMps =
       typeof speedKmh === 'number' && Number.isFinite(speedKmh) && speedKmh >= 0
         ? speedKmh / 3.6
@@ -1349,10 +1369,14 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
     // La dernière mesure GPS est une limite, pas un point à extrapoler.
     // Autoriser une petite correction en arrière si le GPS la confirme.
     const progressBlend = Math.min(1, deltaSeconds / MARKER_POSITION_CORRECTION_SECONDS);
-    const nextProgress = Math.max(0,
-      Math.abs(progressError) < 1 ? targetProgress : currentProgress + progressError * progressBlend);
-    this.currentMarkerVelocityMps = deltaSeconds > 0
-      ? Math.abs(nextProgress - currentProgress) / deltaSeconds : 0;
+    const nextProgress = Math.max(
+      0,
+      Math.abs(progressError) < 1
+        ? targetProgress
+        : currentProgress + progressError * progressBlend,
+    );
+    this.currentMarkerVelocityMps =
+      deltaSeconds > 0 ? Math.abs(nextProgress - currentProgress) / deltaSeconds : 0;
     this.renderedRouteProgressMeters = nextProgress;
     const nextPosition = this.pointAlongRouteAtDistance(this.markerRouteCoordinates, nextProgress);
     if (nextPosition) {
@@ -1385,10 +1409,10 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
 
     const remainingMeters = this.distanceMeters(current, target);
     if (remainingMeters > 0.05) {
-      const ratio = remainingMeters < 1
-        ? 1 : Math.min(1, deltaSeconds / MARKER_POSITION_CORRECTION_SECONDS);
-      this.currentMarkerVelocityMps = deltaSeconds > 0
-        ? remainingMeters * ratio / deltaSeconds : 0;
+      const ratio =
+        remainingMeters < 1 ? 1 : Math.min(1, deltaSeconds / MARKER_POSITION_CORRECTION_SECONDS);
+      this.currentMarkerVelocityMps =
+        deltaSeconds > 0 ? (remainingMeters * ratio) / deltaSeconds : 0;
       const nextPosition = {
         lat: current.lat + (target.lat - current.lat) * ratio,
         lng: current.lng + (target.lng - current.lng) * ratio,
@@ -1448,7 +1472,11 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
       this.markerRouteCoordinates,
       progressMeters,
     );
-    if (!this.topViewEnabled && remainingRoute.length >= 2 && this.selectedRoutePolylineIndex >= 0) {
+    if (
+      !this.topViewEnabled &&
+      remainingRoute.length >= 2 &&
+      this.selectedRoutePolylineIndex >= 0
+    ) {
       this.routeOutlinePolylines[this.selectedRoutePolylineIndex]?.setPath(remainingRoute);
       this.routePolylines[this.selectedRoutePolylineIndex]?.setPath(remainingRoute);
       if (this.renderedRouteForIcons) {
@@ -1480,8 +1508,13 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
   private renderTravelerConnector(position: GoogleMapsPoint): void {
     const route = this.lastRenderedState?.routes.find((candidate) => candidate.selected);
     const projection = route ? this.projectPointToRoute(position, route.coordinates) : null;
-    if (!this.google || !this.routeMap || this.lastRenderedState?.arrived ||
-        !projection || projection.distanceFromRouteMeters <= 2) {
+    if (
+      !this.google ||
+      !this.routeMap ||
+      this.lastRenderedState?.arrived ||
+      !projection ||
+      projection.distanceFromRouteMeters <= 2
+    ) {
       this.travelerConnectorPolyline?.setMap(null);
       this.travelerConnectorPolyline = undefined;
       return;
@@ -2213,7 +2246,7 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
       travelerMarker.kind === 'navigation'
         ? `align-items:center;background:transparent;border:0;display:flex;height:${navigationSize.container}px;justify-content:center;overflow:visible;transform:rotate(${markerHeading}deg);transform-origin:50% 55%;transition:transform 500ms ease;width:${navigationSize.container}px;`
         : travelerMarker.kind === 'vehicle'
-          ? `align-items:center;background:transparent;border:0;display:flex;height:104px;justify-content:center;overflow:visible;transform:rotate(${markerHeading}deg);transform-origin:50% 55%;transition:transform 500ms ease;width:124px;`
+          ? `align-items:center;background:transparent;border:0;display:flex;height:104px;justify-content:center;overflow:visible;transform:rotate(${markerHeading}deg);transform-origin:50% 50%;transition:transform 500ms ease;width:124px;`
           : 'align-items:center;background:#eff6ff;border:3px solid #2f80ff;border-radius:999px;box-shadow:0 10px 20px rgba(15,23,42,.28);display:flex;height:52px;justify-content:center;overflow:hidden;transform-origin:50% 50%;transition:transform 500ms ease;width:52px;';
     traveler.appendChild(this.travelerMarkerVisual(travelerMarker, routeCalculating));
 
@@ -2359,8 +2392,17 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
   ): HTMLElement | null {
     if (!marker.person) return null;
 
-    const merchantKind = marker.person.icon === 'pharmacy' ? 'PHARMACY' : marker.person.icon === 'hardware' ? 'MATERIAL' : null;
-    const accentColor = merchantKind ? MERCHANT_MAP_STYLE[merchantKind].color : marker.person.badgeAccent === 'red' ? '#ff3b30' : '#2f80ff';
+    const merchantKind =
+      marker.person.icon === 'pharmacy'
+        ? 'PHARMACY'
+        : marker.person.icon === 'hardware'
+          ? 'MATERIAL'
+          : null;
+    const accentColor = merchantKind
+      ? MERCHANT_MAP_STYLE[merchantKind].color
+      : marker.person.badgeAccent === 'red'
+        ? '#ff3b30'
+        : '#2f80ff';
     const wrapper = document.createElement('span');
     wrapper.className = 'jokko-tracking-arrival-person';
     wrapper.style.cssText = `align-items:center;display:flex;flex-direction:column;isolation:isolate;margin-top:-${Math.max(6, Math.round(9 * size.scale))}px;`;
@@ -2413,7 +2455,8 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
     const image = document.createElement('img');
     image.src = MERCHANT_MAP_IMAGES[icon === 'pharmacy' ? 'PHARMACY' : 'MATERIAL'];
     image.alt = icon === 'pharmacy' ? 'Pharmacie' : 'Quincaillerie';
-    image.style.cssText = 'display:block;height:100%;width:100%;object-fit:contain;background:white;';
+    image.style.cssText =
+      'display:block;height:100%;width:100%;object-fit:contain;background:white;';
     return image;
   }
 
@@ -2452,8 +2495,7 @@ export class TrackingGoogleMapRendererService implements TrackingMapRendererPort
     // About 55m on each side: enough room for the custom cards and avatars,
     // without moving the camera away from the people who are on site.
     const latitudeOffset = 55 / 111_320;
-    const longitudeOffset =
-      55 / (111_320 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
+    const longitudeOffset = 55 / (111_320 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
     bounds.extend({ lat: center.lat - latitudeOffset, lng: center.lng - longitudeOffset });
     bounds.extend({ lat: center.lat + latitudeOffset, lng: center.lng + longitudeOffset });
   }

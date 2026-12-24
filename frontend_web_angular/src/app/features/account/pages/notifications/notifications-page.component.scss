@@ -1,6 +1,6 @@
 :host {
-  --notifications-ink: #342720;
-  --notifications-muted: #817467;
+  --notifications-ink: var(--color-text);
+  --notifications-muted: var(--color-muted);
   --notifications-line: #eadfd6;
   --notifications-accent: var(--color-brand);
   background: #fffaf4;
@@ -23,7 +23,6 @@
 .notifications-page__back {
   margin-bottom: 25px;
 }
-
 
 .notifications-page__heading {
   align-items: end;
@@ -78,7 +77,10 @@
   justify-content: center;
   min-height: 42px;
   padding: 0 14px;
-  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
 }
 
 .notifications-page__mark-all:hover:not(:disabled),
@@ -137,7 +139,7 @@
 
 .notifications-page__summary-card--unread .notifications-page__summary-icon {
   background: #fff3e5;
-  color: #a45d20;
+  color: var(--color-brand);
 }
 
 .notifications-page__summary-card div {
@@ -208,12 +210,14 @@
   background: #fff;
   border: 1px solid #eadfd6;
   border-radius: 10px;
-  color: #8d7a68;
+  color: var(--color-muted);
   display: flex;
   gap: 9px;
   min-height: 42px;
   padding: 0 11px;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .notifications-page__search {
@@ -244,7 +248,7 @@
 }
 
 .notifications-page__search input::placeholder {
-  color: #a69a8e;
+  color: var(--color-muted);
 }
 
 .notifications-page__search > button {
@@ -283,7 +287,7 @@
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
-  color: #817467;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -292,7 +296,9 @@
   gap: 7px;
   min-height: 34px;
   padding: 0 9px;
-  transition: background 150ms ease, color 150ms ease;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
 }
 
 .notifications-page__filters button:hover {
@@ -322,7 +328,7 @@
 }
 
 .notifications-page__result-count {
-  color: #9a8d7f;
+  color: var(--color-muted);
   font-size: 12px;
   white-space: nowrap;
 }
@@ -342,7 +348,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
   min-width: 0;
   padding: 13px 14px;
-  transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .notifications-page__item:hover {
@@ -353,7 +362,7 @@
 
 .notifications-page__item--unread {
   background: #fffaf4;
-  border-left: 3px solid #b87943;
+  border-left: 3px solid var(--color-brand);
 }
 
 .notifications-page__item-main {
@@ -420,7 +429,7 @@
 }
 
 .notifications-page__type {
-  color: #9b6429;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.07em;
@@ -428,7 +437,7 @@
 }
 
 .notifications-page__item-meta time {
-  color: #9a8d7f;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 550;
   white-space: nowrap;
@@ -456,11 +465,11 @@
 }
 
 .notifications-page__wallet-amount--credit {
-  color: #287644;
+  color: var(--color-action-hover);
 }
 
 .notifications-page__wallet-amount--debit {
-  color: #b33f34;
+  color: var(--color-danger);
 }
 
 .notifications-page__item-description {
@@ -489,7 +498,7 @@
 }
 
 .notifications-page__unread-label i {
-  background: #b87943;
+  background: var(--color-brand);
   border-radius: 50%;
   height: 6px;
   width: 6px;
@@ -521,7 +530,7 @@
 .notifications-page__item-actions button:disabled {
   background: #f2f6f4;
   border-color: #e9e6df;
-  color: #85857c;
+  color: var(--color-muted);
   cursor: default;
 }
 
@@ -569,9 +578,9 @@
 }
 
 .notifications-page__state--error .notifications-page__state-icon {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-color: #ecd5ce;
-  color: #9a4e42;
+  color: var(--color-danger);
 }
 
 .notifications-page__spinner {
@@ -595,7 +604,9 @@
 }
 
 @keyframes notifications-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -743,5 +754,23 @@
 
   .notifications-page__summary-card div {
     flex: 1;
+  }
+}
+
+// Phones: counters and labels stay on one line.
+@media (max-width: 760px) {
+  .notifications-page__filters button {
+    gap: 5px;
+    padding: 0 6px;
+    white-space: nowrap;
+  }
+
+  .notifications-page__item-actions {
+    gap: 8px;
+    padding-left: 0;
+  }
+
+  .notifications-page__unread-label {
+    white-space: nowrap;
   }
 }

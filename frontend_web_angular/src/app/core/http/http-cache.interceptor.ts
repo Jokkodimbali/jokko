@@ -73,6 +73,8 @@ function isCacheableRequest(req: HttpRequest<unknown>): boolean {
 
   return ![
     '/auth/',
+    // Calls start and end over the socket, which empties no cache.
+    '/calls',
     '/conversations',
     '/messages',
     '/notifications',

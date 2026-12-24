@@ -63,7 +63,7 @@
   .appointment-detail__client-summary-panel,
   .appointment-detail__provider-console-sidebar {
     border-left: 0;
-    border-top: 1px solid #dedede;
+    border-top: 1px solid #eadfd6;
     grid-column: 1;
     grid-row: 2;
     overflow: visible;
@@ -134,7 +134,8 @@
 @media (max-width: 620px) {
   .appointment-detail__route-layout--client .appointment-detail__live-map,
   .appointment-detail__route-layout--provider .appointment-detail__live-map {
-    margin-top: 152px;
+    // Leaves room for the step labels under the circles.
+    margin-top: 180px;
   }
 
   .appointment-detail__cancelled-card {
@@ -307,7 +308,7 @@
   }
 
   .appointment-detail__route-bottom {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(38px + env(safe-area-inset-bottom, 0px));
     flex-wrap: nowrap;
     left: 10px;
     max-width: calc(100% - 124px);
@@ -527,7 +528,7 @@
 
   .appointment-detail__route-bottom {
     align-items: flex-end;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(38px + env(safe-area-inset-bottom, 0px));
     flex-wrap: wrap;
     gap: 6px;
     max-width: calc(100% - 124px);
@@ -589,5 +590,155 @@
   // The stepper floats over the map column; keep its room when that column is gone.
   .appointment-detail__route-layout:has(> .appointment-detail__live-map:empty) {
     padding-top: 140px;
+  }
+}
+
+// Narrow phones wrap the ETA bar on two rows: the trip button sits above them.
+@media (max-width: 430px) {
+  *:has(> .appointment-detail__route-bottom) > .appointment-detail__map-primary-actions {
+    bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.appointment-detail__parcel-stop {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+}
+
+.appointment-detail__parcel-stop + .appointment-detail__parcel-stop {
+  border-top: 1px solid #f4ece6;
+}
+
+.appointment-detail__parcel-stop p {
+  margin: 0;
+}
+
+.appointment-detail__parcel-stop a {
+  align-items: center;
+  color: var(--color-brand);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 6px;
+  min-height: 40px;
+  text-decoration: none;
+}
+
+// The courier's column with both stops is tall: start it under the step rail.
+@media (min-width: 921px) {
+  .appointment-detail__provider-console-sidebar:has(.appointment-detail__parcel-stop) {
+    align-content: start;
+    gap: 20px;
+    padding-top: 140px;
+  }
+}
+
+@media (max-width: 430px) {
+  .appointment-detail__provider-console-ready button,
+  .appointment-detail__provider-console button {
+    letter-spacing: 0.02em;
+  }
+}
+
+.appointment-detail__parcel-return {
+  background: transparent;
+  border: 1px solid var(--color-brand);
+  border-radius: 12px;
+  color: var(--color-brand);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.appointment-detail__pay-now {
+  align-items: center;
+  background: var(--color-action);
+  border: 0;
+  border-radius: 12px;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 16px;
+  width: 100%;
+}
+
+// The care file is a form: the box holding the map grows with it instead of
+// cutting it, so a doctor can write a prescription on a phone.
+.appointment-detail__live-map:has(.appointment-detail__medical-workbench:not([hidden])) {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+
+  .appointment-detail__provider-console-visual {
+    contain: none;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+    position: static;
+  }
+
+  .appointment-detail__medical-workbench {
+    overflow: visible;
+    padding: 18px;
+    position: static;
+  }
+
+  .appointment-detail__medical-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    overflow: visible;
+  }
+
+  .appointment-detail__medical-head {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+.appointment-detail__teleconsultation-recall {
+  align-items: center;
+  background: var(--color-action);
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+}
+
+// Wider screens keep the ETA pills on one row: the trip button sits just above them.
+@media (min-width: 431px) {
+  *:has(> .appointment-detail__route-bottom) > .appointment-detail__map-primary-actions {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+// Tablets: the map starts under the step names instead of covering them.
+@media (min-width: 621px) and (max-width: 920px) {
+  .appointment-detail__route-layout--client .appointment-detail__live-map,
+  .appointment-detail__route-layout--provider .appointment-detail__live-map {
+    margin-top: 136px;
+  }
+}
+
+@media (max-width: 430px) {
+  .appointment-detail__cancelled-topbar {
+    display: block;
+  }
+
+  .appointment-detail__cancelled-details p {
+    gap: 10px;
+    grid-template-columns: 18px minmax(80px, auto) minmax(0, 1fr);
+    padding: 8px 0;
   }
 }

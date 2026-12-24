@@ -3,7 +3,7 @@
 }
 
 .about-page {
-  background: #edf0f4;
+  background: #f4ece6;
   color: #111827;
   font-family: var(--font-app, system-ui, sans-serif);
   min-height: 100vh;
@@ -116,7 +116,7 @@
 
 .about-card {
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   box-shadow: 0 12px 32px rgba(9, 20, 31, 0.12);
   min-height: 156px;
@@ -144,7 +144,7 @@
 }
 
 .about-card small {
-  color: #98a2b3;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-weight: 950;
@@ -181,7 +181,7 @@
 .about-processes,
 .about-network {
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 22px;
   box-shadow: 0 10px 34px rgba(9, 20, 31, 0.08);
   padding: clamp(26px, 3vw, 38px);
@@ -237,7 +237,7 @@
 
 .about-process-grid article {
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 17px;
   padding: 22px;
 }
@@ -279,7 +279,7 @@
 
 .about-audiences article {
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   padding: 20px;
 }
@@ -315,7 +315,7 @@
 .about-strengths li {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 14px;
   color: #111827;
   display: flex;
@@ -368,7 +368,7 @@
 .about-journey article {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 15px;
   display: grid;
   gap: 14px;
@@ -397,8 +397,8 @@
 }
 
 .about-network__map {
-  background: #edf0f4;
-  border: 1px solid #edf0f4;
+  background: #f4ece6;
+  border: 1px solid #f4ece6;
   border-radius: 22px;
   min-height: 320px;
   position: relative;

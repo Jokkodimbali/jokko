@@ -35,7 +35,19 @@ export class DoctorToClientTrackingScenario extends BaseServiceTrackingScenario 
     return "La consultation s'est déroulée avec succès.";
   }
 
-  protected providerNameLabel(context: TrackingScenarioViewContext): string {
-    return context.providerFirstName;
+  protected providerNameLabel(_context: TrackingScenarioViewContext): string {
+    return 'Le médecin';
+  }
+
+  protected override workingClientDescription(_context: TrackingScenarioViewContext): string {
+    return 'La consultation est en cours.';
+  }
+
+  protected override arrivedClientDescription(_context: TrackingScenarioViewContext): string {
+    return 'Le médecin est sur place. La consultation peut commencer.';
+  }
+
+  override providerIdleEyebrow(): string {
+    return 'Le patient vous attend à';
   }
 }

@@ -51,7 +51,6 @@
   top: 42px;
 }
 
-
 .login-card__logo {
   align-items: center;
   background: #fff;
@@ -104,10 +103,10 @@
 
 .login-alert {
   align-items: flex-start;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border: 1px solid #f5c0bd;
   border-radius: 12px;
-  color: #c43a2c;
+  color: var(--color-danger);
   display: flex;
   gap: 10px;
   margin-bottom: 18px;
@@ -146,7 +145,7 @@
 
 .login-field input {
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 9px;
   color: #251d18;
   font: inherit;
@@ -163,7 +162,7 @@
 
 .login-identifier-input {
   align-items: center;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 9px;
   display: flex;
   height: 41px;
@@ -213,17 +212,17 @@
 }
 
 .login-identifier-input__flag::before {
-  background: #008638;
+  background: var(--color-action);
   left: 0;
 }
 
 .login-identifier-input__flag::after {
-  background: #d9362e;
+  background: var(--color-danger);
   right: 0;
 }
 
 .login-identifier-input__flag span {
-  background: #008638;
+  background: var(--color-action);
   clip-path: polygon(
     50% 0,
     61% 34%,
@@ -260,7 +259,7 @@
 }
 
 .login-field input::placeholder {
-  color: #a4a4a4;
+  color: var(--color-muted);
 }
 
 .login-field input:focus {
@@ -271,18 +270,18 @@
 .login-field--invalid input,
 .login-field--invalid .login-field__password,
 .login-field--invalid .login-identifier-input {
-  border-color: #ef4b3e;
+  border-color: var(--color-danger);
 }
 
 .login-field small {
-  color: #d9362e;
+  color: var(--color-danger);
   font-size: 12px;
   font-weight: 800;
 }
 
 .login-field__password {
   align-items: center;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 9px;
   display: flex;
   height: 41px;
@@ -307,7 +306,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #8d7a68;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   height: 100%;
@@ -329,7 +328,7 @@
 
 .login-form__options label {
   align-items: center;
-  color: #a4a4a4;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 12px;
   font-weight: 700;
@@ -380,7 +379,7 @@
 }
 
 .login-divider span {
-  border-top: 1px solid #dedede;
+  border-top: 1px solid #eadfd6;
 }
 
 .login-divider em {
@@ -420,7 +419,7 @@
 
 .login-social button {
   align-items: center;
-  background: #dedede;
+  background: #eadfd6;
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -594,7 +593,7 @@
   .login-social__google-button,
   .login-social button {
     background: #fff;
-    border: 1px solid #dedede;
+    border: 1px solid #eadfd6;
     border-radius: 11px;
     height: 46px;
   }

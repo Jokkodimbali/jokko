@@ -40,7 +40,7 @@
 .medicine-booking__help,
 .medicine-booking__state {
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 28px;
   box-shadow: 0 14px 34px rgba(13, 23, 33, 0.09);
 }
@@ -103,14 +103,14 @@
 }
 
 .medicine-booking__progress-segment {
-  background: #dedede;
+  background: #eadfd6;
   border-radius: 999px;
   display: block;
   height: 100%;
 }
 
 .medicine-booking__progress-segment--active {
-  background: #000000;
+  background: var(--color-brand);
 }
 
 .medicine-booking__panel {
@@ -128,9 +128,9 @@
   button {
     align-items: center;
     background: #fff;
-    border: 1px solid #edf0f4;
+    border: 1px solid #f4ece6;
     border-radius: 14px;
-    color: #667085;
+    color: var(--color-muted);
     cursor: pointer;
     display: flex;
     gap: 12px;
@@ -140,23 +140,35 @@
 
     &.is-active {
       background: #fffaf4;
-      border-color: #9b6429;
+      border-color: var(--color-brand);
       box-shadow: 0 0 0 2px rgb(155 100 41 / 10%);
-      color: #9b6429;
+      color: var(--color-brand);
     }
   }
 
-  span { display: grid; gap: 3px; min-width: 0; }
-  strong { color: #151515; font-size: 14px; }
-  small { font-size: 12px; line-height: 1.35; }
+  span {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  strong {
+    color: #151515;
+    font-size: 14px;
+  }
+  small {
+    font-size: 12px;
+    line-height: 1.35;
+  }
 }
 
 @media (max-width: 560px) {
-  .medicine-booking__consultation-types { grid-template-columns: 1fr; }
+  .medicine-booking__consultation-types {
+    grid-template-columns: 1fr;
+  }
 }
 
 .medicine-booking__appointment-pickers {
-  border-bottom: 1px solid #dedede;
+  border-bottom: 1px solid #eadfd6;
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -177,7 +189,7 @@
 .medicine-booking__picker-card {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   color: #111827;
   cursor: pointer;
@@ -198,7 +210,7 @@
 .medicine-booking__picker-icon {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 12px;
   color: #111827;
   display: inline-flex;
@@ -230,7 +242,7 @@
 }
 
 .medicine-booking__picker-card strong.medicine-booking__field-placeholder {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-weight: 600;
 }
 
@@ -273,7 +285,7 @@
 .medicine-booking__field-card--button:hover,
 .medicine-booking__field-card--button:focus-visible {
   border-color: var(--color-action-hover);
-  box-shadow: 0 14px 28px rgb(91 145 63 / 12%);
+  box-shadow: 0 14px 28px rgb(79 136 58 / 12%);
   outline: none;
   transform: translateY(-1px);
 }
@@ -293,7 +305,7 @@
 .medicine-booking__field-icon {
   align-items: center;
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 14px;
   color: #000000;
   display: inline-flex;
@@ -306,7 +318,7 @@
 .medicine-booking__input-card span,
 .medicine-booking__summary-list dt,
 .medicine-booking__fixed-price small {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.06em;
@@ -336,7 +348,7 @@
 }
 
 .medicine-booking__field-card--editable input::placeholder {
-  color: #a0a5ad;
+  color: var(--color-muted);
   font-weight: 500;
 }
 
@@ -348,18 +360,18 @@
 
 .medicine-booking__field-feedback small,
 .medicine-booking__field-feedback em {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 12px;
   font-style: normal;
   font-weight: 520;
 }
 
 .medicine-booking__field-feedback small {
-  color: #dc3f3f;
+  color: var(--color-danger);
 }
 
 .medicine-booking__switch {
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 999px;
   display: inline-grid;
   gap: 3px;
@@ -371,7 +383,7 @@
   background: transparent;
   border: 0;
   border-radius: 999px;
-  color: #7b8490;
+  color: var(--color-muted);
   cursor: pointer;
   font-size: 12px;
   font-weight: 650;
@@ -428,13 +440,13 @@
 
 .medicine-booking__input-card input::placeholder,
 .medicine-booking__input-card textarea::placeholder {
-  color: #a0a5ad;
+  color: var(--color-muted);
   font-weight: 500;
 }
 
 .medicine-booking__input-card small,
 .medicine-booking__error-text {
-  color: #d1435b;
+  color: var(--color-danger);
   font-size: 12px;
   font-weight: 650;
   margin: 0;
@@ -442,7 +454,7 @@
 
 .medicine-booking__input-card em,
 .medicine-booking__hint {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   font-style: normal;
   font-weight: 520;
@@ -466,8 +478,8 @@
 }
 
 .medicine-booking__location-button {
-  background: #f2f6f4;
-  color: #28614c;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
   min-height: 48px;
 }
 
@@ -487,19 +499,18 @@
   color: #fff;
   min-height: 52px;
   min-width: min(100%, 460px);
-  padding: 0 28px;
-  text-transform: uppercase;
+  padding: 0 20px;
 }
 
 .medicine-booking__primary--dark {
-  background: #000000;
+  background: var(--color-brand);
   border-radius: 999px;
 }
 
 .medicine-booking__secondary {
   background: #fff;
-  border: 1px solid #e4edf6;
-  color: #667085;
+  border: 1px solid #f4ece6;
+  color: var(--color-muted);
   min-height: 52px;
   padding: 0 24px;
 }
@@ -514,9 +525,11 @@
 
 .medicine-booking__fixed-price {
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 18px;
-  box-shadow: 0 6px 10px rgba(0, 128, 55, 0.16), 0 2px 4px rgba(16, 24, 40, 0.06);
+  box-shadow:
+    0 6px 10px rgba(0, 128, 55, 0.16),
+    0 2px 4px rgba(16, 24, 40, 0.06);
   padding: 22px 20px 18px;
   font-family: var(--font-app);
   text-align: left;
@@ -530,7 +543,10 @@
   flex-wrap: wrap;
 }
 
-.medicine-booking__price-heading > div { min-width: 0; flex: 1 1 160px; }
+.medicine-booking__price-heading > div {
+  min-width: 0;
+  flex: 1 1 160px;
+}
 
 .medicine-booking__fixed-price h2 {
   color: #344054;
@@ -543,7 +559,7 @@
 }
 
 .medicine-booking__price-heading p {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 1.5;
   margin: 3px 0 0;
@@ -555,7 +571,7 @@
   align-items: center;
   gap: 5px;
   padding: 3px 12px;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 999px;
   color: #344054;
   font-size: 12px;
@@ -568,7 +584,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #008638;
+  background: var(--color-action);
 }
 
 .medicine-booking__price-amount {
@@ -576,7 +592,7 @@
   align-items: baseline;
   flex-wrap: wrap;
   gap: 10px;
-  color: #008638;
+  color: var(--color-action-hover);
   margin: 16px 0 28px;
 }
 
@@ -588,9 +604,17 @@
   min-width: 0;
 }
 
-.medicine-booking__price-amount > span { font-size: 18px; font-weight: 700; }
+.medicine-booking__price-amount > span {
+  font-size: 18px;
+  font-weight: 700;
+}
 
-.medicine-booking__price-note { margin: 0; color: #344054; font-size: 12px; line-height: 1.5; }
+.medicine-booking__price-note {
+  margin: 0;
+  color: #344054;
+  font-size: 12px;
+  line-height: 1.5;
+}
 
 .medicine-booking__price-actions {
   gap: 12px;
@@ -598,7 +622,7 @@
 }
 
 .medicine-booking__price-actions .medicine-booking__primary {
-  background: #008638;
+  background: var(--color-action);
   box-shadow: 0 3px 5px rgba(0, 100, 42, 0.2);
   flex: 1;
   min-width: 0;
@@ -618,7 +642,7 @@
 
 .medicine-booking__prestation-accordion {
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 18px;
   overflow: hidden;
 }
@@ -640,7 +664,7 @@
 
 .medicine-booking__prestation-icon {
   align-items: center;
-  background: #000000;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #fff;
   display: inline-flex;
@@ -668,7 +692,7 @@
 .medicine-booking__prestation-chevron {
   align-items: center;
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   display: inline-flex;
   height: 48px;
@@ -683,7 +707,7 @@
 }
 
 .medicine-booking__prestation-content {
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #f4ece6;
   display: grid;
   gap: 8px;
   padding: 12px 18px 18px;
@@ -692,7 +716,7 @@
 .medicine-booking__detail-row {
   align-items: center;
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 13px;
   color: #111827;
   cursor: pointer;
@@ -709,7 +733,7 @@
 }
 
 .medicine-booking__detail-row span {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
   text-transform: uppercase;
@@ -749,7 +773,7 @@
 .medicine-booking__calendar-panel,
 .medicine-booking__slot-panel {
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 20px;
   display: grid;
   gap: 14px;
@@ -773,7 +797,7 @@
 
 .medicine-booking__calendar-panel p,
 .medicine-booking__slot-panel p {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 520;
   margin: 4px 0 0;
@@ -786,7 +810,7 @@
 }
 
 .medicine-booking__weekday {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
   text-align: center;
@@ -806,13 +830,13 @@
 }
 
 .medicine-booking__calendar-day--active {
-  background: #eef9e9 !important;
+  background: var(--color-action-soft) !important;
   border-color: var(--color-action) !important;
 }
 
 .medicine-booking__calendar-day--past {
-  background: #edf0f4 !important;
-  color: #98a2b3 !important;
+  background: #f4ece6 !important;
+  color: var(--color-muted) !important;
 }
 
 .medicine-booking__calendar strong {
@@ -821,16 +845,16 @@
 }
 
 .medicine-booking__calendar span {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 560;
   text-transform: uppercase;
 }
 
 .medicine-booking__calendar b {
-  background: #dcfce7;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #078149;
+  color: var(--color-action-hover);
   font-size: 12px;
   font-weight: 650;
   padding: 2px 4px;
@@ -859,7 +883,7 @@
 }
 
 .medicine-booking__slot-panel dt {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 950;
   text-transform: uppercase;
@@ -879,10 +903,10 @@
 }
 
 .medicine-booking__slots-grid button {
-  background: #ecfdf3;
-  border: 1px solid #b7e5c8;
+  background: var(--color-action-soft);
+  border: 1px solid rgba(79, 136, 58, 0.3);
   border-radius: 14px;
-  color: #17613f;
+  color: var(--color-action-hover);
   cursor: pointer;
   display: grid;
   gap: 4px;
@@ -917,9 +941,9 @@
 }
 
 .medicine-booking__slot--unavailable {
-  background: #edf0f4 !important;
+  background: #f4ece6 !important;
   border-color: #cbd9df !important;
-  color: #697680 !important;
+  color: var(--color-muted) !important;
 }
 
 .medicine-booking__summary {
@@ -994,7 +1018,7 @@
   box-shadow:
     0 1px 3px rgb(95 66 31 / 8%),
     inset 0 1px 0 rgb(255 255 255 / 65%);
-  color: #5f421f;
+  color: var(--color-brand-hover);
   display: inline-flex;
   gap: 9px;
   justify-content: center;
@@ -1023,7 +1047,7 @@
 
 .professional-vehicle-badge strong {
   align-items: center;
-  color: #5f421f;
+  color: var(--color-brand-hover);
   display: inline-flex;
   font-size: 14px;
   font-weight: 950;
@@ -1046,7 +1070,7 @@
 
 .medicine-booking__summary-list div {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: grid;
   gap: 5px 12px;
   grid-template-columns: 32px minmax(0, 1fr);
@@ -1056,9 +1080,9 @@
 
 .medicine-booking__summary-list span {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 50%;
-  color: #667085;
+  color: var(--color-muted);
   display: inline-flex;
   grid-row: span 3;
   height: 32px;
@@ -1078,9 +1102,9 @@
 }
 
 .medicine-booking__summary-list em {
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #248c5b;
+  color: var(--color-action-hover);
   display: inline-flex;
   font-size: 12px;
   font-style: normal;
@@ -1156,7 +1180,7 @@
 }
 
 .medicine-booking__state--error {
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 @media (max-width: 1024px) {
@@ -1231,5 +1255,31 @@
 
   .medicine-booking__slots-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// The title wraps on phones: its lines must not fall under the progress bar.
+.medicine-booking h1,
+.medicine-booking h2 {
+  line-height: 1.2;
+}
+
+// On a phone the summary only repeats the fields just above it.
+@media (max-width: 920px) {
+  .medicine-booking__summary--repeats-form .medicine-booking__summary-list {
+    display: none;
+  }
+}
+
+// A two-line title must push the progress bar down, not slide under it.
+@media (max-width: 620px) {
+  .medicine-booking__card-head {
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+
+  .medicine-booking__progress {
+    margin-top: 0;
+    margin-bottom: 20px;
   }
 }

@@ -1,11 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnChanges, signal } from '@angular/core';
+import { Component, Input, OnChanges, inject, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import QRCode from 'qrcode';
-import {
-  buildParcelQrUrl,
-  parcelQrReference,
-} from '../../pages/appointment-qr-code-page/parcel-qr-token.util';
+import { AppointmentsService } from '../../../data-access/appointments.service';
+import { buildParcelQrUrl } from '../../pages/appointment-qr-code-page/parcel-qr-token.util';
 
 @Component({
   selector: 'app-parcel-pickup-qr-card',
@@ -23,16 +21,31 @@ export class ParcelPickupQrCardComponent implements OnChanges {
   @Input() checkpoint: 'RETRAIT' | 'DEPOT' = 'RETRAIT';
   protected get checkpointLabel(): string { return this.checkpoint === 'DEPOT' ? 'remise' : 'retrait'; }
   @Input({ required: true }) reservationId = '';
-  @Input({ required: true }) serviceId = '';
   @Input({ required: true }) itemLabel = '';
   @Input({ required: true }) pickupTitle = '';
 
+  private readonly appointmentsService = inject(AppointmentsService);
   protected readonly imageUrl = signal<string | null>(null);
   protected readonly manualCode = signal('');
   protected readonly hasError = signal(false);
 
   ngOnChanges(): void {
-    void this.generateQrCode();
+    this.imageUrl.set(null);
+    this.manualCode.set('');
+    this.hasError.set(false);
+    if (!this.reservationId || !this.isAvailable) return;
+    this.appointmentsService.getParcelCodes(this.reservationId).subscribe({
+      next: (codes) => {
+        const code = this.checkpoint === 'DEPOT' ? codes.dropoffCode : codes.pickupCode;
+        if (!code) {
+          this.hasError.set(true);
+          return;
+        }
+        this.manualCode.set(code);
+        void this.generateQrCode(code);
+      },
+      error: () => this.hasError.set(true),
+    });
   }
 
   protected downloadQrCode(): void {
@@ -41,21 +54,16 @@ export class ParcelPickupQrCardComponent implements OnChanges {
 
     const link = document.createElement('a');
     link.href = imageUrl;
-    link.download = `jokko-${this.checkpointLabel}-${this.manualCode() || 'colis'}.png`;
+    link.download = `jokko-${this.checkpointLabel}-colis.png`;
     link.click();
   }
 
-  private async generateQrCode(): Promise<void> {
-    this.imageUrl.set(null);
-    this.hasError.set(false);
-    if (!this.reservationId || !this.serviceId || typeof window === 'undefined') return;
-
+  private async generateQrCode(code: string): Promise<void> {
     try {
-      this.manualCode.set(parcelQrReference(this.reservationId, this.serviceId));
       const value = buildParcelQrUrl({
         reservationId: this.reservationId,
-        serviceId: this.serviceId,
         checkpoint: this.checkpoint,
+        code,
         origin: window.location.origin,
       });
       this.imageUrl.set(

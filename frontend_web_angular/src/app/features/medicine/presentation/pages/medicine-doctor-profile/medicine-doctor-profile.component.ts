@@ -7,7 +7,6 @@ import { AppFeedbackService } from '../../../../../core/feedback/app-feedback.se
 import { SessionPresenceService } from '../../../../../core/presence/session-presence.service';
 import { FavoritesService } from '../../../../../core/favorites/favorites.service';
 import { BackNavigationService } from '../../../../../core/navigation/back-navigation.service';
-import { AppFooterComponent } from '../../../../../shared/ui/app-footer/app-footer.component';
 import { AppPresenceStatusComponent } from '../../../../../shared/ui/app-presence-status/app-presence-status.component';
 import { LocationMapComponent } from '../../../../../shared/maps/location-map.component';
 import { userInitials } from '../../../../../shared/utils/user-initials';
@@ -54,7 +53,6 @@ const PROFESSIONAL_VEHICLE_BADGES: Record<
   imports: [
     CommonModule,
     RouterLink,
-    AppFooterComponent,
     AppPresenceStatusComponent,
     LocationMapComponent,
     LucideAngularModule,

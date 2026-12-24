@@ -7,7 +7,7 @@ import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { AppFeedbackService } from '../../../core/feedback/app-feedback.service';
 import { TabSessionStorageService } from '../../../core/storage/tab-session-storage.service';
 import { CallsApiService } from '../data-access/calls-api.service';
-import { CallsRealtimeService } from '../data-access/calls-realtime.service';
+import { CallRefusedError, CallsRealtimeService } from '../data-access/calls-realtime.service';
 import { CallAudioService } from '../infrastructure/call-audio.service';
 
 function setup() {
@@ -21,8 +21,10 @@ function setup() {
     disconnect: vi.fn(),
     emit: vi.fn().mockResolvedValue({}),
   };
-  const audio = { stop: vi.fn(), playIncoming: vi.fn() };
+  const audio = { stop: vi.fn(), playIncoming: vi.fn(), playOutgoing: vi.fn() };
   const api = { getActiveCall: vi.fn().mockReturnValue(of(null)), createJoinCredential: vi.fn() };
+  const feedback = { error: vi.fn(), info: vi.fn() };
+  const tab = new Map<string, string>();
   TestBed.configureTestingModule({
     providers: [
       {
@@ -32,16 +34,20 @@ function setup() {
       { provide: CallsRealtimeService, useValue: realtime },
       { provide: CallsApiService, useValue: api },
       { provide: CallAudioService, useValue: audio },
-      { provide: AppFeedbackService, useValue: { error: vi.fn() } },
+      { provide: AppFeedbackService, useValue: feedback },
       {
         provide: TabSessionStorageService,
-        useValue: { remove: vi.fn(), get: vi.fn(), set: vi.fn() },
+        useValue: {
+          remove: (key: string) => tab.delete(key),
+          get: (key: string) => tab.get(key) ?? null,
+          set: (key: string, value: string) => tab.set(key, value),
+        },
       },
     ],
   });
   const facade = TestBed.inject(CallFacade);
   TestBed.tick();
-  return { facade, ending, events, currentUser, realtime, audio, api };
+  return { facade, ending, events, currentUser, realtime, audio, api, feedback, tab };
 }
 const call = { callId: 'call', conversationId: 'conversation', kind: 'AUDIO', phase: 'ACTIVE' };
 afterEach(() => {
@@ -103,4 +109,240 @@ it('ignores join credentials arriving after logout', async () => {
   await pending;
   expect((facade as any).room).toBeNull();
   expect(facade.call()).toBeNull();
+});
+
+it('hangs up at once without network and tells the server once it is back', async () => {
+  const { facade, realtime } = setup();
+  (facade as any).callState.set(call);
+  realtime.emit.mockRejectedValueOnce(new Error('offline'));
+  await facade.end();
+  expect(facade.call()).toBeNull();
+  realtime.emit.mockClear();
+  await (facade as any).sendEnd((facade as any).unsentEnd);
+  expect(realtime.emit).toHaveBeenCalledWith('call.end', call);
+  expect((facade as any).unsentEnd).toBeNull();
+});
+
+it('joins the same call again after a long network loss', async () => {
+  const { facade, api } = setup();
+  (facade as any).callState.set(call);
+  api.getActiveCall.mockReturnValue(of(call));
+  const join = vi.spyOn(facade as any, 'connectToRoom').mockResolvedValue(undefined);
+  await (facade as any).recoverCall();
+  expect(join).toHaveBeenCalledOnce();
+  expect(facade.call()).not.toBeNull();
+});
+
+it('closes the window when the other side ended the call during the loss', async () => {
+  const { facade, api } = setup();
+  (facade as any).callState.set(call);
+  api.getActiveCall.mockReturnValue(of(null));
+  await (facade as any).recoverCall();
+  expect(facade.call()).toBeNull();
+});
+
+it('tries again instead of hanging up on both when the first connection fails', async () => {
+  const { facade, api, realtime } = setup();
+  (facade as any).callState.set({ ...call, phase: 'OUTGOING' });
+  api.getActiveCall.mockReturnValue(of(call));
+  const join = vi
+    .spyOn(facade as any, 'connectToRoom')
+    .mockRejectedValueOnce(new Error('weak network'))
+    .mockResolvedValue(undefined);
+  await (facade as any).joinRoom();
+  expect(join).toHaveBeenCalledTimes(2);
+  expect(realtime.emit).not.toHaveBeenCalled();
+  expect(facade.call()).not.toBeNull();
+});
+
+const ringing = { ...call, phase: 'INCOMING', status: 'RINGING', direction: 'INCOMING' };
+const join = (facade: CallFacade) =>
+  vi.spyOn(facade as any, 'connectToRoom').mockResolvedValue(undefined);
+
+it('keeps the call just picked up when an older answer from the server comes late', async () => {
+  const { facade, events, api, realtime } = setup();
+  const late = new Subject<any>();
+  api.getActiveCall.mockReturnValue(late);
+  events.next({ type: 'call.incoming', signal: ringing });
+  const connect = join(facade);
+  const resync = (facade as any).resynchronizeCall();
+  await facade.accept();
+  late.next(null);
+  await resync;
+  expect(realtime.emit).toHaveBeenCalledWith('call.accept', expect.anything());
+  expect(connect).toHaveBeenCalledOnce();
+  expect(facade.call()?.phase).toBe('CONNECTING');
+});
+
+it('joins when the server heard the answer but its reply got lost', async () => {
+  const { facade, events, api, realtime, feedback } = setup();
+  events.next({ type: 'call.incoming', signal: ringing });
+  realtime.emit.mockRejectedValueOnce(new Error('timeout'));
+  api.getActiveCall.mockReturnValue(of({ ...ringing, status: 'ACCEPTED' }));
+  const connect = join(facade);
+  await facade.accept();
+  expect(connect).toHaveBeenCalledOnce();
+  expect(feedback.error).not.toHaveBeenCalled();
+});
+
+it('rings again and says so when picking up never reached the server', async () => {
+  const { facade, events, api, realtime, audio, feedback } = setup();
+  events.next({ type: 'call.incoming', signal: ringing });
+  realtime.emit.mockRejectedValueOnce(new Error('timeout'));
+  api.getActiveCall.mockReturnValue(of(ringing));
+  audio.playIncoming.mockClear();
+  await facade.accept();
+  expect(facade.call()?.phase).toBe('INCOMING');
+  expect(audio.playIncoming).toHaveBeenCalledOnce();
+  expect(feedback.error).toHaveBeenCalledOnce();
+});
+
+it('closes the window of a call picked up on another device', async () => {
+  const { facade, events, api, feedback } = setup();
+  events.next({ type: 'call.incoming', signal: ringing });
+  api.getActiveCall.mockReturnValue(of({ ...ringing, status: 'ACCEPTED' }));
+  await (facade as any).resynchronizeCall();
+  expect(facade.call()).toBeNull();
+  expect(feedback.info).toHaveBeenCalledWith('Appel pris sur un autre appareil.');
+});
+
+it('shows the call at once and hangs up a ring started after the caller gave up', async () => {
+  const { facade, realtime, audio } = setup();
+  let confirm!: (value: unknown) => void;
+  realtime.emit.mockReturnValueOnce(new Promise((resolve) => (confirm = resolve)));
+  const starting = facade.start('conversation', 'VOICE', 'Awa', null);
+  expect(facade.call()?.phase).toBe('DIALING');
+  const { callId } = facade.call()!;
+  await facade.end();
+  realtime.emit.mockClear();
+  confirm({ callId });
+  await starting;
+  expect(facade.call()).toBeNull();
+  expect(audio.playOutgoing).not.toHaveBeenCalled();
+  expect(realtime.emit).toHaveBeenCalledWith('call.end', expect.objectContaining({ callId }));
+});
+
+it('says when nobody can hear the ring, then rings once they are back', async () => {
+  const { facade, events, realtime, audio } = setup();
+  realtime.emit.mockImplementation((_: string, value: object) =>
+    Promise.resolve({ ...value, recipientOnline: false }),
+  );
+  await facade.start('conversation', 'VOICE', 'Awa', null);
+  expect(facade.lineStatus()?.text).toContain("Awa n'est pas en ligne");
+  expect(audio.playOutgoing).not.toHaveBeenCalled();
+  events.next({ type: 'call.ringing', signal: facade.call()! });
+  expect(facade.lineStatus()).toBeNull();
+  expect(audio.playOutgoing).toHaveBeenCalledOnce();
+});
+
+it('answers the other person when both called each other at the same moment', async () => {
+  const { facade, realtime, api, feedback } = setup();
+  realtime.emit.mockRejectedValueOnce(
+    new CallRefusedError('Un des participants est déjà en appel.'),
+  );
+  api.getActiveCall.mockReturnValue(of({ ...ringing, callId: 'theirs' }));
+  await facade.start('conversation', 'VOICE', 'Awa', null);
+  expect(facade.call()).toMatchObject({ callId: 'theirs', phase: 'INCOMING' });
+  expect(feedback.error).not.toHaveBeenCalled();
+});
+
+it('leaves a call placed from another tab where it is', async () => {
+  const { facade, api } = setup();
+  api.getActiveCall.mockReturnValue(of({ ...ringing, direction: 'OUTGOING' }));
+  await (facade as any).resynchronizeCall();
+  expect(facade.call()).toBeNull();
+});
+
+it('refuses the call when the person signs out while it rings', () => {
+  const { events, ending, realtime } = setup();
+  events.next({ type: 'call.incoming', signal: ringing });
+  ending.next();
+  expect(realtime.emit).toHaveBeenCalledWith('call.reject', expect.anything());
+});
+
+it('rings outside the consultation page and stays silent inside it', () => {
+  const { facade, events, audio } = setup();
+  const signal = { ...ringing, embeddedTeleconsultation: true };
+  events.next({ type: 'call.incoming', signal });
+  expect(facade.isEmbeddedVideoSession()).toBe(false);
+  expect(audio.playIncoming).toHaveBeenCalledOnce();
+  facade.teleconsultationOpen.set(true);
+  expect(facade.isEmbeddedVideoSession()).toBe(true);
+});
+
+it('keeps the microphone muted through a reload', async () => {
+  const { facade, api, tab } = setup();
+  tab.set('jokko.activeCallOwner', call.callId);
+  tab.set('jokko.activeCallMedia', JSON.stringify({ muted: true, camera: false }));
+  api.getActiveCall.mockReturnValue(of({ ...ringing, status: 'ACCEPTED' }));
+  const connect = join(facade);
+  await (facade as any).resynchronizeCall();
+  expect(connect).toHaveBeenCalledOnce();
+  expect(facade.isMuted()).toBe(true);
+  expect(facade.isCameraEnabled()).toBe(false);
+});
+
+it('hangs up when the other person never comes back', async () => {
+  vi.useFakeTimers();
+  const { facade, realtime, feedback } = setup();
+  const room = {
+    remoteParticipants: new Map(),
+    localParticipant: { trackPublications: new Map() },
+    removeAllListeners: vi.fn(),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+  };
+  (facade as any).callState.set({ ...call, counterpartName: 'Awa' });
+  (facade as any).room = room;
+  (facade as any).awaitCounterpart(room, 'COUNTERPART_DISCONNECTED');
+  expect(facade.lineStatus()?.text).toBe('Awa a perdu la connexion, on patiente…');
+  await vi.advanceTimersByTimeAsync(45_000);
+  expect(facade.call()).toBeNull();
+  expect(realtime.emit).toHaveBeenCalledWith('call.end', expect.anything());
+  expect(feedback.info).toHaveBeenCalledOnce();
+  vi.useRealTimers();
+});
+
+const talking = (facade: CallFacade, counterpart: object, microphone = vi.fn()) => {
+  const room = {
+    remoteParticipants: new Map([['them', counterpart]]),
+    localParticipant: { trackPublications: new Map(), setMicrophoneEnabled: microphone },
+    removeAllListeners: vi.fn(),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+  };
+  (facade as any).callState.set({ ...call, kind: 'VOICE', counterpartName: 'Awa' });
+  (facade as any).room = room;
+  return room;
+};
+
+it('keeps saying that nobody hears a blocked microphone until it works', async () => {
+  const { facade, feedback } = setup();
+  const microphone = vi
+    .fn()
+    .mockRejectedValueOnce(new DOMException('Permission denied', 'NotAllowedError'))
+    .mockResolvedValue(undefined);
+  const room = talking(facade, { isMicrophoneEnabled: true }, microphone);
+  await (facade as any).enableInitialMedia(room, 'VOICE');
+  expect(facade.isMuted()).toBe(true);
+  expect(facade.lineStatus()).toMatchObject({ icon: 'mic-off' });
+  expect(facade.lineStatus()?.text).toContain('on ne vous entend pas');
+  expect(feedback.error).toHaveBeenCalledWith(expect.stringContaining('sans micro'));
+  await facade.toggleMute();
+  expect(facade.isMuted()).toBe(false);
+  expect(facade.lineStatus()).toBeNull();
+});
+
+it('tells when the other microphone is off, but not while it is opening', () => {
+  vi.useFakeTimers();
+  const { facade } = setup();
+  const counterpart = { isMicrophoneEnabled: false };
+  const room = talking(facade, counterpart);
+  const follow = () => (facade as any).followCounterpartMicrophone(room);
+  follow();
+  expect(facade.lineStatus()).toBeNull();
+  vi.advanceTimersByTime(3_000);
+  expect(facade.lineStatus()?.text).toBe('Awa a coupé son micro');
+  counterpart.isMicrophoneEnabled = true;
+  follow();
+  expect(facade.lineStatus()).toBeNull();
+  vi.useRealTimers();
 });

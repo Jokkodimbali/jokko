@@ -21,8 +21,9 @@ export type JokkoStatusIcon = 'circle-check' | 'handshake' | 'more-horizontal' |
 
 export function reservationStatusLabel(status: string | null | undefined): string {
   switch (status) {
+    // Accepted but not paid yet: saying "confirmed" would hide the payment.
     case 'CONFIRMEE':
-      return 'Confirmée';
+      return 'À payer';
     case 'EN_ATTENTE':
       return 'En attente';
     case 'PAYEE_SEQUESTRE':
@@ -66,9 +67,6 @@ export function reservationStatusIcon(status: string | null | undefined): JokkoS
   switch (status) {
     case 'CONFIRMEE':
       return 'circle-check';
-    case 'PAYEE_SEQUESTRE':
-    case 'EN_COURS':
-      return 'more-horizontal';
     case 'LITIGE':
       return 'scale';
     default:

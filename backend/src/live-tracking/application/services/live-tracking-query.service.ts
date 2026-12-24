@@ -13,7 +13,10 @@ import {
 } from '../ports/live-tracking-repository.port';
 import { ProfessionalPresenceEntity } from '../../domain/entities/professional-presence.entity';
 import { TrackingRouteEstimatorService } from './tracking-route-estimator.service';
-import { resolveTrackingDestinationAddress } from './tracking-parcel-destination.helper';
+import {
+  resolveTrackingDestinationAddress,
+  resolveTrackingDestinationPoint,
+} from './tracking-parcel-destination.helper';
 
 @Injectable()
 export class LiveTrackingQueryService {
@@ -108,6 +111,7 @@ export class LiveTrackingQueryService {
     return this.routeEstimator.enrich(
       tracking,
       resolveTrackingDestinationAddress(context),
+      resolveTrackingDestinationPoint(context),
     );
   }
 }

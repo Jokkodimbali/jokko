@@ -333,6 +333,9 @@
                   <div class="appointment-row__actions">
                     <a
                       class="appointment-row__primary"
+                      [class.appointment-row__primary--pay]="
+                        scheduleItemActionLabel(item) === 'Payer'
+                      "
                       [routerLink]="item.route"
                       [queryParams]="item.queryParams"
                     >
@@ -423,8 +426,6 @@
       </section>
     </div>
   </div>
-
-  <app-footer />
   <app-refund-confirmation-dialog
     *ngIf="refundToConfirm() as appointment"
     [appointment]="appointment"

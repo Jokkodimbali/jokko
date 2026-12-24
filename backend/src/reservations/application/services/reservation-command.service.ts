@@ -55,6 +55,18 @@ import {
 import { PrismaService } from '../../../prisma/prisma.service';
 import { TeleconsultationDocumentService } from '../../../shared/media/teleconsultation-document.service';
 import { ReservationQueryService } from './reservation-query.service';
+import { DeliveryPricingService } from '../../../maps/application/delivery-pricing.service';
+import { extractAppointmentNoteValue } from '../../../live-tracking/application/services/tracking-parcel-destination.helper';
+import {
+  isParcelCodeValid,
+  parcelCode,
+  type ParcelCheckpoint,
+} from './parcel-code';
+
+const MIN_CONSULTATION_CALL_MS = 30_000;
+
+/** Read back by the web app: keep the wording. */
+const PARCEL_RETURNED_NOTE = "Colis retourne a l'expediteur.";
 
 @Injectable()
 export class ReservationCommandService extends ReservationAppService {
@@ -76,6 +88,7 @@ export class ReservationCommandService extends ReservationAppService {
     private readonly realtimeEvents: EventEmitter2,
     private readonly reservationQueryService: ReservationQueryService,
     private readonly config: ConfigService,
+    private readonly deliveryPricing: DeliveryPricingService,
   ) {
     super(reservationsRepository, professionalsRepository);
   }
@@ -103,6 +116,10 @@ export class ReservationCommandService extends ReservationAppService {
       command.professionnelId,
     );
     const service = await this.getServiceOrThrow(command.serviceId);
+    // New profiles start with unpriced services: nobody can pay a 0 F booking.
+    if (!(Number(service.prix) > 0)) {
+      throw appHttpException('RESERVATIONS_SERVICE_PRICE_MISSING');
+    }
     this.assertReceivingAddressKnown(
       professional,
       service,
@@ -163,7 +180,7 @@ export class ReservationCommandService extends ReservationAppService {
         dureeMinutes: command.dureeMinutes,
         notes: trimString(command.notes) ?? null,
         typeConsultation: command.typeConsultation ?? 'CONSULTATION',
-        prixConvenu: service.prix,
+        prixConvenu: await this.bookingPrice(service, command.notes),
       });
 
       const createdReservation = await this.reservationsRepository.save(
@@ -180,6 +197,59 @@ export class ReservationCommandService extends ReservationAppService {
       this.handleDomainError(error);
       throw error;
     }
+  }
+
+  /** What a parcel booking will cost, computed the way it will be billed. */
+  async quoteParcelDelivery(input: {
+    serviceId: string;
+    pickupAddress: string;
+    dropoffAddress: string;
+  }) {
+    const service = await this.getServiceOrThrow(input.serviceId);
+    if (service.modeDeplacement !== 'TRANSPORT_COLIS') {
+      throw appHttpException('VALIDATION_REQUEST_INVALID');
+    }
+    if (!(Number(service.prix) > 0)) {
+      throw appHttpException('RESERVATIONS_SERVICE_PRICE_MISSING');
+    }
+    return this.quoteParcel(
+      Number(service.prix),
+      input.pickupAddress,
+      input.dropoffAddress,
+    );
+  }
+
+  /** A parcel service is priced per kilometre; every other one has a flat price. */
+  private async bookingPrice(
+    service: { prix: number | string; modeDeplacement?: string | null },
+    notes: string | null | undefined,
+  ): Promise<number> {
+    if (service.modeDeplacement !== 'TRANSPORT_COLIS') {
+      return Number(service.prix);
+    }
+    const pickup = extractAppointmentNoteValue(notes ?? null, 'Depart colis');
+    const dropoff = extractAppointmentNoteValue(
+      notes ?? null,
+      'Arrivee destinataire',
+    );
+    if (!pickup || !dropoff) {
+      throw appHttpException('RESERVATIONS_PARCEL_ADDRESSES_REQUIRED');
+    }
+    const quote = await this.quoteParcel(Number(service.prix), pickup, dropoff);
+    return quote.amount;
+  }
+
+  private quoteParcel(
+    pricePerKm: number,
+    pickupAddress: string,
+    dropoffAddress: string,
+  ) {
+    return this.deliveryPricing.quote({
+      pickupAddress,
+      dropoffAddress,
+      pricePerKm,
+      minimumAmount: 500,
+    });
   }
 
   private async notifyNewReservation(
@@ -581,6 +651,11 @@ export class ReservationCommandService extends ReservationAppService {
     );
     await this.assertProfessionalOwnsReservation(requestUser, reservation);
     this.assertTeleconsultationCompletedBeforePrescription(reservation);
+    // Completing releases the money: a courier proves the hand-over first.
+    const returned = await this.isParcelReturn(reservation, command.parcelCode);
+    if (!returned) {
+      await this.assertParcelCode(reservation, 'DEPOT', command.parcelCode);
+    }
 
     try {
       const entity = ReservationEntity.reconstitute(reservation);
@@ -588,7 +663,9 @@ export class ReservationCommandService extends ReservationAppService {
       const updated = await this.reservationsRepository.update({
         ...entity.toView(),
         notes: this.mergeMedicalPrescriptionIntoNotes(
-          entity.notes,
+          returned
+            ? `${PARCEL_RETURNED_NOTE} ${entity.notes ?? ''}`
+            : entity.notes,
           command.prescription,
         ),
         ...this.medicalPrescriptionColumns(command.prescription),
@@ -611,7 +688,13 @@ export class ReservationCommandService extends ReservationAppService {
         updated.notes,
         service.nom,
       );
-      if (delivery) {
+      if (returned) {
+        await this.reservationClientNotificationService.notifyParcelReturned({
+          reservationId: updated.id,
+          clientId: updated.clientId,
+          professionalUserId: professional.utilisateur.id,
+        });
+      } else if (delivery) {
         for (const recipient of [
           { userId: updated.clientId, isTraveller: false },
           { userId: professional.utilisateur.id, isTraveller: true },
@@ -719,20 +802,38 @@ export class ReservationCommandService extends ReservationAppService {
       );
     }
 
-    const completedVideoCall = await this.prisma.appel.findFirst({
+    const videoCalls = await this.prisma.appel.findMany({
       where: {
-        conversation: { reservationId: reservation.id },
+        // One conversation per patient and doctor, attached to their first
+        // booking: match the people, the dates below pick this consultation.
+        conversation: {
+          clientId: reservation.clientId,
+          prestataireId: requestUser.sub,
+        },
         type: 'VIDEO',
         statut: 'TERMINE',
         accepteLe: { not: null },
-        sonneLe: { gte: reservation.misAJourLe },
+        // From the start of the consultation: later saves must not erase the call.
+        sonneLe: {
+          gte: reservation.prestationDemarreeLe ?? reservation.misAJourLe,
+        },
       },
       orderBy: { termineLe: 'desc' },
-      select: { id: true },
+      take: 20,
+      select: { accepteLe: true, termineLe: true },
     });
-    if (!completedVideoCall) {
+    // A call answered and dropped at once (no network, no video service) is not
+    // a consultation, and completing releases the money.
+    const consulted = videoCalls.some(
+      (call) =>
+        call.accepteLe !== null &&
+        call.termineLe !== null &&
+        call.termineLe.getTime() - call.accepteLe.getTime() >=
+          MIN_CONSULTATION_CALL_MS,
+    );
+    if (!consulted) {
       throw new BadRequestException(
-        "L'appel vidéo doit avoir été accepté et terminé avant de confirmer la fin de la téléconsultation.",
+        "L'appel vidéo avec le patient doit avoir eu lieu (au moins 30 secondes) avant de confirmer la fin de la téléconsultation.",
       );
     }
 
@@ -957,7 +1058,11 @@ export class ReservationCommandService extends ReservationAppService {
     }
   }
 
-  async startReservation(requestUser: AuthUser, reservationId: string) {
+  async startReservation(
+    requestUser: AuthUser,
+    reservationId: string,
+    parcelCodeInput?: string,
+  ) {
     this.assertProfessionalRole(requestUser.role);
     const reservation = await this.getAccessibleReservationOrThrow(
       requestUser,
@@ -969,14 +1074,13 @@ export class ReservationCommandService extends ReservationAppService {
     if (!isTeleconsultation) {
       await this.assertTravelerArrivedBeforeStart(requestUser, reservationId);
     }
+    await this.assertParcelCode(reservation, 'RETRAIT', parcelCodeInput);
 
     try {
       const entity = ReservationEntity.reconstitute(reservation);
       entity.startReservation();
       const updated = await this.reservationsRepository.update(entity.toView());
-      const isParcelTransport = this.isParcelTransportReservation(
-        reservation.notes,
-      );
+      const isParcelTransport = await this.isParcelReservation(reservation);
       if (!isTeleconsultation && !isParcelTransport) {
         await this.liveTrackingFacade.finalizeReservationTracking({
           reservationId: updated.id,
@@ -1076,6 +1180,127 @@ export class ReservationCommandService extends ReservationAppService {
       normalized?.includes('depart colis') &&
       normalized.includes('arrivee destinataire'),
     );
+  }
+
+  /** The codes a participant may show; the courier never receives them. */
+  async getParcelCodes(requestUser: AuthUser, reservationId: string) {
+    const reservation =
+      await this.reservationsRepository.findById(reservationId);
+    if (!reservation) throw appHttpException('RESERVATIONS_NOT_FOUND');
+
+    const isClient = reservation.clientId === requestUser.sub;
+    const isMerchant =
+      !isClient &&
+      (await this.isDeliveryMerchant(requestUser.sub, reservationId));
+    if (!isClient && !isMerchant) {
+      throw appHttpException('RESERVATIONS_FORBIDDEN_ROLE');
+    }
+    if (
+      !(await this.isParcelReservation(reservation)) ||
+      ['TERMINEE', 'ANNULEE', 'NO_SHOW'].includes(reservation.statut)
+    ) {
+      return { pickupCode: null, dropoffCode: null, returnCode: null };
+    }
+
+    const secret = this.parcelCodeSecret();
+    return {
+      pickupCode:
+        reservation.statut === 'EN_COURS'
+          ? null
+          : parcelCode(secret, reservationId, 'RETRAIT'),
+      // The shop only hands over: the drop-off code belongs to the client.
+      dropoffCode: isClient ? parcelCode(secret, reservationId, 'DEPOT') : null,
+      // Only once the courier holds the parcel, and never for a shop order:
+      // that one would be marked delivered.
+      returnCode:
+        isClient &&
+        reservation.statut === 'EN_COURS' &&
+        !(await this.hasDeliveryOrder(reservationId))
+          ? parcelCode(secret, reservationId, 'RETOUR')
+          : null,
+    };
+  }
+
+  private async hasDeliveryOrder(reservationId: string): Promise<boolean> {
+    const where = { reservationLivraisonId: reservationId };
+    const [pharmacyOrder, materialOrder] = await Promise.all([
+      this.prisma.commandePharmacie.findFirst({ where, select: { id: true } }),
+      this.prisma.commandeMateriel.findFirst({ where, select: { id: true } }),
+    ]);
+    return Boolean(pharmacyOrder || materialOrder);
+  }
+
+  /** The courier brought the parcel back and the sender gave the return code. */
+  private async isParcelReturn(
+    reservation: { id: string; serviceId: string; notes: string | null },
+    received: string | undefined,
+  ): Promise<boolean> {
+    if (!received?.trim()) return false;
+    if (!(await this.isParcelReservation(reservation))) return false;
+    const expected = parcelCode(
+      this.parcelCodeSecret(),
+      reservation.id,
+      'RETOUR',
+    );
+    return (
+      isParcelCodeValid(expected, received) &&
+      !(await this.hasDeliveryOrder(reservation.id))
+    );
+  }
+
+  private async isDeliveryMerchant(
+    userId: string,
+    reservationId: string,
+  ): Promise<boolean> {
+    const [pharmacyOrder, materialOrder] = await Promise.all([
+      this.prisma.commandePharmacie.findFirst({
+        where: {
+          reservationLivraisonId: reservationId,
+          pharmacie: { utilisateurId: userId },
+        },
+        select: { id: true },
+      }),
+      this.prisma.commandeMateriel.findFirst({
+        where: {
+          reservationLivraisonId: reservationId,
+          quincaillerie: { utilisateurId: userId },
+        },
+        select: { id: true },
+      }),
+    ]);
+    return Boolean(pharmacyOrder || materialOrder);
+  }
+
+  private async isParcelReservation(reservation: {
+    serviceId: string;
+    notes: string | null;
+  }): Promise<boolean> {
+    if (this.isParcelTransportReservation(reservation.notes)) return true;
+    const service = await this.getServiceOrThrow(reservation.serviceId);
+    return service.modeDeplacement === 'TRANSPORT_COLIS';
+  }
+
+  private parcelCodeSecret(): string {
+    return this.config.getOrThrow<string>('JWT_ACCESS_SECRET');
+  }
+
+  private async assertParcelCode(
+    reservation: { id: string; serviceId: string; notes: string | null },
+    checkpoint: ParcelCheckpoint,
+    received: string | undefined,
+  ): Promise<void> {
+    if (!(await this.isParcelReservation(reservation))) return;
+    if (!received?.trim()) {
+      throw appHttpException('RESERVATIONS_PARCEL_CODE_REQUIRED');
+    }
+    const expected = parcelCode(
+      this.parcelCodeSecret(),
+      reservation.id,
+      checkpoint,
+    );
+    if (!isParcelCodeValid(expected, received)) {
+      throw appHttpException('RESERVATIONS_PARCEL_CODE_INVALID');
+    }
   }
 
   private async assertTravelerArrivedBeforeStart(

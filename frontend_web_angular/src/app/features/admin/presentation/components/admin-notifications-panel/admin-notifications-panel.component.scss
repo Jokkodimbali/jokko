@@ -1,5 +1,5 @@
 .admin-notifications {
-  color: #342720;
+  color: var(--color-text);
   display: grid;
   gap: 22px;
 }
@@ -23,7 +23,7 @@
   margin: 0 0 6px;
 }
 .admin-notifications p {
-  color: #806b5e;
+  color: var(--color-muted);
   margin: 0;
 }
 .admin-notifications__grid {
@@ -54,7 +54,7 @@
 .admin-notifications textarea {
   border: 1px solid #ddcfc4;
   border-radius: 15px;
-  color: #342720;
+  color: var(--color-text);
   font: inherit;
   min-height: 48px;
   padding: 0 14px;
@@ -100,9 +100,9 @@
   font-size: 44px;
 }
 .admin-notifications__error {
-  background: #ffe1dd;
+  background: var(--color-danger-soft);
   border-radius: 15px;
-  color: #9c2926 !important;
+  color: var(--color-danger) !important;
   padding: 14px;
 }
 .admin-notifications__modal {
@@ -147,4 +147,17 @@
   .admin-notifications__grid {
     grid-template-columns: 1fr;
   }
+}
+
+.admin-notifications input,
+.admin-notifications select,
+.admin-notifications textarea {
+  background: #fff;
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 100%;
+}
+
+.admin-notifications header span {
+  flex: 0 0 auto;
 }

@@ -152,7 +152,7 @@ export abstract class BaseServiceTrackingScenario implements TrackingScenarioStr
   }
 
   providerIdleEyebrow(): string {
-    return this.isClientTraveler() ? 'Arrivée client attendue' : 'Arrivée client souhaitée';
+    return this.isClientTraveler() ? 'Arrivée client attendue' : 'Le client vous attend à';
   }
 
   providerIdleDescription(): string {

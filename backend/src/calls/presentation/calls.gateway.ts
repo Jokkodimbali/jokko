@@ -2,13 +2,19 @@ import {
   ConnectedSocket,
   MessageBody,
   OnGatewayConnection,
+  OnGatewayInit,
   OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
 import { ConfigService } from '@nestjs/config';
-import { Logger, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  HttpException,
+  Logger,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
 import type { AuthUser } from '../../auth/security/auth-user.type';
@@ -31,8 +37,12 @@ type CallSocketData = { user?: AuthUser };
     transform: true,
   }),
 )
-export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
-  private static readonly DISCONNECT_GRACE_MS = 70_000;
+export class CallsGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
+  private static readonly DISCONNECT_GRACE_MS = 30_000;
+  /** Someone calling who closes the app must not leave the other phone ringing. */
+  private static readonly CALLER_GONE_MS = 10_000;
   private readonly logger = new Logger(CallsGateway.name);
   private readonly disconnectTimers = new Map<
     string,
@@ -44,6 +54,28 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     private readonly config: ConfigService,
     private readonly calls: CallsService,
   ) {}
+
+  /** Disconnect timers are lost on restart: give everyone the same grace again. */
+  afterInit(): void {
+    const timer = setTimeout(() => {
+      void this.calls
+        .listUserIdsInActiveCalls()
+        .then(async (userIds) => {
+          for (const userId of userIds)
+            await this.finishCallIfUserStayedDisconnected(userId);
+        })
+        .catch((error: unknown) =>
+          this.logger.error('Failed to clean up calls after restart', error),
+        );
+    }, CallsGateway.DISCONNECT_GRACE_MS);
+    timer.unref?.();
+  }
+
+  private emitEnded(signal: CallSignal): void {
+    this.server
+      .to([`user:${signal.callerId}`, `user:${signal.recipientId}`])
+      .emit('call.ended', signal);
+  }
 
   async handleConnection(client: CallSocket): Promise<void> {
     const token =
@@ -62,9 +94,17 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       await this.calls.assertUserCanCall(user);
       this.cancelDisconnectCleanup(user.sub);
       await client.join(`user:${user.sub}`);
+      void this.tellCallerItRings(user).catch(() => undefined);
     } catch {
       client.disconnect();
     }
+  }
+
+  /** The person called was away: their phone only rings from now on. */
+  private async tellCallerItRings(user: AuthUser): Promise<void> {
+    const call = await this.calls.getActiveCall(user);
+    if (call?.status !== 'RINGING' || call.direction !== 'INCOMING') return;
+    this.server.to(`user:${call.callerId}`).emit('call.ringing', call);
   }
 
   handleDisconnect(client: CallSocket): void {
@@ -96,16 +136,17 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
         input.conversationId,
         input.callId,
         input.kind,
+        (abandoned) => this.emitEnded(abandoned),
       );
     } catch (error) {
-      this.logger.error(
-        `call.initiate failed for user ${user.sub}`,
-        error instanceof Error ? error.stack : String(error),
-      );
-      throw error;
+      return this.refusal(error, 'call.initiate', user);
     }
-    this.server.to(`user:${signal.recipientId}`).emit('call.incoming', signal);
-    return { ok: true, data: signal };
+    const recipient = `user:${signal.recipientId}`;
+    this.server.to(recipient).emit('call.incoming', signal);
+    // Nobody hears a phone that is not connected: the caller is told so.
+    const recipientOnline =
+      (await this.server.in(recipient).fetchSockets()).length > 0;
+    return { ok: true, data: { ...signal, recipientOnline } };
   }
 
   @SubscribeMessage('call.accept') accept(
@@ -140,22 +181,33 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     event: string,
     status: 'ACCEPTED' | 'REJECTED' | 'ENDED',
   ) {
-    const signal = await this.calls.transition(
-      this.requireUser(client),
-      input,
-      status,
-    );
+    const user = this.requireUser(client);
+    let signal: CallSignal;
+    try {
+      signal = await this.calls.transition(user, input, status);
+    } catch (error) {
+      return this.refusal(error, event, user);
+    }
     if (status === 'ACCEPTED') {
       this.server.to(`user:${signal.callerId}`).emit(event, signal);
-      client
-        .to(`user:${this.requireUser(client).sub}`)
-        .emit('call.answered-elsewhere', signal);
+      client.to(`user:${user.sub}`).emit('call.answered-elsewhere', signal);
       return { ok: true, data: signal };
     }
     this.server
       .to([`user:${signal.callerId}`, `user:${signal.recipientId}`])
       .emit(event, signal);
     return { ok: true, data: signal };
+  }
+
+  /** Every request is answered: without it, the phone waits for a timeout. */
+  private refusal(error: unknown, action: string, user: AuthUser) {
+    if (error instanceof HttpException)
+      return { ok: false, message: error.message };
+    this.logger.error(
+      `${action} failed for user ${user.sub}`,
+      error instanceof Error ? error.stack : String(error),
+    );
+    return { ok: false };
   }
 
   private requireUser(client: CallSocket): AuthUser {
@@ -169,12 +221,21 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private scheduleDisconnectCleanup(userId: string): void {
     this.cancelDisconnectCleanup(userId);
-    const timer = setTimeout(() => {
-      this.disconnectTimers.delete(userId);
-      void this.finishCallIfUserStayedDisconnected(userId);
-    }, CallsGateway.DISCONNECT_GRACE_MS);
-    timer.unref?.();
-    this.disconnectTimers.set(userId, timer);
+    const arm = (delay: number, run: () => void): void => {
+      const timer = setTimeout(run, delay);
+      timer.unref?.();
+      this.disconnectTimers.set(userId, timer);
+    };
+    arm(CallsGateway.CALLER_GONE_MS, () => {
+      arm(
+        CallsGateway.DISCONNECT_GRACE_MS - CallsGateway.CALLER_GONE_MS,
+        () => {
+          this.disconnectTimers.delete(userId);
+          void this.finishCallIfUserStayedDisconnected(userId);
+        },
+      );
+      void this.finishCallIfUserStayedDisconnected(userId, true);
+    });
   }
 
   private cancelDisconnectCleanup(userId: string): void {
@@ -185,15 +246,16 @@ export class CallsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   private async finishCallIfUserStayedDisconnected(
     userId: string,
+    onlyOwnRinging = false,
   ): Promise<void> {
     try {
       const sockets = await this.server.in(`user:${userId}`).fetchSockets();
       if (sockets.length > 0) return;
-      const signal = await this.calls.endActiveCallForDisconnectedUser(userId);
-      if (!signal) return;
-      this.server
-        .to([`user:${signal.callerId}`, `user:${signal.recipientId}`])
-        .emit('call.ended', signal);
+      const signal = await this.calls.endActiveCallForDisconnectedUser(
+        userId,
+        onlyOwnRinging,
+      );
+      if (signal) this.emitEnded(signal);
     } catch (error) {
       this.logger.error(
         `Failed to clean up disconnected call for user ${userId}`,

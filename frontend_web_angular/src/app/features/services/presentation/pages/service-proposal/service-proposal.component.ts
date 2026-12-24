@@ -68,6 +68,7 @@ import {
   ParcelDraft,
   ServiceProposalParcelService,
 } from './service-proposal-parcel.service';
+import { AppointmentsService } from '../../../../appointments/data-access/appointments.service';
 import { ServiceProposalPricingViewService } from './service-proposal-pricing-view.service';
 import {
   PaymentMethod,
@@ -193,6 +194,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   private readonly formatter = inject(ServiceProposalFormatService);
   private readonly materialQuoteMapper = inject(ServiceProposalMaterialQuoteService);
   private readonly parcelService = inject(ServiceProposalParcelService);
+  private readonly appointmentsService = inject(AppointmentsService);
   private readonly reservationBuilder = inject(ServiceProposalReservationBuilderService);
   private readonly proposalState = inject(ServiceProposalStateService);
   private readonly proposalUi = inject(ServiceProposalUiService);
@@ -225,7 +227,17 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     }
     return 1;
   });
-  protected readonly journeySteps = computed(() => appointmentJourneySteps(this.journeyStep()));
+  protected readonly journeySteps = computed(() =>
+    appointmentJourneySteps(
+      this.journeyStep(),
+      this.isParcelDeliveryService() ? 'Suivi du colis' : undefined,
+    ),
+  );
+  /** Prefills the sender or recipient when it is the person booking. */
+  protected readonly selfContact = computed(() => {
+    const user = this.authSession.currentUser();
+    return user?.name && user.phoneNumber ? { name: user.name, phone: user.phoneNumber } : null;
+  });
   protected readonly journeyProgress = computed(() =>
     appointmentJourneyProgress(this.journeyStep()),
   );
@@ -280,6 +292,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   private readonly parcelPickupCoordinate = signal<MapCoordinate | null>(null);
   private readonly parcelDropoffCoordinate = signal<MapCoordinate | null>(null);
   protected readonly parcelDistanceMeters = signal<number | null>(null);
+  private readonly parcelQuotedAmount = signal(0);
   protected readonly isParcelPriceLoading = signal(false);
   protected readonly parcelPriceError = signal<string | null>(null);
   private readonly clientDefaultAddress = signal('');
@@ -340,13 +353,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const price = Math.trunc(Number(this.currentService()?.prix ?? 0));
     return Number.isFinite(price) && price > 0 ? price : 0;
   });
-  protected readonly parcelComputedPrice = computed(() => {
-    const distanceMeters = this.parcelDistanceMeters();
-    const pricePerKm = this.parcelPricePerKm();
-    if (!distanceMeters || distanceMeters <= 0 || pricePerKm <= 0) return 0;
-
-    return Math.max(500, Math.round((distanceMeters / 1000) * pricePerKm));
-  });
+  protected readonly parcelComputedPrice = computed(() => this.parcelQuotedAmount());
   protected readonly fairServiceAmount = computed(() => {
     if (this.customServiceName()) {
       return 0;
@@ -731,6 +738,12 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     return (label || 'Prix équitable du service').trim().replace(/^[+-]\s*/, '');
   }
 
+  protected readonly bookingHeading = computed(() =>
+    (this.negotiationId || this.pendingProposal()) && !this.providerProposalFinalized()
+      ? 'Négociation'
+      : 'Réservation finale',
+  );
+
   protected shortOfferName(name: string | null | undefined): string {
     return (name || '').trim().split(/\s+/)[0] || 'prestataire';
   }
@@ -788,6 +801,11 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     const slot = this.availabilitySlots().find((item) => item.dateHeure === selectedIso);
     return slot?.label || 'Heure à choisir';
   });
+  protected readonly scheduleLabel = computed(() =>
+    this.appointmentDate()
+      ? `${this.formattedDate()} à ${this.selectedSlotLabel()}`
+      : 'Choisir une date et une heure',
+  );
   protected readonly availabilityLabel = computed(() => {
     if (this.isLoadingAvailabilitySlots()) {
       return 'Chargement des heures du prestataire…';
@@ -797,8 +815,20 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       return 'Vérification du créneau sélectionné…';
     }
 
+    if (!this.appointmentDay()) {
+      return 'Choisissez d’abord une date.';
+    }
+
     if (this.availabilitySlots().length === 0) {
       return 'Aucun créneau disponible pour cette date.';
+    }
+
+    if (this.appointmentDay() < this.minAppointmentDay()) {
+      return 'Cette date est passée. Choisissez un autre jour.';
+    }
+
+    if (this.availabilitySlots().every((slot) => !slot.available)) {
+      return 'Aucun créneau libre à cette date. Choisissez un autre jour.';
     }
 
     const status = this.availabilityStatus();
@@ -849,6 +879,12 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   protected selectPayment(method: PaymentMethod): void {
     this.selectedPayment.set(method);
   }
+
+  protected readonly offerRangeError = computed(() => {
+    const amount = this.offerAmount();
+    if (amount <= 0 || (amount >= 500 && amount <= 10_000_000)) return '';
+    return 'Le montant doit être entre 500 et 10 000 000 FCFA.';
+  });
 
   protected updateOfferAmount(value: number | string): void {
     const amount = Number(String(value).replace(/[^\d]/g, ''));
@@ -1155,6 +1191,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     this.customOfferTouched.set(false);
     this.selectedServiceId.set(service.id);
     if (service.modeDeplacement === 'TRANSPORT_COLIS') {
+      this.ensureFirstParcel();
       this.offerAmount.set(this.parcelComputedPrice());
       this.refreshParcelDeliveryPriceEstimate();
     } else {
@@ -1563,6 +1600,13 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
     this.clearClientDetailsErrors('parcels');
   }
 
+  /** One parcel is the usual case: its line is there without asking. */
+  private ensureFirstParcel(): void {
+    if (this.parcels().length === 0) {
+      this.parcels.set([this.parcelService.createParcelDraft(1, this.usedParcelNumbers)]);
+    }
+  }
+
   protected removeParcel(parcelId: string): void {
     this.parcels.update((parcels) => parcels.filter((parcel) => parcel.id !== parcelId));
     this.clearClientDetailsErrors('parcels');
@@ -1868,6 +1912,9 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   }
 
   protected submitProposal(): void {
+    // A second tap while the first request is running would create a duplicate.
+    if (this.isSubmitting()) return;
+
     const service = this.customServiceName()
       ? this.customNegotiationService()
       : this.currentService();
@@ -2529,12 +2576,14 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
           }
           if (service && !restoredDraft) {
             if (service.modeDeplacement === 'TRANSPORT_COLIS') {
+              this.ensureFirstParcel();
               this.offerAmount.set(this.parcelComputedPrice());
               this.refreshParcelDeliveryPriceEstimate();
             } else {
               this.offerAmount.set(service.prix ?? 0);
             }
           } else if (service?.modeDeplacement === 'TRANSPORT_COLIS') {
+            this.ensureFirstParcel();
             this.refreshParcelDeliveryPriceEstimate();
           }
           this.draftPersistenceReady.set(!this.isProviderProposalMode);
@@ -3121,15 +3170,14 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       return null;
     }
 
+    // A fixed parcel tariff is a price per kilometre: the amount is the quote.
     const amount =
       !this.customServiceName() && service.typePrix === 'FIXE'
-        ? Math.trunc(Number(service.prix))
+        ? this.isParcelDeliveryService()
+          ? this.parcelComputedPrice()
+          : Math.trunc(Number(service.prix))
         : Math.trunc(Number(this.offerAmount()));
-    if (
-      this.isParcelDeliveryService() &&
-      service.typePrix === 'NEGOCIABLE' &&
-      (!Number.isFinite(amount) || amount <= 0)
-    ) {
+    if (this.isParcelDeliveryService() && (!Number.isFinite(amount) || amount <= 0)) {
       this.feedback.info(
         "Choisissez l'adresse de retrait et l'adresse de dépôt sur la carte pour calculer le prix de livraison.",
       );
@@ -3313,13 +3361,15 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
       return;
     }
 
-    const pickup = this.parcelPickupCoordinate();
-    const dropoff = this.parcelDropoffCoordinate();
+    const pickup = this.parcelPickupAddress().trim();
+    const dropoff = this.parcelDropoffAddress().trim();
+    const serviceId = this.currentService()?.id;
     const pricePerKm = this.parcelPricePerKm();
     const requestId = ++this.parcelPriceRequestId;
 
-    if (!pickup || !dropoff || pricePerKm <= 0) {
+    if (!serviceId || pickup.length < 5 || dropoff.length < 5 || pricePerKm <= 0) {
       this.parcelDistanceMeters.set(null);
+      this.parcelQuotedAmount.set(0);
       this.isParcelPriceLoading.set(false);
       this.parcelPriceError.set(
         pricePerKm <= 0
@@ -3334,25 +3384,21 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
 
     this.isParcelPriceLoading.set(true);
     this.parcelPriceError.set(null);
-    this.mapsApi
-      .computeRoutes({ origin: pickup, destination: dropoff })
-      .pipe(catchError(() => of([])))
-      .subscribe((routes) => {
+    // The server computes it: what is shown is what will be billed.
+    this.appointmentsService
+      .quoteParcelDelivery({ serviceId, pickupAddress: pickup, dropoffAddress: dropoff })
+      .pipe(catchError(() => of(null)))
+      .subscribe((quote) => {
         if (requestId !== this.parcelPriceRequestId) {
           return;
         }
 
-        const routeDistance = routes.find(
-          (route) => Number(route.distanceMeters) > 0,
-        )?.distanceMeters;
-        const distanceMeters =
-          typeof routeDistance === 'number' && routeDistance > 0
-            ? routeDistance
-            : this.parcelService.estimateRoadDistanceMeters(pickup, dropoff);
-
-        this.parcelDistanceMeters.set(distanceMeters);
         this.isParcelPriceLoading.set(false);
-        this.parcelPriceError.set(null);
+        this.parcelDistanceMeters.set(quote ? quote.distanceKm * 1000 : null);
+        this.parcelQuotedAmount.set(quote?.amount ?? 0);
+        this.parcelPriceError.set(
+          quote ? null : 'Impossible de calculer le prix. Précisez les deux adresses.',
+        );
         if (!this.isProviderProposalMode) {
           this.offerAmount.set(this.parcelComputedPrice());
         }
@@ -3423,6 +3469,7 @@ export class ServiceProposalComponent implements OnDestroy, OnInit {
   private resetParcelDeliveryPricing(): void {
     this.parcelPriceRequestId += 1;
     this.parcelDistanceMeters.set(null);
+    this.parcelQuotedAmount.set(0);
     this.isParcelPriceLoading.set(false);
     this.parcelPriceError.set(null);
   }

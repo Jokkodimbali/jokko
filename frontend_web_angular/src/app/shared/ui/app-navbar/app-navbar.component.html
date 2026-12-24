@@ -12,72 +12,44 @@
   <!-- Desktop Navigation -->
   <nav class="app-navbar__nav" aria-label="Navigation principale">
     <div class="app-navbar__nav-tabs">
-    <a
-      *ngFor="let item of navItems(); let index = index"
-      [style.--nav-motion-index]="index"
-      class="app-navbar__nav-item"
-      [class.app-navbar__nav-item--active]="isNavItemActive(item)"
-      [class.app-navbar__nav-item--clients]="isProfessional() && item.section === 'negotiations'"
-      [class.app-navbar__nav-item--services]="isProfessional() && item.section === 'consultation'"
-      [routerLink]="item.route"
-      [queryParams]="item.section ? (item.view ? { section: item.section, view: item.view } : { section: item.section }) : null"
-      [attr.aria-label]="item.label"
-      [title]="item.label"
-    >
-      <lucide-icon [name]="item.icon" [size]="isProfessional() ? 26 : 24" [strokeWidth]="2.6"></lucide-icon>
-      <span>{{ item.label }}</span>
-      <b *ngIf="navItemBadgeLabel(item)" class="app-navbar__nav-badge">{{
-        navItemBadgeLabel(item)
-      }}</b>
-    </a>
-    </div>
-    <div
-      class="app-navbar__info-menu"
-      [style.--nav-motion-index]="navItems().length"
-      (mouseenter)="openInfoMenu()"
-      (mouseleave)="scheduleCloseInfoMenu()"
-    >
-      <button
-        type="button"
-        class="app-navbar__nav-item app-navbar__nav-item--button"
-        [class.app-navbar__nav-item--active]="isInfoActive() || isInfoMenuOpen()"
-        [attr.aria-expanded]="isInfoMenuOpen()"
-        aria-haspopup="menu"
-        aria-label="Informations"
-        (click)="toggleInfoMenu()"
+      <a
+        *ngFor="let item of navItems(); let index = index"
+        [style.--nav-motion-index]="index"
+        class="app-navbar__nav-item"
+        [class.app-navbar__nav-item--active]="isNavItemActive(item)"
+        [class.app-navbar__nav-item--clients]="isProfessional() && item.section === 'negotiations'"
+        [class.app-navbar__nav-item--services]="isProfessional() && item.section === 'consultation'"
+        [routerLink]="item.route"
+        [queryParams]="
+          item.section
+            ? item.view
+              ? { section: item.section, view: item.view }
+              : { section: item.section }
+            : null
+        "
+        [attr.aria-label]="item.label"
+        [title]="item.label"
       >
-        <lucide-icon name="building-2" [size]="isProfessional() ? 20 : 24" [strokeWidth]="2.5"></lucide-icon>
-        <span>Infos</span>
-        <lucide-icon name="chevron-down" [size]="isProfessional() ? 16 : 17" [strokeWidth]="2.8"></lucide-icon>
-      </button>
-
-      <section *ngIf="isInfoMenuOpen()" class="app-navbar__info-dropdown" role="menu">
-        <a
-          *ngFor="let item of infoNavItems()"
-          class="app-navbar__info-dropdown-item"
-          [class.app-navbar__info-dropdown-item--active]="isActive(item.route)"
-          [routerLink]="item.route"
-          [fragment]="item.fragment"
-          role="menuitem"
-          (click)="closeInfoMenu()"
-        >
-          <span>
-            <lucide-icon [name]="item.icon" size="19" [strokeWidth]="2.4"></lucide-icon>
-          </span>
-          <strong>{{ item.label }}</strong>
-          <small>{{ item.description }}</small>
-        </a>
-      </section>
+        <lucide-icon
+          [name]="item.icon"
+          [size]="isProfessional() ? 26 : 24"
+          [strokeWidth]="2.6"
+        ></lucide-icon>
+        <span>{{ item.label }}</span>
+        <b *ngIf="navItemBadgeLabel(item)" class="app-navbar__nav-badge">{{
+          navItemBadgeLabel(item)
+        }}</b>
+      </a>
     </div>
   </nav>
 
   <!-- Desktop Profile Dropdown Backdrop -->
   <button
-    *ngIf="isMenuOpen() || isNotificationsOpen() || isInfoMenuOpen()"
+    *ngIf="isMenuOpen() || isNotificationsOpen()"
     type="button"
     class="app-navbar__blur-backdrop"
     aria-label="Fermer les menus"
-    (click)="closeProfileMenu(); closeNotificationsMenu(); closeInfoMenu()"
+    (click)="closeProfileMenu(); closeNotificationsMenu()"
   ></button>
 
   <!-- Desktop Actions -->
@@ -106,16 +78,25 @@
           class="app-navbar__notification"
           [class.app-navbar__notification--open]="isNotificationsOpen()"
           [class.app-navbar__notification--featured]="!!featuredNotification()"
-          [class.app-navbar__notification--incoming-call]="featuredNotification()?.type === 'APPEL_ENTRANT'"
-          [class.app-navbar__notification--entering]="!!featuredNotification() && notificationAnimationPhase() === 'entering'"
-          [class.app-navbar__notification--leaving]="!!featuredNotification() && notificationAnimationPhase() === 'leaving'"
+          [class.app-navbar__notification--incoming-call]="
+            featuredNotification()?.type === 'APPEL_ENTRANT'
+          "
+          [class.app-navbar__notification--entering]="
+            !!featuredNotification() && notificationAnimationPhase() === 'entering'
+          "
+          [class.app-navbar__notification--leaving]="
+            !!featuredNotification() && notificationAnimationPhase() === 'leaving'
+          "
           aria-label="Ouvrir les notifications"
           [attr.aria-expanded]="isNotificationsOpen()"
           aria-haspopup="menu"
           (click)="activateNotificationButton()"
         >
           <ng-container *ngIf="featuredNotification() as notification; else desktopBellOnly">
-            <i *ngIf="notificationAvatarUrl(notification) || notificationActorName(notification)" class="app-navbar__notification-avatar">
+            <i
+              *ngIf="notificationAvatarUrl(notification) || notificationActorName(notification)"
+              class="app-navbar__notification-avatar"
+            >
               <img
                 *ngIf="notificationAvatarUrl(notification) as avatar; else desktopNotificationIcon"
                 [src]="avatar"
@@ -128,13 +109,36 @@
               </ng-template>
             </i>
             <span class="app-navbar__notification-copy" appNotificationFitText>
-              <strong class="app-navbar__notification-heading" [title]="notificationTitle(notification)">
-                <lucide-icon [name]="notificationIcon(notification)" size="14" aria-hidden="true"></lucide-icon>
+              <strong
+                class="app-navbar__notification-heading"
+                [title]="notificationTitle(notification)"
+              >
+                <lucide-icon
+                  [name]="notificationIcon(notification)"
+                  size="14"
+                  aria-hidden="true"
+                ></lucide-icon>
                 @if (notificationWalletAmount(notification); as amount) {
-                  <span>{{ notificationWalletTitlePrefix(notification) }} <b class="app-navbar__notification-wallet-amount" [class.app-navbar__notification-wallet-amount--credit]="notificationWalletAmountTone(notification) === 'credit'" [class.app-navbar__notification-wallet-amount--debit]="notificationWalletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
-                } @else { <span>{{ notificationTitle(notification) }}</span> }
+                  <span
+                    >{{ notificationWalletTitlePrefix(notification) }}
+                    <b
+                      class="app-navbar__notification-wallet-amount"
+                      [class.app-navbar__notification-wallet-amount--credit]="
+                        notificationWalletAmountTone(notification) === 'credit'
+                      "
+                      [class.app-navbar__notification-wallet-amount--debit]="
+                        notificationWalletAmountTone(notification) === 'debit'
+                      "
+                      >{{ amount }}</b
+                    ></span
+                  >
+                } @else {
+                  <span>{{ notificationTitle(notification) }}</span>
+                }
               </strong>
-              <small [title]="notificationSubtitle(notification)">{{ notificationSubtitle(notification) }}</small>
+              <small [title]="notificationSubtitle(notification)">{{
+                notificationSubtitle(notification)
+              }}</small>
             </span>
             <i class="app-navbar__notification-bell">
               <lucide-icon name="bell" size="21" [strokeWidth]="2.5"></lucide-icon>
@@ -185,27 +189,68 @@
             (click)="openNotification(notification)"
           >
             <i class="app-navbar__notification-item-avatar" aria-hidden="true">
-              <img *ngIf="notificationAvatarUrl(notification) as avatar; else desktopMenuAvatarFallback"
-                [src]="avatar" alt="" referrerpolicy="no-referrer" (error)="hideNotificationAvatar(notification)" />
+              <img
+                *ngIf="
+                  notificationAvatarUrl(notification) as avatar;
+                  else desktopMenuAvatarFallback
+                "
+                [src]="avatar"
+                alt=""
+                referrerpolicy="no-referrer"
+                (error)="hideNotificationAvatar(notification)"
+              />
               <ng-template #desktopMenuAvatarFallback>
-                <b *ngIf="notificationActorName(notification); else desktopMenuEventIcon">{{ notificationActorInitials(notification) }}</b>
+                <b *ngIf="notificationActorName(notification); else desktopMenuEventIcon">{{
+                  notificationActorInitials(notification)
+                }}</b>
                 <ng-template #desktopMenuEventIcon>
-                  <lucide-icon [name]="notificationIcon(notification)" size="19" [strokeWidth]="2.2"></lucide-icon>
+                  <lucide-icon
+                    [name]="notificationIcon(notification)"
+                    size="19"
+                    [strokeWidth]="2.2"
+                  ></lucide-icon>
                 </ng-template>
               </ng-template>
             </i>
             <span>
-              <strong class="app-navbar__notification-heading" [title]="notificationTitle(notification)">
-                <lucide-icon [name]="notificationIcon(notification)" size="14" aria-hidden="true"></lucide-icon>
+              <strong
+                class="app-navbar__notification-heading"
+                [title]="notificationTitle(notification)"
+              >
+                <lucide-icon
+                  [name]="notificationIcon(notification)"
+                  size="14"
+                  aria-hidden="true"
+                ></lucide-icon>
                 @if (notificationWalletAmount(notification); as amount) {
-                  <span>{{ notificationWalletTitlePrefix(notification) }} <b class="app-navbar__notification-wallet-amount" [class.app-navbar__notification-wallet-amount--credit]="notificationWalletAmountTone(notification) === 'credit'" [class.app-navbar__notification-wallet-amount--debit]="notificationWalletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
-                } @else { <span>{{ notificationTitle(notification) }}</span> }
+                  <span
+                    >{{ notificationWalletTitlePrefix(notification) }}
+                    <b
+                      class="app-navbar__notification-wallet-amount"
+                      [class.app-navbar__notification-wallet-amount--credit]="
+                        notificationWalletAmountTone(notification) === 'credit'
+                      "
+                      [class.app-navbar__notification-wallet-amount--debit]="
+                        notificationWalletAmountTone(notification) === 'debit'
+                      "
+                      >{{ amount }}</b
+                    ></span
+                  >
+                } @else {
+                  <span>{{ notificationTitle(notification) }}</span>
+                }
               </strong>
-              <small [title]="notificationSubtitle(notification)">{{ notificationSubtitle(notification) }}</small>
+              <small [title]="notificationSubtitle(notification)">{{
+                notificationSubtitle(notification)
+              }}</small>
               <time *ngIf="notificationDate(notification)">{{
                 notificationDate(notification) | date: 'd MMM, HH:mm'
               }}</time>
-              <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay">Payer</em>
+              <em
+                *ngIf="notificationNeedsPayment(notification)"
+                class="app-navbar__notification-pay"
+                >Payer</em
+              >
             </span>
           </button>
         </section>
@@ -257,17 +302,17 @@
         </button>
 
         @if (!isProfessional()) {
-        <a
-          routerLink="/favorites"
-          class="app-navbar__dropdown-item"
-          role="menuitem"
-          (click)="closeProfileMenu()"
-        >
-          <span class="app-navbar__dropdown-icon">
-            <lucide-icon name="heart" size="19" [strokeWidth]="2.2"></lucide-icon>
-          </span>
-          <span>Mes favoris</span>
-        </a>
+          <a
+            routerLink="/favorites"
+            class="app-navbar__dropdown-item"
+            role="menuitem"
+            (click)="closeProfileMenu()"
+          >
+            <span class="app-navbar__dropdown-icon">
+              <lucide-icon name="heart" size="19" [strokeWidth]="2.2"></lucide-icon>
+            </span>
+            <span>Mes favoris</span>
+          </a>
         }
         <a
           routerLink="/notifications"
@@ -364,20 +409,27 @@
     class="app-navbar__notification app-navbar__notification--mobile"
     [class.app-navbar__notification--open]="isNotificationsOpen()"
     [class.app-navbar__notification--featured]="!!featuredNotification()"
-          [class.app-navbar__notification--entering]="!!featuredNotification() && notificationAnimationPhase() === 'entering'"
-          [class.app-navbar__notification--leaving]="!!featuredNotification() && notificationAnimationPhase() === 'leaving'"
+    [class.app-navbar__notification--entering]="
+      !!featuredNotification() && notificationAnimationPhase() === 'entering'
+    "
+    [class.app-navbar__notification--leaving]="
+      !!featuredNotification() && notificationAnimationPhase() === 'leaving'
+    "
     aria-label="Ouvrir les notifications"
     [attr.aria-expanded]="isNotificationsOpen()"
     aria-haspopup="menu"
     (click)="activateNotificationButton()"
   >
     <ng-container *ngIf="featuredNotification() as notification; else mobileBellOnly">
-      <i *ngIf="notificationAvatarUrl(notification) || notificationActorName(notification)" class="app-navbar__notification-avatar">
+      <i
+        *ngIf="notificationAvatarUrl(notification) || notificationActorName(notification)"
+        class="app-navbar__notification-avatar"
+      >
         <img
           *ngIf="notificationAvatarUrl(notification) as avatar; else mobileNotificationIcon"
           [src]="avatar"
-                referrerpolicy="no-referrer"
-                (error)="hideNotificationAvatar(notification)"
+          referrerpolicy="no-referrer"
+          (error)="hideNotificationAvatar(notification)"
           alt=""
         />
         <ng-template #mobileNotificationIcon>
@@ -386,12 +438,32 @@
       </i>
       <span class="app-navbar__notification-copy" appNotificationFitText>
         <strong class="app-navbar__notification-heading" [title]="notificationTitle(notification)">
-          <lucide-icon [name]="notificationIcon(notification)" size="14" aria-hidden="true"></lucide-icon>
+          <lucide-icon
+            [name]="notificationIcon(notification)"
+            size="14"
+            aria-hidden="true"
+          ></lucide-icon>
           @if (notificationWalletAmount(notification); as amount) {
-            <span>{{ notificationWalletTitlePrefix(notification) }} <b class="app-navbar__notification-wallet-amount" [class.app-navbar__notification-wallet-amount--credit]="notificationWalletAmountTone(notification) === 'credit'" [class.app-navbar__notification-wallet-amount--debit]="notificationWalletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
-          } @else { <span>{{ notificationTitle(notification) }}</span> }
-              </strong>
-              <small [title]="notificationSubtitle(notification)">{{ notificationSubtitle(notification) }}</small>
+            <span
+              >{{ notificationWalletTitlePrefix(notification) }}
+              <b
+                class="app-navbar__notification-wallet-amount"
+                [class.app-navbar__notification-wallet-amount--credit]="
+                  notificationWalletAmountTone(notification) === 'credit'
+                "
+                [class.app-navbar__notification-wallet-amount--debit]="
+                  notificationWalletAmountTone(notification) === 'debit'
+                "
+                >{{ amount }}</b
+              ></span
+            >
+          } @else {
+            <span>{{ notificationTitle(notification) }}</span>
+          }
+        </strong>
+        <small [title]="notificationSubtitle(notification)">{{
+          notificationSubtitle(notification)
+        }}</small>
       </span>
       <i class="app-navbar__notification-bell">
         <lucide-icon name="bell" size="20" [strokeWidth]="2.5"></lucide-icon>
@@ -440,27 +512,60 @@
       (click)="openNotification(notification)"
     >
       <i class="app-navbar__notification-item-avatar" aria-hidden="true">
-              <img *ngIf="notificationAvatarUrl(notification) as avatar; else mobileMenuAvatarFallback"
-                [src]="avatar" alt="" referrerpolicy="no-referrer" (error)="hideNotificationAvatar(notification)" />
-              <ng-template #mobileMenuAvatarFallback>
-                <b *ngIf="notificationActorName(notification); else mobileMenuEventIcon">{{ notificationActorInitials(notification) }}</b>
-                <ng-template #mobileMenuEventIcon>
-                  <lucide-icon [name]="notificationIcon(notification)" size="19" [strokeWidth]="2.2"></lucide-icon>
-                </ng-template>
-              </ng-template>
-            </i>
+        <img
+          *ngIf="notificationAvatarUrl(notification) as avatar; else mobileMenuAvatarFallback"
+          [src]="avatar"
+          alt=""
+          referrerpolicy="no-referrer"
+          (error)="hideNotificationAvatar(notification)"
+        />
+        <ng-template #mobileMenuAvatarFallback>
+          <b *ngIf="notificationActorName(notification); else mobileMenuEventIcon">{{
+            notificationActorInitials(notification)
+          }}</b>
+          <ng-template #mobileMenuEventIcon>
+            <lucide-icon
+              [name]="notificationIcon(notification)"
+              size="19"
+              [strokeWidth]="2.2"
+            ></lucide-icon>
+          </ng-template>
+        </ng-template>
+      </i>
       <span>
         <strong class="app-navbar__notification-heading" [title]="notificationTitle(notification)">
-          <lucide-icon [name]="notificationIcon(notification)" size="14" aria-hidden="true"></lucide-icon>
+          <lucide-icon
+            [name]="notificationIcon(notification)"
+            size="14"
+            aria-hidden="true"
+          ></lucide-icon>
           @if (notificationWalletAmount(notification); as amount) {
-            <span>{{ notificationWalletTitlePrefix(notification) }} <b class="app-navbar__notification-wallet-amount" [class.app-navbar__notification-wallet-amount--credit]="notificationWalletAmountTone(notification) === 'credit'" [class.app-navbar__notification-wallet-amount--debit]="notificationWalletAmountTone(notification) === 'debit'">{{ amount }}</b></span>
-          } @else { <span>{{ notificationTitle(notification) }}</span> }
-              </strong>
-              <small [title]="notificationSubtitle(notification)">{{ notificationSubtitle(notification) }}</small>
+            <span
+              >{{ notificationWalletTitlePrefix(notification) }}
+              <b
+                class="app-navbar__notification-wallet-amount"
+                [class.app-navbar__notification-wallet-amount--credit]="
+                  notificationWalletAmountTone(notification) === 'credit'
+                "
+                [class.app-navbar__notification-wallet-amount--debit]="
+                  notificationWalletAmountTone(notification) === 'debit'
+                "
+                >{{ amount }}</b
+              ></span
+            >
+          } @else {
+            <span>{{ notificationTitle(notification) }}</span>
+          }
+        </strong>
+        <small [title]="notificationSubtitle(notification)">{{
+          notificationSubtitle(notification)
+        }}</small>
         <time *ngIf="notificationDate(notification)">{{
           notificationDate(notification) | date: 'd MMM, HH:mm'
         }}</time>
-              <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay">Payer</em>
+        <em *ngIf="notificationNeedsPayment(notification)" class="app-navbar__notification-pay"
+          >Payer</em
+        >
       </span>
     </button>
   </section>
@@ -514,76 +619,144 @@
           </span>
         </div>
 
-        <nav class="app-navbar__mobile-shortcuts" aria-label="Raccourcis du compte">
-          @if (!isProfessional()) {
-          <a routerLink="/favorites" (click)="closeMobileNav()">
-            <i><lucide-icon name="heart" size="23" [strokeWidth]="2.5"></lucide-icon></i>
-            <span>Favoris</span>
-          </a>
-          }
-          <a routerLink="/settings" (click)="closeMobileNav()">
-            <i><lucide-icon name="settings" size="23" [strokeWidth]="2.5"></lucide-icon></i>
-            <span>Paramètres</span>
-          </a>
-        </nav>
-
-        <nav class="app-navbar__mobile-professional-links" aria-label="Toutes les pages">
-            <a *ngFor="let item of navItems()"
-              [routerLink]="item.route"
-              [queryParams]="item.section ? (item.view ? { section: item.section, view: item.view } : { section: item.section }) : null"
-              (click)="closeMobileNav()">
-              <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
-              <span>{{ item.label }}</span>
-            </a>
-          </nav>
-
-        <nav class="app-navbar__mobile-card" aria-label="Compte et assistance">
-          <button type="button" (click)="closeMobileNav(); toggleNotificationsMenu()">
-            <i><lucide-icon name="bell" size="21" [strokeWidth]="2.4"></lucide-icon></i>
-            <span
-              ><strong>Notifications</strong
-              ><small>Voir les nouvelles activit&eacute;s</small></span
-            >
-            <b *ngIf="unreadNotificationsCount() > 0">{{ notificationBadgeLabel() }}</b>
-            <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.4"></lucide-icon>
-          </button>
-          <a *ngIf="showDisputeAccess()" routerLink="/litiges" (click)="closeMobileNav()">
-            <i><lucide-icon name="scale" size="21" [strokeWidth]="2.4"></lucide-icon></i>
-            <span><strong>Litiges</strong><small>Suivre mes r&eacute;clamations</small></span>
-            <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.4"></lucide-icon>
-          </a>
+        <h2 class="app-navbar__mobile-title">
+          {{ isProfessional() ? 'Mon activité' : 'Explorer' }}
+        </h2>
+        <nav class="app-navbar__mobile-list" aria-label="Toutes les pages">
           <a
-            *ngFor="let item of infoNavItems()"
+            *ngFor="let item of navItems()"
+            class="app-navbar__mobile-row"
+            [class.app-navbar__mobile-row--active]="isNavItemActive(item)"
+            [attr.aria-current]="isNavItemActive(item) ? 'page' : null"
             [routerLink]="item.route"
-            [fragment]="item.fragment"
+            [queryParams]="
+              item.section
+                ? item.view
+                  ? { section: item.section, view: item.view }
+                  : { section: item.section }
+                : null
+            "
             (click)="closeMobileNav()"
           >
-            <i><lucide-icon [name]="item.icon" size="21" [strokeWidth]="2.4"></lucide-icon></i>
-            <span
-              ><strong>{{ item.label }}</strong
-              ><small>{{ item.description }}</small></span
-            >
-            <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.4"></lucide-icon>
+            <i><lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon></i>
+            <span>{{ item.label }}</span>
+            <b *ngIf="navItemBadgeLabel(item)">{{ navItemBadgeLabel(item) }}</b>
+            <lucide-icon
+              name="chevron-right"
+              size="18"
+              [strokeWidth]="2.2"
+              aria-hidden="true"
+            ></lucide-icon>
           </a>
         </nav>
 
-        <a
-          *ngIf="showAdminSpace()"
-          routerLink="/admin"
-          class="app-navbar__mobile-role-card"
-          (click)="closeMobileNav()"
-        >
-          <lucide-icon name="layout-dashboard" size="22" [strokeWidth]="2.4"></lucide-icon>
-          <span>Administration</span>
-          <lucide-icon name="chevron-right" size="20" [strokeWidth]="2.4"></lucide-icon>
-        </a>
+        <h2 class="app-navbar__mobile-title">Mon compte</h2>
+        <nav class="app-navbar__mobile-list" aria-label="Compte et assistance">
+          <a
+            class="app-navbar__mobile-row"
+            routerLink="/notifications"
+            routerLinkActive="app-navbar__mobile-row--active"
+            (click)="closeMobileNav()"
+          >
+            <i><lucide-icon name="bell" size="20" [strokeWidth]="2.2"></lucide-icon></i>
+            <span>Notifications</span>
+            <b *ngIf="unreadNotificationsCount() > 0">{{ notificationBadgeLabel() }}</b>
+            <lucide-icon
+              name="chevron-right"
+              size="18"
+              [strokeWidth]="2.2"
+              aria-hidden="true"
+            ></lucide-icon>
+          </a>
+          @if (!isProfessional()) {
+            <a
+              class="app-navbar__mobile-row"
+              routerLink="/favorites"
+              routerLinkActive="app-navbar__mobile-row--active"
+              (click)="closeMobileNav()"
+            >
+              <i><lucide-icon name="heart" size="20" [strokeWidth]="2.2"></lucide-icon></i>
+              <span>Favoris</span>
+              <lucide-icon
+                name="chevron-right"
+                size="18"
+                [strokeWidth]="2.2"
+                aria-hidden="true"
+              ></lucide-icon>
+            </a>
+          }
+          @if (showDisputeAccess()) {
+            <a
+              class="app-navbar__mobile-row"
+              routerLink="/litiges"
+              routerLinkActive="app-navbar__mobile-row--active"
+              (click)="closeMobileNav()"
+            >
+              <i><lucide-icon name="scale" size="20" [strokeWidth]="2.2"></lucide-icon></i>
+              <span>Litiges</span>
+              <lucide-icon
+                name="chevron-right"
+                size="18"
+                [strokeWidth]="2.2"
+                aria-hidden="true"
+              ></lucide-icon>
+            </a>
+          }
+          <a
+            class="app-navbar__mobile-row"
+            routerLink="/settings"
+            routerLinkActive="app-navbar__mobile-row--active"
+            (click)="closeMobileNav()"
+          >
+            <i><lucide-icon name="settings" size="20" [strokeWidth]="2.2"></lucide-icon></i>
+            <span>Paramètres</span>
+            <lucide-icon
+              name="chevron-right"
+              size="18"
+              [strokeWidth]="2.2"
+              aria-hidden="true"
+            ></lucide-icon>
+          </a>
+          @if (!showAdminSpace()) {
+            <button
+              type="button"
+              class="app-navbar__mobile-row"
+              [disabled]="isOpeningSupport()"
+              (click)="openSupport()"
+            >
+              <i><lucide-icon name="message-circle" size="20" [strokeWidth]="2.2"></lucide-icon></i>
+              <span>Service client</span>
+              <lucide-icon
+                name="chevron-right"
+                size="18"
+                [strokeWidth]="2.2"
+                aria-hidden="true"
+              ></lucide-icon>
+            </button>
+          }
+          @if (showAdminSpace()) {
+            <a class="app-navbar__mobile-row" routerLink="/admin" (click)="closeMobileNav()">
+              <i
+                ><lucide-icon name="layout-dashboard" size="20" [strokeWidth]="2.2"></lucide-icon
+              ></i>
+              <span>Administration</span>
+              <lucide-icon
+                name="chevron-right"
+                size="18"
+                [strokeWidth]="2.2"
+                aria-hidden="true"
+              ></lucide-icon>
+            </a>
+          }
+        </nav>
+
         <button
           type="button"
           class="app-navbar__mobile-logout"
           [disabled]="isLoggingOut()"
           (click)="logout()"
         >
-          <lucide-icon name="log-out" size="22" [strokeWidth]="2.4"></lucide-icon>
+          <lucide-icon name="log-out" size="20" [strokeWidth]="2.2"></lucide-icon>
           <span>D&eacute;connexion</span>
         </button>
       </ng-container>
@@ -597,14 +770,31 @@
         <a routerLink="/auth/login" class="app-navbar__mobile-login" (click)="closeMobileNav()">
           Connexion
         </a>
-        <nav class="app-navbar__mobile-professional-links" aria-label="Toutes les pages">
-          <a *ngFor="let item of navItems()" [routerLink]="item.route" (click)="closeMobileNav()">
-            <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
+        <nav class="app-navbar__mobile-list" aria-label="Toutes les pages">
+          <a
+            *ngFor="let item of navItems()"
+            class="app-navbar__mobile-row"
+            [class.app-navbar__mobile-row--active]="isNavItemActive(item)"
+            [attr.aria-current]="isNavItemActive(item) ? 'page' : null"
+            [routerLink]="item.route"
+            [queryParams]="
+              item.section
+                ? item.view
+                  ? { section: item.section, view: item.view }
+                  : { section: item.section }
+                : null
+            "
+            (click)="closeMobileNav()"
+          >
+            <i><lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon></i>
             <span>{{ item.label }}</span>
-          </a>
-          <a *ngFor="let item of infoNavItems()" [routerLink]="item.route" (click)="closeMobileNav()">
-            <lucide-icon [name]="item.icon" size="20" [strokeWidth]="2.2"></lucide-icon>
-            <span>{{ item.label }}</span>
+            <b *ngIf="navItemBadgeLabel(item)">{{ navItemBadgeLabel(item) }}</b>
+            <lucide-icon
+              name="chevron-right"
+              size="18"
+              [strokeWidth]="2.2"
+              aria-hidden="true"
+            ></lucide-icon>
           </a>
         </nav>
       </ng-template>
@@ -612,9 +802,20 @@
   </aside>
 
   <nav class="app-navbar__bottom-nav" aria-label="Navigation mobile principale">
-    <a *ngFor="let item of (professionalNavItems().length ? professionalNavItems().slice(0, 2) : navItems().slice(0, 2))"
+    <a
+      *ngFor="
+        let item of professionalNavItems().length
+          ? professionalNavItems().slice(0, 2)
+          : navItems().slice(0, 2)
+      "
       [routerLink]="item.route"
-      [queryParams]="item.section ? { section: item.section } : null"
+      [queryParams]="
+        item.section
+          ? item.view
+            ? { section: item.section, view: item.view }
+            : { section: item.section }
+          : null
+      "
       [class.app-navbar__bottom-nav-item--active]="isNavItemActive(item)"
       [attr.aria-label]="item.label"
       [title]="item.label"

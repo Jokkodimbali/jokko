@@ -42,7 +42,7 @@ import { FormsModule } from '@angular/forms';
         max="2000"
         step="100"
         [(ngModel)]="step"
-        [style.--progress]="((step - 100) / 1900 * 100) + '%'"
+        [style.--progress]="((step - 100) / 1900) * 100 + '%'"
         [disabled]="disabled"
       /><span>{{ step | number: '1.0-0' }} FCFA</span></label
     >
@@ -89,15 +89,15 @@ import { FormsModule } from '@angular/forms';
         flex: 1;
         padding: 16px;
         border: 0;
-        background: #fceced;
+        background: var(--color-brand-soft);
         border-radius: 16px;
-        color: #ef4141;
+        color: var(--color-brand);
         font-weight: 700;
         cursor: pointer;
       }
       .adjust button:last-child {
-        background: #d4eadb;
-        color: #2f9e50;
+        background: var(--color-action-soft);
+        color: var(--color-action-hover);
       }
       .step {
         display: grid;
@@ -106,7 +106,7 @@ import { FormsModule } from '@angular/forms';
         gap: 8px 16px;
         text-transform: uppercase;
         letter-spacing: 0.08em;
-        color: #8b919a;
+        color: var(--color-muted);
         font-size: 12px;
         margin-top: 18px;
       }
@@ -126,11 +126,29 @@ import { FormsModule } from '@angular/forms';
         color: #17191f;
         letter-spacing: 0;
       }
-      .compact .price-input { margin: 3px 0 13px; }
-      .compact .price-input input { width: auto; min-width: 4ch; max-width: min(11ch, 100%); field-sizing: content; font-size: 43px; line-height: 1.1; }
-      .compact .adjust { gap: 10px; }
-      .compact .adjust button { padding: 13px 8px; border-radius: 14px; }
-      .compact .step { display: flex; gap: 10px; margin-top: 13px; }
+      .compact .price-input {
+        margin: 3px 0 13px;
+      }
+      .compact .price-input input {
+        width: auto;
+        min-width: 4ch;
+        max-width: min(11ch, 100%);
+        field-sizing: content;
+        font-size: 43px;
+        line-height: 1.1;
+      }
+      .compact .adjust {
+        gap: 10px;
+      }
+      .compact .adjust button {
+        padding: 13px 8px;
+        border-radius: 14px;
+      }
+      .compact .step {
+        display: flex;
+        gap: 10px;
+        margin-top: 13px;
+      }
       .compact .step input {
         flex: 1;
         min-width: 30px;
@@ -158,7 +176,9 @@ import { FormsModule } from '@angular/forms';
         background: #18191f;
         box-shadow: 0 1px 5px #0004;
       }
-      .compact .step span { padding: 6px 12px; }
+      .compact .step span {
+        padding: 6px 12px;
+      }
       button:disabled {
         opacity: 0.5;
         cursor: default;

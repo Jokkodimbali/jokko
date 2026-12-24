@@ -6,6 +6,9 @@ import { environment } from '../../../../environments/environment';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import type { CallSignal } from '../domain/call.models';
 
+/** The server answered no and said why; the text can be shown as is. */
+export class CallRefusedError extends Error {}
+
 @Injectable({ providedIn: 'root' })
 export class CallsRealtimeService {
   private readonly auth = inject(AuthSessionService);
@@ -35,6 +38,7 @@ export class CallsRealtimeService {
     for (const type of [
       'call.incoming',
       'call.initiated',
+      'call.ringing',
       'call.accepted',
       'call.answered-elsewhere',
       'call.rejected',
@@ -65,10 +69,17 @@ export class CallsRealtimeService {
             .timeout(5000)
             .emit(
               type,
-            payload,
-              (error: Error | null, response?: { ok?: boolean; data?: CallSignal }) => {
+              payload,
+              (
+                error: Error | null,
+                response?: { ok?: boolean; data?: CallSignal; message?: string },
+              ) => {
+                if (response?.message) {
+                  reject(new CallRefusedError(response.message));
+                  return;
+                }
                 if (error || !response?.ok || !response.data) {
-                  reject(error ?? new Error("Le serveur n’a pas confirmé l’action."));
+                  reject(error ?? new Error('Le serveur n’a pas confirmé l’action.'));
                   return;
                 }
                 resolve(response.data);
@@ -77,15 +88,20 @@ export class CallsRealtimeService {
         });
       } catch (error) {
         lastError = error;
+        // Asking again would not change the answer.
+        if (error instanceof CallRefusedError) break;
       }
     }
-    throw lastError ?? new Error("Le serveur n’a pas confirmé l’action.");
+    throw lastError ?? new Error('Le serveur n’a pas confirmé l’action.');
   }
 
-  disconnect(): void {
-    this.socket?.removeAllListeners();
-    this.socket?.disconnect();
+  /** `pending`: a last message that must reach the server before closing. */
+  disconnect(pending?: Promise<unknown>): void {
+    const socket = this.socket;
     this.socket = null;
     this.connectedToken = null;
+    socket?.removeAllListeners();
+    if (!pending) socket?.disconnect();
+    else void pending.catch(() => undefined).finally(() => socket?.disconnect());
   }
 }

@@ -37,7 +37,7 @@
 }
 
 .admin-providers-heading p {
-  color: #9a7767;
+  color: var(--color-muted);
   font-size: 16px;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .admin-provider-detail-heading p {
-  color: #9a7767;
+  color: var(--color-muted);
   font-size: 15px;
   margin-top: 5px;
 }
@@ -110,12 +110,12 @@
 .admin-providers-kpis span,
 .admin-provider-metrics span,
 .admin-provider-grid dt {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
 .admin-providers-kpis strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 23px;
   font-weight: 900;
 }
@@ -156,7 +156,7 @@
 .admin-provider-toolbar select {
   background: #fff;
   border: 0;
-  color: #342720;
+  color: var(--color-text);
   font: inherit;
   outline: 0;
   width: 100%;
@@ -205,7 +205,7 @@
 .admin-provider-table th {
   background: #fffaf4;
   border-bottom: 1px solid #eadfd6;
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 900;
   padding: 15px 14px;
@@ -215,7 +215,7 @@
 
 .admin-provider-table td {
   border-bottom: 1px solid #f4ece6;
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   padding: 14px;
   vertical-align: middle;
@@ -272,7 +272,7 @@
 }
 
 .admin-provider-identity small {
-  color: #81746d;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   margin-top: 3px;
@@ -283,9 +283,9 @@
 }
 
 .admin-provider-pill {
-  background: #fff5dc;
+  background: var(--color-brand-soft);
   border-radius: 999px;
-  color: #cf7d22;
+  color: var(--color-brand);
   display: inline-flex;
   font-size: 12px;
   font-weight: 850;
@@ -294,13 +294,13 @@
 }
 
 .admin-provider-pill--success {
-  background: #ecfdf3;
-  color: #248c5b;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .admin-provider-pill--danger {
-  background: #ffe1dd;
-  color: #ef4b3e;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .admin-provider-row-actions {
@@ -333,9 +333,9 @@
 }
 
 .admin-provider-action--danger {
-  background: #ffe1dd;
+  background: var(--color-danger-soft);
   border-color: #f1cbc6;
-  color: #ef4b3e;
+  color: var(--color-danger);
 }
 
 .admin-provider-action:disabled {
@@ -370,14 +370,14 @@
 }
 
 .admin-provider-pagination span {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 750;
   margin-right: auto;
 }
 
 .admin-provider-pagination strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 900;
 }
@@ -409,7 +409,7 @@
 }
 
 .admin-provider-detail-state--error {
-  color: #ef4b3e;
+  color: var(--color-danger);
 }
 
 .admin-provider-detail header {
@@ -446,7 +446,7 @@
 }
 
 .admin-provider-detail p {
-  color: #81746d;
+  color: var(--color-muted);
   line-height: 1.45;
 }
 
@@ -459,9 +459,9 @@
 
 .admin-provider-detail header b,
 .admin-provider-tags span {
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #248c5b;
+  color: var(--color-action-hover);
   font-size: 12px;
   padding: 6px 11px;
 }
@@ -479,13 +479,13 @@
 }
 
 .admin-provider-toggle {
-  background: #ecfdf3;
-  color: #248c5b;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .admin-provider-toggle--danger {
-  background: #ffe1dd;
-  color: #ef4b3e;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .admin-provider-toggle:disabled {
@@ -494,8 +494,8 @@
 }
 
 .admin-provider-status--inactive {
-  background: #ffe1dd !important;
-  color: #ef4b3e !important;
+  background: var(--color-danger-soft) !important;
+  color: var(--color-danger) !important;
 }
 
 .admin-provider-metrics {
@@ -515,13 +515,13 @@
 }
 
 .admin-provider-metrics strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 18px;
   font-weight: 900;
 }
 
 .admin-provider-metrics small {
-  color: #9a7767;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -549,7 +549,7 @@
 }
 
 .admin-provider-grid dd {
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 850;
   margin: 0;
@@ -613,14 +613,14 @@
 }
 
 .admin-provider-deep-grid li span {
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 850;
 }
 
 .admin-provider-deep-grid li small,
 .admin-provider-empty {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
 }
 

@@ -67,7 +67,7 @@
 }
 
 .app-search-bar__location strong {
-  color: #758094;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 900;
 }
@@ -96,7 +96,7 @@
 }
 
 .app-search-bar__field input::placeholder {
-  color: #778ba3;
+  color: var(--color-muted);
   opacity: 1;
 }
 
@@ -245,7 +245,7 @@
 }
 
 .app-search-bar--service .app-search-bar__chevron {
-  color: #b9835d;
+  color: var(--color-brand);
   flex: 0 0 auto;
   margin-left: auto;
   transition: transform 160ms ease;
@@ -256,7 +256,7 @@
 }
 
 .app-search-bar--service .app-search-bar__field {
-  color: #b9835d;
+  color: var(--color-brand);
   gap: 10px;
   min-width: 0;
   height: 64px;
@@ -384,6 +384,7 @@
 }
 
 .app-search-bar__mode--client img {
+  filter: grayscale(1) brightness(0.6);
   transform: scale(1.04);
 }
 
@@ -407,8 +408,8 @@
 }
 
 .app-search-bar__mode--client {
-  background: #f5c0bd;
-  color: #dc3f3f;
+  background: #e9e6df;
+  color: var(--color-text);
 }
 
 .app-search-bar__mode--route {
@@ -417,8 +418,8 @@
 }
 
 .app-search-bar__mode--provider {
-  background: #bfe0b3;
-  color: #357333;
+  background: #dcebd4;
+  color: var(--color-action-hover);
 }
 
 .app-search-bar__mode--active {
@@ -494,7 +495,7 @@
 .app-search-bar__location-choice {
   align-items: flex-start;
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 11px;
   cursor: pointer;
   display: grid;
@@ -506,7 +507,7 @@
 
 .app-search-bar__location-choice--active {
   background: #fffaf4;
-  border-color: #b87943;
+  border-color: var(--color-brand);
   box-shadow: inset 0 0 0 1px rgba(184, 121, 67, 0.08);
 }
 
@@ -527,11 +528,11 @@
 }
 
 .app-search-bar__location-choice--active .app-search-bar__radio {
-  border-color: #b87943;
+  border-color: var(--color-brand);
 }
 
 .app-search-bar__location-choice--active .app-search-bar__radio::after {
-  background: #b87943;
+  background: var(--color-brand);
   border-radius: 50%;
   content: '';
   inset: 3px;
@@ -828,7 +829,7 @@
 }
 
 .app-search-bar__provider-info span {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -929,21 +930,21 @@
   }
 
   .app-search-bar--service .app-search-bar__location--default {
-  display: grid;
-  grid-template-columns: 17px minmax(0, 1fr) 17px;
-}
+    display: grid;
+    grid-template-columns: 17px minmax(0, 1fr) 17px;
+  }
 
-.app-search-bar--service .app-search-bar__location--default span {
-  font-size: 14px;
-  justify-content: center;
-  text-align: center;
-}
+  .app-search-bar--service .app-search-bar__location--default span {
+    font-size: 14px;
+    justify-content: center;
+    text-align: center;
+  }
 
-.app-search-bar--service .app-search-bar__location--default .app-search-bar__chevron {
-  margin-left: 0;
-}
+  .app-search-bar--service .app-search-bar__location--default .app-search-bar__chevron {
+    margin-left: 0;
+  }
 
-.app-search-bar--service .app-search-bar__location::after {
+  .app-search-bar--service .app-search-bar__location::after {
     display: none;
   }
 
@@ -1386,5 +1387,22 @@
 
   .app-search-bar--service .app-search-bar__location--default span {
     font-size: 12px;
+  }
+}
+
+// Phones: the desktop field height (64px) pushed the text below the middle of the bar.
+@media (max-width: 767px) {
+  .app-search-bar--service .app-search-bar__main {
+    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-rows: 100%;
+  }
+
+  .app-search-bar--service .app-search-bar__field {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .app-search-bar--service .app-search-bar__field input {
+    text-align: left;
   }
 }

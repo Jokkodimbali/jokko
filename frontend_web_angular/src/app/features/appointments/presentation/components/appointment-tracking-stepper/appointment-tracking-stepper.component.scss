@@ -63,7 +63,7 @@
 }
 
 :host(.appointment-tracking-stepper-host--embedded) .appointment-tracking-stepper__line {
-  background: rgba(149, 93, 36, 0.55);
+  background: rgba(134, 82, 33, 0.55);
 }
 
 .appointment-tracking-stepper__progress {
@@ -176,7 +176,7 @@
   }
 
   .appointment-tracking-stepper__step {
-    color: #9299a4;
+    color: var(--color-muted);
     gap: 8px;
     padding-top: 48px;
   }
@@ -197,9 +197,9 @@
   .appointment-tracking-stepper__step span,
   .appointment-tracking-stepper__step.is-active span,
   .appointment-tracking-stepper__step:last-child span {
-    background: #edf0f4;
+    background: #f4ece6;
     border: 0;
-    color: #98a2b3;
+    color: var(--color-muted);
     font-size: delivery-type.$emphasis;
     height: 40px;
     margin-top: 0;
@@ -220,7 +220,7 @@
   }
 
   .appointment-tracking-stepper__step strong {
-    color: #9299a4;
+    color: var(--color-muted);
     font-size: delivery-type.$body;
   }
 
@@ -360,5 +360,13 @@
 @media (max-width: 560px) {
   .appointment-tracking-stepper:not(.appointment-tracking-stepper--back-only) {
     padding-top: 28px;
+  }
+}
+
+// Single-word pharmacy steps ("Ordonnance") must fit on one line on narrow phones.
+@media (max-width: 560px) {
+  .appointment-tracking-stepper--pharmacy .appointment-tracking-stepper__step strong {
+    letter-spacing: 0;
+    white-space: nowrap;
   }
 }

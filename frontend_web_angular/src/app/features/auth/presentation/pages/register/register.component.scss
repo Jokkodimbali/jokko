@@ -44,7 +44,6 @@
   z-index: 2;
 }
 
-
 .register-card__logo {
   align-items: center;
   background: #fff;
@@ -116,14 +115,14 @@
 }
 
 .register-form__header p {
-  color: #6b7280;
+  color: var(--color-muted);
   font-size: 14px;
   font-weight: 700;
   margin: 0;
 }
 
 .role-tabs {
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 999px;
   display: grid;
   gap: 4px;
@@ -151,10 +150,10 @@
 
 .register-alert {
   align-items: flex-start;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border: 1px solid #f5c0bd;
   border-radius: 12px;
-  color: #c43a2c;
+  color: var(--color-danger);
   display: flex;
   gap: 10px;
   margin-bottom: 18px;
@@ -201,7 +200,7 @@
 .register-field input,
 .register-field select {
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 10px;
   color: #251d18;
   font: inherit;
@@ -220,19 +219,19 @@
 }
 
 .register-field small {
-  color: #d9362e;
+  color: var(--color-danger);
   font-size: 12px;
   font-weight: 800;
 }
 
 .register-field--invalid input,
 .register-field--invalid .register-field__password {
-  border-color: #ef4b3e;
+  border-color: var(--color-danger);
 }
 
 .register-field__password {
   align-items: center;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 10px;
   display: flex;
   height: 44px;
@@ -249,7 +248,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #8d7a68;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   height: 100%;
@@ -293,7 +292,7 @@
 .specialty-picker header p,
 .specialty-picker__hint,
 .specialty-picker__empty {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   line-height: 1.45;
@@ -335,7 +334,7 @@
 
 .specialty-picker__fields select {
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 10px;
   color: #251d18;
   font: inherit;
@@ -354,8 +353,8 @@
 }
 
 .specialty-picker__fields select:disabled {
-  background: #edf0f4;
-  color: #a0a5ad;
+  background: #f4ece6;
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
@@ -460,7 +459,7 @@
 }
 
 .document-upload em {
-  color: #858d9a;
+  color: var(--color-muted);
   font-size: 12px;
   font-style: normal;
   font-weight: 750;
@@ -496,8 +495,8 @@
 }
 
 .expertise-table__head {
-  background: #edf0f4;
-  color: #737c89;
+  background: #f4ece6;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 950;
   padding: 10px 18px;
@@ -519,7 +518,7 @@
 .expertise-table__row button {
   background: transparent;
   border: 0;
-  color: #ef4b3e;
+  color: var(--color-danger);
   cursor: pointer;
   justify-self: center;
 }
@@ -530,7 +529,7 @@
 }
 
 .expertise-table__empty {
-  color: #858d9a;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   padding: 16px 18px;
@@ -544,7 +543,7 @@
 }
 
 .expertise-table__add input {
-  border: 1px dashed #9b6a43;
+  border: 1px dashed var(--color-brand);
   border-radius: 999px;
   font: inherit;
   font-size: 16px;
@@ -555,7 +554,7 @@
 
 .expertise-table__add button {
   background: #fff;
-  border: 1px dashed #9b6a43;
+  border: 1px dashed var(--color-brand);
   border-radius: 999px;
   color: var(--color-brand);
   cursor: pointer;
@@ -566,7 +565,7 @@
 
 .terms-check {
   align-items: flex-start;
-  color: #858d9a;
+  color: var(--color-muted);
   display: flex;
   font-size: 12px;
   font-weight: 700;
@@ -587,7 +586,7 @@
 }
 
 .register-error {
-  color: #d9362e;
+  color: var(--color-danger);
   display: block;
   font-size: 12px;
   font-weight: 800;
@@ -622,7 +621,7 @@
 }
 
 .register-divider span {
-  border-top: 1px solid #dedede;
+  border-top: 1px solid #eadfd6;
 }
 
 .register-divider em {
@@ -639,7 +638,7 @@
 .register-social a,
 .register-social button {
   align-items: center;
-  background: #dedede;
+  background: #eadfd6;
   border: 0;
   border-radius: 8px;
   color: #000000;
@@ -798,7 +797,7 @@
 .specialty-picker__trigger {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 10px;
   color: #251d18;
   cursor: pointer;
@@ -834,8 +833,8 @@
 }
 
 .specialty-picker__trigger:disabled {
-  background: #edf0f4;
-  color: #a0a5ad;
+  background: #f4ece6;
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 

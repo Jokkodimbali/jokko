@@ -20,7 +20,7 @@
   :host .favorites-header__icon {
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 6px 16px rgba(54, 28, 10, 0.16);
-    color: #b24732;
+    color: var(--color-danger);
     height: 40px;
     width: 40px;
   }

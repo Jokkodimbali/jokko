@@ -1,6 +1,15 @@
 import { AdminInvoiceSettingsComponent } from '../../components/admin-invoice-settings/admin-invoice-settings.component';
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  afterRenderEffect,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subscription, catchError, of } from 'rxjs';
@@ -157,6 +166,17 @@ export class AdminDashboardPageComponent implements OnInit, OnDestroy {
   protected readonly structureActionId = signal<string | null>(null);
   protected readonly kycActionId = signal<string | null>(null);
   protected readonly activeSection = signal<AdminSection>('overview');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  // On phones the menu scrolls sideways: keep the current section in sight.
+  private readonly revealActiveSection = afterRenderEffect(() => {
+    this.activeSection();
+    // The counters widen the entries once their data is loaded.
+    this.navItems.forEach((entry) => entry.badge?.());
+    const item = this.host.nativeElement.querySelector<HTMLElement>('.admin-sidebar__item--active');
+    const nav = item?.parentElement;
+    if (!item || !nav || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2;
+  });
   protected readonly settingsSubPage = signal<SettingsSubPage>('banners');
   protected readonly appBanners = signal<EditableAppBanner[]>([]);
   protected readonly isAppBannersLoading = signal(false);

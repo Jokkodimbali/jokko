@@ -117,7 +117,10 @@
           ></app-pagination>
         </section>
 
-        <aside class="disputes-page__summary-panel">
+        <aside
+          class="disputes-page__summary-panel"
+          [class.disputes-page__summary-panel--empty]="!selectedDispute() && !isLoadingDispute()"
+        >
           <ng-container *ngIf="selectedDispute() as dispute; else summaryState">
             <header>
               <span><i></i> Litige ouvert</span>

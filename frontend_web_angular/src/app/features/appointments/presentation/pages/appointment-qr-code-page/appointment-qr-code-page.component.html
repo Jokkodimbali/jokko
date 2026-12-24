@@ -58,7 +58,7 @@
             <span class="parcel-qr__corner parcel-qr__corner--bottom-right"></span>
             <lucide-icon
               *ngIf="!isCameraActive()"
-              name="maximize-2"
+              name="camera"
               size="30"
               [strokeWidth]="2.2"
             ></lucide-icon>
@@ -102,7 +102,7 @@
           />
           <div class="parcel-qr__scan-actions">
             <button type="button" class="parcel-qr__scan" (click)="validateScannedQr()">
-              <lucide-icon name="maximize-2" size="17" [strokeWidth]="2.4"></lucide-icon>
+              <lucide-icon name="circle-check" size="17" [strokeWidth]="2.4"></lucide-icon>
               Valider
             </button>
           </div>
@@ -142,7 +142,7 @@
           <dd>{{ parcelNumber() }}</dd>
         </div>
         <div>
-          <dt>{{ mode() === 'retour' ? 'EXPEDITEUR' : targetRoleDisplay() }}</dt>
+          <dt>{{ mode() === 'retour' ? 'EXPÉDITEUR' : targetRoleDisplay() }}</dt>
           <dd>{{ mode() === 'retour' ? manifest().pickupName : targetName() }}</dd>
         </div>
         <div>
@@ -187,7 +187,6 @@
       <p class="parcel-qr__warning">
         Ce QR code est valable uniquement pour ces colis. Ne le partagez pas avec des tiers.
       </p>
-
     </aside>
   </section>
 </main>

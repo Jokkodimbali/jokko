@@ -3,7 +3,7 @@
 }
 
 .admin-revenue-page {
-  color: #342720;
+  color: var(--color-text);
   display: grid;
   gap: 22px;
 }
@@ -59,7 +59,7 @@
 .admin-revenue-hero p,
 .admin-revenue-card p,
 .admin-revenue-kpis small {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 1.55;
   margin: 0;
@@ -217,7 +217,7 @@
 }
 
 .admin-revenue-axis text {
-  fill: #8b776b;
+  fill: var(--color-muted);
   font-size: 12px;
   font-weight: 800;
   text-anchor: middle;
@@ -240,7 +240,7 @@
 }
 
 .admin-revenue-area--net {
-  fill: #18a874;
+  fill: var(--color-action-hover);
 }
 
 .admin-revenue-line {
@@ -251,16 +251,16 @@
 }
 
 .admin-revenue-line--net {
-  stroke: #18a874;
+  stroke: var(--color-action-hover);
 }
 
 .admin-revenue-line--commission {
-  stroke: #d98b2b;
+  stroke: var(--color-brand);
   stroke-width: 3;
 }
 
 .admin-revenue-line--refund {
-  stroke: #dc3f3f;
+  stroke: var(--color-danger);
   stroke-dasharray: 7 7;
   stroke-width: 3;
 }
@@ -380,7 +380,7 @@
 }
 
 .admin-revenue-providers small {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
 }
@@ -404,7 +404,7 @@
 }
 
 .admin-revenue-table th {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 900;
   padding: 0 12px;
@@ -416,7 +416,7 @@
   background: #fffaf4;
   border-bottom: 1px solid #eadfd6;
   border-top: 1px solid #eadfd6;
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 760;
   padding: 14px 12px;
@@ -435,7 +435,7 @@
 .admin-revenue-pagination {
   align-items: center;
   border-top: 1px solid #eadfd6;
-  color: #806b5e;
+  color: var(--color-muted);
   display: flex;
   justify-content: space-between;
   padding-top: 16px;
@@ -448,7 +448,7 @@
 }
 
 .admin-revenue-pagination b {
-  color: #342720;
+  color: var(--color-text);
 }
 
 .admin-revenue-pagination button {
@@ -477,17 +477,17 @@
 }
 
 .admin-revenue-status--succes {
-  background: #dcf2e8;
-  color: #16845c;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .admin-revenue-status--rembourse {
-  background: #ffe5e8;
-  color: #b33f34;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .admin-revenue-status--en_attente {
-  background: #ffedd5;
+  background: var(--color-brand-soft);
   color: var(--color-brand);
 }
 
@@ -558,5 +558,23 @@
 
   .admin-revenue-pagination nav {
     justify-content: space-between;
+  }
+}
+
+.admin-revenue-legend li {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .admin-revenue-hero nav {
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .admin-revenue-hero nav button {
+    flex: 1 1 0;
+    font-size: 12px;
+    padding: 0 2px;
+    white-space: nowrap;
   }
 }

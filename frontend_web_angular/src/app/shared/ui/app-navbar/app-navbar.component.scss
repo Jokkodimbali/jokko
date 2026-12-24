@@ -1,54 +1,53 @@
 :host {
+  @media (max-width: 1023px) {
+    .app-navbar--professional .app-navbar__bottom-nav {
+      align-items: stretch;
+      background: var(--color-brand);
+      border-top: 1px solid rgb(255 255 255 / 14%);
+      bottom: 0;
+      display: flex;
+      gap: 2px;
+      left: 0;
+      min-height: 70px;
+      overflow: visible;
+      padding: 5px 6px max(5px, env(safe-area-inset-bottom));
+      position: fixed;
+      right: 0;
+      scrollbar-width: none;
+      z-index: 220;
+    }
 
-@media (max-width: 1023px) {
-  .app-navbar--professional .app-navbar__bottom-nav {
-    align-items: stretch;
-    background: var(--color-brand);
-    border-top: 1px solid rgb(255 255 255 / 14%);
-    bottom: 0;
-    display: flex;
-    gap: 2px;
-    left: 0;
-    min-height: 70px;
-    overflow: visible;
-    padding: 5px 6px max(5px, env(safe-area-inset-bottom));
-    position: fixed;
-    right: 0;
-    scrollbar-width: none;
-    z-index: 220;
-  }
+    .app-navbar--professional .app-navbar__bottom-nav > :is(a, button) {
+      align-items: center;
+      color: #fff;
+      display: flex;
+      flex: 0 0 96px;
+      flex-direction: column;
+      font-size: 12px;
+      gap: 3px;
+      justify-content: center;
+      min-width: 0;
+      padding: 4px;
+      text-align: center;
+      text-decoration: none;
+    }
 
-  .app-navbar--professional .app-navbar__bottom-nav > :is(a, button) {
-    align-items: center;
-    color: #fff;
-    display: flex;
-    flex: 0 0 96px;
-    flex-direction: column;
-    font-size: 12px;
-    gap: 3px;
-    justify-content: center;
-    min-width: 0;
-    padding: 4px;
-    text-align: center;
-    text-decoration: none;
-  }
+    .app-navbar--professional .app-navbar__bottom-nav > button {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+      width: auto;
+    }
 
-  .app-navbar--professional .app-navbar__bottom-nav > button {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    font: inherit;
-    width: auto;
+    .app-navbar--professional .app-navbar__bottom-nav > :is(a, button) span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
   }
-
-  .app-navbar--professional .app-navbar__bottom-nav > :is(a, button) span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    width: 100%;
-  }
-}
   display: block;
   min-height: var(--app-navbar-height, 104px);
   --app-navbar-backdrop-height: 360px;
@@ -147,7 +146,7 @@
 
 .app-navbar__nav-badge {
   align-items: center;
-  background: #d9362e;
+  background: var(--color-danger);
   border: 2px solid #ffffff;
   border-radius: 999px;
   color: #ffffff;
@@ -268,7 +267,7 @@
 }
 
 .app-navbar__info-dropdown-item small {
-  color: #6b7280;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
 }
@@ -310,7 +309,7 @@
   align-items: center;
   background: #ffffff;
   border: 1px solid #c9ead6;
-  border-left: 5px solid #1d9b63;
+  border-left: 5px solid var(--color-action);
   border-radius: 14px;
   box-shadow: 0 18px 48px rgba(34, 20, 8, 0.18);
   color: #133b2a;
@@ -328,9 +327,9 @@
 
 .app-navbar__toast-icon {
   align-items: center;
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 12px;
-  color: #287644;
+  color: var(--color-action-hover);
   display: inline-flex;
   height: 38px;
   justify-content: center;
@@ -359,30 +358,30 @@
 
 .app-navbar__toast--error {
   border-color: #f5c0bd;
-  border-left-color: #d9362e;
+  border-left-color: var(--color-danger);
 }
 
 .app-navbar__toast--error .app-navbar__toast-icon {
-  background: #fff0ee;
-  color: #c43a2c;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .app-navbar__toast--error .app-navbar__toast-copy strong {
-  color: #8e2f25;
+  color: var(--color-danger);
 }
 
 .app-navbar__toast--info {
   border-color: #bfdbfe;
-  border-left-color: #2f6edb;
+  border-left-color: var(--color-brand);
 }
 
 .app-navbar__toast--info .app-navbar__toast-icon {
-  background: #e4edf6;
-  color: #245fbd;
+  background: #f4ece6;
+  color: var(--color-brand);
 }
 
 .app-navbar__toast--info .app-navbar__toast-copy strong {
-  color: #1d4f9a;
+  color: var(--color-brand);
 }
 
 .app-navbar__login,
@@ -427,7 +426,7 @@
 
 .app-navbar__notification-badge {
   align-items: center;
-  background: #d9362e;
+  background: var(--color-danger);
   border: 2px solid #ffffff;
   border-radius: 999px;
   color: #ffffff;
@@ -554,7 +553,7 @@
 }
 
 .app-navbar__notification-item--unread::after {
-  background: #a66a2c;
+  background: var(--color-brand);
   border: 2px solid #fff;
   border-radius: 50%;
   content: '';
@@ -619,7 +618,7 @@
 }
 
 .app-navbar__notification-item time {
-  color: #8a8279;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
 }
@@ -796,7 +795,7 @@
 
 .app-navbar__dropdown-icon {
   align-items: center;
-  background: #e4edf6;
+  background: #f4ece6;
   border-radius: 50%;
   color: #111923;
   display: inline-flex;
@@ -812,12 +811,12 @@
 }
 
 .app-navbar__dropdown-icon--provider {
-  background: #5d86df;
+  background: var(--color-brand);
   color: #ffffff;
 }
 
 .app-navbar__dropdown-icon--dispute {
-  background: #f27766;
+  background: var(--color-danger);
   color: #ffffff;
 }
 
@@ -918,7 +917,7 @@
 
 .app-navbar__mobile-nav-badge {
   align-items: center;
-  background: #d9362e;
+  background: var(--color-danger);
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
@@ -1016,7 +1015,7 @@
 
 .app-navbar__mobile-action-item b {
   align-items: center;
-  background: #d9362e;
+  background: var(--color-danger);
   border-radius: 999px;
   color: #ffffff;
   display: inline-flex;
@@ -1096,7 +1095,7 @@
 }
 
 .app-navbar__mobile-drawer-header > span {
-  color: #4a2b15;
+  color: var(--color-text);
   font-size: 15px;
   font-weight: 900;
   text-align: center;
@@ -1148,7 +1147,7 @@
 }
 
 .app-navbar__mobile-username small {
-  color: #8a6a50;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 700;
 }
@@ -1194,7 +1193,7 @@
 
 .app-navbar__mobile-shortcuts b {
   align-items: center;
-  background: #d9362e;
+  background: var(--color-danger);
   border: 2px solid #fff;
   border-radius: 999px;
   color: #fff;
@@ -1262,7 +1261,7 @@
 }
 
 .app-navbar__mobile-card small {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
   overflow: hidden;
@@ -1271,7 +1270,7 @@
 }
 
 .app-navbar__mobile-card b {
-  background: #d9362e;
+  background: var(--color-danger);
   border-radius: 999px;
   color: #fff;
   font-size: 12px;
@@ -1299,10 +1298,10 @@
 
 .app-navbar__mobile-logout {
   align-items: center;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border: 0;
   border-radius: 18px;
-  color: #c43a2c;
+  color: var(--color-danger);
   cursor: pointer;
   display: flex;
   font: inherit;
@@ -1334,7 +1333,7 @@
 }
 
 .app-navbar__mobile-guest-brand small {
-  color: #806b5e;
+  color: var(--color-muted);
   max-width: 280px;
 }
 
@@ -1415,13 +1414,13 @@
 }
 
 .app-navbar__notification-copy small {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
 }
 
 .app-navbar__notification-copy strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 850;
 }
@@ -1649,7 +1648,6 @@
     z-index: 220;
   }
 
-
   .app-navbar__bottom-nav > :is(a, button) {
     align-items: center;
     border-radius: 13px;
@@ -1707,7 +1705,7 @@
 
   .app-navbar__bottom-nav > :is(a, button) b {
     align-items: center;
-    background: #d9362e;
+    background: var(--color-danger);
     border: 2px solid var(--color-brand);
     border-radius: 999px;
     color: #fff;
@@ -1755,8 +1753,6 @@
     margin-right: 8px;
     width: 42px;
   }
-
-  
 
   .app-navbar__mobile-drawer {
     width: 100vw;
@@ -1938,7 +1934,7 @@
   animation: none;
   box-sizing: border-box;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 999px;
   box-shadow: 0 1px 5px rgb(0 0 0 / 24%);
   height: 58px;
@@ -1969,10 +1965,10 @@
   white-space: nowrap;
 }
 .app-navbar__notification-wallet-amount--credit {
-  color: #008638;
+  color: var(--color-action-hover);
 }
 .app-navbar__notification-wallet-amount--debit {
-  color: #c32828;
+  color: var(--color-danger);
 }
 .app-navbar__notification-copy small {
   color: #251d18;
@@ -2646,7 +2642,7 @@
   .app-navbar__mobile-professional-links a {
     align-items: center;
     border-radius: 12px;
-    color: #342720;
+    color: var(--color-text);
     display: flex;
     gap: 12px;
     min-height: 44px;
@@ -2769,12 +2765,8 @@
   }
 }
 
-
 @media (min-width: 1024px) {
-  .app-navbar--professional
-    .app-navbar__nav-tabs
-    > a.app-navbar__nav-item--clients
-    span {
+  .app-navbar--professional .app-navbar__nav-tabs > a.app-navbar__nav-item--clients span {
     flex: 0 0 auto;
     overflow: visible;
     text-overflow: clip;
@@ -2920,7 +2912,9 @@
     translate: 0 -50%;
   }
 
-  .app-navbar .app-navbar__notification-menu > .app-navbar__notification:not(.app-navbar__notification--featured) {
+  .app-navbar
+    .app-navbar__notification-menu
+    > .app-navbar__notification:not(.app-navbar__notification--featured) {
     height: 52px;
     max-width: 52px;
     min-width: 52px;
@@ -2937,7 +2931,8 @@
 }
 
 @media (max-width: 767px) {
-  .app-navbar--notification-featured .app-navbar__notification--mobile.app-navbar__notification--featured {
+  .app-navbar--notification-featured
+    .app-navbar__notification--mobile.app-navbar__notification--featured {
     bottom: 19px;
     height: 58px;
     min-height: 58px;
@@ -2946,11 +2941,14 @@
 }
 
 @media (max-width: 420px) {
-  .app-navbar--notification-featured .app-navbar__notification--mobile.app-navbar__notification--featured {
+  .app-navbar--notification-featured
+    .app-navbar__notification--mobile.app-navbar__notification--featured {
     bottom: 14px;
   }
 
-  .app-navbar--notification-featured .app-navbar__notification--mobile .app-navbar__notification-bell {
+  .app-navbar--notification-featured
+    .app-navbar__notification--mobile
+    .app-navbar__notification-bell {
     flex-basis: 32px !important;
     height: 32px !important;
     max-height: 32px !important;
@@ -2976,13 +2974,21 @@
 }
 
 @keyframes notification-slide-in {
-  from { clip-path: inset(0 0 0 calc(100% - 52px)); }
-  to { clip-path: inset(0); }
+  from {
+    clip-path: inset(0 0 0 calc(100% - 52px));
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 
 @keyframes notification-slide-out {
-  from { clip-path: inset(0); }
-  to { clip-path: inset(0 0 0 calc(100% - 52px)); }
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 0 calc(100% - 52px));
+  }
 }
 
 @media (max-width: 767px) {
@@ -2993,7 +2999,8 @@
     top: 22px;
   }
 
-  .app-navbar--notification-featured .app-navbar__notification--mobile.app-navbar__notification--featured {
+  .app-navbar--notification-featured
+    .app-navbar__notification--mobile.app-navbar__notification--featured {
     bottom: auto;
     right: 14px;
     top: 19px;
@@ -3005,7 +3012,8 @@
     top: 32px;
   }
 
-  .app-navbar--notification-featured .app-navbar__notification--mobile.app-navbar__notification--featured {
+  .app-navbar--notification-featured
+    .app-navbar__notification--mobile.app-navbar__notification--featured {
     top: 24px;
   }
 }
@@ -3018,7 +3026,8 @@
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {
-  .app-navbar--notification-featured .app-navbar__notification--mobile.app-navbar__notification--featured {
+  .app-navbar--notification-featured
+    .app-navbar__notification--mobile.app-navbar__notification--featured {
     translate: 0 -1px;
   }
 }

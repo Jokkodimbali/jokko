@@ -10,7 +10,7 @@
 
 .service-proposal__parcel-card {
   background: #ffffff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -33,7 +33,7 @@
 }
 
 .service-proposal__parcel-card-header > lucide-icon {
-  color: #98a2b3;
+  color: var(--color-muted);
   transition: transform 160ms ease;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .service-proposal__parcel-card h2 b {
-  background: #111827;
+  background: var(--color-brand);
   border-radius: 999px;
   color: #ffffff;
   font-size: delivery-type.$caption;
@@ -69,7 +69,7 @@
 
 .service-proposal__parcel-row {
   align-items: center;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 12px;
   display: grid;
   gap: 8px;
@@ -84,7 +84,7 @@
 }
 
 .service-proposal__parcel-row label strong {
-  color: #667085;
+  color: var(--color-muted);
   font-weight: 700;
   margin-left: 6px;
 }
@@ -108,7 +108,7 @@
 }
 
 .service-proposal__parcel-row input:focus {
-  border-color: #9bc785;
+  border-color: var(--color-action);
   box-shadow: 0 0 0 3px rgba(79, 136, 58, 0.12);
 }
 
@@ -118,7 +118,7 @@
   background: #ffffff;
   border: 1px solid #d9dee7;
   border-radius: 10px;
-  color: #9299a4;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -131,8 +131,8 @@
 }
 
 .service-proposal__parcel-row button:hover {
-  border-color: #ffd1dc;
-  color: #d1435b;
+  border-color: rgba(180, 35, 24, 0.25);
+  color: var(--color-danger);
 }
 
 .service-proposal__parcel-add {
@@ -167,8 +167,8 @@
 }
 
 .service-proposal__summary-row--pickup > span {
-  background: #ecfdf3;
-  color: #18a874;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .service-proposal__locate-button {
@@ -187,7 +187,7 @@
 
 .service-proposal__locate-button:hover,
 .service-proposal__locate-button:focus-visible {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   color: var(--color-action-hover);
 }
 
@@ -240,7 +240,7 @@
 
 .service-proposal__address-suggestions button:hover,
 .service-proposal__address-suggestions button:focus-visible {
-  background: #f2f6f4;
+  background: var(--color-action-soft);
 }
 
 .service-proposal__address-suggestions strong {
@@ -255,7 +255,7 @@
 
 .service-proposal__address-suggestions small,
 .service-proposal__address-loading {
-  color: #667085;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   font-weight: 700;
   line-height: 1.25;
@@ -263,7 +263,7 @@
 
 .service-proposal__address-suggestions button > span:first-child {
   align-items: center;
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-radius: 50%;
   color: var(--color-action);
   display: inline-flex;

@@ -269,7 +269,12 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     });
     if (role === 'PRESTATAIRE') {
       if (this.hasPharmacyAccess())
-        items.push({ label: 'Ordonnances', icon: 'pill', route: '/pharmacy-orders' });
+        items.push({
+          label: 'Ordonnances',
+          shortLabel: 'Demandes',
+          icon: 'pill',
+          route: '/pharmacy-orders',
+        });
       if (this.hasHardwareAccess())
         items.push({ label: 'Matériel', icon: 'package-search', route: '/material-orders' });
     }

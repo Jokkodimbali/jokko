@@ -1,9 +1,9 @@
 .doctor-space__wallet {
-  --wallet-ink: #342720;
-  --wallet-muted: #817467;
+  --wallet-ink: var(--color-text);
+  --wallet-muted: var(--color-muted);
   --wallet-line: #eadfd6;
   --wallet-accent: var(--color-brand);
-  --wallet-green: #16845c;
+  --wallet-green: var(--color-action-hover);
   display: grid;
   gap: 22px;
   margin-inline: auto;
@@ -191,7 +191,7 @@
 
 .doctor-space__wallet-revenue header lucide-icon {
   align-items: center;
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 10px;
   color: var(--wallet-green);
   display: flex;
@@ -214,7 +214,7 @@
 }
 
 .doctor-space__wallet-change--down {
-  color: #c44845 !important;
+  color: var(--color-danger) !important;
 }
 
 .doctor-space__wallet-revenue dl {
@@ -344,7 +344,10 @@
   grid-template-columns: 42px minmax(0, 1fr) auto auto;
   min-height: 76px;
   padding: 13px 15px;
-  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
 .doctor-space__wallet-escrow-item:hover {
@@ -369,7 +372,7 @@
 }
 
 .doctor-space__wallet-escrow-item--ready .doctor-space__wallet-escrow-icon {
-  background: #dcf2e8;
+  background: var(--color-action-soft);
   color: var(--wallet-green);
 }
 
@@ -438,7 +441,7 @@
 .doctor-space__wallet-escrow-item button:disabled {
   background: #f4ece6;
   border-color: #eadfd6;
-  color: #8d7a68;
+  color: var(--color-muted);
   cursor: not-allowed;
 }
 
@@ -482,7 +485,7 @@
   background: #fff;
   border: 1px solid var(--wallet-line);
   border-radius: 10px;
-  color: #8d7a68;
+  color: var(--color-muted);
   display: flex;
   gap: 9px;
   min-height: 43px;
@@ -547,7 +550,7 @@
 
 .doctor-space__wallet-transaction-icon {
   align-items: center;
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 12px;
   color: var(--wallet-green);
   display: inline-flex;
@@ -557,8 +560,8 @@
 }
 
 .doctor-space__wallet-transaction--out .doctor-space__wallet-transaction-icon {
-  background: #fff0ee;
-  color: #c44845;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 
 .doctor-space__wallet-transaction > div {
@@ -604,7 +607,7 @@
 }
 
 .doctor-space__wallet-transaction--out em {
-  color: #c44845;
+  color: var(--color-danger);
 }
 
 .doctor-space__withdraw-modal {
@@ -654,21 +657,21 @@
 }
 
 .doctor-space__withdraw-panel h2 {
-  color: var(--wallet-ink, #342720);
+  color: var(--wallet-ink, var(--color-text));
   font-size: 24px;
   font-weight: 800;
   margin: 0 45px 8px 0;
 }
 
 .doctor-space__withdraw-panel > p {
-  color: #817467;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.6;
   margin: 0 0 20px;
 }
 
 .doctor-space__withdraw-panel > p strong {
-  color: #342720;
+  color: var(--color-text);
 }
 
 .doctor-space__withdraw-amount,
@@ -687,7 +690,7 @@
 .doctor-space__withdraw-amount input {
   border: 1px solid #efe2d1;
   border-radius: 10px;
-  color: #342720;
+  color: var(--color-text);
   font: inherit;
   min-height: 46px;
   padding: 0 12px;
@@ -714,7 +717,7 @@
   background: #fff;
   border: 1px solid #eadfd6;
   border-radius: 11px;
-  color: #342720;
+  color: var(--color-text);
   cursor: pointer;
   display: flex;
   gap: 11px;
@@ -772,7 +775,7 @@
 }
 
 .doctor-space__withdraw-methods button > span:last-child small {
-  color: #817467;
+  color: var(--color-muted);
   font-size: 12px;
   margin-top: 3px;
 }

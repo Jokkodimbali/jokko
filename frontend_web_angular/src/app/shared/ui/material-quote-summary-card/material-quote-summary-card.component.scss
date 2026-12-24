@@ -11,7 +11,7 @@
 }
 .material-quote-card--attention {
   animation: material-quote-attention 1.25s ease-in-out 8;
-  border-color: #b87943;
+  border-color: var(--color-brand);
 }
 .material-quote-card header {
   align-items: center;
@@ -34,7 +34,7 @@
 }
 .material-quote-card__new {
   animation: material-quote-new 0.45s ease-out;
-  background: #178b4b;
+  background: var(--color-action);
   border-radius: 999px;
   color: #fff;
   font-size: 12px;

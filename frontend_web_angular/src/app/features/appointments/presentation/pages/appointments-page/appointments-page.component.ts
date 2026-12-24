@@ -649,14 +649,16 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
           this.cancellingAppointmentId.set(null);
           this.refundToConfirm.set(null);
           this.refreshAppointments('CLIENT');
-          if (wasPaidBeforeWork && hasCompletedCancellationRefund(updated)) {
+          if (wasPaidBeforeWork && updated.refund?.status === 'TERMINE') {
             void this.router.navigate(['/appointments', appointment.id]);
           }
           this.showCancellationMessage(
             wasPaidBeforeWork
               ? hasCompletedCancellationRefund(updated)
                 ? 'Remboursement confirmé.'
-                : 'Réservation annulée. Le remboursement n’est pas encore confirmé. Consultez le détail.'
+                : updated.refund?.status === 'TERMINE'
+                  ? 'Réservation annulée. Remboursement simulé.'
+                  : 'Réservation annulée. Le remboursement n’est pas encore confirmé. Consultez le détail.'
               : 'Rendez-vous annulé avec succès.',
             'success',
           );
@@ -943,7 +945,7 @@ export class AppointmentsPageComponent implements OnInit, OnDestroy {
       return 'green';
     if (negotiation.statut === 'REFUSEE') return 'red';
     if (negotiation.statut === 'ANNULEE') return 'red';
-    if (isNegotiationInProgressStatus(negotiation.statut)) return 'red';
+    if (isNegotiationInProgressStatus(negotiation.statut)) return 'blue';
     return 'red';
   }
 

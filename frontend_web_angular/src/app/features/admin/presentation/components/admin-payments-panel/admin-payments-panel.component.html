@@ -23,7 +23,7 @@
     <article class="admin-payments__stat">
       <span><lucide-icon name="banknote" size="19"></lucide-icon>Volume brut</span>
       <strong>{{ money(stats.totalGrossAmount ?? stats.totalRevenue) }}</strong>
-      <small>Montant total encaisse</small>
+      <small>Montant total encaissé</small>
     </article>
     <article class="admin-payments__stat">
       <span><lucide-icon name="badge-dollar-sign" size="19"></lucide-icon>Revenu</span>
@@ -45,7 +45,9 @@
   <form class="admin-payments__filters" (ngSubmit)="applyFilters()">
     <div class="admin-payments__filter-title">
       <lucide-icon name="sliders-horizontal" size="18" [strokeWidth]="2.2"></lucide-icon>
-      <span><strong>Filtrer les paiements</strong><small>Affinez la liste des opérations</small></span>
+      <span
+        ><strong>Filtrer les paiements</strong><small>Affinez la liste des opérations</small></span
+      >
     </div>
     <label>
       <span>Statut</span>
@@ -103,7 +105,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let payment of payments()" [class.admin-payments__row--selected]="selected()?.id === payment.id">
+            <tr
+              *ngFor="let payment of payments()"
+              [class.admin-payments__row--selected]="selected()?.id === payment.id"
+            >
               <td data-label="Référence">
                 <button class="admin-payments__reference" type="button" (click)="open(payment.id)">
                   <span>{{ payment.id | slice: 0 : 8 }}</span>
@@ -111,16 +116,29 @@
                 </button>
                 <small>{{ date(payment.createdAt) }}</small>
               </td>
-              <td data-label="Réservation"><code>{{ payment.bookingId | slice: 0 : 8 }}</code></td>
+              <td data-label="Réservation">
+                <code>{{ payment.bookingId | slice: 0 : 8 }}</code>
+              </td>
               <td data-label="Méthode">{{ methodLabel(payment.method) }}</td>
-              <td data-label="Montant"><strong>{{ money(payment.amount) }}</strong></td>
+              <td data-label="Montant">
+                <strong>{{ money(payment.amount) }}</strong>
+              </td>
               <td data-label="Séquestre">
-                <span [class]="'admin-payments__badge admin-payments__badge--' + escrowTone(payment.escrowStatus)">
+                <span
+                  [class]="
+                    'admin-payments__badge admin-payments__badge--' +
+                    escrowTone(payment.escrowStatus)
+                  "
+                >
                   {{ escrowLabel(payment.escrowStatus) }}
                 </span>
               </td>
               <td data-label="Actions" class="admin-payments__actions">
-                <span [class]="'admin-payments__badge admin-payments__badge--' + statusTone(payment.status)">
+                <span
+                  [class]="
+                    'admin-payments__badge admin-payments__badge--' + statusTone(payment.status)
+                  "
+                >
                   {{ statusLabel(payment.status) }}
                 </span>
                 <button
@@ -166,9 +184,15 @@
     </article>
 
     <aside class="admin-payments__rail">
-      <article class="admin-payments__card admin-payments__detail" *ngIf="selected() as payment; else detailPrompt">
+      <article
+        class="admin-payments__card admin-payments__detail"
+        *ngIf="selected() as payment; else detailPrompt"
+      >
         <header class="admin-payments__card-head">
-          <div><span>Opération sélectionnée</span><h2>Détail du paiement</h2></div>
+          <div>
+            <span>Opération sélectionnée</span>
+            <h2>Détail du paiement</h2>
+          </div>
           <button type="button" aria-label="Fermer le détail" (click)="selected.set(null)">
             <lucide-icon name="x" size="18"></lucide-icon>
           </button>
@@ -176,19 +200,44 @@
         <div class="admin-payments__detail-amount">
           <small>Montant payé</small>
           <strong>{{ money(payment.amount) }}</strong>
-          <span [class]="'admin-payments__badge admin-payments__badge--' + statusTone(payment.status)">
+          <span
+            [class]="'admin-payments__badge admin-payments__badge--' + statusTone(payment.status)"
+          >
             {{ statusLabel(payment.status) }}
           </span>
         </div>
         <dl>
-          <div><dt>Référence</dt><dd>{{ payment.id }}</dd></div>
-          <div><dt>Réservation</dt><dd>{{ payment.bookingId }}</dd></div>
-          <div><dt>Commission</dt><dd>{{ money(payment.commissionAmount) }}</dd></div>
-          <div><dt>Net prestataire</dt><dd>{{ money(payment.netAmount) }}</dd></div>
-          <div><dt>Méthode</dt><dd>{{ methodLabel(payment.method) }}</dd></div>
-          <div><dt>Date</dt><dd>{{ date(payment.createdAt) }}</dd></div>
+          <div>
+            <dt>Référence</dt>
+            <dd>{{ payment.id }}</dd>
+          </div>
+          <div>
+            <dt>Réservation</dt>
+            <dd>{{ payment.bookingId }}</dd>
+          </div>
+          <div>
+            <dt>Commission</dt>
+            <dd>{{ money(payment.commissionAmount) }}</dd>
+          </div>
+          <div>
+            <dt>Net prestataire</dt>
+            <dd>{{ money(payment.netAmount) }}</dd>
+          </div>
+          <div>
+            <dt>Méthode</dt>
+            <dd>{{ methodLabel(payment.method) }}</dd>
+          </div>
+          <div>
+            <dt>Date</dt>
+            <dd>{{ date(payment.createdAt) }}</dd>
+          </div>
         </dl>
-        <button class="admin-payments__detail-refund" type="button" *ngIf="canRefund(payment)" (click)="openRefund(payment)">
+        <button
+          class="admin-payments__detail-refund"
+          type="button"
+          *ngIf="canRefund(payment)"
+          (click)="openRefund(payment)"
+        >
           Rembourser ce paiement
         </button>
       </article>
@@ -202,12 +251,18 @@
 
       <article class="admin-payments__card admin-payments__escrow">
         <header class="admin-payments__card-head">
-          <div><span>Versements</span><h2>Séquestres éligibles</h2></div>
+          <div>
+            <span>Versements</span>
+            <h2>Séquestres éligibles</h2>
+          </div>
           <b>{{ escrow().length }}</b>
         </header>
         <div class="admin-payments__escrow-list" *ngIf="escrow().length > 0">
           <div *ngFor="let payment of escrow()">
-            <span><b>{{ money(payment.netAmount) }}</b><small>{{ payment.id | slice: 0 : 8 }} · {{ date(payment.createdAt) }}</small></span>
+            <span
+              ><b>{{ money(payment.netAmount) }}</b
+              ><small>{{ payment.id | slice: 0 : 8 }} · {{ date(payment.createdAt) }}</small></span
+            >
             <lucide-icon name="lock-keyhole" size="17"></lucide-icon>
           </div>
         </div>
@@ -232,12 +287,42 @@
     </aside>
   </section>
 
-  <div class="admin-payments__modal" *ngIf="refundCandidate as payment" (click)="refundCandidate = null">
+  <div
+    class="admin-payments__modal"
+    *ngIf="refundCandidate as payment"
+    (click)="refundCandidate = null"
+  >
     <article (click)="$event.stopPropagation()">
-      <header><span><lucide-icon name="rotate-ccw" size="21"></lucide-icon></span><div><small>Action sensible</small><h2>Confirmer le remboursement</h2></div></header>
-      <p>{{ money(payment.amount) }} sera remboursé pour le paiement <b>{{ payment.id | slice: 0 : 8 }}</b>.</p>
-      <label><span>Motif du remboursement</span><textarea [(ngModel)]="refundReason" rows="4" placeholder="Expliquez clairement la raison…"></textarea></label>
-      <footer><button type="button" (click)="refundCandidate = null">Annuler</button><button type="button" [disabled]="!refundReason.trim() || action() === 'refund'" (click)="confirmRefund()">{{ action() === 'refund' ? 'Traitement…' : 'Confirmer le remboursement' }}</button></footer>
+      <header>
+        <span><lucide-icon name="rotate-ccw" size="21"></lucide-icon></span>
+        <div>
+          <small>Action sensible</small>
+          <h2>Confirmer le remboursement</h2>
+        </div>
+      </header>
+      <p>
+        {{ money(payment.amount) }} sera remboursé pour le paiement
+        <b>{{ payment.id | slice: 0 : 8 }}</b
+        >.
+      </p>
+      <label
+        ><span>Motif du remboursement</span
+        ><textarea
+          [(ngModel)]="refundReason"
+          rows="4"
+          placeholder="Expliquez clairement la raison…"
+        ></textarea>
+      </label>
+      <footer>
+        <button type="button" (click)="refundCandidate = null">Annuler</button
+        ><button
+          type="button"
+          [disabled]="!refundReason.trim() || action() === 'refund'"
+          (click)="confirmRefund()"
+        >
+          {{ action() === 'refund' ? 'Traitement…' : 'Confirmer le remboursement' }}
+        </button>
+      </footer>
     </article>
   </div>
 
@@ -251,9 +336,7 @@
         </div>
       </header>
       <p>
-        Le système traitera les {{ escrow().length }} paiement{{
-          escrow().length > 1 ? 's' : ''
-        }}
+        Le système traitera les {{ escrow().length }} paiement{{ escrow().length > 1 ? 's' : '' }}
         actuellement prêts à être versés.
       </p>
       <footer>

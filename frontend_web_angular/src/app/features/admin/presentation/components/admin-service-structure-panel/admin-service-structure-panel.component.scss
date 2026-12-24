@@ -41,7 +41,7 @@
 }
 
 .service-structure-hero p {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 1.6;
   margin: 0;
@@ -122,7 +122,7 @@
 }
 
 .service-structure-filters small {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 800;
 }
@@ -154,7 +154,7 @@
 .service-filter-group button:focus-visible,
 .service-filter-group .service-filter-chip--active {
   background: #fff3e5;
-  border-color: #b87943;
+  border-color: var(--color-brand);
   color: var(--color-brand-hover);
   outline: none;
 }
@@ -182,7 +182,7 @@
 }
 
 .service-filter-summary b {
-  color: #342720;
+  color: var(--color-text);
 }
 
 .service-free-subcategories header {
@@ -204,7 +204,7 @@
 }
 
 .service-free-subcategories header span {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 800;
 }
@@ -253,23 +253,23 @@
 }
 
 .service-free-subcategories b {
-  color: #342720;
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 950;
 }
 
 .service-free-subcategories small {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
 }
 
 .service-free-subcategories > div:not(:first-child) button {
   align-items: center;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-color: #f5c0bd;
   border-radius: 10px;
-  color: #a8322a;
+  color: var(--color-danger);
   display: inline-flex;
   grid-column: 3;
   grid-row: span 2;
@@ -335,7 +335,7 @@
 }
 
 .service-category-main small {
-  color: #7a6b63;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-weight: 800;
@@ -428,21 +428,21 @@
 }
 
 .service-category-actions .service-category-action--price.service-category-action--fixed {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-color: #b7e5c8;
-  color: #287644;
+  color: var(--color-action-hover);
 }
 
 .service-category-actions .service-category-action--danger {
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-color: #f1cbc6;
-  color: #a8322a;
+  color: var(--color-danger);
 }
 
 .service-category-actions .service-category-action--activate {
-  background: #edf3e9;
+  background: var(--color-action-soft);
   border-color: #b7e5c8;
-  color: #287644;
+  color: var(--color-action-hover);
 }
 
 .service-category-action--assign span {
@@ -495,7 +495,7 @@
 
 .service-branch h3 {
   align-items: center;
-  color: #342720;
+  color: var(--color-text);
   display: flex;
   font-size: 14px;
   font-weight: 950;
@@ -506,7 +506,7 @@
 .service-branch h3 small {
   background: #f4ece6;
   border-radius: 999px;
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
   padding: 4px 8px;
@@ -546,13 +546,13 @@
 
 .service-branch small,
 .service-category-empty {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
 }
 
 .service-branch p {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   line-height: 1.5;
@@ -569,7 +569,7 @@
 }
 
 .service-declared-options h3 {
-  color: #342720;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 950;
   margin: 0;
@@ -597,7 +597,7 @@
 }
 
 .service-declared-options small {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 800;
   text-align: right;
@@ -652,7 +652,7 @@
 }
 
 .service-category-empty span {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
 }
@@ -669,7 +669,7 @@
 }
 
 .service-structure-state p {
-  color: #81746d;
+  color: var(--color-muted);
   margin: 0;
 }
 
@@ -742,7 +742,7 @@
 }
 
 .service-modal-title small {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   line-height: 1.35;
@@ -823,7 +823,7 @@
 }
 
 .service-structure-modal p {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
@@ -919,7 +919,7 @@
 }
 
 .service-icon-field > div:first-child small {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
 }
@@ -1004,14 +1004,14 @@
 }
 
 .service-checkbox-list b {
-  color: #342720;
+  color: var(--color-text);
   display: block;
   font-size: 13px;
   font-weight: 950;
 }
 
 .service-checkbox-list small {
-  color: #81746d;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-weight: 750;
@@ -1036,10 +1036,10 @@
 
 .service-subcategory-delete {
   align-items: center;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border: 1px solid #f5c0bd;
   border-radius: 10px;
-  color: #a8322a;
+  color: var(--color-danger);
   cursor: pointer;
   display: inline-flex;
   height: 34px;
@@ -1070,13 +1070,13 @@
 }
 
 .service-structure-danger {
-  background: #b33f34;
+  background: var(--color-danger);
   color: #fff;
 }
 
 .service-structure-danger:hover,
 .service-structure-danger:focus-visible {
-  background: #a8322a;
+  background: var(--color-danger);
   outline: none;
 }
 
@@ -1169,5 +1169,16 @@
   .service-branch h3 select {
     flex: 1 0 100%;
     margin-top: 7px;
+  }
+}
+
+@media (max-width: 560px) {
+  .service-structure-hero {
+    padding: 18px;
+  }
+
+  .service-structure-actions,
+  .service-structure-actions button {
+    width: 100%;
   }
 }

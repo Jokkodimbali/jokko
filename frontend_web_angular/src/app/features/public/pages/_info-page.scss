@@ -92,7 +92,7 @@
 .about-journey p,
 .contact-panel p,
 .faq-support p {
-  color: #5f6b76;
+  color: var(--color-muted);
   font-size: clamp(15px, 1.22vw, 17px);
   font-weight: 600;
   line-height: 1.74;
@@ -135,15 +135,15 @@
 }
 
 .info-button--primary {
-  background: #2b72f6;
-  border: 1px solid #2b72f6;
+  background: var(--color-brand);
+  border: 1px solid var(--color-brand);
   box-shadow: 0 16px 34px rgba(17, 109, 255, 0.22);
   color: #fff;
 }
 
 .info-button--primary:hover,
 .info-button--primary:focus-visible {
-  background: #2563eb;
+  background: var(--color-brand);
   box-shadow: 0 20px 44px rgba(17, 109, 255, 0.28);
 }
 
@@ -156,7 +156,7 @@
 .info-button--ghost:hover,
 .info-button--ghost:focus-visible {
   background: #fff;
-  border-color: #aa7742;
+  border-color: var(--color-brand);
   box-shadow: 0 16px 34px rgba(37, 27, 18, 0.1);
   color: var(--color-brand-hover);
 }
@@ -228,7 +228,7 @@
 }
 
 .info-card p {
-  color: #697680;
+  color: var(--color-muted);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.62;
@@ -296,7 +296,7 @@
 }
 
 .contact-console__top span:nth-child(1) {
-  background: #f27766;
+  background: var(--color-danger);
 }
 
 .contact-console__top span:nth-child(2) {
@@ -398,7 +398,7 @@
 .about-journey__rail article {
   align-items: center;
   background: #f2f6f4;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 16px;
   display: grid;
   gap: 14px;
@@ -478,8 +478,8 @@
 }
 
 .about-map__node--client {
-  background: #e4edf6;
-  color: #0f6090;
+  background: #f4ece6;
+  color: var(--color-brand);
   left: 10%;
   top: 16%;
 }
@@ -492,8 +492,8 @@
 }
 
 .about-map__node--doctor {
-  background: #ecfdf3;
-  color: #287644;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
   bottom: 16%;
   right: 17%;
 }
@@ -586,7 +586,7 @@
 }
 
 .faq-topic details {
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #f4ece6;
   padding: 15px 0;
 }
 
@@ -616,7 +616,7 @@
 }
 
 .faq-topic details p {
-  color: #697680;
+  color: var(--color-muted);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.62;

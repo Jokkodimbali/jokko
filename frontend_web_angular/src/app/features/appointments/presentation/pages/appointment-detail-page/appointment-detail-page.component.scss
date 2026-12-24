@@ -24,7 +24,31 @@
 }
 
 .appointment-detail__state--error {
-  color: #b42318;
+  color: var(--color-danger);
+}
+
+.appointment-detail__state-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 20px;
+
+  button {
+    background: #fff;
+    border: 1px solid var(--color-brand);
+    border-radius: 12px;
+    color: var(--color-brand);
+    cursor: pointer;
+    font: inherit;
+    font-size: 15px;
+    min-height: 48px;
+    padding: 0 22px;
+  }
+
+  button:last-child {
+    background: var(--color-brand);
+    color: #fff;
+  }
 }
 
 .appointment-detail__cancelled {
@@ -153,7 +177,7 @@
 
 .appointment-detail__cancelled-provider small {
   align-items: center;
-  color: #758094;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 14px;
   font-weight: 650;
@@ -198,7 +222,7 @@
 }
 
 .appointment-detail__cancelled-details span {
-  color: #758094;
+  color: var(--color-muted);
   font-size: 14px;
   font-weight: 650;
 }
@@ -221,7 +245,7 @@
   background: #fff3e5;
   border: 1px solid #ead7c4;
   border-radius: 6px;
-  color: #cf7d22;
+  color: var(--color-brand);
   font-size: 12px;
   font-weight: 850;
   padding: 5px 9px;
@@ -249,7 +273,7 @@
 .appointment-detail__cancelled-actions button:first-child {
   background: var(--color-action);
   border: 0;
-  box-shadow: 0 10px 18px rgba(79, 135, 55, 0.18);
+  box-shadow: 0 10px 18px rgba(79, 136, 58, 0.18);
   color: #ffffff;
 }
 
@@ -262,7 +286,7 @@
 .appointment-detail__provider-controls {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 12px;
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
   display: flex;
@@ -274,7 +298,7 @@
 
 .appointment-detail__provider-controls button {
   align-items: center;
-  background: #435cef;
+  background: var(--color-brand);
   border: 0;
   border-radius: 9px;
   color: #ffffff;
@@ -292,7 +316,7 @@
 }
 
 .appointment-detail__provider-controls button:nth-child(3) {
-  background: #24ae83;
+  background: var(--color-action);
 }
 
 .appointment-detail__provider-controls button:disabled {
@@ -302,7 +326,7 @@
 }
 
 .appointment-detail__completed-hero {
-  background: #24ae83;
+  background: var(--color-action);
   border-radius: 10px;
   color: #ffffff;
   margin: 10px 10px 24px;
@@ -395,7 +419,7 @@
   background: #ffffff;
   border: 0;
   border-radius: 8px;
-  color: #24ae83;
+  color: var(--color-action-hover);
   cursor: pointer;
   display: inline-flex;
   font-size: 25px;
@@ -415,7 +439,7 @@
 }
 
 .appointment-detail__completion-map {
-  background: #e4edf6;
+  background: #f4ece6;
   height: 352px;
   overflow: hidden;
   position: relative;
@@ -429,7 +453,7 @@
 }
 
 .appointment-detail__completion-overlay {
-  background: rgba(86, 186, 121, 0.43);
+  background: rgba(79, 136, 58, 0.43);
   inset: 0;
   position: absolute;
   z-index: 1;
@@ -452,12 +476,12 @@
 
 .appointment-detail__completion-time {
   background: #ffffff;
-  color: #00a85d;
+  color: var(--color-action-hover);
   left: 12px;
 }
 
 .appointment-detail__completion-duration {
-  background: #000000;
+  background: var(--color-brand);
   color: #ffffff;
   right: 5px;
 }
@@ -477,7 +501,7 @@
   background: #ffffff;
   border: 10px solid rgba(255, 255, 255, 0.5);
   border-radius: 50%;
-  color: #24ae83;
+  color: var(--color-action-hover);
   padding: 11px;
 }
 
@@ -504,7 +528,7 @@
 }
 
 .appointment-detail__completion-footer strong {
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 7px;
   display: grid;
   font-size: 12px;
@@ -516,7 +540,7 @@
 
 .appointment-detail__completion-footer small {
   align-items: center;
-  color: #9299a4;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 12px;
   font-weight: 850;
@@ -525,9 +549,9 @@
 
 .appointment-detail__completion-footer span {
   align-items: center;
-  background: #dcf2e8;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #00a85d;
+  color: var(--color-action-hover);
   display: inline-flex;
   font-size: 12px;
   font-weight: 850;
@@ -567,7 +591,7 @@
 
 .appointment-detail__tool {
   align-items: center;
-  background: #2f80ed;
+  background: var(--color-brand);
   border-radius: 12px;
   color: #fff;
   display: inline-flex;
@@ -586,7 +610,7 @@
 }
 
 .appointment-detail__service-copy p {
-  color: #9299a4;
+  color: var(--color-muted);
   font-size: 16px;
   font-weight: 650;
   line-height: 1.35;
@@ -623,7 +647,7 @@
 
 .appointment-detail__facts strong {
   align-items: center;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 7px;
   color: var(--color-brand);
   display: grid;
@@ -656,7 +680,7 @@
 }
 
 .appointment-detail__actions button:first-child {
-  background: #2f80ed;
+  background: var(--color-brand);
 }
 
 .appointment-detail__actions button:nth-child(2) {
@@ -664,7 +688,7 @@
 }
 
 .appointment-detail__actions button:last-child {
-  background: #ef2b32;
+  background: var(--color-danger);
 }
 
 .appointment-detail__review-cta {
@@ -698,7 +722,7 @@
 }
 
 .appointment-detail__review-cta small {
-  color: #9a765a;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
 }
@@ -725,7 +749,7 @@
   background: transparent;
   border: 0;
   box-sizing: border-box;
-  color: #98a2b3;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -741,7 +765,7 @@
 
 .appointment-detail__dispute-cta:hover,
 .appointment-detail__dispute-cta:focus-visible {
-  color: #d9362e;
+  color: var(--color-danger);
   outline: 0;
 }
 
@@ -752,7 +776,7 @@
 
 .appointment-detail__medicine-delivery {
   background: #ffffff;
-  border: 1px solid #b87943;
+  border: 1px solid var(--color-brand);
   border-radius: 16px;
   box-shadow: 0 8px 18px rgba(91, 53, 19, 0.12);
   display: grid;
@@ -838,7 +862,7 @@
 }
 
 .appointment-detail__modal-card header {
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   padding-bottom: 14px;
 }
 
@@ -851,7 +875,7 @@
 
 .appointment-detail__modal-card header button {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border: 0;
   border-radius: 50%;
   color: #111827;
@@ -898,16 +922,16 @@
 .appointment-detail__modal-card input:focus,
 .appointment-detail__modal-card textarea:focus {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(141, 85, 39, 0.12);
+  box-shadow: 0 0 0 3px rgba(134, 82, 33, 0.12);
 }
 
 .appointment-detail__modal-card footer {
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #f4ece6;
   padding-top: 14px;
 }
 
 .appointment-detail__modal-card footer button {
-  background: #edf0f4;
+  background: #f4ece6;
   border: 0;
   border-radius: 12px;
   color: #111827;
@@ -1002,7 +1026,7 @@
 
 .appointment-detail__review-card header {
   align-items: start;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: flex;
   gap: 16px;
   justify-content: space-between;
@@ -1019,7 +1043,7 @@
 }
 
 .appointment-detail__review-card header p {
-  color: #98a2b3;
+  color: var(--color-muted);
   font-size: 14px;
   font-weight: 800;
   margin: 8px 0 0;
@@ -1029,7 +1053,7 @@
   align-items: center;
   background: transparent;
   border: 0;
-  color: #98a2b3;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   height: 32px;
@@ -1110,7 +1134,7 @@
 
 .appointment-detail__review-fields textarea {
   background: #ffffff;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 14px;
   color: #111827;
   font: inherit;
@@ -1130,7 +1154,7 @@
 
 .appointment-detail__review-fields textarea:focus {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(149, 93, 36, 0.12);
+  box-shadow: 0 0 0 3px rgba(134, 82, 33, 0.12);
 }
 
 .appointment-detail__review-fields label small {
@@ -1280,7 +1304,7 @@
 .appointment-detail__prescription-section li {
   align-items: start;
   background: #ffffff;
-  border: 1px solid #e4edf6;
+  border: 1px solid #f4ece6;
   border-radius: 13px;
   display: grid;
   gap: 14px;
@@ -1305,7 +1329,7 @@
 }
 
 .appointment-detail__prescription-section li > span circle {
-  fill: #9b6429;
+  fill: var(--color-brand);
 }
 
 .appointment-detail__prescription-section li > span text {
@@ -1332,7 +1356,7 @@
 }
 
 .appointment-detail__prescription-section li em {
-  color: #7b8490;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-style: normal;
@@ -1361,10 +1385,10 @@
 
 .appointment-detail__teleconsultation-active-badge {
   align-items: center;
-  background: #ecfdf3;
-  border: 1px solid #b7e5c8;
+  background: var(--color-action-soft);
+  border: 1px solid rgba(79, 136, 58, 0.3);
   border-radius: 999px;
-  color: #287644;
+  color: var(--color-action-hover);
   display: inline-flex;
   font-size: 12px;
   font-weight: 750;
@@ -1375,7 +1399,7 @@
 }
 
 .appointment-detail__teleconsultation-active-badge i {
-  background: #2eb66f;
+  background: var(--color-action);
   border-radius: 50%;
   height: 6px;
   width: 6px;
@@ -1401,7 +1425,7 @@
 }
 
 .appointment-detail__waiting-room-card {
-  border-color: #edf0f4;
+  border-color: #f4ece6;
   box-shadow:
     0 2px 4px rgb(31 41 55 / 8%),
     0 14px 30px rgb(31 41 55 / 8%);
@@ -1423,7 +1447,7 @@
 .appointment-detail__waiting-doctor-avatar img,
 .appointment-detail__waiting-doctor-avatar > span {
   align-items: center;
-  background: #9b6429;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #fff;
   display: flex;
@@ -1436,7 +1460,7 @@
 }
 
 .appointment-detail__waiting-doctor-avatar > i {
-  background: #2eb66f;
+  background: var(--color-action);
   border: 3px solid #fff;
   border-radius: 50%;
   bottom: 0;
@@ -1469,15 +1493,15 @@
 }
 
 .appointment-detail__waiting-doctor-identity p {
-  color: #77736d;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
 .appointment-detail__waiting-presence {
   align-items: center;
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #287644;
+  color: var(--color-action-hover);
   display: inline-flex;
   font-size: 12px;
   font-weight: 750;
@@ -1488,14 +1512,14 @@
 }
 
 .appointment-detail__waiting-presence i {
-  background: #2eb66f;
+  background: var(--color-action);
   border-radius: 50%;
   height: 6px;
   width: 6px;
 }
 
 .appointment-detail__waiting-presence--offline {
-  background: #edf0f4;
+  background: #f4ece6;
   color: #6c6c6c;
 }
 
@@ -1526,7 +1550,7 @@
   background: #eadfd6;
   border: 1px solid #eadfd6;
   border-radius: 9px;
-  color: #9b6429;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 34px;
   height: 34px;
@@ -1542,7 +1566,7 @@
 
 .appointment-detail__waiting-details small,
 .appointment-detail__waiting-countdown small {
-  color: #99918a;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.09em;
@@ -1557,7 +1581,7 @@
 .appointment-detail__waiting-preview {
   align-items: center;
   background: #e9e6df;
-  color: #77736d;
+  color: var(--color-muted);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1568,7 +1592,7 @@
 
 .appointment-detail__waiting-preview > span {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border: 1px solid #d9dee7;
   border-radius: 50%;
   display: flex;
@@ -1585,7 +1609,7 @@
 .appointment-detail__waiting-preview > em {
   align-items: center;
   background: rgb(255 255 255 / 88%);
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 999px;
   bottom: 14px;
   color: #5f5b58;
@@ -1642,7 +1666,7 @@
 .appointment-detail__waiting-device-controls button {
   align-items: center;
   background: #fffaf4;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 50%;
   color: #5f574f;
   cursor: pointer;
@@ -1650,7 +1674,10 @@
   height: 38px;
   justify-content: center;
   padding: 0;
-  transition: background 160ms ease, color 160ms ease, transform 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
   width: 38px;
 }
 
@@ -1666,7 +1693,7 @@
 
 .appointment-detail__waiting-enter {
   align-items: center;
-  background: #9b6429;
+  background: var(--color-brand);
   border: 0;
   border-radius: 10px;
   color: #fff;
@@ -1775,7 +1802,7 @@
 }
 
 .appointment-detail__teleconsultation-end-confirmation > lucide-icon {
-  color: #9b6429;
+  color: var(--color-brand);
 }
 .appointment-detail__teleconsultation-end-confirmation h3 {
   font-size: 22px;
@@ -1809,8 +1836,8 @@
 }
 .appointment-detail__teleconsultation-end-confirmation
   .appointment-detail__teleconsultation-end-confirmation--confirm {
-  background: #9b6429;
-  border-color: #9b6429;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #fff;
 }
 
@@ -1870,7 +1897,7 @@
 
 .appointment-detail__teleconsultation-main-fallback {
   align-items: center;
-  background: #9b6429;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #fff;
   display: flex;
@@ -1905,7 +1932,7 @@
   right: 18px;
 }
 .appointment-detail__teleconsultation-live i {
-  background: #ff5d67;
+  background: var(--color-danger);
   border-radius: 50%;
   height: 6px;
   width: 6px;
@@ -1993,8 +2020,8 @@
 
 .appointment-detail__teleconsultation-controls
   .appointment-detail__teleconsultation-device-control {
-  background: #edf0f4;
-  color: #9299a4;
+  background: #f4ece6;
+  color: var(--color-muted);
   flex: 0 0 54px;
   height: 54px;
   width: 54px;
@@ -2013,7 +2040,7 @@
 
 .appointment-detail__teleconsultation-controls
   .appointment-detail__teleconsultation-primary-control {
-  background: #f43f45;
+  background: var(--color-danger);
   box-shadow: 0 8px 18px rgb(244 63 69 / 24%);
   color: #fff;
   flex: 0 0 78px;
@@ -2089,14 +2116,14 @@
 
 .appointment-detail__teleconsultation-discussion > header span {
   align-items: center;
-  color: #9299a4;
+  color: var(--color-muted);
   display: flex;
   font-size: 12px;
   gap: 5px;
 }
 
 .appointment-detail__teleconsultation-discussion > header i {
-  background: #2eb66f;
+  background: var(--color-action);
   border-radius: 50%;
   height: 6px;
   width: 6px;
@@ -2114,7 +2141,7 @@
 .appointment-detail__teleconsultation-discussion-empty,
 .appointment-detail__teleconsultation-documents-empty {
   align-self: center;
-  color: #99918a;
+  color: var(--color-muted);
   font-size: 12px;
   margin: 0;
   text-align: center;
@@ -2128,7 +2155,7 @@
 
 .appointment-detail__teleconsultation-discussion-message > span {
   align-items: center;
-  background: #9b6429;
+  background: var(--color-brand);
   border-radius: 50%;
   color: #fff;
   display: flex;
@@ -2149,7 +2176,7 @@
 }
 
 .appointment-detail__teleconsultation-discussion-message p {
-  background: #9b6429;
+  background: var(--color-brand);
   border-radius: 12px 12px 12px 3px;
   color: #fff;
   font-size: 12px;
@@ -2171,9 +2198,9 @@
 .appointment-detail__teleconsultation-composer {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 999px;
-  color: #a0a5ad;
+  color: var(--color-muted);
   display: flex;
   font: inherit;
   justify-content: space-between;
@@ -2195,7 +2222,7 @@
 
 .appointment-detail__teleconsultation-composer button {
   align-items: center;
-  background: #9b6429;
+  background: var(--color-brand);
   border: 0;
   border-radius: 50%;
   color: #fff;
@@ -2208,7 +2235,7 @@
 }
 
 .appointment-detail__teleconsultation-composer button:disabled {
-  background: #9b6429;
+  background: var(--color-brand);
   color: #fff;
   cursor: default;
   opacity: 1;
@@ -2226,7 +2253,7 @@
 .appointment-detail__teleconsultation-documents > header button {
   background: transparent;
   border: 0;
-  color: #9b6429;
+  color: var(--color-brand);
   cursor: pointer;
   font-family: inherit;
   font-size: 12px;
@@ -2265,7 +2292,7 @@
   align-items: center;
   background: #eadfd6;
   border-radius: 8px;
-  color: #9b6429;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 34px;
   height: 34px;
@@ -2289,7 +2316,7 @@
   background: transparent;
   border: 0;
   border-radius: 7px;
-  color: #9b6429;
+  color: var(--color-brand);
   cursor: pointer;
   display: flex;
   height: 30px;
@@ -2301,8 +2328,9 @@
   background: #eadfd6;
 }
 
-.appointment-detail__teleconsultation-document-actions .appointment-detail__teleconsultation-document-delete {
-  color: #b84040;
+.appointment-detail__teleconsultation-document-actions
+  .appointment-detail__teleconsultation-document-delete {
+  color: var(--color-danger);
 }
 
 .appointment-detail__teleconsultation-document-actions button:disabled {
@@ -2316,7 +2344,7 @@
 }
 
 .appointment-detail__teleconsultation-document small {
-  color: #99918a;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -2353,7 +2381,7 @@
   align-items: center;
   background: #f4ece6;
   border-radius: 10px;
-  color: #9b6429;
+  color: var(--color-brand);
   display: flex;
   flex: 0 0 40px;
   height: 40px;
@@ -2375,7 +2403,7 @@
 }
 
 .appointment-detail__document-preview > header small {
-  color: #99918a;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -2389,7 +2417,7 @@
 .appointment-detail__document-preview nav button {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 8px;
   color: #6b7280;
   cursor: pointer;
@@ -2405,15 +2433,15 @@
 }
 
 .appointment-detail__document-preview nav output {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: 12px;
   min-width: 38px;
   text-align: center;
 }
 
 .appointment-detail__document-preview nav .appointment-detail__document-preview-download {
-  background: #9b6429;
-  border-color: #9b6429;
+  background: var(--color-brand);
+  border-color: var(--color-brand);
   color: #fff;
   font-size: 12px;
   font-weight: 750;
@@ -2424,7 +2452,7 @@
   align-items: center;
   background: #fffaf4;
   border-bottom: 1px solid #e9e6df;
-  color: #9b6429;
+  color: var(--color-brand);
   display: flex;
   font-size: 12px;
   gap: 18px;
@@ -2433,7 +2461,7 @@
 }
 
 .appointment-detail__document-preview-caption span {
-  color: #99918a;
+  color: var(--color-muted);
 }
 
 .appointment-detail__document-preview-canvas {
@@ -2464,7 +2492,7 @@
 .appointment-detail__document-preview-unsupported {
   align-items: center;
   align-self: center;
-  color: #7b8490;
+  color: var(--color-muted);
   display: grid;
   gap: 14px;
   justify-items: center;
@@ -2472,7 +2500,7 @@
 }
 
 .appointment-detail__document-preview-unsupported button {
-  background: #9b6429;
+  background: var(--color-brand);
   border: 0;
   border-radius: 9px;
   color: #fff;
@@ -2656,15 +2684,14 @@
   }
 }
 
-
 .appointment-detail__document-preview nav .appointment-detail__document-preview-delete {
   border-color: #f1cbc6;
-  color: #b84040;
+  color: var(--color-danger);
   gap: 5px;
 }
 .appointment-detail__refund-action {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border: 1px solid #b8c5d4;
   border-radius: 13px;
   color: #152d39;
@@ -2685,7 +2712,7 @@
 }
 
 .appointment-detail__refund-action:hover {
-  background: #e4edf6;
+  background: #f4ece6;
 }
 
 .appointment-detail__refund-action[data-payment-method='WAVE'] {
@@ -2708,13 +2735,13 @@
 }
 
 .appointment-detail__refund-action[data-payment-method='CARTE'] {
-  background: #edf0f4;
+  background: #f4ece6;
   border-color: #b8c5d4;
   color: #263142;
 }
 
 .appointment-detail__refund-action[data-payment-method='CARTE']:hover {
-  background: #e4edf6;
+  background: #f4ece6;
 }
 
 .appointment-detail__refund-action:disabled {
@@ -2760,7 +2787,7 @@
 
 .appointment-detail__refund-topbar {
   align-items: center;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   display: flex;
   min-height: 75px;
   padding: 0 30px;
@@ -2769,7 +2796,7 @@
 .appointment-detail__refund-topbar button {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
@@ -2790,7 +2817,7 @@
 .appointment-detail__refund-card {
   align-items: center;
   background: #fff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 30px;
   box-shadow: 0 2px 13px rgba(0, 0, 0, 0.19);
   display: flex;
@@ -2828,7 +2855,7 @@
 
 .appointment-detail__refund-destination {
   align-items: center;
-  color: #858d9a;
+  color: var(--color-muted);
   display: flex;
   font-size: 13px;
   gap: 10px;
@@ -2844,8 +2871,8 @@
 }
 
 .appointment-detail__refund-summary > p {
-  border-bottom: 1px solid #edf0f4;
-  color: #737c89;
+  border-bottom: 1px solid #f4ece6;
+  color: var(--color-muted);
   font-size: 16px;
   line-height: 1.7;
   margin: 0;
@@ -2865,7 +2892,7 @@
 }
 
 .appointment-detail__refund-summary dt {
-  color: #7b8490;
+  color: var(--color-muted);
 }
 
 .appointment-detail__refund-summary dd {

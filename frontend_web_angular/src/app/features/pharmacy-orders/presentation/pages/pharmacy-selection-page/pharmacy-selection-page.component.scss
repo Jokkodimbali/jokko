@@ -1,5 +1,7 @@
 @use '../../../../../shared/styles/delivery-typography' as delivery-type;
-:host { display: block; }
+:host {
+  display: block;
+}
 
 .pharmacy-selection {
   box-sizing: border-box;
@@ -20,8 +22,8 @@
 }
 
 .pharmacy-selection__map {
-  background: #edf0f4;
-  border: 1px solid #edf0f4;
+  background: #f4ece6;
+  border: 1px solid #f4ece6;
   border-radius: 24px;
   box-shadow: 0 8px 24px rgba(31, 39, 51, 0.18);
   height: min(700px, calc(100vh - 190px));
@@ -29,8 +31,13 @@
   overflow: hidden;
 }
 
-.pharmacy-selection__panel { align-self: center; min-width: 0; }
-.pharmacy-selection__panel header { margin-bottom: 15px; }
+.pharmacy-selection__panel {
+  align-self: center;
+  min-width: 0;
+}
+.pharmacy-selection__panel header {
+  margin-bottom: 15px;
+}
 
 .pharmacy-selection__panel h1 {
   color: var(--color-title);
@@ -43,19 +50,22 @@
 }
 
 .pharmacy-selection__panel header p {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   line-height: 1.45;
   margin: 0;
   max-width: 390px;
 }
 
-.pharmacy-selection__list { display: grid; gap: 8px; }
+.pharmacy-selection__list {
+  display: grid;
+  gap: 8px;
+}
 
 .pharmacy-selection__item {
   align-items: center;
   background: #ffffff;
-  border: 1px solid #dedede;
+  border: 1px solid #eadfd6;
   border-radius: 14px;
   color: #172433;
   cursor: pointer;
@@ -66,19 +76,28 @@
   min-height: 54px;
   padding: 10px 13px;
   text-align: left;
-  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
   width: 100%;
 }
 
-.pharmacy-selection__item:hover { border-color: #cda987; }
+.pharmacy-selection__item:hover {
+  border-color: #cda987;
+}
 
 .pharmacy-selection__item.is-selected {
   background: #fffaf4;
-  border-color: #a66a2c;
+  border-color: var(--color-brand);
   box-shadow: 0 3px 10px rgba(149, 93, 36, 0.08);
 }
 
-.pharmacy-selection__item-copy { display: grid; gap: 4px; min-width: 0; }
+.pharmacy-selection__item-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
 
 .pharmacy-selection__item-copy strong,
 .pharmacy-selection__item-copy small {
@@ -87,8 +106,13 @@
   white-space: nowrap;
 }
 
-.pharmacy-selection__item-copy strong { font-size: delivery-type.$caption; }
-.pharmacy-selection__item-copy small { color: #858d9a; font-size: delivery-type.$caption; }
+.pharmacy-selection__item-copy strong {
+  font-size: delivery-type.$caption;
+}
+.pharmacy-selection__item-copy small {
+  color: var(--color-muted);
+  font-size: delivery-type.$caption;
+}
 
 .pharmacy-selection__rating {
   color: #bd721e;
@@ -97,15 +121,17 @@
 }
 
 .pharmacy-selection__distance {
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 999px;
-  color: #737c89;
+  color: var(--color-muted);
   font-size: delivery-type.$caption;
   padding: 6px 9px;
   white-space: nowrap;
 }
 
-.pharmacy-selection__item lucide-icon { color: #a0a5ad; }
+.pharmacy-selection__item lucide-icon {
+  color: var(--color-muted);
+}
 
 .pharmacy-selection__send {
   background: var(--color-brand);
@@ -123,7 +149,10 @@
   width: 100%;
 }
 
-.pharmacy-selection__send:disabled { cursor: not-allowed; opacity: 0.55; }
+.pharmacy-selection__send:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
 
 .pharmacy-selection__status,
 .pharmacy-selection__error {
@@ -133,8 +162,14 @@
   padding: 14px;
 }
 
-.pharmacy-selection__status { background: #edf0f4; color: #6b7280; }
-.pharmacy-selection__error { background: #fff0ee; color: #a8322a; }
+.pharmacy-selection__status {
+  background: #f4ece6;
+  color: var(--color-muted);
+}
+.pharmacy-selection__error {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
 
 @media (min-width: 921px) and (max-width: 1280px) {
   .pharmacy-selection__content {
@@ -144,24 +179,41 @@
 }
 
 @media (max-width: 920px) {
-  .pharmacy-selection { padding-inline: 18px; }
-  .pharmacy-selection__content { gap: 24px; grid-template-columns: 1fr; }
+  .pharmacy-selection {
+    padding-inline: 18px;
+  }
+  .pharmacy-selection__content {
+    gap: 24px;
+    grid-template-columns: 1fr;
+  }
   .pharmacy-selection__map {
     height: auto;
     min-height: clamp(500px, 68dvh, 620px);
   }
-  .pharmacy-selection__panel { width: 100%; }
-  .pharmacy-selection__panel h1 br { display: none; }
+  .pharmacy-selection__panel {
+    width: 100%;
+  }
+  .pharmacy-selection__panel h1 br {
+    display: none;
+  }
 }
 
 @media (max-width: 560px) {
-  .pharmacy-selection { min-height: auto; padding: 14px 12px 44px; }
-  .pharmacy-selection__content { margin-top: 8px; }
+  .pharmacy-selection {
+    min-height: auto;
+    padding: 14px 12px 44px;
+  }
+  .pharmacy-selection__content {
+    margin-top: 8px;
+  }
   .pharmacy-selection__map {
     border-radius: 18px;
     min-height: clamp(460px, 64dvh, 560px);
   }
-  .pharmacy-selection__panel h1 { font-size: var(--title-page); line-height: 1; }
+  .pharmacy-selection__panel h1 {
+    font-size: var(--title-page);
+    line-height: 1;
+  }
 }
 
 @include delivery-type.page;

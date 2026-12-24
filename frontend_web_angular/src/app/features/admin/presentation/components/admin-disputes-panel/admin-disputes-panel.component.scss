@@ -43,7 +43,7 @@
 }
 
 .admin-disputes-heading p {
-  color: #9a7767;
+  color: var(--color-muted);
   font-size: 16px;
 }
 
@@ -107,17 +107,17 @@
 }
 
 .admin-dispute-card span {
-  background: #ffe1dd;
+  background: var(--color-danger-soft);
   border: 1px solid #ffa9a3;
-  color: #ef4b3e;
+  color: var(--color-danger);
   height: 22px;
 }
 
 .admin-dispute-card .admin-dispute-status--resolu,
 .admin-dispute-detail__fixed > header .admin-dispute-status--resolu {
-  background: #dcfce7;
+  background: var(--color-action-soft);
   border-color: #86efac;
-  color: #008638;
+  color: var(--color-action-hover);
 }
 
 .admin-dispute-card .admin-dispute-status--rejete,
@@ -129,13 +129,13 @@
 
 .admin-dispute-card .admin-dispute-status--en-revue,
 .admin-dispute-detail__fixed > header .admin-dispute-status--en-revue {
-  background: #fff5dc;
+  background: var(--color-brand-soft);
   border-color: #f2c66d;
-  color: #9a5b10;
+  color: var(--color-brand);
 }
 
 .admin-dispute-card small {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 12px;
   grid-column: 1 / -1;
   overflow: hidden;
@@ -144,8 +144,8 @@
 }
 
 .admin-dispute-card em {
-  background: #ffe1dd;
-  color: #ef4b3e;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   grid-column: 1;
   justify-self: start;
   margin-top: 1px;
@@ -154,7 +154,7 @@
 
 .admin-dispute-card time {
   align-items: center;
-  color: #7a6b63;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 12px;
   gap: 5px;
@@ -196,10 +196,10 @@
 }
 
 .admin-dispute-detail__fixed > header span {
-  background: #ffe1dd;
+  background: var(--color-danger-soft);
   border: 1px solid #ffa9a3;
   border-radius: 999px;
-  color: #ef4b3e;
+  color: var(--color-danger);
   font-size: 12px;
   padding: 4px 16px;
   height: 22px;
@@ -225,7 +225,7 @@
 }
 
 .admin-dispute-parties small {
-  color: #897c74;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -249,7 +249,7 @@
 }
 
 .admin-dispute-summary strong {
-  color: #b95f34;
+  color: var(--color-brand);
   font-size: 13px;
 }
 
@@ -317,14 +317,14 @@
 }
 
 .admin-dispute-message strong {
-  color: #b95f34;
+  color: var(--color-brand);
   font-size: 12px;
   text-transform: uppercase;
 }
 
 .admin-dispute-message p,
 .admin-dispute-message a {
-  color: #342720;
+  color: var(--color-text);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -381,13 +381,13 @@
 }
 
 .admin-dispute-actions button {
-  background: #ecfdf3;
-  color: #248c5b;
+  background: var(--color-action-soft);
+  color: var(--color-action-hover);
 }
 
 .admin-dispute-actions button:nth-child(3) {
   background: #eadfd6;
-  color: #ae5a38;
+  color: var(--color-brand);
 }
 
 .admin-dispute-actions button:disabled,
@@ -400,7 +400,7 @@
   background: #fff;
   border: 1px solid #eadfd6;
   border-radius: 16px;
-  color: #342720;
+  color: var(--color-text);
   font: inherit;
   min-height: 58px;
   outline: 0;
@@ -414,12 +414,12 @@
 }
 
 .admin-dispute-send button {
-  background: #248c5b;
+  background: var(--color-action);
   color: #fff;
 }
 
 .admin-dispute-send button:nth-child(2) {
-  background: #ae5a38;
+  background: var(--color-brand);
 }
 
 .admin-dispute-send button:nth-child(3) {
@@ -459,7 +459,7 @@
 
 .admin-financial-modal header > span {
   align-items: center;
-  color: #8f675c;
+  color: var(--color-muted);
   display: inline-flex;
   height: 32px;
   justify-content: center;
@@ -480,7 +480,7 @@
 }
 
 .admin-financial-modal p {
-  color: #937a70;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.45;
   margin-top: 10px;
@@ -493,7 +493,7 @@
 
 .admin-financial-fieldset strong,
 .admin-financial-input span {
-  color: #8f675c;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
   letter-spacing: 0;
@@ -516,7 +516,7 @@
 }
 
 .admin-financial-recipient > span {
-  border: 1px solid #b87943;
+  border: 1px solid var(--color-brand);
   border-radius: 999px;
   height: 12px;
   position: relative;
@@ -540,7 +540,7 @@
 }
 
 .admin-financial-recipient small {
-  color: #897c74;
+  color: var(--color-muted);
   font-size: 12px;
   grid-column: 3;
 }
@@ -686,4 +686,24 @@
 .admin-disputes-load-more:disabled {
   cursor: wait;
   opacity: 0.65;
+}
+
+// Stacked layout: the detail takes the height of its content.
+@media (max-width: 1100px) {
+  .admin-dispute-detail {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-dispute-detail__fixed > header {
+    gap: 8px;
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+.admin-dispute-detail__fixed > header span {
+  height: auto;
+  white-space: nowrap;
 }

@@ -63,7 +63,7 @@
   .appointment-detail__client-summary-panel,
   .appointment-detail__provider-console-sidebar {
     border-left: 0;
-    border-top: 1px solid #dedede;
+    border-top: 1px solid #eadfd6;
     grid-column: 1;
     grid-row: 2;
     overflow: visible;
@@ -607,7 +607,7 @@
 }
 
 .appointment-detail__parcel-stop + .appointment-detail__parcel-stop {
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #f4ece6;
 }
 
 .appointment-detail__parcel-stop p {

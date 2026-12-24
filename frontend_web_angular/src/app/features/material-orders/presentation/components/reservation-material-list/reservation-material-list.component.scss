@@ -39,7 +39,7 @@ h2 {
   font-size: 20px;
 }
 p {
-  color: #627069;
+  color: var(--color-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -51,7 +51,7 @@ p {
 button {
   border: 0;
   border-radius: 10px;
-  background: #356644;
+  background: var(--color-action);
   color: white;
   padding: 11px 16px;
   font: inherit;
@@ -65,12 +65,12 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid #356644;
+  outline: 2px solid var(--color-action);
   outline-offset: 3px;
 }
 .secondary {
   background: #f2f6f4;
-  color: #356644;
+  color: var(--color-action-hover);
 }
 ul {
   padding: 0;
@@ -121,8 +121,8 @@ input {
   font: inherit;
 }
 .remove {
-  background: #fff0ee;
-  color: #a8322a;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
   font-size: 18px;
 }
 footer {
@@ -133,10 +133,10 @@ footer {
   margin-top: 20px;
 }
 .success {
-  color: #356644;
+  color: var(--color-action-hover);
 }
 .error {
-  color: #a8322a;
+  color: var(--color-danger);
 }
 @media (max-width: 520px) {
   .materials {

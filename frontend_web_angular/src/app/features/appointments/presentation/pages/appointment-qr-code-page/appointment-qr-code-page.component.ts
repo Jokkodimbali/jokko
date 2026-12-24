@@ -108,7 +108,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
     this.mode() === 'expediteur' ? 'expediteur' : 'destinataire',
   );
   protected readonly targetRoleDisplay = computed(() =>
-    this.mode() === 'expediteur' ? 'EXPEDITEUR' : 'DESTINATAIRE',
+    this.mode() === 'expediteur' ? 'EXPÉDITEUR' : 'DESTINATAIRE',
   );
   protected readonly manifest = computed(() =>
     this.parseParcelManifest(this.appointment()?.notes ?? null),
@@ -152,7 +152,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
       ? 'La course est alors terminée et payée au livreur.'
       : this.mode() === 'expediteur'
         ? 'Le retrait et la remise ont chacun leur code.'
-      : 'Ne donnez ce code au livreur qu’une fois le colis entre vos mains.',
+        : 'Ne donnez ce code au livreur qu’une fois le colis entre vos mains.',
   );
   protected readonly statusLabel = computed(() => 'En attente de validation');
   protected readonly parcelCode = computed(() => {
@@ -391,7 +391,6 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   protected trackByIndex(index: number): number {
     return index;
   }
-
 
   private async generateQrImage(): Promise<void> {
     const appointment = this.appointment();
@@ -632,9 +631,7 @@ export class AppointmentQrCodePageComponent implements AfterViewInit, OnDestroy,
   private extractNamedValue(notes: string | null, key: string): string | null {
     if (!notes) return null;
     // Stored notes are written without accents, so match either spelling.
-    const escapedKey = key
-      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      .replace(/[eé]/g, '[eé]');
+    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[eé]/g, '[eé]');
     const pattern = new RegExp(
       `${escapedKey}\\s*[:=-]\\s*(.*?)(?=\\.\\s+(?:Type de livraison|Expediteur|Depart colis|Destinataire|Arrivee destinataire|Distance estimee|Tarif kilometrique|Prix calcule|Colis\\s+\\d+|Note livraison)\\s*[:(]|$)`,
       'i',

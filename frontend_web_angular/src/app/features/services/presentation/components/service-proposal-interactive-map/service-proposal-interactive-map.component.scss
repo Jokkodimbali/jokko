@@ -19,7 +19,7 @@
 
 .interactive-map__search {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 14px;
   display: grid;
   flex: 1;
@@ -50,7 +50,7 @@
 }
 
 .interactive-map__search input::placeholder {
-  color: #7b8490;
+  color: var(--color-muted);
   opacity: 1;
 }
 
@@ -76,7 +76,7 @@
 }
 
 .interactive-map__search button {
-  background: #000000;
+  background: var(--color-brand);
   border-radius: 10px;
   color: #fff;
   height: 30px;
@@ -88,7 +88,7 @@
 }
 
 .interactive-map__styles {
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 14px;
   display: flex;
   gap: 2px;
@@ -98,7 +98,7 @@
 .interactive-map__styles button {
   background: transparent;
   border-radius: 10px;
-  color: #667085;
+  color: var(--color-muted);
   height: 34px;
   width: 34px;
 }
@@ -112,7 +112,7 @@
 .interactive-map__suggestions {
   color-scheme: light;
   background: #fff;
-  border: 1px solid #edf0f4;
+  border: 1px solid #f4ece6;
   border-radius: 14px;
   box-shadow: 0 18px 46px rgba(15, 23, 42, 0.16);
   left: 0;
@@ -126,7 +126,7 @@
 
 .interactive-map__suggestions p,
 .interactive-map__suggestions footer {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   margin: 0;
@@ -134,7 +134,7 @@
 }
 
 .interactive-map__suggestions footer {
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #f4ece6;
   text-align: right;
 }
 
@@ -142,7 +142,7 @@
   align-items: flex-start;
   background: #fff;
   border: 0;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   cursor: pointer;
   display: flex;
   gap: 10px;
@@ -152,11 +152,11 @@
 }
 
 .interactive-map__suggestions button:hover {
-  background: #f2f6f4;
+  background: var(--color-action-soft);
 }
 
 .interactive-map__suggestions button:focus-visible {
-  background: #f2f6f4;
+  background: var(--color-action-soft);
   outline: 2px solid var(--color-action);
   outline-offset: -2px;
 }
@@ -187,14 +187,14 @@
 }
 
 .interactive-map__suggestions small {
-  color: #9a9a9a;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 700;
 }
 
 .interactive-map__canvas-wrap {
   align-items: center;
-  background: #dedede;
+  background: #eadfd6;
   border: 1px solid rgba(148, 163, 184, 0.35);
   border-radius: 22px;
   display: flex;
@@ -230,7 +230,7 @@
   padding: 1rem;
   text-align: center;
   color: #344054;
-  background: #edf0f4;
+  background: #f4ece6;
   height: 100%;
   width: 100%;
   z-index: 1;
@@ -278,7 +278,7 @@
 }
 
 .interactive-map__loading span {
-  color: #777777;
+  color: var(--color-muted);
   font-family: var(--font-app);
   font-size: 12px;
   font-weight: 900;
@@ -288,7 +288,7 @@
 
 .interactive-map__status {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border-radius: 12px;
   color: #151515;
   display: inline-flex;

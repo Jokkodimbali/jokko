@@ -42,7 +42,7 @@
 
 .doctor-space__motif-form header div span {
   display: block;
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   margin-top: 6px;
 }
@@ -83,7 +83,7 @@
 }
 
 .doctor-space__motif-field > span:first-child {
-  color: #667085;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.03em;
@@ -188,7 +188,7 @@
 }
 
 .doctor-space__motif-field small {
-  color: #7b8490;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
   line-height: 1.35;
@@ -215,7 +215,7 @@
 }
 
 .doctor-space__motif-required-card div span {
-  color: #7b8490;
+  color: var(--color-muted);
   display: block;
   font-size: 12px;
   font-weight: 600;
@@ -301,7 +301,7 @@
 }
 
 .doctor-space__motif-list header {
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   margin: 0;
   padding: 18px 24px;
 }
@@ -321,7 +321,7 @@
   align-items: center;
   background: #e9e6df;
   border-radius: 999px;
-  color: #7a6b63;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 12px;
   font-weight: 900;
@@ -333,7 +333,7 @@
 
 .doctor-space__motif-list header p {
   align-items: center;
-  color: #667085;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 12px;
   gap: 6px;
@@ -341,7 +341,7 @@
 }
 
 .doctor-space__motif-empty {
-  color: #667085;
+  color: var(--color-muted);
   margin: 0;
   padding: 24px 28px;
 }
@@ -359,13 +359,15 @@
 
 .doctor-space__motif-table--medical .doctor-space__motif-table-head,
 .doctor-space__motif-table--medical .doctor-space__motif-row {
-  grid-template-columns: minmax(210px, 1.4fr) 76px minmax(120px, 0.7fr) minmax(110px, 0.65fr) minmax(135px, 0.7fr) 86px;
+  grid-template-columns:
+    minmax(210px, 1.4fr) 76px minmax(120px, 0.7fr) minmax(110px, 0.65fr)
+    minmax(135px, 0.7fr) 86px;
 }
 
 .doctor-space__motif-table-head {
   background: #fffaf4;
-  border-bottom: 1px solid #edf0f4;
-  color: #667085;
+  border-bottom: 1px solid #f4ece6;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -375,7 +377,7 @@
 }
 
 .doctor-space__motif-row {
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid #f4ece6;
   min-height: 68px;
   padding: 0 24px;
 }
@@ -441,7 +443,7 @@
 }
 
 .doctor-space__motif-price span {
-  color: #858d9a;
+  color: var(--color-muted);
   font-size: 12px;
 }
 
@@ -457,10 +459,10 @@
 
 .doctor-space__motif-action {
   align-items: center;
-  background: #edf0f4;
+  background: #f4ece6;
   border: 1px solid transparent;
   border-radius: 50%;
-  color: #6b7280;
+  color: var(--color-muted);
   cursor: pointer;
   display: inline-flex;
   height: 32px;
@@ -470,14 +472,14 @@
 
 .doctor-space__motif-action--delete {
   align-items: center;
-  background: #fff0ee;
+  background: var(--color-danger-soft);
   border-color: #ffd6c9;
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 .doctor-space__motif-table-foot {
   align-items: center;
-  color: #667085;
+  color: var(--color-muted);
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
@@ -550,5 +552,17 @@
     grid-column: 1 / -1;
     grid-row: auto;
     justify-content: flex-end;
+  }
+}
+
+// Keeps the shape of the switch on touch screens and widens the hit area around it.
+.doctor-space__motif-switch {
+  min-height: 22px !important;
+  position: relative;
+
+  &::before {
+    content: '';
+    inset: -11px -4px;
+    position: absolute;
   }
 }

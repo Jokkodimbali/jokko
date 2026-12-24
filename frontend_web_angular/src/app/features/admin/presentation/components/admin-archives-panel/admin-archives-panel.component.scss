@@ -1,5 +1,5 @@
 .admin-archives {
-  color: #342720;
+  color: var(--color-text);
   display: grid;
   gap: 28px;
 }
@@ -33,7 +33,7 @@
 }
 
 .admin-archives p {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 16px;
   margin: 10px 0 0;
 }
@@ -64,7 +64,7 @@
 .admin-archives__tools input {
   background: transparent;
   border: 0;
-  color: #342720;
+  color: var(--color-text);
   font: inherit;
   min-width: 0;
   outline: 0;
@@ -134,7 +134,7 @@
 }
 
 .admin-archives__summary small {
-  color: #8b776b;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
@@ -157,7 +157,7 @@
   align-items: center;
   background: #fffaf4;
   border-top: 1px solid #eadfd6;
-  color: #806b5e;
+  color: var(--color-muted);
   display: flex;
   justify-content: space-between;
   padding: 16px 24px;
@@ -170,7 +170,7 @@
 }
 
 .admin-archives__pagination b {
-  color: #342720;
+  color: var(--color-text);
 }
 
 .admin-archives__pagination button {
@@ -206,7 +206,7 @@
 }
 
 .admin-archives th {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 15px;
   font-weight: 800;
 }
@@ -222,7 +222,7 @@
 .admin-archives__status {
   background: #e9e6df;
   border-radius: 999px;
-  color: #806b5e;
+  color: var(--color-muted);
   display: inline-flex;
   font-size: 12px;
   font-weight: 800;
@@ -232,7 +232,7 @@
 
 .admin-archives__empty-row,
 .admin-archives__state {
-  color: #806b5e;
+  color: var(--color-muted);
   text-align: center;
 }
 
@@ -247,7 +247,7 @@
 }
 
 .admin-archives__state h2 {
-  color: #342720;
+  color: var(--color-text);
   font-size: 24px;
   margin: 0;
 }
@@ -284,4 +284,50 @@
   .admin-archives__pagination nav {
     justify-content: space-between;
   }
+}
+
+@media (max-width: 760px) {
+  .admin-archives__header {
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-archives__tools label {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+  }
+
+  .admin-archives__tools button {
+    flex: 0 0 auto;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+
+  .admin-archives__tabs {
+    gap: 22px;
+    overflow-x: auto;
+  }
+
+  .admin-archives__tabs button {
+    flex: 0 0 auto;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .admin-archives__tabs b {
+    font-size: 12px;
+    height: 24px;
+    min-width: 24px;
+    padding: 0 6px;
+  }
+}
+
+.admin-archives table {
+  min-width: 1120px;
+}
+
+.admin-archives th,
+.admin-archives td:nth-child(2) {
+  white-space: nowrap;
 }

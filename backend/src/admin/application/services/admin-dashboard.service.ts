@@ -217,7 +217,7 @@ export class AdminDashboardService {
               openDisputes + inReviewDisputes,
               resolvedDisputes + rejectedDisputes,
             ),
-            caption: `${resolvedDisputes + rejectedDisputes} clotures`,
+            caption: `${resolvedDisputes + rejectedDisputes} clôturés`,
             tone: 'danger',
           },
         ],

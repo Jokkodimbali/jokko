@@ -49,7 +49,11 @@
         [class.settings-page__switcher-button--active]="activeSection() === 'health'"
         (click)="selectSection('health')"
       >
-        <lucide-icon name="heart-pulse" size="18" [strokeWidth]="2.4"></lucide-icon>
+        <lucide-icon
+          [name]="isProfessionalSettings() ? 'briefcase-business' : 'heart-pulse'"
+          size="18"
+          [strokeWidth]="2.4"
+        ></lucide-icon>
         {{ isProfessionalSettings() ? 'Profil professionnel' : 'Dossier médical' }}
       </button>
       <button
@@ -539,11 +543,19 @@
               <span>{{ visibleCardLabel() }}</span>
               <strong>{{ defaultCard()?.holderName || 'Aucune carte enregistrée' }}</strong>
               <small *ngIf="defaultCard()">
-                Expire le {{ defaultCard()!.expiryMonth | number: '2.0' }}/{{ defaultCard()!.expiryYear }}
+                Expire le {{ defaultCard()!.expiryMonth | number: '2.0' }}/{{
+                  defaultCard()!.expiryYear
+                }}
               </small>
-              <small *ngIf="!defaultCard()">Ajoutez une carte pour retrouver ses informations ici.</small>
+              <small *ngIf="!defaultCard()"
+                >Ajoutez une carte pour retrouver ses informations ici.</small
+              >
             </div>
-            <lucide-icon class="settings-page__bank-card-icon" name="wallet-cards" size="36"></lucide-icon>
+            <lucide-icon
+              class="settings-page__bank-card-icon"
+              name="wallet-cards"
+              size="36"
+            ></lucide-icon>
           </article>
           <article class="settings-page__wave-card">
             <img src="/wave.png" alt="Wave" />

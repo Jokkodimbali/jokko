@@ -1,10 +1,10 @@
 :host {
-  --call-ink: #3b2413;
+  --call-ink: var(--color-text);
   --call-surface: #fffaf4;
   --call-stage: #ded4c5;
   --call-control: #efe2d1;
-  --call-red: #d9362e;
-  --call-green: #3f8d55;
+  --call-red: var(--color-danger);
+  --call-green: var(--color-action);
 }
 
 .call-overlay {
@@ -282,7 +282,7 @@
   border-radius: 0.75rem;
   padding: 0.65rem 1rem;
   background: rgb(255 255 255 / 92%);
-  color: #4a2b15;
+  color: var(--color-text);
   font-weight: 700;
   width: max-content;
   max-width: calc(100% - 24px);
@@ -377,7 +377,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   color: #fff;
-  background: #9b6429;
+  background: var(--color-brand);
   object-fit: cover;
   font-size: 48px;
   font-weight: 800;
@@ -436,7 +436,7 @@
   height: clamp(120px, 12vw, 180px);
   border-radius: 50%;
   color: #fff;
-  background: #9b6429;
+  background: var(--color-brand);
   object-fit: cover;
   font-size: 54px;
   font-weight: 800;
@@ -504,7 +504,7 @@
   height: 100%;
   overflow: hidden;
   color: #fff;
-  background: #9b6429;
+  background: var(--color-brand);
   font-size: 48px;
 }
 .call-overlay__local-placeholder img {

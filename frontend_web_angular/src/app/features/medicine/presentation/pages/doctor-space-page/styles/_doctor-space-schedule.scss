@@ -155,7 +155,7 @@
 }
 
 .doctor-space__slot label span {
-  background: #ffdfb7;
+  background: var(--color-brand-soft);
   border: 1px solid transparent;
   border-radius: 14px;
   color: var(--color-brand);
@@ -187,7 +187,7 @@
 }
 
 .doctor-space__slot select option {
-  background: #ffdfb7;
+  background: var(--color-brand-soft);
   color: var(--color-brand);
   font-weight: 800;
 }
@@ -271,7 +271,7 @@
 
 .doctor-space__available-list button {
   align-items: center;
-  background: #ffdfb7;
+  background: var(--color-brand-soft);
   border: 1px solid transparent;
   border-radius: 11px;
   color: var(--color-brand);
@@ -292,3 +292,14 @@
   outline: none;
 }
 
+// Keeps the shape of the switch on touch screens and widens the hit area around it.
+.doctor-space__switch {
+  min-height: 22px !important;
+  position: relative;
+
+  &::before {
+    content: '';
+    inset: -11px -4px;
+    position: absolute;
+  }
+}

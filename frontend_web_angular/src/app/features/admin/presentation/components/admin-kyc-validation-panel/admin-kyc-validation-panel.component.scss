@@ -3,7 +3,7 @@
 }
 
 .admin-validation-page {
-  color: #342720;
+  color: var(--color-text);
   display: grid;
   gap: 20px;
 }
@@ -53,7 +53,7 @@
 }
 
 .admin-validation-hero p {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 15px;
   line-height: 1.55;
   margin-top: 10px;
@@ -76,7 +76,7 @@
 }
 
 .admin-validation-stats small {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 950;
   text-transform: uppercase;
@@ -120,7 +120,7 @@
 }
 
 .admin-validation-list__head span {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 850;
 }
@@ -183,7 +183,7 @@
 
 .admin-validation-card small,
 .admin-validation-card time {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
 }
@@ -197,7 +197,7 @@
 .admin-validation-card em {
   background: #fff3e5;
   border-radius: 999px;
-  color: #b56513;
+  color: var(--color-brand);
   font-size: 12px;
   font-style: normal;
   font-weight: 950;
@@ -295,7 +295,7 @@
 }
 
 .admin-validation-summary span {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 950;
   text-transform: uppercase;
@@ -329,7 +329,7 @@
 .admin-validation-bio p,
 .admin-validation-documents p,
 .admin-validation-checklist p {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 750;
   line-height: 1.55;
@@ -379,7 +379,7 @@
 }
 
 .admin-validation-checklist article small {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
   overflow: hidden;
@@ -388,9 +388,9 @@
 }
 
 .admin-validation-checklist article b {
-  background: #dcf2e8;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #17613f;
+  color: var(--color-action-hover);
   font-size: 12px;
   font-weight: 950;
   padding: 6px 9px;
@@ -435,15 +435,15 @@
 }
 
 .admin-validation-documents a small {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 750;
 }
 
 .admin-validation-documents a b {
-  background: #dcf2e8;
+  background: var(--color-action-soft);
   border-radius: 999px;
-  color: #17613f;
+  color: var(--color-action-hover);
   font-size: 12px;
   font-weight: 950;
   padding: 6px 9px;
@@ -457,7 +457,7 @@
 
 .admin-document--missing b {
   background: #fff3e5 !important;
-  color: #9a5b10 !important;
+  color: var(--color-brand) !important;
 }
 
 .admin-validation-detail footer {
@@ -491,7 +491,7 @@
 .admin-validation-reject {
   background: #ffffff;
   border: 1px solid #eadfd6;
-  color: #8e2f25;
+  color: var(--color-danger);
 }
 
 .admin-validation-approve,
@@ -503,7 +503,7 @@
 
 .admin-validation-empty {
   align-items: center;
-  color: #81746d;
+  color: var(--color-muted);
   display: grid;
   gap: 8px;
   justify-items: center;
@@ -562,7 +562,7 @@
   align-items: center;
   background: #fff3e5;
   border-radius: 12px;
-  color: #a8322a;
+  color: var(--color-danger);
   display: inline-flex;
   height: 48px;
   justify-content: center;
@@ -577,7 +577,7 @@
 }
 
 .admin-validation-modal p {
-  color: #806b5e;
+  color: var(--color-muted);
   font-size: 13px;
   margin: 0;
 }
@@ -671,5 +671,21 @@
   .admin-validation-modal footer {
     align-items: stretch;
     flex-direction: column;
+  }
+}
+
+// The name keeps the full row; status and date share the next one.
+@media (max-width: 680px) {
+  .admin-validation-card {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+  }
+
+  .admin-validation-card strong,
+  .admin-validation-card small {
+    grid-column: 2 / -1;
+  }
+
+  .admin-validation-card em {
+    white-space: nowrap;
   }
 }

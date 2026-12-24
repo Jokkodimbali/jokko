@@ -184,7 +184,7 @@
 }
 
 .provider-card__meta small {
-  color: #8e8396;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 650;
 }
@@ -196,7 +196,7 @@
 }
 
 .provider-card__body h3 {
-  color: #8a8279;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -410,7 +410,7 @@
 
 .provider-card__service-label--active {
   background: #fff3e5 !important;
-  border-color: #b87943 !important;
+  border-color: var(--color-brand) !important;
   box-shadow: inset 0 0 0 1px rgba(185, 121, 61, 0.18);
   color: var(--color-brand) !important;
 }
@@ -465,8 +465,6 @@
 }
 
 .provider-card__action--medical {
-  background: #3777a8;
-  border-color: #3777a8;
   font-size: 13px;
   padding-inline: 7px;
 }
@@ -609,7 +607,49 @@
 
 // The vehicle label and the thumbnails fill an empty gallery on their own.
 @media (max-width: 420px) {
-  .provider-card__service-main:has(app-provider-travel-badge) .provider-card__service-image-fallback {
+  .provider-card__service-main:has(app-provider-travel-badge)
+    .provider-card__service-image-fallback {
     visibility: hidden;
+  }
+}
+
+// The thumbnails cover the lower part of an empty gallery: its icon is enough.
+.provider-card__service-image-fallback strong {
+  display: none;
+}
+
+.provider-card__service-main > .provider-card__service-image-fallback {
+  justify-content: flex-start;
+  padding-top: 14px;
+}
+
+.provider-card__service-image-fallback lucide-icon {
+  transform: none;
+}
+
+// Narrow cards, whatever the screen: the price goes under the name instead of cutting it.
+.provider-card {
+  container-type: inline-size;
+}
+
+@container (max-width: 400px) {
+  .provider-card__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .provider-card__meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    grid-column: 2;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .provider-card__actions {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   }
 }

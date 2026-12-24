@@ -203,7 +203,7 @@
 }
 
 .doctor-space__requests-heading p {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 14px;
   margin: 0;
 }
@@ -353,7 +353,7 @@
 }
 
 .doctor-space__travel-mode p {
-  color: #8a8279;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.45;
   margin: 4px 0 0;
@@ -391,7 +391,7 @@
 
 .doctor-space__travel-option:hover,
 .doctor-space__travel-option:focus-visible {
-  border-color: #b87943;
+  border-color: var(--color-brand);
   box-shadow: 0 14px 32px rgba(149, 93, 36, 0.13);
   outline: 0;
   transform: translateY(-1px);
@@ -415,7 +415,7 @@
 }
 
 .doctor-space__travel-option small {
-  color: #8a8279;
+  color: var(--color-muted);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -465,7 +465,7 @@
 }
 
 .doctor-space__vehicle-choice header {
-  border-left: 4px solid #c47d38;
+  border-left: 4px solid var(--color-brand);
   display: block;
   margin: 0 0 18px;
   padding-left: 10px;
@@ -479,7 +479,7 @@
 }
 
 .doctor-space__vehicle-choice p {
-  color: #9a765a;
+  color: var(--color-muted);
   font-size: 15px;
   margin: 24px 0 0 -10px;
 }
@@ -664,7 +664,7 @@
 
 .doctor-space__calendar-head {
   align-items: center;
-  color: #8a6a50;
+  color: var(--color-muted);
   grid-template-columns: 30px 30px minmax(0, 1fr) 30px 30px;
   gap: 4px;
   margin-bottom: 18px;
@@ -676,7 +676,7 @@
   border: 1px solid rgba(134, 82, 33, 0.08);
   border-radius: 10px;
   box-shadow: 0 6px 16px rgba(86, 50, 18, 0.06);
-  color: #9b6a43;
+  color: var(--color-brand);
   cursor: pointer;
   display: inline-flex;
   font-size: 14px;
@@ -710,7 +710,7 @@
 }
 
 .doctor-space__calendar-week {
-  color: #8a6a50;
+  color: var(--color-muted);
   font-size: 12px;
   font-weight: 950;
   gap: 7px;
@@ -728,7 +728,7 @@
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid transparent;
   border-radius: 16px;
-  color: #342720;
+  color: var(--color-text);
   cursor: pointer;
   display: inline-flex;
   font: inherit;
@@ -820,7 +820,7 @@
 
 .doctor-space__blocked-summary button {
   align-items: center;
-  background: #ffdfb7;
+  background: var(--color-brand-soft);
   border: 1px solid rgba(134, 82, 33, 0.12);
   border-radius: 999px;
   color: #6f3c16;
@@ -918,7 +918,7 @@
 }
 
 .doctor-space__state--error {
-  color: #b42318;
+  color: var(--color-danger);
 }
 
 .doctor-space__loading {
@@ -1119,8 +1119,8 @@
 }
 
 .doctor-space__completion-item--done > span {
-  background: #ecfdf3 !important;
-  color: #287644 !important;
+  background: var(--color-action-soft) !important;
+  color: var(--color-action-hover) !important;
 }
 
 .doctor-space__completion-items strong,
@@ -1159,9 +1159,9 @@
 }
 
 .doctor-space__kyc-badge--verified {
-  background: #ecfdf3;
+  background: var(--color-action-soft);
   border-color: #b7e5c8;
-  color: #287644;
+  color: var(--color-action-hover);
 }
 
 .doctor-space__profile-grid {
@@ -1464,7 +1464,7 @@
   background: #fff;
   border: 1px solid #f1cbc6;
   border-radius: 50%;
-  color: #b42318;
+  color: var(--color-danger);
   cursor: pointer;
   display: inline-flex;
   height: 34px;
@@ -1800,12 +1800,20 @@
   .doctor-space__motif-table-foot strong {
     margin-left: 0;
   }
-
 }
 
 .doctor-space__kyc {
   max-width: 640px;
   margin-bottom: 1.5rem;
 }
-.doctor-space__kyc header { display: flex; align-items: flex-start; justify-content: flex-start; gap: 12px; text-align: left; }
-.doctor-space__kyc h3, .doctor-space__kyc header p { margin: 0 0 4px; }
+.doctor-space__kyc header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+.doctor-space__kyc h3,
+.doctor-space__kyc header p {
+  margin: 0 0 4px;
+}

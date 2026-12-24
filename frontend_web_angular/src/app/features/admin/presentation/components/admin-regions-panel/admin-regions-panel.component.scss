@@ -3,7 +3,7 @@
 }
 
 .admin-regions-page {
-  color: #342720;
+  color: var(--color-text);
   display: grid;
   gap: 22px;
 }
@@ -54,7 +54,7 @@
 }
 
 .admin-regions-hero p {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 15px;
   line-height: 1.65;
   margin: 0;
@@ -76,7 +76,7 @@
 .admin-regions-kpis span,
 .admin-regions-quality span,
 .admin-regions-row small {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
@@ -112,14 +112,14 @@
 }
 
 .admin-regions-kpis strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 30px;
   font-weight: 950;
   letter-spacing: 0;
 }
 
 .admin-regions-kpis small {
-  color: #7a6b63;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 700;
 }
@@ -157,7 +157,7 @@
 
 .admin-regions-map-card p,
 .admin-regions-table-card p {
-  color: #81746d;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.5;
   margin: 5px 0 0;
@@ -253,7 +253,7 @@
 .admin-senegal-map__region:focus-visible,
 .admin-senegal-map__region--selected {
   filter: drop-shadow(0 14px 15px rgba(92, 56, 28, 0.22));
-  stroke: #342720;
+  stroke: var(--color-text);
   stroke-width: 7;
 }
 
@@ -275,7 +275,7 @@
 
 .admin-senegal-map__label,
 .admin-senegal-map__value {
-  fill: #342720;
+  fill: var(--color-text);
   font-size: 14px;
   font-weight: 950;
   pointer-events: none;
@@ -290,7 +290,7 @@
 
 .admin-regions-focus {
   align-content: start;
-  background: #342720;
+  background: var(--color-text);
   border-radius: 22px;
   color: #fff;
   display: grid;
@@ -352,7 +352,7 @@
 }
 
 .admin-regions-quality strong {
-  color: #342720;
+  color: var(--color-text);
   font-size: 24px;
   font-weight: 950;
 }
@@ -410,7 +410,7 @@
 .admin-regions-state,
 .admin-regions-empty {
   align-items: center;
-  color: #81746d;
+  color: var(--color-muted);
   display: grid;
   gap: 12px;
   justify-items: center;

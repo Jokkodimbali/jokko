@@ -61,4 +61,4 @@ export type TrackingMapRenderState = {
   driverView?: boolean;
 };
 
-export type NavigationCameraMode = 'FOLLOWING' | 'FREE' | 'RECENTERING' | 'OVERVIEW' | 'ARRIVAL';
+export type NavigationCameraMode = 'FOLLOWING' | 'FREE' | 'OVERVIEW' | 'ARRIVAL';

@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, fromEvent } from 'rxjs';
 import {
   ConnectionQuality,
+  ConnectionState,
   DisconnectReason,
   Room,
   RoomEvent,
@@ -32,11 +33,31 @@ export class CallFacade {
   private static readonly MEDIA_KEY = 'jokko.activeCallMedia';
   /** How long a lost connection is retried before the call is given up. */
   private static readonly RECOVERY_MS = 45_000;
+  /** The first part of it: LiveKit repairs its own line, without cutting anything. */
+  private static readonly RESUME_MS = 20_000;
   private static readonly RETRY_MS = 2_000;
+  private static readonly MEDIA_TRIES = 5;
+  /** What the browser answers when the device is the problem, not the network. */
+  private static readonly DEVICE_ERRORS = [
+    'NotAllowedError',
+    'PermissionDeniedError',
+    'SecurityError',
+    'NotFoundError',
+    'NotReadableError',
+    'OverconstrainedError',
+    'AbortError',
+    'TypeError',
+  ];
   /** Hanging up looks like a lost connection until the server says otherwise. */
   private static readonly LEFT_MS = 1_500;
   /** A microphone takes a moment to open at the start of a call. */
   private static readonly MICROPHONE_OPENING_MS = 3_000;
+  private static readonly VOICE_CAPTURE = {
+    echoCancellation: true,
+    noiseSuppression: true,
+    autoGainControl: true,
+    channelCount: 1,
+  };
   private readonly api = inject(CallsApiService);
   private readonly realtime = inject(CallsRealtimeService);
   private readonly auth = inject(AuthSessionService);
@@ -90,6 +111,8 @@ export class CallFacade {
   readonly audioPlaybackBlocked = signal(false);
   /** Refused, missing or taken by another application. */
   private readonly microphoneBlocked = signal(false);
+  /** Wanted, but the network has not let it through yet. */
+  private readonly microphoneWaiting = signal(false);
   private readonly counterpartMuted = signal(false);
   readonly mutedRemoteTrackIds = signal<ReadonlySet<string>>(new Set());
   readonly isBusy = computed(() => this.callState() !== null);
@@ -106,13 +129,24 @@ export class CallFacade {
     if (network === 'COUNTERPART_DISCONNECTED')
       return { lost: true, text: `${name} a perdu la connexion, on patiente…` };
     if (network === 'COUNTERPART_JOINING') return { lost: true, text: `Connexion de ${name}…` };
-    if (network !== 'CONNECTED') return { lost: true, text: 'Reconnexion en cours…' };
+    if (network !== 'CONNECTED')
+      return {
+        lost: true,
+        text:
+          call.phase === 'ACTIVE' ? 'Reconnexion en cours…' : 'Connexion difficile, on réessaie…',
+      };
     if (call.phase !== 'ACTIVE') return null;
     if (this.microphoneBlocked())
       return {
         lost: false,
         icon: 'mic-off',
         text: 'Votre micro est bloqué : on ne vous entend pas',
+      };
+    if (this.microphoneWaiting())
+      return {
+        lost: false,
+        icon: 'mic-off',
+        text: "Connexion faible : on ne vous entend pas encore, votre micro s'ouvre…",
       };
     if (this.weakConnection() === 'COUNTERPART')
       return { lost: false, text: `Connexion faible chez ${name}` };
@@ -134,6 +168,9 @@ export class CallFacade {
     this.auth.sessionEnding$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.terminateSessionCall();
     });
+    fromEvent(document, 'visibilitychange')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.takeMicrophoneBack());
     effect(() => {
       this.auth.authVersion();
       const user = this.auth.currentUser();
@@ -147,11 +184,7 @@ export class CallFacade {
       });
     });
     effect(() => {
-      if (this.realtime.connectionVersion() > 0)
-        untracked(() => {
-          void this.resynchronizeCall();
-          this.hastenRecovery();
-        });
+      if (this.realtime.connectionVersion() > 0) untracked(() => void this.resynchronizeCall());
     });
     effect(() => {
       const media = { muted: this.isMuted(), camera: this.isCameraEnabled() };
@@ -380,16 +413,15 @@ export class CallFacade {
       return;
     }
     try {
-      const publication = await room.localParticipant.setMicrophoneEnabled(enable, {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-        channelCount: 1,
-      });
+      const publication = await room.localParticipant.setMicrophoneEnabled(
+        enable,
+        CallFacade.VOICE_CAPTURE,
+      );
       if (enable && publication?.audioTrack) {
         this.observeLocalTrackEnd(room, publication.audioTrack, 'audio');
       }
       this.isMuted.set(!enable);
+      this.microphoneWaiting.set(false);
       if (enable) this.microphoneBlocked.set(false);
     } catch (error) {
       this.microphoneBlocked.set(true);
@@ -467,20 +499,6 @@ export class CallFacade {
   }
 
   /**
-   * LiveKit spaces out its own retries, up to half a minute: once the network is
-   * back, join again rather than wait for the next one.
-   */
-  private hastenRecovery(): void {
-    const room = this.room;
-    if (!room || this.networkState() === 'CONNECTED') return;
-    setTimeout(() => {
-      const state = this.networkState();
-      if (this.room === room && (state === 'RECONNECTING' || state === 'SIGNAL_RECONNECTING'))
-        void this.recoverCall();
-    }, CallFacade.RETRY_MS);
-  }
-
-  /**
    * The media connection is gone for good (long network loss): join the same
    * call again while the server still holds it, then give up and say so.
    */
@@ -493,10 +511,12 @@ export class CallFacade {
     this.remoteTrackState.set([]);
     this.localVideoTrackState.set(null);
     this.weakConnection.set(null);
+    this.microphoneWaiting.set(false);
     this.networkState.set('RECONNECTING');
     if (lost) void this.destroyRoom(lost);
     const isSameCall = () => !this.sessionEnded && this.callState()?.callId === call.callId;
-    const deadline = Date.now() + CallFacade.RECOVERY_MS;
+    // Through a lost room, LiveKit has already been trying for a while.
+    const deadline = Date.now() + CallFacade.RECOVERY_MS - (lost ? CallFacade.RESUME_MS : 0);
     let reason = "Connexion perdue : l'appel est terminé.";
     try {
       while (isSameCall() && Date.now() < deadline) {
@@ -538,17 +558,7 @@ export class CallFacade {
       this.api.createJoinCredential(call.conversationId, call.callId),
     );
     if (!isCurrent()) return;
-    const room = new Room({
-      adaptiveStream: true,
-      dynacast: true,
-      videoCaptureDefaults: {
-        facingMode: 'user',
-        resolution: VideoPresets.h720.resolution,
-      },
-      publishDefaults: {
-        videoEncoding: VideoPresets.h720.encoding,
-      },
-    });
+    const room = this.createRoom();
     this.room = room;
     room.on(RoomEvent.TrackSubscribed, (track) => {
       if (track.kind === Track.Kind.Audio || track.kind === Track.Kind.Video) {
@@ -645,8 +655,35 @@ export class CallFacade {
     }
     await this.refreshMediaDevices();
     if (!isCurrent()) return;
+    if (room.state === ConnectionState.Disconnected) {
+      // Lost while it was opening: the caller of this method tries again.
+      await this.destroyRoom(room);
+      if (this.room === room) this.room = null;
+      throw new Error('The line dropped while it was opening.');
+    }
     this.callState.update((value) => (value ? { ...value, phase: 'ACTIVE' } : null));
     this.startDurationTimer();
+  }
+
+  private createRoom(): Room {
+    return new Room({
+      adaptiveStream: true,
+      dynacast: true,
+      videoCaptureDefaults: {
+        facingMode: 'user',
+        resolution: VideoPresets.h720.resolution,
+      },
+      publishDefaults: {
+        videoEncoding: VideoPresets.h720.encoding,
+      },
+      // By default LiveKit waits up to 8 s between two tries: too long for a call. The
+      // call joins afresh only once this gives up, since two connections of the same
+      // person evict each other.
+      reconnectPolicy: {
+        nextRetryDelayInMs: ({ retryCount, elapsedMs }) =>
+          elapsedMs > CallFacade.RESUME_MS ? null : Math.min(retryCount * 300, CallFacade.RETRY_MS),
+      },
+    });
   }
 
   private matches(signal: Pick<CallSignal, 'callId'>): boolean {
@@ -687,35 +724,59 @@ export class CallFacade {
   }
 
   private async enableInitialMedia(room: Room, kind: CallKind): Promise<void> {
-    const microphone = !this.isMuted();
-    const camera = this.isCameraEnabled();
+    await this.publishMicrophone(room);
+    if (kind === 'VIDEO') await this.publishCamera(room);
+  }
+
+  private async publishMicrophone(room: Room, tries = 1): Promise<void> {
+    if (this.room !== room || this.sessionEnded || this.isMuted()) return;
     try {
-      const publication = await room.localParticipant.setMicrophoneEnabled(microphone, {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-        channelCount: 1,
-      });
+      const publication = await room.localParticipant.setMicrophoneEnabled(
+        true,
+        CallFacade.VOICE_CAPTURE,
+      );
       if (publication?.audioTrack) {
         this.observeLocalTrackEnd(room, publication.audioTrack, 'audio');
       }
-      this.isMuted.set(!microphone);
+      if (this.room !== room) return;
+      this.microphoneWaiting.set(false);
+      this.microphoneBlocked.set(false);
     } catch (error) {
+      if (this.room !== room || this.sessionEnded) return;
+      if (this.refusedByNetwork(error, tries)) {
+        this.microphoneWaiting.set(!this.isMuted());
+        setTimeout(() => void this.publishMicrophone(room, tries + 1), CallFacade.RETRY_MS);
+        return;
+      }
       this.isMuted.set(true);
+      this.microphoneWaiting.set(false);
       this.microphoneBlocked.set(true);
       this.feedback.error(this.mediaDeviceErrorMessage(error, 'micro'));
     }
+  }
 
-    if (this.room !== room || this.sessionEnded) return;
-    if (kind !== 'VIDEO') return;
+  /** A phone call or another application may have taken it, or the person has just allowed it. */
+  private takeMicrophoneBack(): void {
+    if (document.hidden || !this.room || !this.microphoneBlocked()) return;
+    this.isMuted.set(false);
+    void this.publishMicrophone(this.room);
+  }
+
+  private async publishCamera(room: Room, tries = 1): Promise<void> {
+    if (this.room !== room || this.sessionEnded || !this.isCameraEnabled()) return;
     try {
-      const publication = await room.localParticipant.setCameraEnabled(camera);
-      if (camera && publication?.videoTrack) {
+      const publication = await room.localParticipant.setCameraEnabled(true);
+      if (this.room !== room) return;
+      if (publication?.videoTrack) {
         this.observeLocalTrackEnd(room, publication.videoTrack, 'video');
         this.localVideoTrackState.set(publication.videoTrack);
       }
-      this.isCameraEnabled.set(camera);
     } catch (error) {
+      if (this.room !== room || this.sessionEnded) return;
+      if (this.refusedByNetwork(error, tries)) {
+        setTimeout(() => void this.publishCamera(room, tries + 1), CallFacade.RETRY_MS);
+        return;
+      }
       this.localVideoTrackState.set(null);
       this.isCameraEnabled.set(false);
       this.feedback.error(
@@ -725,6 +786,12 @@ export class CallFacade {
         ),
       );
     }
+  }
+
+  /** The person can solve a device problem; a network problem is tried again behind the call. */
+  private refusedByNetwork(error: unknown, tries: number): boolean {
+    const name = error instanceof Error || error instanceof DOMException ? error.name : '';
+    return tries < CallFacade.MEDIA_TRIES && !CallFacade.DEVICE_ERRORS.includes(name);
   }
 
   private mediaDeviceErrorMessage(
@@ -782,6 +849,7 @@ export class CallFacade {
       this.weakConnection.set(null);
       this.audioPlaybackBlocked.set(false);
       this.microphoneBlocked.set(false);
+      this.microphoneWaiting.set(false);
       this.counterpartMuted.set(false);
       this.mutedRemoteTrackIds.set(new Set());
       this.forgetOwnedCall();
@@ -810,8 +878,9 @@ export class CallFacade {
   private observeLocalTrackEnd(room: Room, track: LocalTrack, kind: 'audio' | 'video'): void {
     if (this.observedLocalTracks.has(track)) return;
     this.observedLocalTracks.add(track);
-    track.once(TrackEvent.Ended, () => {
-      if (this.room !== room || this.clearing) return;
+    const tellIfLost = () => {
+      if (this.room !== room || this.clearing || track.mediaStreamTrack.readyState === 'live')
+        return;
       void room.localParticipant.unpublishTrack(track).catch(() => undefined);
       if (kind === 'video') {
         this.localVideoTrackState.set(null);
@@ -822,7 +891,9 @@ export class CallFacade {
         this.microphoneBlocked.set(true);
         this.feedback.error("L'accès au micro a été interrompu.");
       }
-    });
+    };
+    // LiveKit first opens it again, or another one: wait for the outcome.
+    track.on(TrackEvent.Ended, () => setTimeout(tellIfLost, CallFacade.RETRY_MS));
   }
 
   private async resynchronizeCall(): Promise<void> {

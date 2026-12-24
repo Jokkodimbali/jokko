@@ -39,7 +39,7 @@ export type SerializedAppointmentMapRoute = {
 export class AppointmentRouteService {
   constructor(private readonly geo: AppointmentGeoService) {}
 
-  mapGoogleRoutes(routes: MapRouteResult[]): AppointmentRouteOption[] {
+  mapRoutes(routes: MapRouteResult[]): AppointmentRouteOption[] {
     return routes
       .map((route, index): AppointmentRouteOption | null => {
         const coordinates = route.coordinates

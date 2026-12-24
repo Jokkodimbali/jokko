@@ -1,7 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { Subject } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import type { GeocodedAddress, MapCoordinate, MapNavigationStep, MapRouteResult, MapPoint } from './map.models';
+import type {
+  GeocodedAddress,
+  MapCoordinate,
+  MapNavigationStep,
+  MapRouteResult,
+  MapPoint,
+} from './map.models';
 import { MapProviderService } from './map-provider.service';
 
 /** Kept as type aliases for existing Google-specific integrations. */
@@ -28,14 +34,15 @@ export type GoogleMapsOverlayViewInstance = {
 
 export type GoogleMapsMapInstance = {
   setCenter: (coordinate: GoogleMapsPoint) => void;
-  getCenter?: () => { lat: () => number; lng: () => number } | null | undefined;
+  getCenter: () => { lat: () => number; lng: () => number } | undefined;
   setZoom: (zoom: number) => void;
-  getZoom?: () => number | undefined;
+  getZoom: () => number | undefined;
   setMapTypeId: (type: 'roadmap' | 'satellite' | 'hybrid') => void;
-  getHeading?: () => number;
+  getHeading: () => number | undefined;
+  getTilt: () => number | undefined;
   setHeading?: (heading: number) => void;
   setTilt?: (tilt: number) => void;
-  moveCamera?: (cameraOptions: {
+  moveCamera: (cameraOptions: {
     center?: GoogleMapsPoint;
     zoom?: number;
     heading?: number;

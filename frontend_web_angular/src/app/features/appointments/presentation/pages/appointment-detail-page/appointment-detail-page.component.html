@@ -1551,23 +1551,37 @@
         <div
           *ngIf="shouldRenderTrackingMap()"
           #trackingMap
-          class="appointment-detail__google-map"
+          class="appointment-detail__map-canvas"
           aria-label="Carte temps réel du trajet prestataire"
+        ></div>
+        <div
+          *ngIf="shouldRenderTrackingMap() && isMapUnavailable()"
+          class="appointment-detail__map-empty"
+          role="status"
         >
-          <span
-            *ngIf="isRouteActorViewer() && locationSharingState() !== 'active'"
-            class="appointment-detail__gps-recovery"
-            role="status"
-            aria-live="polite"
-          >
-            <lucide-icon name="locate-fixed" size="14" [strokeWidth]="2.5"></lucide-icon>
-            {{
-              locationSharingState() === 'recovering'
-                ? 'Position en cours d’actualisation'
-                : 'GPS à activer pour reprendre le suivi'
-            }}
-          </span>
+          <lucide-icon name="map" size="40" [strokeWidth]="2.4"></lucide-icon>
+          <strong>Carte indisponible</strong>
+          <small>Le trajet continue. Vérifiez votre connexion, puis réessayez.</small>
+          <button type="button" (click)="reopenTrackingMap()">
+            <lucide-icon name="refresh-cw" size="16" [strokeWidth]="2.6"></lucide-icon>
+            Réessayer
+          </button>
         </div>
+        <span
+          *ngIf="
+            shouldRenderTrackingMap() && isRouteActorViewer() && locationSharingState() !== 'active'
+          "
+          class="appointment-detail__gps-recovery"
+          role="status"
+          aria-live="polite"
+        >
+          <lucide-icon name="locate-fixed" size="14" [strokeWidth]="2.5"></lucide-icon>
+          {{
+            locationSharingState() === 'recovering'
+              ? 'Position en cours d’actualisation'
+              : 'GPS à activer pour reprendre le suivi'
+          }}
+        </span>
         <div
           class="appointment-detail__map-empty"
           *ngIf="
@@ -1616,6 +1630,15 @@
           class="appointment-detail__map-top-actions"
           aria-label="Actions de la carte et de la mission"
         >
+          <button
+            *ngIf="mapView() === 'FREE' && !isMapUnavailable()"
+            type="button"
+            class="appointment-detail__map-tool appointment-detail__map-tool--recenter"
+            (click)="recenterMap()"
+          >
+            <lucide-icon name="locate-fixed" size="16" [strokeWidth]="2.4"></lucide-icon>
+            Recentrer
+          </button>
           <div
             *ngIf="!isAppointmentCompleted()"
             class="appointment-detail__map-toolbar"

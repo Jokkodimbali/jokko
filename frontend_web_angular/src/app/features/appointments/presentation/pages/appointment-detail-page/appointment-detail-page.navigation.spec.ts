@@ -56,7 +56,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     component['destinationCoordinates'] = writableValue<{ lat: number; lng: number } | null>(null);
     component['destinationStatus'] = writableValue<'idle' | 'ready'>('idle');
     component['currentRouteDestinationCoordinates'] = () => null;
-    component['updateGoogleMaps'] = vi.fn();
+    component['updateTrackingMap'] = vi.fn();
     component['_trackingValue'].route = {
       coordinates: [{ latitude: 14.7, longitude: -17.5 }, { latitude: 14.72, longitude: -17.46 }],
     };
@@ -66,7 +66,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
 
     expect(component['destinationCoordinates']()).toEqual({ lat: 14.72, lng: -17.46 });
     expect(component['destinationStatus']()).toBe('ready');
-    expect(component['updateGoogleMaps']).toHaveBeenCalled();
+    expect(component['updateTrackingMap']).toHaveBeenCalled();
   });
 
   it.each(['prestation', 'consultation'])(
@@ -121,6 +121,41 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     expect(component['mapRenderer'].render).toHaveBeenCalledWith(
       expect.objectContaining({ provider: destination, destination, arrived: true, routes: [] }),
     );
+  });
+
+  it('passe de la vue chauffeur à la vue globale en un seul geste, même après avoir déplacé la carte', () => {
+    const component = bareComponent();
+    const isMapTopView = writableValue(false);
+    const setTopView = vi.fn();
+    component['isRouteActorViewer'] = () => true;
+    component['isMapTopView'] = isMapTopView;
+    component['mapRenderer'] = { cameraMode: () => 'FREE', setTopView };
+
+    component['toggleMapPerspective']();
+    expect(isMapTopView()).toBe(true);
+    expect(setTopView).toHaveBeenLastCalledWith(true);
+    component['toggleMapPerspective']();
+    expect(isMapTopView()).toBe(false);
+    expect(setTopView).toHaveBeenLastCalledWith(false);
+  });
+
+  it('rouvre une carte qui a échoué', async () => {
+    const component = bareComponent();
+    const calls: string[] = [];
+    component['trackingMapElement'] = { isConnected: true };
+    component['isSatelliteMapEnabled'] = () => false;
+    component['isMapTopView'] = () => false;
+    component['hasTrackingCoordinates'] = () => false;
+    component['destinationCoordinates'] = () => null;
+    component['updateTrackingMap'] = () => calls.push('update');
+    component['mapRenderer'] = {
+      destroyRouteMap: () => calls.push('close'),
+      initializeRouteMap: async () => calls.push('open'),
+      setTopView: vi.fn(),
+    };
+
+    await component['reopenTrackingMap']();
+    expect(calls).toEqual(['close', 'open', 'update']);
   });
 
   it.each(['colis simple', 'medicaments', 'materiel'])(
@@ -198,7 +233,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
         id: 'route-0', coordinates, navigationSteps: [], distanceKm: 2, durationMinutes: 5,
       }),
     };
-    component['updateGoogleMaps'] = vi.fn();
+    component['updateTrackingMap'] = vi.fn();
 
     component['applyRealtimeRouteMetadata']({
       reservationId: 'colis-1',
@@ -217,7 +252,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
 
     expect(component['routeOptions']).toHaveLength(1);
     expect(component['routeStatus']()).toBe('ready');
-    expect(component['updateGoogleMaps']).toHaveBeenCalled();
+    expect(component['updateTrackingMap']).toHaveBeenCalled();
   });
 
   it('affiche le destinataire et son avatar lorsque le colis rejoint le client', () => {
@@ -323,7 +358,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     }]]);
     component['currentReservationTrackingPoint'] = () => ({ lat: 0, lng: 0 });
     component['routeService'] = {
-      mapGoogleRoutes: () => [{
+      mapRoutes: () => [{
         id: 'google',
         coordinates: [[0, 0], [0, 0.01]],
         distanceKm: 4.2,
@@ -337,7 +372,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     component['routeAlternatives'] = writableValue([]);
     component['refreshRouteAlternatives'] = vi.fn();
     component['clearNavigationRetry'] = vi.fn();
-    component['updateGoogleMaps'] = vi.fn();
+    component['updateTrackingMap'] = vi.fn();
     component['announceNavigationInstruction'] = vi.fn();
     component['geo'].routePointKey = () => 'destination';
     component['appointment'] = () => null;
@@ -618,7 +653,7 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
       distanceMetersBetweenPoints: () => driftMeters,
     };
     component['scheduleNavigationRetry'] = retry;
-    component['routeService'] = { mapGoogleRoutes: () => [] };
+    component['routeService'] = { mapRoutes: () => [] };
 
     component['applyRouteRecalculationResult']({
       request: {

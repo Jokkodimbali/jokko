@@ -2016,3 +2016,40 @@ app-root h1 {
   white-space: nowrap;
   width: 1px;
 }
+
+// Zoom buttons drawn over every map by `addZoomButtons`.
+.jokko-map-zoom {
+  background: var(--color-white);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 20%);
+  display: grid;
+  left: 10px;
+  overflow: hidden;
+  position: absolute;
+  top: 10px;
+  z-index: 2;
+}
+
+.jokko-map-zoom button {
+  background: none;
+  border: 0;
+  color: var(--color-title);
+  cursor: pointer;
+  font: 700 22px/1 var(--font-app);
+  height: 40px;
+  padding: 0;
+  width: 40px;
+}
+
+.jokko-map-zoom button + button {
+  border-top: 1px solid var(--color-border);
+}
+
+.jokko-map-zoom button:hover {
+  background: var(--color-brand-soft);
+}
+
+.jokko-map-zoom button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}

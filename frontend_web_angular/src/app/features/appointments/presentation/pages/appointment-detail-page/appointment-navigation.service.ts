@@ -18,16 +18,33 @@ const NEAR_METERS = 40;
 export class AppointmentNavigationService {
   private lastSpokenNavigationKey = '';
 
-  normalizeInstruction(step: AppointmentNavigationStep): string {
+  /** What to announce at this distance from the manoeuvre. */
+  instructionFor(step: AppointmentNavigationStep, distanceMeters: number): string {
+    // Providers word the last step as if already there.
+    if (step.maneuver === 'ARRIVE' && distanceMeters > NEAR_METERS)
+      return 'Continuez jusqu’à votre destination.';
     const instruction = step.instruction.replace(/<[^>]+>/g, '').trim();
     if (instruction) return instruction;
 
-    const maneuver = step.maneuver?.toUpperCase() ?? '';
-    if (maneuver.includes('LEFT')) return 'Tournez a gauche.';
-    if (maneuver.includes('RIGHT')) return 'Tournez a droite.';
+    const maneuver = step.maneuver ?? '';
+    if (maneuver === 'ARRIVE') return 'Vous êtes arrivé à destination.';
     if (maneuver.includes('UTURN')) return 'Faites demi-tour.';
     if (maneuver.includes('ROUNDABOUT')) return 'Entrez dans le rond-point.';
+    if (maneuver.includes('LEFT')) return 'Tournez à gauche.';
+    if (maneuver.includes('RIGHT')) return 'Tournez à droite.';
     return 'Continuez tout droit.';
+  }
+
+  iconFor(maneuver: string | null): string {
+    const name = maneuver ?? '';
+    if (name === 'ARRIVE') return 'map-pin';
+    if (name.includes('UTURN')) return 'rotate-ccw';
+    if (name.includes('ROUNDABOUT')) return 'refresh-cw';
+    if (name === 'MERGE') return 'git-merge';
+    const side = name.includes('LEFT') ? 'left' : name.includes('RIGHT') ? 'right' : null;
+    if (!side) return 'move-up';
+    // Keeping to one side is not turning at a corner.
+    return /SLIGHT|FORK|RAMP/.test(name) ? `arrow-up-${side}` : `corner-up-${side}`;
   }
 
   resetVoice(): void {

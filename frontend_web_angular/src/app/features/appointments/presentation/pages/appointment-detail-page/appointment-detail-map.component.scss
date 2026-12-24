@@ -47,13 +47,12 @@
 }
 
 .appointment-detail__map-top-actions {
-  align-items: center;
+  align-items: flex-end;
   bottom: 14px;
   display: flex;
-  gap: 7px;
-  justify-content: flex-end;
+  flex-direction: column;
+  gap: 10px;
   left: auto;
-  overflow-x: auto;
   padding-bottom: 2px;
   pointer-events: none;
   position: absolute;
@@ -65,10 +64,6 @@
 
 .appointment-detail__map-top-actions > * {
   pointer-events: auto;
-}
-
-.appointment-detail__map-top-actions::-webkit-scrollbar {
-  display: none;
 }
 
 .appointment-detail__map-toolbar,
@@ -131,6 +126,19 @@
 
 .appointment-detail__map-tool--compact {
   min-width: 44px;
+}
+
+.appointment-detail__map-top-actions .appointment-detail__map-tool--recenter {
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(37, 29, 22, 0.22);
+  color: var(--color-brand);
+  height: 40px;
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.appointment-detail__map-top-actions .appointment-detail__map-tool--recenter:hover {
+  color: #ffffff;
 }
 
 .appointment-detail__route-alternatives {

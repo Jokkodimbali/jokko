@@ -92,8 +92,6 @@ import {
 import { LatestPendingValue } from '../../../../tracking/data-access/latest-pending-value';
 import { ScreenWakeLockService } from '../../../../tracking/data-access/screen-wake-lock.service';
 import { findNavigationGuidance } from '../../../../tracking/presentation/navigation-guidance';
-import { TrackingGoogleMapRendererService } from '../../../../tracking/presentation/tracking-google-map-renderer.service';
-import { TrackingGeoapifyMapRendererService } from '../../../../tracking/presentation/tracking-geoapify-map-renderer.service';
 import { TrackingMapRendererService } from '../../../../tracking/presentation/tracking-map-renderer.service';
 import { TrackingArrivalStateService } from '../../../../tracking/state/tracking-arrival-state.service';
 import { TrackingScenarioStateService } from '../../../../tracking/state/tracking-scenario-state.service';
@@ -211,8 +209,6 @@ const LOST_SIGNAL_SECONDS = 8;
   ],
   providers: [
     TrackingStore,
-    TrackingGoogleMapRendererService,
-    TrackingGeoapifyMapRendererService,
     TrackingMapRendererService,
     TrackingArrivalStateService,
     TrackingScenarioStateService,
@@ -227,7 +223,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     this.trackingMapElement = value?.nativeElement;
-    window.setTimeout(() => void this.initializeGoogleMaps(), 0);
+    window.setTimeout(() => void this.openTrackingMap(), 0);
   }
 
   private readonly route = inject(ActivatedRoute);
@@ -250,6 +246,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   private readonly arrivalState = inject(TrackingArrivalStateService);
   private readonly trackingScenario = inject(TrackingScenarioStateService);
   private readonly mapRenderer = inject(TrackingMapRendererService);
+  protected readonly mapView = this.mapRenderer.cameraMode;
+  protected readonly isMapUnavailable = this.mapRenderer.unavailable;
   private readonly formatter = inject(AppointmentDetailFormatService);
   private readonly geo = inject(AppointmentGeoService);
   private readonly navigationService = inject(AppointmentNavigationService);
@@ -494,7 +492,6 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly isMapFullscreen = signal(false);
   protected readonly isMapTopView = signal(true);
   protected readonly isNavigationVoiceEnabled = signal(true);
-  protected readonly mapHeadingDegrees = signal(0);
   protected readonly selectedRouteId = signal('route-0');
   protected readonly routeAlternatives = signal<AppointmentRouteAlternativeView[]>([]);
   protected readonly routeActorArrivalConfirmed = signal(false);
@@ -1596,11 +1593,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     return guidance
       ? {
           id: guidance.step.id,
-          // The provider words the last step as if already there.
-          instruction:
-            guidance.step.maneuver?.startsWith('DestinationReached') && guidance.distanceMeters > 40
-              ? 'Continuez jusqu’à votre destination.'
-              : this.navigationService.normalizeInstruction(guidance.step),
+          instruction: this.navigationService.instructionFor(
+            guidance.step,
+            guidance.distanceMeters,
+          ),
           maneuver: guidance.step.maneuver,
           distanceMeters: guidance.distanceMeters,
         }
@@ -1632,7 +1628,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     return this.navigationDistanceText(distance);
   });
   protected readonly navigationManeuverIcon = computed(() => {
-    return this.navigationManeuverIconFor(this.navigationInstruction().maneuver);
+    return this.navigationService.iconFor(this.navigationInstruction().maneuver);
   });
   /** The manoeuvre that follows the announced one. */
   protected readonly followingNavigationManeuver = computed(() => {
@@ -1641,23 +1637,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     const step = guidance?.nextStep;
     if (!step) return null;
     return {
-      icon: this.navigationManeuverIconFor(step.maneuver),
-      label: this.navigationService.normalizeInstruction(step),
+      icon: this.navigationService.iconFor(step.maneuver),
       distanceLabel: this.navigationDistanceText(guidance.step.distanceMeters ?? 0),
     };
   });
-
-  protected navigationManeuverIconFor(maneuverValue: string | null | undefined): string {
-    const maneuver = maneuverValue?.toUpperCase() ?? '';
-    if (maneuver.includes('DESTINATION') || maneuver === 'ARRIVE') return 'map-pin';
-    if (maneuver.includes('UTURN')) return 'rotate-ccw';
-    if (maneuver.includes('ROUNDABOUT')) return 'refresh-cw';
-    if (maneuver.includes('LEFT')) return 'corner-up-left';
-    if (maneuver.includes('RIGHT')) return 'corner-up-right';
-    if (maneuver.includes('MERGE')) return 'git-merge';
-    if (maneuver.includes('FORK')) return 'split';
-    return 'move-up';
-  }
 
   private navigationDistanceText(distance: number): string {
     return distance < 1000
@@ -1881,7 +1864,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   }
 
   ngAfterViewInit(): void {
-    void this.initializeGoogleMaps();
+    void this.openTrackingMap();
   }
 
   ngOnDestroy(): void {
@@ -2669,7 +2652,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
 
     if (this.parcelDropoffTrackingPrepared) {
       this.resolveDestinationCoordinates(this.currentRouteDestinationAddress(appointment));
-      this.updateGoogleMaps();
+      this.updateTrackingMap();
       return;
     }
 
@@ -2692,7 +2675,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.routeStatus.set('idle');
     this.mapRenderer.resetRoute();
     this.resolveDestinationCoordinates(this.currentRouteDestinationAddress(appointment));
-    this.updateGoogleMaps();
+    this.updateTrackingMap();
   }
 
   private extractAppointmentNoteValue(notes: string | null, key: string): string | null {
@@ -3011,19 +2994,12 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected toggleMapPerspective(): void {
     if (!this.isRouteActorViewer()) return;
 
-    if (!this.isMapTopView() && this.mapRenderer.getCameraMode() === 'FREE') {
-      this.mapRenderer.recenterNavigationCamera();
-      window.setTimeout(() => this.updateGoogleMaps(), 60);
-      return;
-    }
-
-    this.isMapTopView.update((enabled) => !enabled);
+    this.isMapTopView.set(!this.isMapTopView());
     this.mapRenderer.setTopView(this.isMapTopView());
-    window.setTimeout(() => this.updateGoogleMaps(), 60);
   }
 
-  private effectiveMapTopView(): boolean {
-    return !this.isRouteActorViewer() || this.isMapTopView();
+  protected recenterMap(): void {
+    this.mapRenderer.recenterNavigationCamera();
   }
 
   protected toggleMapFullscreen(): void {
@@ -3033,19 +3009,10 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     this.isMapFullscreen.set(true);
-    window.setTimeout(() => this.updateGoogleMaps(), 80);
   }
 
   protected exitMapFullscreen(): void {
-    if (!this.isMapFullscreen()) return;
     this.isMapFullscreen.set(false);
-    window.setTimeout(() => this.updateGoogleMaps(), 80);
-  }
-
-  protected setMapDirection(headingDegrees: number): void {
-    const normalizedHeading = ((headingDegrees % 360) + 360) % 360;
-    this.mapHeadingDegrees.set(normalizedHeading);
-    this.mapRenderer.setHeading(normalizedHeading);
   }
 
   protected toggleNavigationVoice(): void {
@@ -3066,7 +3033,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.selectedRouteId.set(routeId);
     this.applySelectedRoute(route);
     this.refreshRouteAlternatives();
-    this.updateGoogleMaps();
+    this.updateTrackingMap();
     const reservationId = this.appointment()?.id;
     const sessionStartedAt = this.tracking()?.startedAt;
     if (reservationId && sessionStartedAt) {
@@ -3707,7 +3674,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.refreshAppointmentState(appointment.id);
     this.stopProviderLocationSharing();
     this.startProviderLocationSharing(appointment.id);
-    this.updateGoogleMaps();
+    this.updateTrackingMap();
   }
 
   private hydrateInitialTrackingBeforeReveal(appointment: AppointmentView): void {
@@ -3724,7 +3691,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         this.loadTerminalTrackingSnapshot(appointment.id);
       } else if (!this.isTerminalStatus(appointment.status)) {
         this.resolveDestinationCoordinates(this.currentRouteDestinationAddress(appointment));
-        window.setTimeout(() => void this.initializeGoogleMaps(), 0);
+        window.setTimeout(() => void this.openTrackingMap(), 0);
       }
     };
 
@@ -3872,7 +3839,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.selectedRouteId.set(event.routeId);
     this.applySelectedRoute(this.routeOptions[0]);
     this.routeStatus.set('ready');
-    this.updateGoogleMaps();
+    this.updateTrackingMap();
   }
 
   private applyPendingRouteSelection(): void {
@@ -4146,7 +4113,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     headingDegrees: number | null,
   ): void {
     if (!destination) {
-      this.updateGoogleMaps();
+      this.updateTrackingMap();
       return;
     }
 
@@ -4550,7 +4517,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       this.routeOptions = [currentRoute];
       this.selectedRouteId.set(currentRoute.id);
       this.routeStatus.set('ready');
-      this.updateGoogleMaps();
+      this.updateTrackingMap();
     }
   }
 
@@ -4613,7 +4580,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     ) {
       this.pinArrival(this.resolveArrivalPoint(this.destinationCoordinates(), normalizedTracking));
       this.clearNavigationRouteAfterArrival();
-      this.updateGoogleMaps();
+      this.updateTrackingMap();
       return;
     }
 
@@ -4629,7 +4596,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         acceptedPositionAt !== null &&
         serverRoutePositionAt < acceptedPositionAt
       ) {
-        this.updateGoogleMaps();
+        this.updateTrackingMap();
         return;
       }
       this.routeDistanceKm.set(serverRoute.distanceRemainingMeters / 1000);
@@ -4661,7 +4628,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       }
     }
     this.applyPendingRouteSelection();
-    this.updateGoogleMaps();
+    this.updateTrackingMap();
     this.announceNavigationInstruction();
     if (
       appointment &&
@@ -5031,28 +4998,29 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     );
   }
 
-  private async initializeGoogleMaps(): Promise<void> {
+  private async openTrackingMap(): Promise<void> {
     if (typeof window === 'undefined') return;
 
-    try {
-      if (this.trackingMapElement?.isConnected) {
-        await this.mapRenderer.initializeRouteMap(
-          this.trackingMapElement,
-          this.isSatelliteMapEnabled(),
-          (routeId) => this.selectRouteAlternative(routeId),
-          this.hasTrackingCoordinates()
-            ? { lat: this.trackingLatitude() as number, lng: this.trackingLongitude() as number }
-            : (this.destinationCoordinates() ?? undefined),
-        );
-        this.mapRenderer.setTopView(this.effectiveMapTopView());
-      }
-      this.updateGoogleMaps();
-    } catch {
-      this.routeStatus.set('unavailable');
+    if (this.trackingMapElement?.isConnected) {
+      await this.mapRenderer.initializeRouteMap(
+        this.trackingMapElement,
+        this.isSatelliteMapEnabled(),
+        (routeId) => this.selectRouteAlternative(routeId),
+        this.hasTrackingCoordinates()
+          ? { lat: this.trackingLatitude() as number, lng: this.trackingLongitude() as number }
+          : (this.destinationCoordinates() ?? undefined),
+      );
+      this.mapRenderer.setTopView(this.isMapTopView());
     }
+    this.updateTrackingMap();
   }
 
-  private updateGoogleMaps(): void {
+  protected async reopenTrackingMap(): Promise<void> {
+    this.mapRenderer.destroyRouteMap();
+    await this.openTrackingMap();
+  }
+
+  private updateTrackingMap(): void {
     if (!this.hasActiveNavigationState()) {
       return;
     }
@@ -5073,7 +5041,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
         ? [latitude, longitude]
         : null;
     const displayedProvider = trackedProvider;
-    this.mapRenderer.setTopView(this.effectiveMapTopView());
+    this.mapRenderer.setTopView(this.isMapTopView());
     if (destination && !arrived) {
       this.invalidateRouteForChangedDestination(destination);
     }
@@ -5083,8 +5051,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     if (destination && !arrived && trackedProvider) {
       this.recalculateRouteIfOffCourse(trackedProvider, destination);
     }
-    const travelerNeedsGoogleRouteOptions =
-      this.isRouteActorViewer() && this.routeOptions.length === 0;
+    const travelerNeedsRouteOptions = this.isRouteActorViewer() && this.routeOptions.length === 0;
     if (
       destination &&
       trackedProvider &&
@@ -5092,7 +5059,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       (!this.isProviderWorking() || this.isParcelDropoffNavigationActive()) &&
       !this.hasTravelerArrivalConfirmation() &&
       !this.hasTravelerArrivedAtDestination() &&
-      (this.routeCoordinates.length < 2 || travelerNeedsGoogleRouteOptions) &&
+      (this.routeCoordinates.length < 2 || travelerNeedsRouteOptions) &&
       this.routeStatus() !== 'calculating' &&
       Date.now() >= this.routeRequestBlockedUntilMs
     ) {
@@ -5960,7 +5927,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       !('error' in outcome) &&
       !!currentPosition &&
       this.routeService
-        .mapGoogleRoutes(outcome.result)[0]
+        .mapRoutes(outcome.result)[0]
         ?.coordinates.some(([lat, lng], index, path) => {
           if (index === 0) return false;
           const [previousLat, previousLng] = path[index - 1];
@@ -5985,7 +5952,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return;
     }
 
-    const routes = this.routeService.mapGoogleRoutes(outcome.result);
+    const routes = this.routeService.mapRoutes(outcome.result);
     const route = routes[0];
     if (
       !route ||
@@ -6005,7 +5972,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return {
         ...candidate,
         id: `route-${index}`,
-        // Google peut commencer sa route au milieu de la rue. Conserver le
+        // Le calcul peut commencer au milieu de la rue. Conserver le
         // point GPS de départ dans la géométrie partagée par les deux écrans.
         coordinates:
           gapMeters > 2 ? [context.provider, ...candidate.coordinates] : candidate.coordinates,
@@ -6041,7 +6008,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.refreshRouteAlternatives();
     this.routeStatus.set(this.routeCoordinates.length > 1 ? 'ready' : 'unavailable');
     this.clearNavigationRetry(!context.fastReroute);
-    this.updateGoogleMaps();
+    this.updateTrackingMap();
     this.announceNavigationInstruction();
   }
 
@@ -6120,14 +6087,14 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     ) {
       // Le serveur partage deja le point d'arrivee exact avec les deux roles.
       // Ne pas effacer ce trajet pour geocoder a nouveau une adresse textuelle.
-      this.updateGoogleMaps();
+      this.updateTrackingMap();
       return;
     }
     const preferredCoordinates = this.currentRouteDestinationCoordinates();
     if (preferredCoordinates && typeof window !== 'undefined') {
       const coordinateKey = `coords:${preferredCoordinates.lat.toFixed(7)},${preferredCoordinates.lng.toFixed(7)}`;
       if (coordinateKey === this.lastResolvedDestinationAddress && this.destinationCoordinates()) {
-        this.updateGoogleMaps();
+        this.updateTrackingMap();
         return;
       }
 
@@ -6147,7 +6114,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       return;
     }
     if (query === this.lastResolvedDestinationAddress && this.destinationCoordinates()) {
-      this.updateGoogleMaps();
+      this.updateTrackingMap();
       return;
     }
 
@@ -6208,7 +6175,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     }
 
     window.setTimeout(() => {
-      void this.initializeGoogleMaps().then(() => this.updateGoogleMaps());
+      void this.openTrackingMap().then(() => this.updateTrackingMap());
     }, 0);
   }
 
@@ -6255,7 +6222,7 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
           this.routeMatchMode === 'REROUTING' || this.routeMatchMode === 'JOINING_ROUTE',
         );
       } else {
-        this.updateGoogleMaps();
+        this.updateTrackingMap();
       }
     }, delayMs);
   }

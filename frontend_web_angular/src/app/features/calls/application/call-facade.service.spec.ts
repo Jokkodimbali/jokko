@@ -9,6 +9,7 @@ import { TabSessionStorageService } from '../../../core/storage/tab-session-stor
 import { CallsApiService } from '../data-access/calls-api.service';
 import { CallRefusedError, CallsRealtimeService } from '../data-access/calls-realtime.service';
 import { CallAudioService } from '../infrastructure/call-audio.service';
+import { ConnectionState } from 'livekit-client';
 
 function setup() {
   const ending = new Subject<void>();
@@ -344,5 +345,137 @@ it('tells when the other microphone is off, but not while it is opening', () => 
   counterpart.isMicrophoneEnabled = true;
   follow();
   expect(facade.lineStatus()).toBeNull();
+  vi.useRealTimers();
+});
+
+const NETWORK_REFUSAL = new Error('publication of local track timed out, no response from server');
+
+it('opens the microphone again by itself when the network refused it', async () => {
+  vi.useFakeTimers();
+  const { facade, feedback } = setup();
+  const microphone = vi.fn().mockRejectedValueOnce(NETWORK_REFUSAL).mockResolvedValue(undefined);
+  const room = talking(facade, { isMicrophoneEnabled: true }, microphone);
+  await (facade as any).enableInitialMedia(room, 'VOICE');
+  // Never shown as a choice of the person: it would stay off after the next reconnection.
+  expect(facade.isMuted()).toBe(false);
+  expect(facade.lineStatus()).toMatchObject({ icon: 'mic-off' });
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(microphone).toHaveBeenCalledTimes(2);
+  expect(facade.lineStatus()).toBeNull();
+  expect(feedback.error).not.toHaveBeenCalled();
+  vi.useRealTimers();
+});
+
+it('leaves the microphone off when the person turned it off between two tries', async () => {
+  vi.useFakeTimers();
+  const { facade } = setup();
+  const microphone = vi.fn().mockRejectedValueOnce(NETWORK_REFUSAL).mockResolvedValue(undefined);
+  const room = talking(facade, { isMicrophoneEnabled: true }, microphone);
+  await (facade as any).enableInitialMedia(room, 'VOICE');
+  await facade.toggleMute();
+  microphone.mockClear();
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(microphone).not.toHaveBeenCalled();
+  expect(facade.isMuted()).toBe(true);
+  expect(facade.lineStatus()).toBeNull();
+  vi.useRealTimers();
+});
+
+it('hands the microphone back to the person when the network keeps refusing it', async () => {
+  vi.useFakeTimers();
+  const { facade, feedback } = setup();
+  const microphone = vi.fn().mockRejectedValue(NETWORK_REFUSAL);
+  const room = talking(facade, { isMicrophoneEnabled: true }, microphone);
+  await (facade as any).enableInitialMedia(room, 'VOICE');
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(microphone).toHaveBeenCalledTimes(5);
+  expect(facade.isMuted()).toBe(true);
+  expect(feedback.error).toHaveBeenCalledOnce();
+  vi.useRealTimers();
+});
+
+it('joins again when the line drops while it is opening', async () => {
+  vi.useFakeTimers();
+  const { facade, api } = setup();
+  (facade as any).callState.set({ ...call, kind: 'VOICE', phase: 'CONNECTING' });
+  api.getActiveCall.mockReturnValue(of(call));
+  api.createJoinCredential.mockReturnValue(of({ serverUrl: 'wss://unused.invalid', token: 'x' }));
+  vi.spyOn(facade as any, 'refreshMediaDevices').mockResolvedValue(undefined);
+  const line = (state: ConnectionState) => ({
+    state,
+    on: vi.fn(),
+    connect: vi.fn().mockResolvedValue(undefined),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+    removeAllListeners: vi.fn(),
+    remoteParticipants: new Map(),
+    localParticipant: {
+      trackPublications: new Map(),
+      setMicrophoneEnabled: vi.fn().mockResolvedValue(undefined),
+    },
+  });
+  const dropped = line(ConnectionState.Disconnected);
+  const good = line(ConnectionState.Connected);
+  vi.spyOn(facade as any, 'createRoom')
+    .mockReturnValueOnce(dropped)
+    .mockReturnValue(good);
+  const joining = (facade as any).joinRoom();
+  await vi.advanceTimersByTimeAsync(5_000);
+  await joining;
+  expect(dropped.disconnect).toHaveBeenCalled();
+  expect(good.connect).toHaveBeenCalledOnce();
+  expect(facade.call()?.phase).toBe('ACTIVE');
+  vi.useRealTimers();
+});
+
+it('lets LiveKit repair the line often, then gives up so that the call joins afresh', () => {
+  const { facade } = setup();
+  const policy = (facade as any).createRoom().options.reconnectPolicy;
+  const delay = (retryCount: number, elapsedMs: number) =>
+    policy.nextRetryDelayInMs({ retryCount, elapsedMs });
+  expect(delay(0, 0)).toBe(0);
+  expect(delay(9, 15_000)).toBeLessThanOrEqual(2_000);
+  expect(delay(12, 21_000)).toBeNull();
+});
+
+it('takes the microphone back when the person returns to the page', async () => {
+  vi.useFakeTimers();
+  const { facade, feedback } = setup();
+  const microphone = vi.fn().mockResolvedValue(undefined);
+  const room = talking(facade, { isMicrophoneEnabled: true }, microphone);
+  Object.assign(room.localParticipant, { unpublishTrack: vi.fn().mockResolvedValue(undefined) });
+  let ended!: () => void;
+  const track = {
+    on: (_: string, listener: () => void) => (ended = listener),
+    mediaStreamTrack: { readyState: 'ended' },
+  };
+  (facade as any).observeLocalTrackEnd(room, track, 'audio');
+  ended();
+  // LiveKit is given the time to open it again before anything is said.
+  expect(feedback.error).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(facade.lineStatus()?.text).toContain('micro est bloqué');
+  document.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(microphone).toHaveBeenCalledWith(true, expect.anything());
+  expect(facade.isMuted()).toBe(false);
+  expect(facade.lineStatus()).toBeNull();
+  vi.useRealTimers();
+});
+
+it('says nothing when LiveKit opened another microphone by itself', async () => {
+  vi.useFakeTimers();
+  const { facade, feedback } = setup();
+  const room = talking(facade, { isMicrophoneEnabled: true });
+  let ended!: () => void;
+  const track = {
+    on: (_: string, listener: () => void) => (ended = listener),
+    mediaStreamTrack: { readyState: 'ended' },
+  };
+  (facade as any).observeLocalTrackEnd(room, track, 'audio');
+  ended();
+  track.mediaStreamTrack.readyState = 'live';
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(feedback.error).not.toHaveBeenCalled();
+  expect(facade.isMuted()).toBe(false);
   vi.useRealTimers();
 });

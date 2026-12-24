@@ -224,26 +224,33 @@ export class LocationMapComponent implements AfterViewInit, OnChanges, OnDestroy
     const leaflet = this.leafletRuntime;
     const position: Leaflet.LatLngExpression = [this.latitude, this.longitude];
     if (!this.leafletMap) {
-      this.leafletMap = leaflet.map(this.canvas.nativeElement, {
-        zoomControl: false,
-        dragging: false,
-        scrollWheelZoom: false,
-        doubleClickZoom: false,
-        keyboard: false,
-      }).setView(position, 15);
-      leaflet.tileLayer(geoapifyTileUrl(this.geoapifyKey), {
-        maxZoom: 19,
-        attribution: GEOAPIFY_ATTRIBUTION,
-      }).addTo(this.leafletMap);
+      this.leafletMap = leaflet
+        .map(this.canvas.nativeElement, {
+          zoomControl: false,
+          dragging: false,
+          scrollWheelZoom: false,
+          doubleClickZoom: false,
+          keyboard: false,
+        })
+        .setView(position, 15);
+      leaflet
+        .tileLayer(geoapifyTileUrl(this.geoapifyKey), {
+          maxZoom: 19,
+          attribution: GEOAPIFY_ATTRIBUTION,
+        })
+        .addTo(this.leafletMap);
     } else this.leafletMap.setView(position, 15);
     if (this.leafletMarker) this.leafletMarker.setLatLng(position);
-    else this.leafletMarker = leaflet.circleMarker(position, {
-      radius: 9,
-      color: '#ffffff',
-      weight: 3,
-      fillColor: '#865221',
-      fillOpacity: 1,
-    }).addTo(this.leafletMap);
+    else
+      this.leafletMarker = leaflet
+        .circleMarker(position, {
+          radius: 9,
+          color: '#ffffff',
+          weight: 3,
+          fillColor: '#865221',
+          fillOpacity: 1,
+        })
+        .addTo(this.leafletMap);
     this.unavailable.set(false);
     setTimeout(() => this.leafletMap?.invalidateSize(), 0);
   }

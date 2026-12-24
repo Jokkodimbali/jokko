@@ -44,7 +44,6 @@ import {
   ServiceSubCategory,
 } from '../../../domain/models/services.models';
 import { SERVICES_UI_MESSAGES } from '../../../domain/services-ui.messages';
-import { AppFooterComponent } from '../../../../../shared/ui/app-footer/app-footer.component';
 import { AppNavbarPresentationService } from '../../../../../shared/ui/app-navbar/app-navbar-presentation.service';
 import { AppPresenceDotComponent } from '../../../../../shared/ui/app-presence-dot/app-presence-dot.component';
 import {
@@ -73,7 +72,6 @@ const SERVICE_CARD_COVER_URL =
   imports: [
     CommonModule,
     RouterLink,
-    AppFooterComponent,
     AppPresenceDotComponent,
     AppSearchBarComponent,
     ProviderCardComponent,
@@ -113,8 +111,8 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   locationSort = signal<'RATING' | 'DISTANCE'>('RATING');
   categories = signal<CategoryStructure[]>([]);
   protected readonly filterCategories = computed(() =>
-    this.categories().filter((category) =>
-      !['pharmacie', 'quincailleries'].includes(this.normalizeLabel(category.nom)),
+    this.categories().filter(
+      (category) => !['pharmacie', 'quincailleries'].includes(this.normalizeLabel(category.nom)),
     ),
   );
   failedImageUrls = signal<Set<string>>(new Set());
@@ -910,12 +908,13 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   protected toggleCategoryDropdown(categoryId: string): void {
-    this.expandedCategoryId.update((current) => current === categoryId ? null : categoryId);
+    this.expandedCategoryId.update((current) => (current === categoryId ? null : categoryId));
   }
 
   @HostListener('document:click', ['$event'])
   protected closeCategoryDropdownOutside(event: MouseEvent): void {
-    if (event.target instanceof Element && event.target.closest('.service-filters__category')) return;
+    if (event.target instanceof Element && event.target.closest('.service-filters__category'))
+      return;
     this.expandedCategoryId.set(null);
   }
 
@@ -1630,11 +1629,7 @@ export class ServicesComponent implements OnInit, AfterViewInit, OnDestroy {
       .join(', ');
   }
 
-  private resolveMobileLocationLabel(
-    latitude: number,
-    longitude: number,
-    requestId: number,
-  ): void {
+  private resolveMobileLocationLabel(latitude: number, longitude: number, requestId: number): void {
     // Address lookup is reserved to signed-in accounts; visitors keep the default label.
     if (!this.authSession.hasAuthenticatedSession()) return;
 

@@ -34,7 +34,6 @@ import {
 } from '../../../../core/notifications/notifications.service';
 import { AppFeedbackService } from '../../../../core/feedback/app-feedback.service';
 import { getHttpErrorMessage } from '../../../../core/http/api-response.utils';
-import { AppFooterComponent } from '../../../../shared/ui/app-footer/app-footer.component';
 import { AppointmentsService } from '../../../appointments/data-access/appointments.service';
 import { AppPaginationComponent } from '../../../../shared/ui/app-pagination/app-pagination.component';
 
@@ -67,13 +66,7 @@ const NOTIFICATION_TYPES = [
 @Component({
   selector: 'app-notifications-page',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    LucideAngularModule,
-    AppFooterComponent,
-    AppPaginationComponent,
-  ],
+  imports: [CommonModule, RouterLink, LucideAngularModule, AppPaginationComponent],
   templateUrl: './notifications-page.component.html',
   styleUrl: './notifications-page.component.scss',
 })

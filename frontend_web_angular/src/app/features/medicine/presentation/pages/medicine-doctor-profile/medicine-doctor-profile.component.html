@@ -62,7 +62,9 @@
           </span>
           <p>
             <strong>{{ servicesCountLabel() }}</strong>
-            <small>{{ +servicesCountLabel() > 1 ? 'Motifs de consultation' : 'Motif de consultation' }}</small>
+            <small>{{
+              +servicesCountLabel() > 1 ? 'Motifs de consultation' : 'Motif de consultation'
+            }}</small>
           </p>
         </div>
         <div class="doctor-profile__summary-card doctor-profile__summary-card--rating">
@@ -174,6 +176,4 @@
       </article>
     </section>
   </div>
-
-  <app-footer />
 </main>

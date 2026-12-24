@@ -100,7 +100,10 @@ export class App {
 
   protected readonly feedbackMessage = this.feedback.message;
   protected readonly showNavbar = computed(() => this.isNavbarRoute(this.currentUrl()));
-  protected readonly showFooter = computed(() => this.showNavbar());
+  // A chat fills the screen: a footer under it would only move the message field.
+  protected readonly showFooter = computed(
+    () => this.showNavbar() && this.normalizedPath(this.currentUrl()) !== '/messages',
+  );
   protected readonly navbarMobileLocationStatic = computed(
     () => this.normalizedPath(this.currentUrl()) === '/services',
   );

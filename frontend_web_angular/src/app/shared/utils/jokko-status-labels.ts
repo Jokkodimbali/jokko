@@ -67,9 +67,6 @@ export function reservationStatusIcon(status: string | null | undefined): JokkoS
   switch (status) {
     case 'CONFIRMEE':
       return 'circle-check';
-    case 'PAYEE_SEQUESTRE':
-    case 'EN_COURS':
-      return 'more-horizontal';
     case 'LITIGE':
       return 'scale';
     default:

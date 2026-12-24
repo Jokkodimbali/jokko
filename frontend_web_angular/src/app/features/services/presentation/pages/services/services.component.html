@@ -105,7 +105,9 @@
           <button
             type="button"
             class="service-filters__dropdown-item"
-            [class.service-filters__dropdown-item--active]="activeCategoryId() === category.id && activeSubCategoryId() === null"
+            [class.service-filters__dropdown-item--active]="
+              activeCategoryId() === category.id && activeSubCategoryId() === null
+            "
             (click)="selectCategory(category.id)"
           >
             Toute la catégorie
@@ -114,7 +116,9 @@
             *ngFor="let subCategory of category.subCategories"
             type="button"
             class="service-filters__dropdown-item"
-            [class.service-filters__dropdown-item--active]="activeSubCategoryId() === subCategory.id"
+            [class.service-filters__dropdown-item--active]="
+              activeSubCategoryId() === subCategory.id
+            "
             (click)="selectSubCategory(category.id, subCategory.id)"
           >
             {{ subCategory.nom }}
@@ -365,6 +369,4 @@
       </ng-template>
     </div>
   </section>
-
-  <app-footer />
 </main>

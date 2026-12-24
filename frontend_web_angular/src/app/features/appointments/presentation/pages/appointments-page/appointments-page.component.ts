@@ -3,7 +3,6 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Subscription, forkJoin, of, switchMap } from 'rxjs';
-import { AppFooterComponent } from '../../../../../shared/ui/app-footer/app-footer.component';
 import { AppPaginationComponent } from '../../../../../shared/ui/app-pagination/app-pagination.component';
 import {
   isNegotiationInProgressStatus,
@@ -78,7 +77,6 @@ interface CalendarDay {
   imports: [
     CommonModule,
     RouterLink,
-    AppFooterComponent,
     AppPaginationComponent,
     LucideAngularModule,
     RefundConfirmationDialogComponent,

@@ -138,24 +138,28 @@ export class CallsService {
       changed &&
       status === 'ENDED' &&
       call.status === 'RINGING' &&
-      user.sub === call.callerId &&
-      !(await this.isTeleconsultationConversation(call.conversationId))
+      user.sub === call.callerId
     ) {
-      await this.notifications.createInAppNotification({
-        userId: call.recipientId,
-        type: 'APPEL_MANQUE',
-        title: 'Appel manque',
-        body: `${call.callerName} a tente de vous joindre.`,
-        data: {
-          callId: call.id,
-          conversationId: call.conversationId,
-          kind: call.kind,
-          senderId: call.callerId,
-          route: '/messages',
-        },
-      });
+      await this.notifyMissedCall(call);
     }
     return signal;
+  }
+
+  private async notifyMissedCall(call: CallView): Promise<void> {
+    if (await this.isTeleconsultationConversation(call.conversationId)) return;
+    await this.notifications.createInAppNotification({
+      userId: call.recipientId,
+      type: 'APPEL_MANQUE',
+      title: 'Appel manqué',
+      body: `${call.callerName} a tenté de vous joindre.`,
+      data: {
+        callId: call.id,
+        conversationId: call.conversationId,
+        kind: call.kind,
+        senderId: call.callerId,
+        route: '/messages',
+      },
+    });
   }
 
   listHistory(user: AuthUser, limit = 50, offset = 0) {
@@ -243,16 +247,21 @@ export class CallsService {
 
   async endActiveCallForDisconnectedUser(
     userId: string,
+    onlyOwnRinging = false,
   ): Promise<CallSignal | null> {
     const call = await this.callsRepository.findActiveForUser(userId);
     if (!call) return null;
+    const ownRinging = call.status === 'RINGING' && call.callerId === userId;
+    if (onlyOwnRinging && !ownRinging) return null;
     const changed = await this.callsRepository.transition({
       id: call.id,
       actorId: userId,
       from: ['RINGING', 'ACCEPTED'],
       to: 'ENDED',
     });
-    return changed ? this.toSignal(call) : null;
+    if (!changed) return null;
+    if (call.status === 'RINGING') await this.notifyMissedCall(call);
+    return this.toSignal(call);
   }
 
   listUserIdsInActiveCalls(): Promise<string[]> {

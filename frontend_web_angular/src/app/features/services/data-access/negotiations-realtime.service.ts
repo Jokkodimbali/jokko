@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../../environments/environment';
@@ -25,6 +26,8 @@ export class NegotiationsRealtimeService {
   private socket: Socket | null = null;
 
   constructor() {
+    // The next person to sign in here must get a connection of their own.
+    this.authSession.sessionEnding$.pipe(takeUntilDestroyed()).subscribe(() => this.disconnect());
     if (!isPlatformBrowser(this.platformId)) return;
 
     window.addEventListener('online', this.resumeConnection);

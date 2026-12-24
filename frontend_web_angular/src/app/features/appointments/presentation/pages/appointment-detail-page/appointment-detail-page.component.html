@@ -773,10 +773,7 @@
           </article>
         </section>
 
-        <section
-          *ngIf="isTeleconsultation() && isProviderWorking() && !teleconsultationCompleted()"
-          class="appointment-detail__teleconsultation"
-        >
+        <section *ngIf="showsTeleconsultationVideo()" class="appointment-detail__teleconsultation">
           <article
             class="appointment-detail__waiting-doctor-card appointment-detail__teleconsultation-active-profile"
           >
@@ -856,6 +853,7 @@
                 [appCallMediaTrack]="track"
                 [callMediaMuted]="!calls.isSpeakerEnabled()"
               ></span>
+              <app-call-line-status class="appointment-detail__teleconsultation-line-status" />
               <div
                 *ngIf="teleconsultationRemoteVideoTracks().length === 0"
                 class="appointment-detail__teleconsultation-camera-off"
@@ -864,19 +862,24 @@
                   <lucide-icon name="video-off" size="23" [strokeWidth]="1.8" />
                 </span>
                 <strong>{{
-                  calls.call()?.phase === 'ACTIVE'
-                    ? 'Caméra désactivée'
-                    : calls.call()
-                      ? 'Connexion en cours…'
-                      : 'Appel non connecté'
+                  !calls.call()
+                    ? 'Appel non connecté'
+                    : calls.call()?.phase === 'OUTGOING' || calls.call()?.phase === 'DIALING'
+                      ? 'Appel en cours…'
+                      : calls.call()?.phase !== 'ACTIVE' ||
+                          calls.networkState() === 'COUNTERPART_JOINING'
+                        ? 'Connexion en cours…'
+                        : calls.lineStatus()?.lost
+                          ? 'Image interrompue'
+                          : 'Caméra désactivée'
                 }}</strong>
               </div>
 
               <span
-                *ngIf="calls.call()?.phase === 'ACTIVE'"
+                *ngIf="calls.call()?.phase === 'ACTIVE' && !calls.lineStatus()?.lost"
                 class="appointment-detail__teleconsultation-live"
               >
-                <i></i>{{ calls.call() ? 'EN DIRECT' : 'PRÊT' }}
+                <i></i>EN DIRECT
               </span>
               <span
                 *ngIf="calls.call()?.phase === 'ACTIVE'"

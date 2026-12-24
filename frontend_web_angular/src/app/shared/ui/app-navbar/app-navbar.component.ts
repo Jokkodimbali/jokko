@@ -25,7 +25,6 @@ import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { professionalHomeRoute } from '../../../core/auth/professional-space-role.utils';
 import { AppFeedbackService } from '../../../core/feedback/app-feedback.service';
 import { getHttpErrorMessage } from '../../../core/http/api-response.utils';
-import { SessionPresenceService } from '../../../core/presence/session-presence.service';
 import {
   findFeaturedNotification,
   formatNotificationTitle,
@@ -95,7 +94,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
   private readonly messagesRealtime = inject(MessagesRealtimeService);
   private readonly pharmacyOrders = inject(PharmacyOrdersService);
   private readonly materialOrders = inject(MaterialOrdersService);
-  private readonly presence = inject(SessionPresenceService);
   private unreadMessagesIntervalId: ReturnType<typeof setInterval> | null = null;
   private notificationsIntervalId: ReturnType<typeof setInterval> | null = null;
   private notificationsCloseTimer: ReturnType<typeof setTimeout> | null = null;
@@ -423,7 +421,6 @@ export class AppNavbarComponent implements OnInit, OnDestroy {
     const refreshToken = this.authSession.getRefreshToken();
     this.featuredNotificationCache.clear(this.currentUser()?.id);
     this.isLoggingOut.set(true);
-    this.presence.disconnectAuthenticatedSession();
     this.messagesRealtime.disconnect();
     this.authService
       .logout(refreshToken ? { refreshToken } : {})

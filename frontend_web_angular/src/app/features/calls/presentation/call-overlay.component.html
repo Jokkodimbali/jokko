@@ -49,21 +49,7 @@
   </header>
 
   <main class="call-overlay__stage">
-    <div *ngIf="calls.networkState() !== 'CONNECTED'" class="call-overlay__network-state">
-      {{
-        calls.networkState() === 'COUNTERPART_DISCONNECTED'
-          ? 'Participant déconnecté — reconnexion en attente…'
-          : 'Reconnexion en cours…'
-      }}
-    </div>
-    <button
-      *ngIf="calls.audioPlaybackBlocked()"
-      type="button"
-      class="call-overlay__enable-audio"
-      (click)="calls.enableRemoteAudio()"
-    >
-      Activer le son
-    </button>
+    <app-call-line-status />
     <div
       *ngIf="call.kind === 'VIDEO' && call.phase === 'INCOMING'"
       class="call-overlay__incoming-identity"
@@ -77,7 +63,7 @@
         <span><lucide-icon name="user-round" size="42" [strokeWidth]="1.8" /></span>
       </ng-template>
       <h2>{{ call.counterpartName }}</h2>
-      <p>Appel vidéo entrant</p>
+      <p>{{ phaseLabel() }}</p>
     </div>
     <div
       class="call-overlay__remote-media"
@@ -107,7 +93,7 @@
         <span><lucide-icon name="user-round" size="42" [strokeWidth]="1.8" /></span>
       </ng-template>
       <strong>{{ call.counterpartName }}</strong>
-      <small>{{ call.phase === 'ACTIVE' ? 'Caméra désactivée' : 'Appel vidéo en cours…' }}</small>
+      <small>{{ phaseLabel() }}</small>
     </div>
 
     <div *ngIf="call.kind === 'VOICE'" class="call-overlay__voice-identity">
@@ -120,15 +106,7 @@
         <lucide-icon name="user-round" size="48" [strokeWidth]="1.8" />
       </span>
       <h2>{{ call.counterpartName }}</h2>
-      <p>
-        {{
-          call.phase === 'INCOMING'
-            ? 'Appel vocal entrant'
-            : call.phase === 'ACTIVE'
-              ? formatDuration(calls.durationSeconds())
-              : 'Appel en cours…'
-        }}
-      </p>
+      <p>{{ phaseLabel() }}</p>
     </div>
 
     <aside
@@ -161,7 +139,11 @@
       <strong>{{ ownDisplayName() }}</strong>
     </aside>
 
-    <span *ngIf="call.phase === 'ACTIVE'" class="call-overlay__duration">
+    <span
+      *ngIf="call.kind === 'VIDEO' && call.phase === 'ACTIVE'"
+      class="call-overlay__duration"
+      [class.call-overlay__duration--aside]="calls.lineStatus()"
+    >
       {{ formatDuration(calls.durationSeconds()) }}
     </span>
   </main>

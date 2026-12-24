@@ -228,6 +228,45 @@ describe('CallsService security and idempotency', () => {
     );
   });
 
+  it('stops ringing early only when the caller is the one who left', async () => {
+    repository.transition.mockResolvedValue(true);
+    repository.findActiveForUser.mockResolvedValue({
+      ...call,
+      status: 'ACCEPTED',
+    });
+    await expect(
+      service.endActiveCallForDisconnectedUser(call.callerId, true),
+    ).resolves.toBeNull();
+
+    repository.findActiveForUser.mockResolvedValue({
+      ...call,
+      status: 'RINGING',
+    });
+    await expect(
+      service.endActiveCallForDisconnectedUser(call.recipientId, true),
+    ).resolves.toBeNull();
+    expect(repository.transition).not.toHaveBeenCalled();
+
+    await expect(
+      service.endActiveCallForDisconnectedUser(call.callerId, true),
+    ).resolves.toEqual(expect.objectContaining({ callId: call.id }));
+  });
+
+  it('leaves a missed call to someone whose phone went off while ringing', async () => {
+    repository.transition.mockResolvedValue(true);
+    repository.findActiveForUser.mockResolvedValue({
+      ...call,
+      status: 'RINGING',
+    });
+    await service.endActiveCallForDisconnectedUser(call.recipientId);
+    expect(notifications.createInAppNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: call.recipientId,
+        type: 'APPEL_MANQUE',
+      }),
+    );
+  });
+
   it('does nothing when a disconnected user has no active call', async () => {
     repository.findActiveForUser.mockResolvedValue(null);
 

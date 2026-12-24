@@ -1,15 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { Router } from '@angular/router';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { CallFacade } from '../application/call-facade.service';
 import type { RemoteTrack } from 'livekit-client';
+import { ScreenWakeLockService } from '../../tracking/data-access/screen-wake-lock.service';
+import { CallLineStatusComponent } from './call-line-status.component';
 import { CallMediaTrackDirective } from './call-media-track.directive';
 
 @Component({
   selector: 'app-call-overlay',
-  imports: [CommonModule, LucideAngularModule, CallMediaTrackDirective],
+  imports: [CommonModule, LucideAngularModule, CallMediaTrackDirective, CallLineStatusComponent],
+  // Its own lock: the one of a trip in progress must outlive the call.
+  providers: [ScreenWakeLockService],
   templateUrl: './call-overlay.component.html',
   styleUrl: './call-overlay.component.scss',
 })
@@ -17,6 +21,7 @@ export class CallOverlayComponent {
   protected readonly calls = inject(CallFacade);
   private readonly authSession = inject(AuthSessionService);
   private readonly router = inject(Router);
+  private readonly screenWakeLock = inject(ScreenWakeLockService);
   @ViewChild('callSurface') private callSurface?: ElementRef<HTMLElement>;
   protected readonly openDeviceMenu = signal<'audioinput' | 'videoinput' | null>(null);
   protected readonly isLocalVideoMain = signal(false);
@@ -27,6 +32,29 @@ export class CallOverlayComponent {
     offsetY: number;
     element: HTMLElement;
   } | null = null;
+  /** Where the call stands, in the same words for voice and video. */
+  protected readonly phaseLabel = computed(() => {
+    const call = this.calls.call();
+    if (!call) return '';
+    if (call.phase === 'INCOMING')
+      return call.kind === 'VIDEO' ? 'Appel vidéo entrant' : 'Appel vocal entrant';
+    if (call.phase === 'DIALING' || (call.phase === 'OUTGOING' && call.recipientOnline === false))
+      return 'Appel en cours…';
+    if (call.phase === 'OUTGOING') return 'Ça sonne…';
+    if (call.phase === 'CONNECTING' || this.calls.networkState() === 'COUNTERPART_JOINING')
+      return 'Connexion en cours…';
+    if (call.kind === 'VOICE') return this.formatDuration(this.calls.durationSeconds());
+    return this.calls.lineStatus()?.lost ? 'Image interrompue' : 'Caméra désactivée';
+  });
+
+  constructor() {
+    // A phone that goes to sleep cuts the camera, then the call.
+    effect(() => {
+      if (this.calls.isBusy()) this.screenWakeLock.keepAwake();
+      else this.screenWakeLock.release();
+    });
+  }
+
   protected formatDuration(totalSeconds: number): string {
     const minutes = Math.floor(totalSeconds / 60)
       .toString()

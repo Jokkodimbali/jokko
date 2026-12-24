@@ -14,6 +14,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
@@ -105,6 +106,7 @@ import {
 import { MapRouteResult } from '../../../../../shared/maps/map.models';
 import { CallFacade } from '../../../../calls/application/call-facade.service';
 import { CallsApiService } from '../../../../calls/data-access/calls-api.service';
+import { CallLineStatusComponent } from '../../../../calls/presentation/call-line-status.component';
 import { CallMediaTrackDirective } from '../../../../calls/presentation/call-media-track.directive';
 
 const START_WINDOW_MINUTES = 15;
@@ -149,17 +151,15 @@ const ROUTE_RETRY_LIMIT = 3;
 const PARCEL_VEHICLE_MARKERS: Record<AppointmentVehicleType, { imageUrl: string; label: string }> =
   {
     MOTO_SCOOTER: {
-      imageUrl: 'https://res.cloudinary.com/dobuolool/image/upload/jokko/vehicle-assets/moto.png',
+      imageUrl: '/vehicles/moto.png',
       label: 'Moto / Scooter',
     },
     VOITURE: {
-      imageUrl:
-        'https://res.cloudinary.com/dobuolool/image/upload/jokko/vehicle-assets/voiture.png',
+      imageUrl: '/vehicles/voiture.png',
       label: 'Voiture',
     },
     CAMIONNETTE: {
-      imageUrl:
-        'https://res.cloudinary.com/dobuolool/image/upload/jokko/vehicle-assets/camionnette.png',
+      imageUrl: '/vehicles/camionnette.png',
       label: 'Camionnette',
     },
   };
@@ -195,6 +195,7 @@ const LOST_SIGNAL_SECONDS = 8;
     AppStarRatingComponent,
     AppPresenceDotComponent,
     AppointmentTrackingStepperComponent,
+    CallLineStatusComponent,
     CallMediaTrackDirective,
     ReservationMaterialListComponent,
     PharmacyOrderEntryComponent,
@@ -338,14 +339,42 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
   protected readonly isTeleconsultationEndConfirmationOpen = signal(false);
   protected readonly isPreparingTeleconsultationCall = signal(false);
   private readonly isAutoAcceptingTeleconsultationCall = signal(false);
+  /** The video of the consultation is on this page. */
+  protected readonly showsTeleconsultationVideo = computed(
+    () =>
+      this.isTeleconsultation() && this.isProviderWorking() && !this.teleconsultationCompleted(),
+  );
+  /** Waiting room or consultation: the call window would only cover this page. */
+  private readonly teleconsultationOpenEffect = effect(() => {
+    const status = this.appointment()?.status;
+    this.calls.teleconsultationOpen.set(
+      this.isTeleconsultation() &&
+        !this.teleconsultationCompleted() &&
+        (status === 'PAYEE_SEQUESTRE' || status === 'EN_COURS'),
+    );
+    this.calls.waitingRoomMedia.set({
+      microphone: this.waitingRoomMicrophoneEnabled(),
+      camera: this.waitingRoomCameraEnabled(),
+    });
+  });
+  private refreshedForCallId: string | null = null;
   private readonly autoAcceptTeleconsultationCallEffect = effect(() => {
     const appointment = this.appointment();
     const call = this.calls.call();
+    // Only the doctor's call for this consultation: any other one rings as usual.
     if (
-      appointment?.consultationType !== 'TELECONSULTATION' ||
+      !appointment ||
       call?.phase !== 'INCOMING' ||
+      !this.calls.isEmbeddedVideoSession() ||
       this.isAutoAcceptingTeleconsultationCall()
     ) {
+      return;
+    }
+    if (!this.showsTeleconsultationVideo()) {
+      // The doctor has just started: this page has not heard of it yet.
+      if (this.refreshedForCallId === call.callId) return;
+      this.refreshedForCallId = call.callId;
+      untracked(() => this.refreshAppointmentState(appointment.id));
       return;
     }
 
@@ -439,8 +468,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     'active',
   );
   protected readonly nowMs = signal(Date.now());
-  protected readonly waitingRoomMicrophoneEnabled = signal(false);
-  protected readonly waitingRoomCameraEnabled = signal(false);
+  protected readonly waitingRoomMicrophoneEnabled = signal(true);
+  protected readonly waitingRoomCameraEnabled = signal(true);
   protected readonly isHandlingPriceAdjustment = signal(false);
   protected readonly isRescheduleModalOpen = signal(false);
   protected readonly isPriceAdjustmentModalOpen = signal(false);
@@ -1875,14 +1904,8 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
     this.teleconsultationMessageDeletedSubscription?.unsubscribe();
     this.paymentStatusRefreshSubscription?.unsubscribe();
     this.reservationsRealtime.stopWatching(this.isProviderViewer() ? 'PRESTATAIRE' : 'CLIENT');
-    const activeCall = this.calls.call();
-    if (
-      activeCall?.kind === 'VIDEO' &&
-      (activeCall.embeddedTeleconsultation || this.calls.isEmbeddedVideoSession())
-    ) {
-      this.calls.minimizeOverlay();
-    }
-    this.calls.isEmbeddedVideoSession.set(false);
+    if (this.calls.isEmbeddedVideoSession()) this.calls.minimizeOverlay();
+    this.calls.teleconsultationOpen.set(false);
     this.trackingStore.reset();
   }
 
@@ -3413,7 +3436,6 @@ export class AppointmentDetailPageComponent implements AfterViewInit, OnDestroy,
       appointment.notes?.includes('---JOKKO_TELECONSULTATION_COMPLETED---') ?? false,
     );
     this.teleconsultationCallEnded.set(false);
-    this.calls.isEmbeddedVideoSession.set(appointment.consultationType === 'TELECONSULTATION');
     if (appointment.consultationType !== 'TELECONSULTATION') return;
     if (appointment.status !== 'EN_COURS' && appointment.status !== 'TERMINEE') return;
 

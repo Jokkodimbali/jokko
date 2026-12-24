@@ -475,7 +475,8 @@ describe('AppointmentDetailPageComponent - rerouting state contracts', () => {
     component['closePrescriptionPreview'] = vi.fn();
     component['calls'] = {
       call: () => null,
-      isEmbeddedVideoSession: Object.assign(() => false, { set: vi.fn() }),
+      isEmbeddedVideoSession: () => false,
+      teleconsultationOpen: { set: vi.fn() },
     };
 
     component['ngOnDestroy']();

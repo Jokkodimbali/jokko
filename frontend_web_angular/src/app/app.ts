@@ -1,7 +1,7 @@
 import { TabSessionStorageService } from './core/storage/tab-session-storage.service';
 import { DeliveryOfferCardComponent } from './features/delivery-offers/delivery-offer-card.component';
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { LucideAngularModule } from 'lucide-angular';
@@ -150,6 +150,14 @@ export class App {
         this.messagesRealtime.disconnect();
       }
     });
+  }
+
+  /** Signed out in another tab: this one has no session left either. */
+  @HostListener('window:storage')
+  protected followSignOut(): void {
+    if (!this.authSession.currentUser() || this.authSession.getAccessToken()) return;
+    this.authSession.clear();
+    void this.router.navigate(['/auth/login']);
   }
 
   private isNavbarRoute(url: string): boolean {

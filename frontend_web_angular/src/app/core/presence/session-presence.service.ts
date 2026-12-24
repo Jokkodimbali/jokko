@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../environments/environment';
 import { AuthSessionService } from '../auth/auth-session.service';
@@ -26,6 +27,8 @@ export class SessionPresenceService {
 
   constructor() {
     this.connectToPublicPresence();
+    // Shown offline as soon as they sign out, unless another device is still signed in.
+    this.authSession.sessionEnding$.pipe(takeUntilDestroyed()).subscribe(() => this.disconnect());
     effect(() => {
       const user = this.authSession.currentUser();
       this.refreshPublicPresence(Boolean(user));
@@ -61,17 +64,6 @@ export class SessionPresenceService {
       (userId ? profiles[userId] : null) ??
       null
     );
-  }
-
-  disconnectAuthenticatedSession(): void {
-    const socket = this.socket;
-    if (!socket) return;
-
-    const finishDisconnect = (): void => {
-      socket.disconnect();
-      if (this.socket === socket) this.socket = null;
-    };
-    socket.timeout(1500).emit('session.logout', () => finishDisconnect());
   }
 
   private connect(): void {

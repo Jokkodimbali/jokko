@@ -38,6 +38,7 @@ export class CallsRealtimeService {
     for (const type of [
       'call.incoming',
       'call.initiated',
+      'call.ringing',
       'call.accepted',
       'call.answered-elsewhere',
       'call.rejected',
@@ -94,10 +95,13 @@ export class CallsRealtimeService {
     throw lastError ?? new Error('Le serveur n’a pas confirmé l’action.');
   }
 
-  disconnect(): void {
-    this.socket?.removeAllListeners();
-    this.socket?.disconnect();
+  /** `pending`: a last message that must reach the server before closing. */
+  disconnect(pending?: Promise<unknown>): void {
+    const socket = this.socket;
     this.socket = null;
     this.connectedToken = null;
+    socket?.removeAllListeners();
+    if (!pending) socket?.disconnect();
+    else void pending.catch(() => undefined).finally(() => socket?.disconnect());
   }
 }

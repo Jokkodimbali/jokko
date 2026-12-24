@@ -134,25 +134,6 @@ export class LiveTrackingGateway
     });
   }
 
-  @SubscribeMessage('session.logout')
-  handleSessionLogout(
-    @ConnectedSocket() client: AuthenticatedSocket,
-    @Ack() acknowledge?: () => void,
-  ): void {
-    const user = this.getSocketUser(client);
-    if (!user) return;
-
-    this.realtimeEvents.emit('user.presence.updated', {
-      userId: user.sub,
-      isOnline: false,
-      changedAt: new Date().toISOString(),
-    });
-    acknowledge?.();
-    queueMicrotask(() => {
-      this.server.in(this.buildUserRoom(user.sub)).disconnectSockets(true);
-    });
-  }
-
   @SubscribeMessage('tracking.subscribe')
   async handleSubscribe(
     @ConnectedSocket() client: AuthenticatedSocket,

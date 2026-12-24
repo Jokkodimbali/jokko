@@ -1,10 +1,15 @@
 import type * as Leaflet from 'leaflet';
 import { GEOAPIFY_ATTRIBUTION_LINKS } from '../../../shared/maps/geoapify-tiles';
 
+/** The vehicle sits below the middle of the screen, to show more road ahead. */
+const LOOK_AHEAD_SHARE = 0.07;
+
 /**
  * Turns a Leaflet map heading-up while its controls stay fixed. Leaflet has no
  * rotation: the map lives in a child of the host, turned with CSS, and the
- * controls in a sibling that never turns.
+ * controls in a sibling that never turns. While turned, the middle of the map is
+ * the vehicle, pushed down the screen as a whole: the map pivots around it, so a
+ * bend never makes the vehicle slide.
  */
 export class TrackingMapRotor {
   readonly element = document.createElement('div');
@@ -13,6 +18,7 @@ export class TrackingMapRotor {
   private map: Leaflet.Map | null = null;
   private bearing: number | null = null;
   private pointerActive = false;
+  private onZoom: (step: number) => void = () => undefined;
   private readonly releasePointer = (): void => {
     this.pointerActive = false;
   };
@@ -33,8 +39,9 @@ export class TrackingMapRotor {
     host.appendChild(this.element);
   }
 
-  attach(map: Leaflet.Map): void {
+  attach(map: Leaflet.Map, onZoom: (step: number) => void): void {
     this.map = map;
+    this.onZoom = onZoom;
     this.overlay.className = 'leaflet-control-container';
     // Outside `.leaflet-container`, so its font size has to be set here.
     this.overlay.style.cssText = 'font:11px/1.4 "Helvetica Neue",Arial,sans-serif;';
@@ -46,8 +53,8 @@ export class TrackingMapRotor {
   turnTo(heading: number | null): void {
     if (heading === null) {
       if (this.bearing === null) return;
-      this.faceNorth();
       this.bearing = null;
+      this.faceNorth();
       this.fit(false);
       return;
     }
@@ -61,13 +68,17 @@ export class TrackingMapRotor {
   }
 
   faceNorth(): void {
-    this.rotate(0, false);
     if (this.bearing !== null) this.bearing = 0;
+    this.rotate(0, false);
   }
 
   /** Follows a host resized while the map is turned (full screen). */
   refit(): void {
-    if (this.bearing !== null) this.fit(true);
+    if (this.bearing !== null && this.fit(true)) this.rotate(this.bearing, false);
+  }
+
+  private lookAhead(): number {
+    return Math.round(this.host.clientHeight * LOOK_AHEAD_SHARE);
   }
 
   /** Moves the zoom buttons below a banner covering the top of the map. */
@@ -86,16 +97,18 @@ export class TrackingMapRotor {
 
   private rotate(degrees: number, animate: boolean): void {
     this.element.style.transition = animate ? 'transform 250ms linear' : 'none';
-    this.element.style.transform = degrees ? `rotate(${-degrees}deg)` : '';
+    const down = this.bearing === null ? 0 : this.lookAhead();
+    this.element.style.transform =
+      down || degrees ? `translateY(${down}px) rotate(${-degrees}deg)` : '';
     // Markers that must stay upright turn back with this angle.
     this.element.style.setProperty('--jokko-map-bearing', `${degrees}deg`);
   }
 
   /** A turned rectangle leaves empty corners: cover the diagonal while turning. */
-  private fit(square: boolean): void {
+  private fit(square: boolean): boolean {
     const width = this.host.clientWidth;
     const height = this.host.clientHeight;
-    const side = Math.ceil(Math.hypot(width, height));
+    const side = Math.ceil(Math.hypot(width, height)) + 2 * this.lookAhead();
     const next =
       square && side > 0
         ? {
@@ -106,9 +119,10 @@ export class TrackingMapRotor {
           }
         : { width: '100%', height: '100%', left: '0px', top: '0px' };
     const style = this.element.style;
-    if (style.width === next.width && style.height === next.height) return;
+    if (style.width === next.width && style.height === next.height) return false;
     Object.assign(style, next);
     this.map?.invalidateSize({ animate: false });
+    return true;
   }
 
   private zoomCorner(): HTMLElement {
@@ -128,7 +142,7 @@ export class TrackingMapRotor {
       button.addEventListener('click', (event) => {
         event.preventDefault();
         event.stopPropagation();
-        this.map?.setZoom(this.map.getZoom() + step);
+        this.onZoom(step);
       });
       this.zoom.appendChild(button);
     }

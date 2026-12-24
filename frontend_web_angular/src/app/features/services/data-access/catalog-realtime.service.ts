@@ -56,7 +56,7 @@ export class CatalogRealtimeService {
     this.socket = io(this.socketUrl(), {
       transports: ['websocket', 'polling'],
       reconnection: true,
-      reconnectionAttempts: 5,
+      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
       timeout: 5000,

@@ -1,9 +1,11 @@
 export type CallKind = 'VOICE' | 'VIDEO';
-export type CallPhase = 'OUTGOING' | 'INCOMING' | 'CONNECTING' | 'ACTIVE';
+/** DIALING: shown at once, the server has not answered yet. OUTGOING: it is ringing. */
+export type CallPhase = 'DIALING' | 'OUTGOING' | 'INCOMING' | 'CONNECTING' | 'ACTIVE';
 export type CallNetworkState =
   | 'CONNECTED'
   | 'SIGNAL_RECONNECTING'
   | 'RECONNECTING'
+  | 'COUNTERPART_JOINING'
   | 'COUNTERPART_DISCONNECTED';
 
 export interface CallSignal {
@@ -16,6 +18,8 @@ export interface CallSignal {
   callerAvatarUrl: string | null;
   occurredAt: string;
   embeddedTeleconsultation?: boolean;
+  /** False when nobody is connected at the other end: nothing rings there. */
+  recipientOnline?: boolean;
 }
 
 export interface ActiveCall extends CallSignal {

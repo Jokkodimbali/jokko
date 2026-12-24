@@ -40,7 +40,9 @@ type CallSocketData = { user?: AuthUser };
 export class CallsGateway
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
 {
-  private static readonly DISCONNECT_GRACE_MS = 70_000;
+  private static readonly DISCONNECT_GRACE_MS = 30_000;
+  /** Someone calling who closes the app must not leave the other phone ringing. */
+  private static readonly CALLER_GONE_MS = 10_000;
   private readonly logger = new Logger(CallsGateway.name);
   private readonly disconnectTimers = new Map<
     string,
@@ -92,9 +94,17 @@ export class CallsGateway
       await this.calls.assertUserCanCall(user);
       this.cancelDisconnectCleanup(user.sub);
       await client.join(`user:${user.sub}`);
+      void this.tellCallerItRings(user).catch(() => undefined);
     } catch {
       client.disconnect();
     }
+  }
+
+  /** The person called was away: their phone only rings from now on. */
+  private async tellCallerItRings(user: AuthUser): Promise<void> {
+    const call = await this.calls.getActiveCall(user);
+    if (call?.status !== 'RINGING' || call.direction !== 'INCOMING') return;
+    this.server.to(`user:${call.callerId}`).emit('call.ringing', call);
   }
 
   handleDisconnect(client: CallSocket): void {
@@ -138,8 +148,12 @@ export class CallsGateway
       );
       throw error;
     }
-    this.server.to(`user:${signal.recipientId}`).emit('call.incoming', signal);
-    return { ok: true, data: signal };
+    const recipient = `user:${signal.recipientId}`;
+    this.server.to(recipient).emit('call.incoming', signal);
+    // Nobody hears a phone that is not connected: the caller is told so.
+    const recipientOnline =
+      (await this.server.in(recipient).fetchSockets()).length > 0;
+    return { ok: true, data: { ...signal, recipientOnline } };
   }
 
   @SubscribeMessage('call.accept') accept(
@@ -174,16 +188,19 @@ export class CallsGateway
     event: string,
     status: 'ACCEPTED' | 'REJECTED' | 'ENDED',
   ) {
-    const signal = await this.calls.transition(
-      this.requireUser(client),
-      input,
-      status,
-    );
+    const user = this.requireUser(client);
+    let signal: CallSignal;
+    try {
+      signal = await this.calls.transition(user, input, status);
+    } catch (error) {
+      // "Already over" is an answer too: no need to wait for a timeout.
+      if (error instanceof HttpException)
+        return { ok: false, message: error.message };
+      throw error;
+    }
     if (status === 'ACCEPTED') {
       this.server.to(`user:${signal.callerId}`).emit(event, signal);
-      client
-        .to(`user:${this.requireUser(client).sub}`)
-        .emit('call.answered-elsewhere', signal);
+      client.to(`user:${user.sub}`).emit('call.answered-elsewhere', signal);
       return { ok: true, data: signal };
     }
     this.server
@@ -203,12 +220,21 @@ export class CallsGateway
 
   private scheduleDisconnectCleanup(userId: string): void {
     this.cancelDisconnectCleanup(userId);
-    const timer = setTimeout(() => {
-      this.disconnectTimers.delete(userId);
-      void this.finishCallIfUserStayedDisconnected(userId);
-    }, CallsGateway.DISCONNECT_GRACE_MS);
-    timer.unref?.();
-    this.disconnectTimers.set(userId, timer);
+    const arm = (delay: number, run: () => void): void => {
+      const timer = setTimeout(run, delay);
+      timer.unref?.();
+      this.disconnectTimers.set(userId, timer);
+    };
+    arm(CallsGateway.CALLER_GONE_MS, () => {
+      arm(
+        CallsGateway.DISCONNECT_GRACE_MS - CallsGateway.CALLER_GONE_MS,
+        () => {
+          this.disconnectTimers.delete(userId);
+          void this.finishCallIfUserStayedDisconnected(userId);
+        },
+      );
+      void this.finishCallIfUserStayedDisconnected(userId, true);
+    });
   }
 
   private cancelDisconnectCleanup(userId: string): void {
@@ -219,11 +245,15 @@ export class CallsGateway
 
   private async finishCallIfUserStayedDisconnected(
     userId: string,
+    onlyOwnRinging = false,
   ): Promise<void> {
     try {
       const sockets = await this.server.in(`user:${userId}`).fetchSockets();
       if (sockets.length > 0) return;
-      const signal = await this.calls.endActiveCallForDisconnectedUser(userId);
+      const signal = await this.calls.endActiveCallForDisconnectedUser(
+        userId,
+        onlyOwnRinging,
+      );
       if (signal) this.emitEnded(signal);
     } catch (error) {
       this.logger.error(

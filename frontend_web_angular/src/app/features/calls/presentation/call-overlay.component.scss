@@ -271,29 +271,6 @@
   min-width: 0;
 }
 
-.call-overlay__network-state,
-.call-overlay__enable-audio {
-  position: absolute;
-  z-index: 8;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 0;
-  border-radius: 0.75rem;
-  padding: 0.65rem 1rem;
-  background: rgb(255 255 255 / 92%);
-  color: var(--color-text);
-  font-weight: 700;
-  width: max-content;
-  max-width: calc(100% - 24px);
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
-.call-overlay__enable-audio {
-  cursor: pointer;
-}
-
 .call-overlay__remote-media {
   position: absolute;
   z-index: 1;
@@ -1164,4 +1141,41 @@
     font-size: 32px;
     width: 76px;
   }
+}
+
+/* Fenêtre réduite : compacte et au-dessus de la barre du bas, qui reste utilisable. */
+@media (max-width: 760px) {
+  .call-overlay.call-overlay--floating-video {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    grid-template-rows: 32px minmax(0, 1fr) 46px;
+    height: min(250px, calc(100dvh - 180px));
+    padding: 6px;
+    width: min(300px, calc(100vw - 24px));
+  }
+
+  .call-overlay--floating-video .call-overlay__topbar {
+    padding-top: 0;
+  }
+
+  .call-overlay--floating-video app-call-line-status {
+    font-size: 12px;
+    top: 6px;
+  }
+}
+
+.call-overlay__camera-off strong {
+  max-width: calc(100vw - 48px);
+  width: max-content;
+}
+
+/* Le message réseau prend le haut : la durée descend dans l'angle libre. */
+.call-overlay__duration.call-overlay__duration--aside {
+  bottom: 14px;
+  left: 14px;
+  top: auto;
+  transform: none;
+}
+
+.call-overlay__local-placeholder {
+  padding-bottom: 24px;
 }
